@@ -50,7 +50,7 @@
     "statistical-glossary": "resources",
     "stat8100-practical": "resources",
     "hypothesis-lab": "resources",
-    "python-setup-simulation": "python-library",
+    "python-setup-simulation": "resources",
   };
 
   function updateViewNotice(name) {

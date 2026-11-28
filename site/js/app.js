@@ -914,7 +914,7 @@ const headerKey="phd_mnh_header",resKey="phd_mnh_resources",resCloudKey="phd_mnh
 const VIEWS=["weekly","silver-dashboard","monthly","modules","public-chat","examinations","exams","recurring","communications","analytics","history","export","resources","python-library","python-setup-simulation","stat8100-practical","hypothesis-lab","statistical-glossary"];
 function updateRoleNav(){document.querySelectorAll('.view-tab[data-view="analytics"]').forEach(x=>{x.title="Open access — no password required";});}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-let headerCfg={...HEADER_DEFAULT},resources=[],currentView="weekly",previousNonResourcesView="weekly",previousNonLibraryView="weekly",previousNonSimulationView="python-library",previousNonPracticalView="resources",previousNonHypothesisView="resources",previousNonGlossaryView="resources";
+let headerCfg={...HEADER_DEFAULT},resources=[],currentView="weekly",previousNonResourcesView="weekly",previousNonLibraryView="weekly",previousNonSimulationView="resources",previousNonPracticalView="resources",previousNonHypothesisView="resources",previousNonGlossaryView="resources";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function fmtH(m){const h=Math.floor(m/60),mm=m%60;return mm?(h?h+"h "+mm+"m":mm+"m"):h+"h";}
 function todayIndexFor(offset){return WK.currentDayIndex(offset==null?weekOffset:offset);}
@@ -1068,6 +1068,9 @@ function showView(name){
  // a new view so it can never cover the title or text underneath.
  document.querySelector(".tip")?.classList.remove("show");
  if(!VIEWS.includes(name))name="weekly";
+ // The static snapshot keeps Resources open; all other views pass through the
+ // lightweight password gate installed before this script runs.
+ if(window.MNH_STATIC_MODE&&typeof window.mnhPasswordGate==="function"&&window.mnhPasswordGate(name)===false)return false;
  const enteringSimulation=name==="python-setup-simulation"&&currentView!=="python-setup-simulation";
  const craraRoot=document.getElementById("class-rep-assistant");
  if(craraRoot){if(name!=="weekly"&&typeof window.closeCRARAForNavigation==="function")window.closeCRARAForNavigation();craraRoot.hidden=name!=="weekly";}
@@ -2955,7 +2958,8 @@ function initHeader(){
  document.getElementById("statistical-glossary-back")?.addEventListener("click",()=>showView("resources"));
  document.getElementById("open-python-library")?.addEventListener("click",()=>showView("python-library"));
  document.getElementById("python-library-back")?.addEventListener("click",()=>showView("resources"));
- document.getElementById("python-setup-simulation-back")?.addEventListener("click",()=>showView(previousNonSimulationView||"python-library"));
+ document.getElementById("open-python-setup-guide")?.addEventListener("click",()=>showView("python-setup-simulation"));
+ document.getElementById("python-setup-simulation-back")?.addEventListener("click",()=>showView(previousNonSimulationView||"resources"));
   document.getElementById("open-stat8100-practical")?.addEventListener("click",()=>showView("stat8100-practical"));
   document.getElementById("stat8100-practical-back")?.addEventListener("click",()=>showView("resources"));
   document.getElementById("open-hypothesis-lab")?.addEventListener("click",()=>showView("hypothesis-lab"));

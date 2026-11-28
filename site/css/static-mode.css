@@ -46,7 +46,68 @@ button[disabled].mnh-readonly-disabled { opacity: 0.42; cursor: not-allowed; }
 }
 .mnh-view-notice[hidden] { display: none; }
 .resource-tab--classroom { --tab-bg: #0b5a6e; --tab-border: #073f4d; --tab-shadow: #052c36; }
+.resource-tab--setup { --tab-bg: #b45309; --tab-border: #92400e; --tab-shadow: #78350f; }
 #mnh-first-open-gate { display: none !important; }
+
+/* Client-side access gate for non-Resources views in the read-only snapshot. */
+.mnh-password-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 9, 17, .82);
+  backdrop-filter: blur(6px);
+}
+.mnh-password-overlay[hidden] { display: none; }
+.mnh-password-card {
+  box-sizing: border-box;
+  width: min(100%, 430px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid #3d5b8a;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #122944, #081827);
+  color: #eef5ff;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.mnh-password-lock { font-size: 30px; line-height: 1; margin-bottom: 8px; }
+.mnh-password-card h2 { margin: 0 0 6px; font-size: 23px; line-height: 1.2; }
+.mnh-password-card p { margin: 0 0 16px; color: #b9cde4; }
+.mnh-password-card label { display: block; margin-bottom: 7px; font-weight: 700; }
+.mnh-password-card input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #6d8fac;
+  border-radius: 9px;
+  background: #f7fbff;
+  color: #10263d;
+  font: 16px/1.3 system-ui, sans-serif;
+}
+.mnh-password-card input:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+.mnh-password-error { margin: 9px 0 0 !important; color: #ffb3ac !important; font-weight: 700; }
+.mnh-password-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.mnh-password-actions button {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font: 700 15px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.mnh-password-continue { border: 1px solid #e5bb25; background: #ffd43b; color: #1b1b1b; }
+.mnh-password-resources { border: 1px solid #7899ba; background: transparent; color: #eef5ff; }
+html.mnh-password-open, html.mnh-password-open body { overflow: hidden !important; overscroll-behavior: none !important; }
+@media (max-width: 480px) {
+  .mnh-password-overlay { padding: 12px; }
+  .mnh-password-card { padding: 20px 16px; border-radius: 14px; }
+  .mnh-password-actions button { flex-basis: 100%; }
+}
 
 /* The hosted app's first-open gate must never lock this read-only snapshot. */
 html.mnh-gate-open,

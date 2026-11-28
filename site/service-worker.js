@@ -2,7 +2,7 @@
 
 // Bump BUILD whenever the front end changes. It must match BUILD_ID in backend/app/config.py
 // and window.MNH_BUILD in index.html. Old caches are deleted on activation.
-const BUILD = "2026.11.28-setup-guide-complete";
+const BUILD = "2026.11.29-resources-subtab-password";
 const CACHE_NAME = "mnh-calendar-shell-" + BUILD;
 // KaTeX splits symbols across many font faces. Caching only the fonts used by
 // the first online render leaves Greek, operator, size and script glyphs blank
@@ -31,7 +31,7 @@ const KATEX_FONTS = [
 ];
 const APP_FILES = [
   "./", "./index.html", "./css/app.css", "./js/week-model.js", "./js/api-client.js",
-  "./js/app.js", "./js/class-rep-renderer.js", "./js/class-rep.js", "./js/exams.js", "./css/class-rep.css", "./css/exams.css",
+  "./js/app.js", "./js/password-gate.js", "./js/class-rep-renderer.js", "./js/class-rep.js", "./js/exams.js", "./css/class-rep.css", "./css/exams.css",
   "./favicon.svg", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png",
   "./vendor/katex/katex.min.js", "./vendor/katex/katex.min.css", "./vendor/katex/auto-render.min.js",

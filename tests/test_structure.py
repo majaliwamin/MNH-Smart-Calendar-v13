@@ -1221,3 +1221,41 @@ def test_cover_page_has_requested_subtitle_and_no_microscope():
     assert match
     digest = hashlib.sha256(base64.b64decode(match.group(1))).hexdigest().upper()
     assert digest == "6AD9E74A84A3127929E1BE0B1CE68B7C58F542954BDA3474591E7EC6631974D6"
+
+
+def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
+    import json
+
+    frontend_index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    site_index = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    root_index = (ROOT / "index.html").read_text(encoding="utf-8")
+    frontend_app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    site_app = (ROOT / "site" / "js" / "app.js").read_text(encoding="utf-8")
+    gate = (ROOT / "site" / "js" / "password-gate.js").read_text(encoding="utf-8")
+    css = (ROOT / "site" / "css" / "static-mode.css").read_text(encoding="utf-8")
+    worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
+    build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
+
+    assert build == "2026.11.29-resources-subtab-password"
+    assert f'window.MNH_BUILD="{build}"' in site_index
+    assert f'const BUILD = "{build}"' in worker
+    assert f'window.MNH_BUILD="{build}"' in root_index
+
+    for index in (frontend_index, site_index, root_index):
+        assert 'id="open-python-setup-guide"' in index
+        assert "resource-tab--setup" in index
+        assert "Python &amp; Jupyter Setup Guide" in index
+        assert 'id="view-python-setup-simulation"' in index
+    for app in (frontend_app, site_app):
+        assert 'getElementById("open-python-setup-guide")?.addEventListener("click",()=>showView("python-setup-simulation"))' in app
+        assert 'window.mnhPasswordGate(name)===false' in app
+
+    assert 'const PASSWORD = "mnh"' in gate
+    assert 'type="password"' in gate
+    assert "placeholder=" not in gate
+    assert '"resources"' in gate
+    assert '"python-setup-simulation"' in gate
+    assert ".mnh-password-overlay" in css
+    assert 'js/password-gate.js' in site_index
+    assert site_index.index("js/api-client.js") < site_index.index("js/password-gate.js") < site_index.index('js/app.js?v=')
+    assert "./js/password-gate.js" in worker
