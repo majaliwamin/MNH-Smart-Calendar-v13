@@ -2367,7 +2367,7 @@ def render_page() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Statistical tests and modelling — bilingual glossary</title>
+<title>Statistical tests and modelling — English glossary</title>
 <style>
 :root{{--bg:#070b12;--panel:#101827;--panel2:#0d1420;--line:#26344a;--ink:#eef4ff;--muted:#aebbd0;--gold:#f5c451;--gold2:#ffe19a;--teal:#6ee7d2;--danger:#ff9e9e}}
 *{{box-sizing:border-box}}
@@ -2415,15 +2415,15 @@ footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;pad
 @media print{{.topbar,.categories,.copy-btn{{display:none}}body{{background:#fff;color:#111}}.entry,.hero{{background:#fff;color:#111;border-color:#aaa}}.field-label,.eyebrow{{color:#5b4600}}.output-wrap pre{{background:#f5f5f5;color:#111}}}}
 </style>
 </head>
-<body data-lang="both">
+<body data-lang="en">
 <header class="topbar">
-  <div class="brand">Statistical tests and modelling<small>Bilingual glossary · fixed-seed simulated teaching data</small></div>
+  <div class="brand">Statistical tests and modelling<small>English glossary · fixed-seed simulated teaching data</small></div>
   <div class="controls">
-    <input id="search" type="search" placeholder="Search terms / Sakani mawu" aria-label="Search statistical entries">
+    <input id="search" type="search" placeholder="Search terms" aria-label="Search statistical entries">
     <select id="lang" aria-label="Choose language">
-      <option value="both">English + Chichewa</option>
-      <option value="en">English only</option>
-      <option value="ny">Chichewa only</option>
+      <option value="en" selected>English</option>
+      <option value="both" disabled>English + Chichewa (under development)</option>
+      <option value="ny" disabled>Chichewa (under development)</option>
     </select>
     <button id="back" type="button">Back</button>
   </div>
@@ -2477,7 +2477,14 @@ footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;pad
     countNy.textContent='Kuwonetsa mawu '+shown+' pa '+entries.length;
   }}
   search.addEventListener('input',apply);
-  lang.addEventListener('change',function(){{body.setAttribute('data-lang',lang.value);}});
+  lang.value='en';
+  body.setAttribute('data-lang','en');
+  lang.addEventListener('change',function(){{
+    if(lang.value!=='en'){{
+      lang.value='en';
+    }}
+    body.setAttribute('data-lang','en');
+  }});
   apply();
   document.addEventListener('click',function(ev){{
     var btn=ev.target.closest('.copy-btn');
