@@ -606,7 +606,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     main = (ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
     resource_dir = ROOT / "frontend" / "resources"
 
-    assert 'src="/resources/python-command-library.html?runner=off&full=1&v=2026.11.26-exams-deeplink-v3"' in html
+    assert 'src="/resources/python-command-library.html?runner=off&full=1&v=2026.11.28-setup-guide-complete"' in html
     assert 'id="view-python-library"' in html
     assert 'id="python-library-back"' in html
     # All four reference views are launched from Resources only; they have no
@@ -639,14 +639,14 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert (resource_dir / "sample_data.js").is_file()
     assert (resource_dir / "samples" / "anc_cohort.csv").is_file()
 
-    build = "2026.11.26-exams-deeplink-v3"
+    guide_build = "2026.11.28-setup-guide-complete"
     simulation_path = resource_dir / "python-jupyter-windows-setup-simulation.html"
     assert simulation_path.is_file()
     simulation = simulation_path.read_text(encoding="utf-8")
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "css" / "app.css").read_text(encoding="utf-8")
     worker = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
-    assert f'src="/resources/python-jupyter-windows-setup-simulation.html?full=1&v={build}"' in html
+    assert f'src="/resources/python-jupyter-windows-setup-simulation.html?v={guide_build}"' in html
     assert 'id="view-python-setup-simulation"' in html
     assert 'id="python-setup-simulation-back"' in html
     assert '"python-setup-simulation"' in app
@@ -656,25 +656,39 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert '"/resources/python-jupyter-windows-setup-simulation.html"' in worker
     assert "Windows Python and JupyterLab setup simulation" in simulation
     assert "viewport-fit=cover" in simulation
-    assert "full-screen-simulation" in simulation
-    assert "function screenScale()" in simulation
-    assert "ResizeObserver" in simulation
-    assert "html.full-screen-simulation .wrap" in simulation
-    assert "html.full-screen-simulation .ctl" in simulation
-    assert "html.full-screen-simulation #zw" in simulation
+    assert "DOWNLOAD PYTHON MANAGER (WINDOWS)" in simulation
+    assert "https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix" in simulation
+    assert "python-manager-26.4.msix" in simulation
+    assert 'Add-AppxPackage "$HOME\\Downloads\\python-manager-26.4.msix"' in simulation
+    assert "py --version" in simulation
+    assert "py -m pip install jupyterlab" in simulation
+    assert "py -m pip show jupyterlab" in simulation
+    assert "Package(s) not found: jupyterlab" in simulation
+    assert "New-Object -ComObject WScript.Shell" in simulation
+    assert "(Get-Command py).Source" in simulation
+    assert "'-m jupyter lab'" in simulation
+    assert "[Environment]::GetFolderPath('Desktop')" in simulation
+    assert "py -m jupyter lab" in simulation
+    assert "Biostatistics_Practical.ipynb" in simulation
+    assert 'print("JupyterLab is working!")' in simulation
+    assert "filedialog.askopenfilename" in simulation
+    assert "pd.read_csv(file)" in simulation
+    assert "display(df.head())" in simulation
+    assert "df.head()" in simulation
+    assert "df.shape" in simulation
+    assert "df.columns" in simulation
+    assert "df.info()" in simulation
+    assert "df.isnull().sum()" in simulation
+    assert "df.describe()" in simulation
+    assert "window.fit=function(){return true}" in simulation
     assert "width:100%;height:100%" in css
     assert "simUrl.searchParams.set(\"start\",\"find\")" in app
     assert "enteringSimulation" in app
-    assert "{n:'Find',t:'Stage 1: Find the official Python site'" in simulation
-    assert "sub('Find the official Python site'" in simulation
-    assert "Always begin at stage 1, Find" in simulation
-    assert "go(0);" in simulation
-    assert "Watch simulation" in simulation or "Watch simulation" in (resource_dir / "python-command-library.html").read_text(encoding="utf-8")
 
     library = (resource_dir / "python-command-library.html").read_text(encoding="utf-8")
-    assert "Watch simulation" in library
-    assert ">Watch simulation</button>" in library
-    assert ">(Watch simulation)</button>" not in library
+    assert "Open the setup guide" in library
+    assert ">Open setup guide</button>" in library
+    assert ">(Open setup guide)</button>" not in library
     assert ".setup-simulation-button{font-weight:700;white-space:nowrap;background:#082f6b;" in library
     assert "data-open-setup-simulation" in library
     assert "function openSetupSimulation()" in library

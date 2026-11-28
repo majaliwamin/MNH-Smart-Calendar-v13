@@ -2030,7 +2030,7 @@
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
-      "sha256": "ebb33008d45a1ffae9346b340eac101ea4d5f33e801ce7287e9e71d30276f25f"
+      "sha256": "5061e2f0e14ab5025b55b5394c412303be451f3843b73982704e9fa56fd86388"
     }
   },
   "visual_recipes": [
