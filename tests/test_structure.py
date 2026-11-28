@@ -992,7 +992,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     assert "'/resources/python-statistical-tests-glossary.html'" in library
 
 
-def test_springer_book_is_a_resources_launcher_and_crara_reference():
+def test_springer_book_launcher_is_removed_and_crara_reference_remains():
     import json
 
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -1000,21 +1000,17 @@ def test_springer_book_is_a_resources_launcher_and_crara_reference():
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 
     url = "https://link.springer.com/book/10.1007/978-1-4614-1353-0"
-    launcher = (
-        f'<a class="resources-back resource-tab resource-tab--book" href="{url}" '
-        'target="_blank" rel="noopener noreferrer" '
-        'aria-label="Regression Methods in Biostatistics">Regression Methods in Biostatistics</a>'
-    )
-    assert launcher in index
+    assert "Regression Methods in Biostatistics" not in index
+    assert 'resource-tab--book" href="https://link.springer.com' not in index
     assert ".resource-tab--book{--tab-bg:#7b2d3a" in css
     assert "text-decoration:none" in css
     assert "book-resource=1" in index
-    # The book opens the licensed publisher page; it is not a fifth iframe view.
+    # No regression book view or launcher is exposed in the resources UI.
     assert 'id="view-regression-methods-in-biostatistics"' not in index
     assert 'data-view="regression-methods-in-biostatistics"' not in index
     assert '"regression-methods-in-biostatistics"' not in app
     for old_label in ("Open Regression Methods in Biostatistics", "full screen"):
-        assert old_label not in launcher
+        assert old_label not in index
 
     payload = json.loads(
         (ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json")
