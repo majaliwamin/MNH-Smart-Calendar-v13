@@ -148,9 +148,14 @@
 
   function loadSnapshot(file) {
     if (!cache.has(file)) {
+      // A deployed edit (for example, clearing a presenter) must not be hidden
+      // by an older JSON copy in the browser HTTP cache. The build string is
+      // baked into every static script URL, so use it to bust the data URL too.
+      const build = String(window.MNH_BUILD || "");
+      const url = DATA_BASE + file + (build ? "?v=" + encodeURIComponent(build) : "");
       cache.set(
         file,
-        nativeFetch(DATA_BASE + file, { cache: "force-cache" }).then((response) => {
+        nativeFetch(url, { cache: "no-store" }).then((response) => {
           if (!response.ok) throw new Error(`Snapshot ${file} is missing`);
           return response.json();
         }),
