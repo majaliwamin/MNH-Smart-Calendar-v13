@@ -1369,7 +1369,12 @@
     cleanUrl.searchParams.delete("crara_reset");
     window.history.replaceState({}, "", cleanUrl.toString());
   }
-  launcher.addEventListener("click", () => setOpen(true));
+  launcher.addEventListener("click", () => {
+    // The static dashboard is public, but CRARA itself remains protected.
+    if (window.MNH_STATIC_MODE && typeof window.mnhPasswordGate === "function"
+      && window.mnhPasswordGate("crara", () => setOpen(true)) === false) return;
+    setOpen(true);
+  });
   // Open straight into chat with a local guest session. The background check
   // upgrades a saved account silently; login is only opened on request.
   void checkAuth();

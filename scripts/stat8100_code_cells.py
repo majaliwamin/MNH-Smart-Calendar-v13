@@ -47,10 +47,15 @@ CODE["setup"] = dedent(r'''
     pd.set_option("display.width", 130)
     warnings.filterwarnings("ignore", category=FutureWarning)
 
-    # Every plot/table from this notebook is displayed through show_output().
-    # The inline script below runs in JupyterLab's trusted HTML output, so the
-    # Copy and Export buttons work there as well as in classic notebooks.
+    # JupyterLab does not execute <script> tags inserted into HTML output. The
+    # button markup therefore stays in HTML while the handlers are delivered as
+    # a separate application/javascript output, which JupyterLab evaluates.
     _output_actions = 0
+    try:
+        get_ipython()
+        _IN_NOTEBOOK = True
+    except NameError:
+        _IN_NOTEBOOK = False
 
     def show_output(obj, name="result"):
         """Display a table, figure or text with working Copy and Export icons."""
@@ -112,76 +117,287 @@ CODE["setup"] = dedent(r'''
             '<pre id="' + uid + '-copy-text" style="display:none">' + esc(copy_text) + '</pre>'
             '<pre id="' + uid + '-export-text" style="display:none">' + esc(export_text) + '</pre>'
         )
-        script = """
-        <script>
+        actions_js = """
         (function () {
             var uid = "__UID__";
             var fileName = __FILE__;
             var mime = "__MIME__";
-            var copyButton = document.getElementById(uid + "-copy");
-            var exportButton = document.getElementById(uid + "-export");
-            if (!copyButton || !exportButton) { return; }
-            var copyText = document.getElementById(uid + "-copy-text").textContent;
-            var exportText = document.getElementById(uid + "-export-text").textContent;
-            function label(button, text) { button.textContent = text; }
-            function fallbackCopy(text) {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    return navigator.clipboard.writeText(text).then(function () { label(copyButton, "Copied"); });
+            function attach() {
+                var copyButton = document.getElementById(uid + "-copy");
+                var exportButton = document.getElementById(uid + "-export");
+                var copyNode = document.getElementById(uid + "-copy-text");
+                var exportNode = document.getElementById(uid + "-export-text");
+                if (!copyButton || !exportButton || !copyNode || !exportNode) {
+                    window.setTimeout(attach, 50);
+                    return;
                 }
-                label(copyButton, "Copy blocked");
-            }
-            copyButton.onclick = function () {
-                if (copyText.indexOf("data:image/png;base64,") === 0) {
-                    if (window.ClipboardItem && navigator.clipboard.write) {
-                        fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
-                            return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
-                        }).then(function () { label(copyButton, "Copied"); }).catch(function () { fallbackCopy(copyText); });
+                var copyText = copyNode.textContent;
+                var exportText = exportNode.textContent;
+                function label(button, text) { button.textContent = text; }
+                function fallbackCopy(text) {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        return navigator.clipboard.writeText(text).then(function () { label(copyButton, "Copied"); });
+                    }
+                    label(copyButton, "Copy blocked");
+                }
+                copyButton.onclick = function () {
+                    if (copyText.indexOf("data:image/png;base64,") === 0) {
+                        if (window.ClipboardItem && navigator.clipboard.write) {
+                            fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                                return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+                            }).then(function () { label(copyButton, "Copied"); }).catch(function () { fallbackCopy(copyText); });
+                        } else {
+                            fallbackCopy(copyText);
+                        }
                     } else {
                         fallbackCopy(copyText);
                     }
-                } else {
-                    fallbackCopy(copyText);
-                }
-            };
-            exportButton.onclick = function () {
-                var link = document.createElement("a");
-                link.download = fileName;
-                var url = "";
-                if (exportText.indexOf("data:image/png;base64,") === 0) {
-                    link.href = exportText;
-                } else {
-                    var blob = new Blob([exportText], {type: mime});
-                    url = URL.createObjectURL(blob);
-                    link.href = url;
-                }
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                if (url) { URL.revokeObjectURL(url); }
-                label(exportButton, "Exported");
-            };
+                };
+                exportButton.onclick = function () {
+                    var link = document.createElement("a");
+                    link.download = fileName;
+                    var url = "";
+                    if (exportText.indexOf("data:image/png;base64,") === 0) {
+                        link.href = exportText;
+                    } else {
+                        var blob = new Blob([exportText], {type: mime});
+                        url = URL.createObjectURL(blob);
+                        link.href = url;
+                    }
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    if (url) { window.setTimeout(function () { URL.revokeObjectURL(url); }, 0); }
+                    label(exportButton, "Exported");
+                };
+            }
+            attach();
         })();
-        </script>
         """.replace("__UID__", uid).replace("__FILE__", json.dumps(export_name)).replace("__MIME__", mime)
 
         bundle = {
             "text/plain": plain_text,
-            "text/html": style + controls + view + hidden + script,
+            "text/html": style + controls + view + hidden,
         }
         if png_bytes is not None:
             # Keep the real PNG in the notebook record while JupyterLab renders
             # the HTML bundle that carries the two action buttons.
             bundle["image/png"] = png_bytes
 
-        try:
-            shell = get_ipython()
-        except NameError:
-            shell = None
-        if shell is not None:
+        if _IN_NOTEBOOK:
             display(bundle, raw=True)
+            display({"application/javascript": actions_js}, raw=True)
         else:
             print("Displayed " + name + " — open the notebook in JupyterLab to use Copy and Export.")
         return obj
+
+    # Give every remaining output and every code cell its own action buttons.
+    # show_output() covers figures and tables it renders directly; this
+    # bootstrap catches printed tables/text, code cell sources and any output
+    # added later. Handlers are delivered as application/javascript because
+    # JupyterLab never executes <script> tags placed in HTML output.
+    _GLOBAL_ACTIONS_HTML = r"""
+    <div data-mnh-bootstrap="1" style="padding:8px 10px;border:1px solid #286;background:#eef8f1;color:#174b2c;border-radius:6px;font-size:13px">
+      All code cells and outputs now have <strong>Copy</strong> and <strong>Export</strong> buttons. The buttons appear at the top-right of each code cell and output block, including printed tables and text.
+    </div>
+    """
+    _GLOBAL_ACTIONS_JS = r"""
+    (function () {
+      "use strict";
+      if (window.__mnhNotebookActionsReady) { return; }
+      window.__mnhNotebookActionsReady = true;
+      var seq = 0;
+
+      function pad(value) {
+        var text = String(value);
+        while (text.length < 3) { text = "0" + text; }
+        return text;
+      }
+      function setLabel(button, text) { button.textContent = text; }
+      function legacyCopy(text, button) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand("copy"); setLabel(button, "✓ Copied"); }
+        catch (_) { setLabel(button, "Copy blocked"); }
+        document.body.removeChild(area);
+      }
+      function copyText(text, button) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { setLabel(button, "✓ Copied"); },
+            function () { legacyCopy(text, button); }
+          );
+        } else {
+          legacyCopy(text, button);
+        }
+      }
+      function copyImage(url, button) {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          fetch(url).then(function (response) { return response.blob(); })
+            .then(function (blob) { return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]); })
+            .then(function () { setLabel(button, "✓ Copied"); })
+            .catch(function () { copyText(url, button); });
+        } else {
+          copyText(url, button);
+        }
+      }
+      function download(content, name, mime, isUrl) {
+        var link = document.createElement("a");
+        link.download = name;
+        if (isUrl) {
+          link.href = content;
+        } else {
+          var url = URL.createObjectURL(new Blob([content], {type: mime}));
+          link.href = url;
+        }
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (!isUrl) { window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 0); }
+      }
+      function actionButton(text, title, kind, handler) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.title = title;
+        button.setAttribute("data-mnh-action", kind);
+        button.style.cssText = "background:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer";
+        button.addEventListener("click", handler);
+        return button;
+      }
+      function csvCell(value) {
+        var text = value === null || value === undefined ? "" : String(value);
+        return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+      }
+      function tableData(table) {
+        var rows = [].map.call(table.querySelectorAll("tr"), function (row) {
+          return [].map.call(row.querySelectorAll("th,td"), function (cell) {
+            return (cell.textContent || "").trim();
+          });
+        });
+        return {
+          tsv: rows.map(function (row) { return row.join("\t"); }).join("\n"),
+          csv: rows.map(function (row) { return row.map(csvCell).join(","); }).join("\n")
+        };
+      }
+      function outputInfo(output) {
+        var table = output.querySelector("table");
+        if (table) {
+          var data = tableData(table);
+          return {kind: "table", copy: data.tsv, export: data.csv, ext: "csv", mime: "text/csv;charset=utf-8"};
+        }
+        var image = output.querySelector('img[src^="data:image/png;base64,"]');
+        if (image) {
+          var url = image.getAttribute("src");
+          return {kind: "image", copy: url, export: url, ext: "png", mime: "image/png", isUrl: true};
+        }
+        var text = (output.textContent || "").replace(/\u00a0/g, " ").trim();
+        return {kind: "text", copy: text, export: text, ext: "txt", mime: "text/plain;charset=utf-8"};
+      }
+      function wireFigure(output) {
+        var copyButton = output.querySelector('button[data-jupyter-id$="-copy"]');
+        var exportButton = output.querySelector('button[data-jupyter-id$="-export"]');
+        if (!copyButton || !exportButton) { return; }
+        var image = output.querySelector('img[src^="data:image/png;base64,"]');
+        var table = output.querySelector("table");
+        var copyValue;
+        var exportValue;
+        var ext;
+        var mime;
+        if (image) {
+          copyValue = image.getAttribute("src");
+          exportValue = copyValue;
+          ext = "png";
+          mime = "image/png";
+        } else if (table) {
+          var data = tableData(table);
+          copyValue = data.tsv;
+          exportValue = data.csv;
+          ext = "csv";
+          mime = "text/csv;charset=utf-8";
+        } else {
+          copyValue = (output.textContent || "").trim();
+          exportValue = copyValue;
+          ext = "txt";
+          mime = "text/plain;charset=utf-8";
+        }
+        var isUrl = !!image;
+        seq += 1;
+        output.setAttribute("data-mnh-actions", "1");
+        copyButton.onclick = function () {
+          if (isUrl) { copyImage(copyValue, copyButton); }
+          else { copyText(copyValue, copyButton); }
+        };
+        exportButton.onclick = function () {
+          download(exportValue, "mnh_output_" + pad(seq) + "." + ext, mime, isUrl);
+          setLabel(exportButton, "✓ Exported");
+        };
+      }
+      function addOutputActions(output) {
+        if (output.getAttribute("data-mnh-actions") === "1") { return; }
+        if ((output.textContent || "").indexOf("All code cells and outputs now have") >= 0) { return; }
+        if (output.querySelector('button[data-jupyter-id^="mnh_stat8100_output_"]')) {
+          wireFigure(output);
+          return;
+        }
+        var info = outputInfo(output);
+        if (!info.copy) { return; }
+        seq += 1;
+        output.setAttribute("data-mnh-actions", "1");
+        var head = document.createElement("div");
+        head.setAttribute("data-mnh-output-actions", "1");
+        head.style.cssText = "display:flex;justify-content:flex-end;gap:6px;margin:6px 0";
+        var copy = actionButton("📋 Copy", "Copy output", "output-copy", function () {
+          if (info.kind === "image") { copyImage(info.copy, copy); }
+          else { copyText(info.copy, copy); }
+        });
+        var exportButton = actionButton("⇩ Export", "Export output", "output-export", function () {
+          download(info.export, "mnh_output_" + pad(seq) + "." + info.ext, info.mime, !!info.isUrl);
+          setLabel(exportButton, "✓ Exported");
+        });
+        head.appendChild(copy);
+        head.appendChild(exportButton);
+        output.insertBefore(head, output.firstChild);
+      }
+      function addCellActions(cell) {
+        if (!cell.classList || !cell.classList.contains("jp-CodeCell")) { return; }
+        var input = cell.querySelector(".jp-InputArea");
+        if (!input || input.querySelector("[data-mnh-cell-actions]")) { return; }
+        var editor = cell.querySelector(".cm-content");
+        if (!editor) { return; }
+        var index = cell.getAttribute("data-windowed-list-index") || "0";
+        input.setAttribute("data-mnh-cell-actions", "1");
+        var bar = document.createElement("div");
+        bar.setAttribute("data-mnh-cell-bar", "1");
+        bar.style.cssText = "display:flex;justify-content:flex-end;gap:6px;padding:0 8px 5px";
+        var copy = actionButton("📋 Copy code", "Copy this code cell", "cell-copy", function () {
+          copyText(editor.innerText || editor.textContent || "", copy);
+        });
+        var exportButton = actionButton("⇩ Export code", "Export this code cell as .py", "cell-export", function () {
+          download(editor.innerText || editor.textContent || "", "mnh_code_cell_" + pad(Number(index)) + ".py", "text/x-python;charset=utf-8", false);
+          setLabel(exportButton, "✓ Exported");
+        });
+        bar.appendChild(copy);
+        bar.appendChild(exportButton);
+        input.insertBefore(bar, input.firstChild);
+      }
+      function scan() {
+        [].forEach.call(document.querySelectorAll(".jp-OutputArea-output"), addOutputActions);
+        [].forEach.call(document.querySelectorAll(".jp-Cell.jp-CodeCell"), addCellActions);
+      }
+      // Run one deterministic pass. JupyterLab re-renders cell content on its
+      // own, so observing its DOM would create a re-render loop here.
+      scan();
+    })();
+    """
+    if _IN_NOTEBOOK:
+        display({"text/plain": "All code cells and outputs have Copy/Export buttons.",
+                 "text/html": _GLOBAL_ACTIONS_HTML}, raw=True)
+        display({"application/javascript": _GLOBAL_ACTIONS_JS}, raw=True)
 
     DATA_FILES = {
         "anc": "anc_cohort.csv",

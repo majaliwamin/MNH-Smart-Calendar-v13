@@ -1079,7 +1079,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     ]
     output_blocks = [
         html.unescape(block).strip()
-        for block in re.findall(r'<div class="output-wrap">.*?<pre>(.*?)</pre>', glossary, re.S)
+        for block in re.findall(r'<div class="output-wrap">.*?<pre id="output-\d+">(.*?)</pre>', glossary, re.S)
     ]
     assert len(code_blocks) == len(output_blocks) == 44
     term_ids = re.findall(r'<h3 id="(term-\d+)"', glossary)
@@ -1256,7 +1256,7 @@ def test_revised_example_outputs_stay_in_expected_ranges():
 
     def output_for(term):
         card = cards[term]
-        match = re.search(r'<div class="output-wrap">.*?<pre>(.*?)</pre>', card, re.S)
+        match = re.search(r'<div class="output-wrap">.*?<pre id="output-\d+">(.*?)</pre>', card, re.S)
         assert match, term
         return match.group(1).strip()
 
@@ -1380,7 +1380,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-stat8100-output-actions"
+    assert build == "2026.11.29-all-output-actions"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
@@ -1394,11 +1394,22 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
         assert 'getElementById("open-python-setup-guide")?.addEventListener("click",()=>showView("python-setup-simulation"))' in app
         assert 'window.mnhPasswordGate(name)===false' in app
 
+    site_crara = (ROOT / "site" / "js" / "class-rep.js").read_text(encoding="utf-8")
+    frontend_crara = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
+
     assert 'const PASSWORD = "mnh"' in gate
     assert 'type="password"' in gate
     assert "placeholder=" not in gate
+    # The dashboard opens without a password; Resources and its subtabs stay open.
+    assert '"weekly"' in gate
     assert '"resources"' in gate
     assert '"python-setup-simulation"' in gate
+    # CRARA remains protected on the now-public dashboard.
+    assert "including CRARA" in gate
+    assert 'function open(name, action)' in gate
+    assert 'window.mnhPasswordGate = function (name, action)' in gate
+    for crara in (frontend_crara, site_crara):
+        assert 'window.mnhPasswordGate("crara", () => setOpen(true))' in crara
     assert ".mnh-password-overlay" in css
     assert 'js/password-gate.js' in site_index
     assert site_index.index("js/api-client.js") < site_index.index("js/password-gate.js") < site_index.index('js/app.js?v=')
@@ -1481,3 +1492,77 @@ def test_read_only_snapshot_banner_is_not_rendered():
 
     css = (ROOT / "site" / "css" / "static-mode.css").read_text(encoding="utf-8")
     assert "#mnh-static-banner, .mnh-static-banner { display: none !important; }" in css
+
+
+def test_glossary_every_code_and_output_has_copy_and_export_buttons():
+    import re
+
+    frontend = (ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html").read_text(encoding="utf-8")
+    hosted = (ROOT / "site" / "resources" / "python-statistical-tests-glossary.html").read_text(encoding="utf-8")
+    assert frontend == hosted
+
+    articles = re.findall(r'<article class="entry".*?</article>', frontend, re.S)
+    assert len(articles) == 46
+    code_articles = [article for article in articles if '<div class="code-wrap">' in article]
+    assert len(code_articles) == 44
+    assert frontend.count('class="copy-btn"') == 88
+    assert frontend.count('class="export-btn"') == 88
+
+    for article in code_articles:
+        code_ids = re.findall(r'<pre id="(code-\d+)"><code>', article)
+        output_ids = re.findall(r'<pre id="(output-\d+)">', article)
+        assert len(code_ids) == len(output_ids) == 1
+        code_id, output_id = code_ids[0], output_ids[0]
+        number = int(code_id.split("-", 1)[1])
+        assert output_id == "output-%d" % number
+        for action in ("copy-btn", "export-btn"):
+            assert len(re.findall(
+                r'<button class="%s"[^>]*data-target="%s"' % (action, code_id),
+                article,
+            )) == 1
+            assert len(re.findall(
+                r'<button class="%s"[^>]*data-target="%s"' % (action, output_id),
+                article,
+            )) == 1
+        assert f'data-export-name="glossary_{number:02d}_example.py"' in article
+        assert f'data-export-name="glossary_{number:02d}_output.txt"' in article
+        assert 'data-export-mime="text/x-python;charset=utf-8"' in article
+        assert 'data-export-mime="text/plain;charset=utf-8"' in article
+
+    assert "ev.target.closest('.copy-btn')" in frontend
+    assert "ev.target.closest('.export-btn')" in frontend
+    assert "navigator.clipboard.writeText" in frontend
+    assert "URL.createObjectURL" in frontend
+    assert "link.download" in frontend
+
+
+def test_static_public_dashboard_and_resources_protect_everything_else():
+    import re
+
+    gate = (ROOT / "site" / "js" / "password-gate.js").read_text(encoding="utf-8")
+    site_app = (ROOT / "site" / "js" / "app.js").read_text(encoding="utf-8")
+    site_index = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    site_crara = (ROOT / "site" / "js" / "class-rep.js").read_text(encoding="utf-8")
+    frontend_crara = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
+
+    match = re.search(r"const OPEN_VIEWS = new Set\(\[(.*?)\]\);", gate, re.S)
+    assert match
+    open_views = set(re.findall(r'"([^"]+)"', match.group(1)))
+    assert open_views == {
+        "weekly", "resources", "python-library", "python-setup-simulation",
+        "statistical-glossary", "stat8100-practical", "hypothesis-lab",
+    }
+    protected = {
+        "silver-dashboard", "monthly", "modules", "public-chat", "examinations",
+        "exams", "recurring", "communications", "analytics", "history",
+        "export", "crara",
+    }
+    assert not open_views.intersection(protected)
+    assert "function requiresPassword(name)" in gate
+    assert "return !OPEN_VIEWS.has(name);" in gate
+    assert "The calendar dashboard and Resources stay open" in gate
+    assert "placeholder=" not in gate
+    assert 'window.mnhPasswordGate(name)===false' in site_app
+    assert site_index.index("js/password-gate.js") < site_index.index("js/app.js?v=")
+    for crara in (site_crara, frontend_crara):
+        assert 'window.mnhPasswordGate("crara", () => setOpen(true))' in crara

@@ -1,12 +1,14 @@
 // Client-side password gate for the static GitHub Pages copy.
-// Resources and its reference subviews stay open. Every other view asks for the
-// short access password before the app is allowed to switch to it.
+// The weekly calendar dashboard and Resources (including its reference subtabs)
+// stay open. Every other view, including CRARA, asks for the short access
+// password before it can be opened.
 (function () {
   "use strict";
   if (!window.MNH_STATIC_MODE) return;
 
   const PASSWORD = "mnh";
   const OPEN_VIEWS = new Set([
+    "weekly",
     "resources",
     "python-library",
     "python-setup-simulation",
@@ -16,6 +18,7 @@
   ]);
 
   let pendingView = null;
+  let pendingAction = null;
   let passedView = null;
   let dialog = null;
 
@@ -25,6 +28,7 @@
 
   function close() {
     pendingView = null;
+    pendingAction = null;
     if (!dialog) return;
     dialog.hidden = true;
     document.documentElement.classList.remove("mnh-password-open");
@@ -40,7 +44,7 @@
       <div class="mnh-password-card" role="dialog" aria-modal="true" aria-labelledby="mnh-password-title" aria-describedby="mnh-password-help">
         <div class="mnh-password-lock" aria-hidden="true">&#128274;</div>
         <h2 id="mnh-password-title">Protected section</h2>
-        <p id="mnh-password-help">Enter the access password to open this page. Resources stay open without a password.</p>
+        <p id="mnh-password-help">Enter the access password to open this page. The calendar dashboard and Resources stay open without a password.</p>
         <form id="mnh-password-form">
           <label for="mnh-password-input">Access password</label>
           <input id="mnh-password-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
@@ -67,11 +71,13 @@
         return;
       }
       const target = pendingView;
+      const action = pendingAction;
       error.hidden = true;
       error.textContent = "";
       passedView = target;
       close();
-      if (target && typeof window.showView === "function") window.showView(target);
+      if (typeof action === "function") action();
+      else if (target && typeof window.showView === "function") window.showView(target);
     });
 
     // static-mode-ui disables native submit controls, so the Continue button is
@@ -97,8 +103,9 @@
     return dialog;
   }
 
-  function open(name) {
+  function open(name, action) {
     pendingView = name;
+    pendingAction = typeof action === "function" ? action : null;
     const node = ensureDialog();
     const input = node.querySelector("#mnh-password-input");
     const error = node.querySelector("#mnh-password-error");
@@ -110,14 +117,17 @@
     window.requestAnimationFrame(() => input.focus());
   }
 
-  window.mnhPasswordGate = function (name) {
+  window.mnhPasswordGate = function (name, action) {
     if (!requiresPassword(name)) {
       passedView = null;
       if (pendingView) close();
       return true;
     }
-    if (passedView === name) return true;
-    open(name);
+    if (passedView === name) {
+      if (typeof action === "function") action();
+      return true;
+    }
+    open(name, action);
     return false;
   };
 })();

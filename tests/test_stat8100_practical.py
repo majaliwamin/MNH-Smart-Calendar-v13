@@ -145,18 +145,15 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     )
     assert action_outputs == images
-    assert all("copyButton.onclick" in "".join(
-        output.get("data", {}).get("text/html", ""))
+    action_js = [
+        "".join(output.get("data", {}).get("application/javascript", ""))
         for cell in code_cells
         for output in cell.get("outputs", [])
-        if "image/png" in output.get("data", {})
-    )
-    assert all("exportButton.onclick" in "".join(
-        output.get("data", {}).get("text/html", ""))
-        for cell in code_cells
-        for output in cell.get("outputs", [])
-        if "image/png" in output.get("data", {})
-    )
+        if "application/javascript" in output.get("data", {})
+    ]
+    assert len(action_js) == images + 1
+    assert all("copyButton.onclick" in script and "exportButton.onclick" in script
+               for script in action_js)
 
     markdown = "\n".join(
         _source(cell) for cell in cells if cell.get("cell_type") == "markdown"
@@ -191,12 +188,70 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     assert "plt.show()" not in sources
     assert 'sns.set_theme(style="ticks", context="notebook")' in sources
     assert "whitegrid" not in sources
-    assert "Both buttons work inside JupyterLab." in markdown
+    assert "Every code cell and every output block has green **Copy** and blue **Export** buttons inside JupyterLab." in markdown
 
     for title, _ in [
         ("Descriptive statistics", ""), ("Kaplan-Meier analysis", ""),
     ]:
         assert title in markdown
+
+
+def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
+    notebook = _notebook()
+    code_cells = [cell for cell in notebook["cells"] if cell.get("cell_type") == "code"]
+    sources = "\n".join(_source(cell) for cell in code_cells)
+    outputs = [output for cell in code_cells for output in cell.get("outputs", [])]
+    js_outputs = [
+        "".join(output["data"]["application/javascript"])
+        for output in outputs
+        if "application/javascript" in output.get("data", {})
+    ]
+    action_html = [
+        "".join(output["data"]["text/html"])
+        for output in outputs
+        if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
+    ]
+
+    assert len(code_cells) == 39
+    assert len(js_outputs) == 14
+    assert len(action_html) == 13
+    assert "<script" not in "\n".join(action_html)
+    assert all("<img src=\"data:image/png;base64," in html for html in action_html)
+    assert all('id="mnh_stat8100_output_%d-copy"' % number in html
+               for number, html in enumerate(action_html, start=1))
+    assert all('id="mnh_stat8100_output_%d-export"' % number in html
+               for number, html in enumerate(action_html, start=1))
+    assert all("copyButton.onclick" in js and "exportButton.onclick" in js for js in js_outputs)
+    assert all("new ClipboardItem" in js and "new Blob([" in js for js in js_outputs)
+    assert "data-jupyter-id^=\"mnh_stat8100_output_\"" in sources
+    assert 'button[data-jupyter-id$="-copy"]' in sources
+    assert 'button[data-jupyter-id$="-export"]' in sources
+    assert 'actionButton("📋 Copy code", "Copy this code cell", "cell-copy"' in sources
+    assert 'actionButton("⇩ Export code", "Export this code cell as .py", "cell-export"' in sources
+    assert "function scan()" in sources
+    assert "MutationObserver" not in sources
+    assert "setInterval" not in sources
+
+    # Q2(c) is the concrete case the reader reported: its figure, printed
+    # summary and source code must all have working Copy/Export actions.
+    q2c = notebook["cells"][27]
+    q2c_source = _source(q2c)
+    assert q2c["cell_type"] == "code"
+    assert 'show_output(plt.gcf(), "q2c_distributions")' in q2c_source
+    assert "print(q2c_summary.to_string(" in q2c_source
+    q2c_data = [output.get("data", {}) for output in q2c.get("outputs", [])]
+    assert "mnh_stat8100_output_1" in "".join(
+        "".join(data.get("text/html", [])) for data in q2c_data
+    )
+    assert any("application/javascript" in data for data in q2c_data)
+    printed_summary = "\n".join(
+        "".join(data.get("text/plain", ""))
+        for data in q2c_data
+        if "application/javascript" not in data
+    )
+    assert "iqr_outliers_low" in printed_summary
+    assert "3046.892" in printed_summary
+    assert "38.55975" in printed_summary
 
 
 def test_verified_results_are_finite_and_use_transparent_denominators():
@@ -277,9 +332,10 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "68,841 person-days" in _card(companion, "Q10d")
     assert "simulated teaching data" in companion
     assert "not an exact" in companion
-    assert '<script src="../js/extension-guard.js?v=2026.11.29-stat8100-output-actions"></script>' in companion
+    assert '<script src="../js/extension-guard.js?v=2026.11.29-all-output-actions"></script>' in companion
     assert "<strong>Output actions:</strong>" in companion
-    assert "Both buttons work inside JupyterLab." in companion
+    assert "inside JupyterLab, every code cell and every output block has a green" in companion
+    assert "Q2(c) code and its printed summary are both covered." in companion
     assert companion.count("show_output(plt.gcf(), ") == 13
     assert "whitegrid" not in companion
 

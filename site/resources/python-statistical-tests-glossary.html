@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../js/extension-guard.js?v=2026.11.29-stat8100-output-actions"></script>
+<script src="../js/extension-guard.js?v=2026.11.29-all-output-actions"></script>
 <meta name="color-scheme" content="dark">
 <title>Statistical tests and modelling — English glossary</title>
 <style>
@@ -43,14 +43,17 @@ main{max-width:1180px;margin:0 auto;padding:28px 18px 72px}
 body[data-lang="en"] .lang.ny,body[data-lang="ny"] .lang.en{display:none}
 .code-wrap,.output-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:#060a11}
 .code-head,.out-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:#111c2b;color:var(--muted);font-size:.82rem;border-bottom:1px solid var(--line)}
-.copy-btn{padding:4px 9px;font-size:.8rem;color:var(--gold2);background:#0a111c}
+.copy-btn,.export-btn{padding:4px 9px;font-size:.8rem;border:1px solid #2b3c55;border-radius:5px;background:#0a111c;cursor:pointer}
+.copy-btn{color:var(--gold2)}
+.export-btn{color:#9dd6ff}
+.copy-btn:hover,.export-btn:hover{border-color:var(--gold2)}
 pre{margin:0;padding:13px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.86rem;line-height:1.5}
 .output-wrap pre{color:#c9f7e8;background:#07120f}
 .empty{display:none;border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
 .result-count{color:var(--muted);font-size:.85rem;margin:8px 0 0;font-variant-numeric:tabular-nums}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding-top:18px;margin-top:34px}
 @media(max-width:640px){main{padding:18px 12px 60px}.topbar{padding:10px 12px}.brand{width:100%;margin-right:0}input[type=search]{width:100%}.controls{width:100%}.entry{padding:14px}}
-@media print{.topbar,.categories,.copy-btn{display:none}body{background:#fff;color:#111}.entry,.hero{background:#fff;color:#111;border-color:#aaa}.field-label,.eyebrow{color:#5b4600}.output-wrap pre{background:#f5f5f5;color:#111}}
+@media print{.topbar,.categories,.copy-btn,.export-btn{display:none}body{background:#fff;color:#111}.entry,.hero{background:#fff;color:#111;border-color:#aaa}.field-label,.eyebrow{color:#5b4600}.output-wrap pre{background:#f5f5f5;color:#111}}
 </style>
 </head>
 <body data-lang="en">
@@ -96,7 +99,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">A p-value is like checking how surprising a bus arrival time is under a published timetable. A very late bus is evidence against the timetable, but it does not prove the driver ignored it, and it does not tell you how much the service has changed.</span><span class="lang ny">p ndi ngati kuyang&#x27;ana nthawi yofika basi potengera ndandanda wolembedwa. Basi ikafika mochedwa kwambiri, izi zikutsutsa ndandandawu, koma sizikutsimikizira kuti dalaivala anyalanyaza ndandanda, komanso sizikuonetsa kuchuluka kwa kusintha kwake.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-1" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-1" data-copy-target="code-1" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-1" data-export-name="glossary_01_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-1"><code>import numpy as np
 from scipy import stats
 
@@ -111,8 +114,8 @@ print(&quot;t =&quot;, round(float(test.statistic), 3), &quot;p =&quot;, round(f
 print(&quot;95% CI for mean =&quot;, round(float(ci.low), 3), &quot;to&quot;, round(float(ci.high), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>n = 40 mean = 9.703
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-1" data-copy-target="output-1" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-1" data-export-name="glossary_01_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-1">n = 40 mean = 9.703
 t = 3.191 p = 0.0028
 95% CI for mean = 9.257 to 10.148</pre>
   </div>
@@ -136,7 +139,7 @@ t = 3.191 p = 0.0028
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">A mean difference is like saying a harvest is 20 kg larger; Cohen&#x27;s d is like saying that gain is large relative to the usual variation between harvests. Both descriptions matter.</span><span class="lang ny">Kusiyana kwa avareji kuli ngati kunena kuti zokolola ziwonjezeka ndi 20 kg; Cohen&#x27;s d ili ngati kunena kuti kuwonjezekako n&#x27;kukulu poyerekeza ndi kusiyana kwamba pakati pa zokolola. Mafotokozedwe onse awiri ndi ofunika.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-2" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-2" data-copy-target="code-2" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-2" data-export-name="glossary_02_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-2"><code>import numpy as np
 from scipy import stats
 
@@ -159,8 +162,8 @@ print(&quot;Welch 95% CI =&quot;, round(float(ci.low), 1), &quot;to&quot;, round
 print(&quot;Cohen d =&quot;, round(float(d), 3), &quot;Hedges g =&quot;, round(float(g), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>mean difference = 134.4
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-2" data-copy-target="output-2" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-2" data-export-name="glossary_02_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-2">mean difference = 134.4
 Welch 95% CI = -35.8 to 304.7
 Cohen d = 0.292 Hedges g = 0.29</pre>
   </div>
@@ -184,7 +187,7 @@ Cohen d = 0.292 Hedges g = 0.29</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Testing many outcomes is like buying many lottery tickets. If you check enough tickets, one may look lucky; correction raises the standard for calling that luck meaningful.</span><span class="lang ny">Kuyeza zotsatira zambiri kuli ngati kugula matikiti ambiri a lotale. Mukayang&#x27;ana ambiri, imodzi ingawoneke yamwayi; kukonzako kumakweza muyezo wotchedwa kuti mwayiwo ndi wofunika.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-3" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-3" data-copy-target="code-3" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-3" data-export-name="glossary_03_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-3"><code>import numpy as np
 import pandas as pd
 from scipy import stats
@@ -206,8 +209,8 @@ out = pd.DataFrame({&quot;test&quot;: range(1, 9), &quot;raw_p&quot;: p_raw.roun
 print(out.to_string(index=False))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre> test  raw_p  holm_p   bh_p  holm_sig  bh_sig
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-3" data-copy-target="output-3" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-3" data-export-name="glossary_03_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-3"> test  raw_p  holm_p   bh_p  holm_sig  bh_sig
     1 0.0006  0.0040 0.0023      True    True
     2 0.0000  0.0000 0.0000      True    True
     3 0.1146  0.5728 0.2085     False   False
@@ -237,7 +240,7 @@ print(out.to_string(index=False))</code></pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Power is like using a net with a certain mesh size. A fine enough net catches small fish; a coarse net may let them escape even when they are present.</span><span class="lang ny">Mphamvu ili ngati ukonde wokhala ndi mabowo a kukula kwake. Ukonde wabwino ugwira nsomba zazing&#x27;ono; wokhala ndi mabowo akulu ukhoza kuzilola kuthawa ngakhale zilipo.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-4" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-4" data-copy-target="code-4" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-4" data-export-name="glossary_04_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-4"><code>import numpy as np
 from statsmodels.stats.power import TTestIndPower
 from statsmodels.stats.proportion import proportion_effectsize
@@ -260,8 +263,8 @@ print(&quot;n per group for 80% power =&quot;, int(np.ceil(n_each)))
 print(&quot;power with 60 per group =&quot;, round(float(power_60), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>pilot proportions = 0.175 and 0.362
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-4" data-copy-target="output-4" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-4" data-export-name="glossary_04_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-4">pilot proportions = 0.175 and 0.362
 standardised effect = 0.429
 n per group for 80% power = 87
 power with 60 per group = 0.645</pre>
@@ -286,7 +289,7 @@ power with 60 per group = 0.645</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Standard error is like the spread of repeated spoonfuls from a well-mixed pot. One spoonful may differ, but the average of many spoonfuls is stable.</span><span class="lang ny">Standard error ili ngati kusiyana kwa supuni zambiri zotengedwa mu mphika wosakanizidwa bwino. Supuni imodzi ingasiyane, koma avareji ya supuni zambiri imakhala yokhazikika.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-5" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-5" data-copy-target="code-5" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-5" data-export-name="glossary_05_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-5"><code>import numpy as np
 
 # SIMULATED TEACHING DATA — not real patient records.
@@ -302,8 +305,8 @@ print(&quot;SD of sample means =&quot;, round(float(means.std(ddof=1)), 2))
 print(&quot;theoretical SE =&quot;, round(float(se_theory), 2))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>true simulated population mean = 1166.41
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-5" data-copy-target="output-5" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-5" data-export-name="glossary_05_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-5">true simulated population mean = 1166.41
 mean of 2000 sample means = 1167.09
 SD of sample means = 59.8
 theoretical SE = 59.63</pre>
@@ -328,7 +331,7 @@ theoretical SE = 59.63</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like shuffling team labels on a list of runners. If the labels do not matter, many shuffles will produce differences as large as the one you saw.</span><span class="lang ny">Zili ngati kusakaniza zilembo za magulu a othamanga. Ngati zilembozo sizifunika, kusakaniza kwambiri kudzatulutsa kusiyana kofanana kapena kokulirapo ndi komwe munawona.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-6" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-6" data-copy-target="code-6" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-6" data-export-name="glossary_06_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-6"><code>import numpy as np
 
 # SIMULATED TEACHING DATA — not real patient records.
@@ -349,8 +352,8 @@ print(&quot;observed difference =&quot;, round(float(observed), 3))
 print(&quot;two-sided permutation p =&quot;, round((count + 1)/(B + 1), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>observed difference = 1.926
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-6" data-copy-target="output-6" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-6" data-export-name="glossary_06_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-6">observed difference = 1.926
 two-sided permutation p = 0.005</pre>
   </div>
   <p class="field"><span class="field-label"><span class="lang en">Code explanation</span><span class="lang ny">Kufotokozera kwa code</span></span>
@@ -373,7 +376,7 @@ two-sided permutation p = 0.005</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Like comparing the average harvest of two separate farms: each farm contributes one yield per plot, and the question is whether the gap exceeds ordinary variation between plots.</span><span class="lang ny">Zili ngati kuyerekeza zokolola zapakati pa mafakitale awiri osiyana: famu iliyonse imapereka zokolola kamodzi pa malo aliwonse, ndipo funso ndi kuti kusiyana kwake kuli kwakukulu kuposa kusiyana kwamba.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-7" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-7" data-copy-target="code-7" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-7" data-export-name="glossary_07_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-7"><code>import numpy as np
 from scipy import stats
 
@@ -392,8 +395,8 @@ print(&quot;95% CI for difference =&quot;, round(float(ci.low), 1), &quot;to&quo
       round(float(ci.high), 1))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>means = 3218.5 and 3353.5
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-7" data-copy-target="output-7" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-7" data-export-name="glossary_07_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-7">means = 3218.5 and 3353.5
 pooled t = 1.498 df = 101.0 p = 0.1372
 95% CI for difference = -43.8 to 313.8</pre>
   </div>
@@ -417,7 +420,7 @@ pooled t = 1.498 df = 101.0 p = 0.1372
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Comparing two classrooms with different spreads of marks: Welch adjusts for the fact that one class may be much more variable than the other.</span><span class="lang ny">Kuyerekeza makalasi awiri omwe mphambu zawo zimafalikira mosiyanasiyana: Welch imaganizira kuti kalasi imodzi ikhoza kukhala yosiyana kwambiri ndi inzake.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-8" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-8" data-copy-target="code-8" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-8" data-export-name="glossary_08_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-8"><code>import numpy as np
 from scipy import stats
 
@@ -438,8 +441,8 @@ print(&quot;95% CI for difference =&quot;, round(float(ci.low), 1), &quot;to&quo
       round(float(ci.high), 1))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>means = 3281.6 and 3320.4
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-8" data-copy-target="output-8" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-8" data-export-name="glossary_08_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-8">means = 3281.6 and 3320.4
 SDs = 372.4 and 470.0
 Welch t = 0.46 df = 89.29 p = 0.6466
 95% CI for difference = -128.9 to 206.5</pre>
@@ -464,7 +467,7 @@ Welch t = 0.46 df = 89.29 p = 0.6466
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Weighing the same patient before and after treatment: the patient&#x27;s usual body size cancels out, leaving the change to be studied.</span><span class="lang ny">Kuyeza wodwala yemweyo asanalandire chithandizo ndi atalandira: kukula kwake kwamba kumachotsedwa, kotero kusintha kokha kumatsala kuti kuunikidwe.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-9" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-9" data-copy-target="code-9" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-9" data-export-name="glossary_09_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-9"><code>import numpy as np
 from scipy import stats
 
@@ -483,8 +486,8 @@ print(&quot;95% CI for mean change =&quot;, round(float(ci.low), 2), &quot;to&qu
       round(float(ci.high), 2))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>mean change = -3.57
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-9" data-copy-target="output-9" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-9" data-export-name="glossary_09_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-9">mean change = -3.57
 SD of changes = 10.19
 t = -2.348 p = 0.0235
 95% CI for mean change = -6.63 to -0.5</pre>
@@ -509,7 +512,7 @@ t = -2.348 p = 0.0235
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Comparing the rankings of two groups rather than comparing their raw averages.</span><span class="lang ny">Kuyerekeza masanjidwe a magulu awiri m&#x27;malo moyerekeza avareji awo osasinthidwa.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-10" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-10" data-copy-target="code-10" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-10" data-export-name="glossary_10_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-10"><code>import numpy as np
 import scipy.stats
 
@@ -526,8 +529,8 @@ print(&quot;U =&quot;, round(float(u.statistic), 1), &quot;p =&quot;, round(floa
 print(&quot;rank-biserial effect =&quot;, round(float(rank_biserial), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>medians = 10.17 and 11.23
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-10" data-copy-target="output-10" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-10" data-export-name="glossary_10_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-10">medians = 10.17 and 11.23
 U = 722.0 p = 0.2757
 rank-biserial effect = -0.14</pre>
   </div>
@@ -551,7 +554,7 @@ rank-biserial effect = -0.14</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Examining how each participant&#x27;s measurement changes rather than treating the two groups as unrelated.</span><span class="lang ny">Kuyang&#x27;ana mmene muyeso wa munthu aliyense umasinthira, osati kuona magulu awiri ngati osagwirizana.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-11" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-11" data-copy-target="code-11" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-11" data-export-name="glossary_11_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-11"><code>import numpy as np
 import scipy.stats
 
@@ -567,8 +570,8 @@ print(&quot;W =&quot;, round(float(res.statistic), 1), &quot;p =&quot;, round(fl
 print(&quot;nonzero differences =&quot;, int(np.sum(diff != 0)))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>median change = -12.523
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-11" data-copy-target="output-11" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-11" data-export-name="glossary_11_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-11">median change = -12.523
 W = 162.0 p = 0.0063
 nonzero differences = 36</pre>
   </div>
@@ -592,7 +595,7 @@ nonzero differences = 36</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Comparing the average examination scores of students from three different classes.</span><span class="lang ny">Kuyerekeza avareji a mphambu za mayeso za ophunzira ochokera m&#x27;makalasi atatu osiyana.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-12" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-12" data-copy-target="code-12" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-12" data-export-name="glossary_12_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-12"><code>import numpy as np
 import scipy.stats
 
@@ -609,8 +612,8 @@ print(&quot;F =&quot;, round(float(result.statistic), 3),
       &quot;p =&quot;, format(float(result.pvalue), &quot;.3g&quot;))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>group means = [3134.4, 3283.0, 3412.6]
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-12" data-copy-target="output-12" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-12" data-export-name="glossary_12_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-12">group means = [3134.4, 3283.0, 3412.6]
 F = 11.51 p = 2.47e-05</pre>
   </div>
   <p class="field"><span class="field-label"><span class="lang en">Code explanation</span><span class="lang ny">Kufotokozera kwa code</span></span>
@@ -633,7 +636,7 @@ F = 11.51 p = 2.47e-05</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like ranking all horses from several stables and asking whether the stables are mixed throughout the ranking or clustered at different ends.</span><span class="lang ny">Zili ngati kusanja mahatchi onse ochokera m&#x27;magulu angapo ndikufunsa kuti maguluwo asanganikirana muzotsatira kapena amaonekera mbali zosiyanasiyana za mzere.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-13" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-13" data-copy-target="code-13" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-13" data-export-name="glossary_13_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-13"><code>import numpy as np
 from scipy import stats
 
@@ -651,8 +654,8 @@ print(&quot;H =&quot;, round(float(h.statistic), 3), &quot;df =&quot;, len(group
       &quot;p =&quot;, round(float(h.pvalue), 5))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>medians = [8.66, 8.72, 11.77]
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-13" data-copy-target="output-13" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-13" data-export-name="glossary_13_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-13">medians = [8.66, 8.72, 11.77]
 H = 9.516 df = 2 p = 0.00858</pre>
   </div>
   <p class="field"><span class="field-label"><span class="lang en">Code explanation</span><span class="lang ny">Kufotokozera kwa code</span></span>
@@ -675,7 +678,7 @@ H = 9.516 df = 2 p = 0.00858</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like tracking the same plant&#x27;s height each week. Comparing the same plant with itself removes much of the variation between different plants.</span><span class="lang ny">Zili ngati kuyeza kutalika kwa chomera chomwecho sabata iliyonse. Kuyerekeza chomeracho ndi chokha kumachepetsa kusiyana komwe kulipo pakati pa zomera zosiyanasiyana.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-14" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-14" data-copy-target="code-14" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-14" data-export-name="glossary_14_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-14"><code>import numpy as np
 import pandas as pd
 from statsmodels.stats.anova import AnovaRM
@@ -696,8 +699,8 @@ print(table.to_string())
 print(&quot;n participants =&quot;, df[&quot;id&quot;].nunique())</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>       F Value  Pr &gt; F
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-14" data-copy-target="output-14" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-14" data-export-name="glossary_14_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-14">       F Value  Pr &gt; F
 visit    8.097  0.0008
 n participants = 30</pre>
   </div>
@@ -721,7 +724,7 @@ n participants = 30</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Risk is the fraction of a group that crosses a finish line; a risk ratio compares those fractions directly.</span><span class="lang ny">Risk ndi gawo la gulu lomwe ladutsa mzere womaliza; risk ratio uyerekeza magawo amenewo mwachindunji.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-15" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-15" data-copy-target="code-15" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-15" data-export-name="glossary_15_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-15"><code>import numpy as np
 from statsmodels.stats.contingency_tables import Table2x2
 
@@ -743,8 +746,8 @@ print(&quot;odds ratio =&quot;, round(float(res.oddsratio), 3),
       &quot;95% CI&quot;, round(float(or_ci[0]), 3), &quot;to&quot;, round(float(or_ci[1]), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>table [event, no event] rows: exposed, unexposed
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-15" data-copy-target="output-15" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-15" data-export-name="glossary_15_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-15">table [event, no event] rows: exposed, unexposed
 [[37 63]
  [21 79]]
 risk ratio = 1.762 95% CI 1.114 to 2.786
@@ -770,7 +773,7 @@ odds ratio = 2.209 95% CI 1.177 to 4.147</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Risk is the fraction of a class that passes; odds are passers divided by non-passers. An odds ratio compares pass-to-fail ratios, not pass fractions.</span><span class="lang ny">Risk ndi gawo la kalasi lomwe ladutsa; ma odds ndi odutsa ogawidwa ndi osadutsa. Odds ratio uyerekeza chiŵerengerocho, osati magawo a odutsa.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-16" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-16" data-copy-target="code-16" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-16" data-export-name="glossary_16_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-16"><code>import numpy as np
 from statsmodels.stats.contingency_tables import Table2x2
 
@@ -789,8 +792,8 @@ print(&quot;odds ratio =&quot;, round(float(res.oddsratio), 3),
       &quot;95% CI&quot;, round(float(ci[0]), 3), &quot;to&quot;, round(float(ci[1]), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>table [event, no event] rows: exposed, unexposed
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-16" data-copy-target="output-16" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-16" data-export-name="glossary_16_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-16">table [event, no event] rows: exposed, unexposed
 [[35 55]
  [22 68]]
 odds ratio = 1.967 95% CI 1.036 to 3.733</pre>
@@ -815,7 +818,7 @@ odds ratio = 1.967 95% CI 1.036 to 3.733</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Checking whether drink choices differ by age group more than random mixing would produce. Chi-square flags the pattern; Cramer&#x27;s V says how pronounced it is.</span><span class="lang ny">Kuyang&#x27;ana kuti zakumwa zosankhidwa zimasiyana m&#x27;magulu azaka kuposa momwe kusakaniza mwachisawawa kungapangire. Chi-square imazindikira mawonekedwe; Cramer&#x27;s V imatiuza kuti ndi yamphamvu bwanji.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-17" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-17" data-copy-target="code-17" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-17" data-export-name="glossary_17_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-17"><code>import numpy as np
 import pandas as pd
 from scipy import stats
@@ -838,8 +841,8 @@ print(&quot;chi2 =&quot;, round(float(chi2), 3), &quot;df =&quot;, dof,
 print(&quot;Cramer V =&quot;, round(float(v), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>col_0  no  yes
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-17" data-copy-target="output-17" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-17" data-export-name="glossary_17_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-17">col_0  no  yes
 row_0         
 high   27   29
 low    67   38
@@ -868,7 +871,7 @@ Cramer V = 0.175</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Instead of approximating with a bell curve, Fisher enumerates all possible arrangements of a small deck and counts how extreme yours is.</span><span class="lang ny">M&#x27;malo kugwiritsa ntchito kuyerekeza kwa mawonekedwe a belu, Fisher imawerenga makonzedwe onse a makadi ochepa ndikuwerengera kuti anu ndi otani.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-18" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-18" data-copy-target="code-18" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-18" data-export-name="glossary_18_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-18"><code>import numpy as np
 from scipy import stats
 
@@ -886,8 +889,8 @@ print(&quot;odds ratio =&quot;, round(float(odds), 3))
 print(&quot;Fisher exact two-sided p =&quot;, round(float(p), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>table = [[1, 17], [5, 11]]
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-18" data-copy-target="output-18" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-18" data-export-name="glossary_18_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-18">table = [[1, 17], [5, 11]]
 odds ratio = 0.129
 Fisher exact two-sided p = 0.0782</pre>
   </div>
@@ -911,7 +914,7 @@ Fisher exact two-sided p = 0.0782</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like counting only shoppers who switched brands, not those who kept the same brand, to decide whether a campaign shifted preference.</span><span class="lang ny">Zili ngati kuwerengera okha ogula omwe adasintha mtundu wa katundu, osati omwe adakhalabe ndi mtundu womwewo, kuti muone ngati kampeni idasintha zokonda.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-19" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-19" data-copy-target="code-19" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-19" data-export-name="glossary_19_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-19"><code>import numpy as np
 import pandas as pd
 from statsmodels.stats.contingency_tables import mcnemar
@@ -930,8 +933,8 @@ print(&quot;discordant counts =&quot;, int(tab.iloc[0,1]), &quot;and&quot;, int(
 print(&quot;McNemar exact p =&quot;, round(float(res.pvalue), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>col_0   0   1
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-19" data-copy-target="output-19" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-19" data-export-name="glossary_19_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-19">col_0   0   1
 row_0        
 0      65  21
 1       7  27
@@ -958,7 +961,7 @@ McNemar exact p = 0.0125</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Two weather forecasters may both often say &#x27;no rain&#x27;. Raw agreement looks good, but kappa asks whether they agree beyond what that common forecast would predict.</span><span class="lang ny">Anyosi awiri angamalengeze kuti &#x27;mvula sigwa&#x27; pafupipafupi. Kuvomerezana kowoneka kumakhala kwakukulu, koma kappa imafunsa kuti kuvomerezana kwawo kuposa kwa mwangozi ndi kokwanira.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-20" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-20" data-copy-target="code-20" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-20" data-export-name="glossary_20_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-20"><code>import numpy as np
 from scipy import stats
 from statsmodels.stats.inter_rater import cohens_kappa
@@ -983,8 +986,8 @@ print(&quot;95% CI =&quot;, round(float(res.kappa_low), 3), &quot;to&quot;,
       round(float(res.kappa_upp), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>confusion table rows=rater A, cols=rater B
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-20" data-copy-target="output-20" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-20" data-export-name="glossary_20_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-20">confusion table rows=rater A, cols=rater B
 [[60 17]
  [17 66]]
 observed agreement = 0.787
@@ -1011,7 +1014,7 @@ kappa = 0.574
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like checking whether the colours of candies in a bag match the manufacturer&#x27;s stated mix, rather than comparing two different bags.</span><span class="lang ny">Zili ngati kuyang&#x27;ana kuti mitundu ya maswiti m&#x27;chikwama ikugwirizana ndi kusakaniza kwalengezedwa ndi wopanga, osati kuyerekeza zikwama ziwiri.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-21" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-21" data-copy-target="code-21" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-21" data-export-name="glossary_21_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-21"><code>import numpy as np
 from scipy import stats
 
@@ -1028,8 +1031,8 @@ print(&quot;chi2 =&quot;, round(float(chi2), 3), &quot;df =&quot;, len(observed)
       &quot;p =&quot;, round(float(p), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>observed = [115, 69, 56]
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-21" data-copy-target="output-21" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-21" data-export-name="glossary_21_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-21">observed = [115, 69, 56]
 expected = [120.0, 72.0, 48.0]
 chi2 = 1.667 df = 2 p = 0.4346</pre>
   </div>
@@ -1053,7 +1056,7 @@ chi2 = 1.667 df = 2 p = 0.4346</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Examining whether birth weight tends to increase as gestational age increases.</span><span class="lang ny">Kuyang&#x27;ana kuti kulemera kwa mwana kumakonda kuwonjezeka pamene msinkhu wa mimba ukukwera.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-22" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-22" data-copy-target="code-22" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-22" data-export-name="glossary_22_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-22"><code>import numpy as np
 import scipy.stats
 
@@ -1070,8 +1073,8 @@ print(&quot;p =&quot;, round(float(res.pvalue), 6))
 print(&quot;r squared =&quot;, round(float(res.statistic**2), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>Pearson r = 0.761
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-22" data-copy-target="output-22" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-22" data-export-name="glossary_22_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-22">Pearson r = 0.761
 95% CI = 0.649 to 0.84
 p = 0.0
 r squared = 0.579</pre>
@@ -1096,7 +1099,7 @@ r squared = 0.579</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Comparing participants&#x27; positions in two rankings rather than their actual numerical measurements.</span><span class="lang ny">Kuyerekeza malo a omwe atengapo mbali mu mindandanda iwiri ya masanjidwe, osati miyeso yao yeniyeni.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-23" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-23" data-copy-target="code-23" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-23" data-export-name="glossary_23_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-23"><code>import numpy as np
 import scipy.stats
 
@@ -1115,8 +1118,8 @@ print(&quot;approx 95% CI =&quot;, round(float(lo), 3), &quot;to&quot;, round(fl
 print(&quot;p =&quot;, round(float(res.pvalue), 6))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>Spearman rho = 0.973
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-23" data-copy-target="output-23" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-23" data-export-name="glossary_23_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-23">Spearman rho = 0.973
 approx 95% CI = 0.959 to 0.982
 p = 0.0</pre>
   </div>
@@ -1140,7 +1143,7 @@ p = 0.0</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like asking, for every pair of runners, whether the two judges ranked them in the same order.</span><span class="lang ny">Zili ngati kufunsa, pa othamanga awiri alionse, kuti owerenga awiri adawasanja m&#x27;dongosolo lomwelo kapena ayi.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-24" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-24" data-copy-target="code-24" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-24" data-export-name="glossary_24_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-24"><code>import numpy as np
 from scipy import stats
 
@@ -1156,8 +1159,8 @@ print(&quot;p =&quot;, round(float(res.pvalue), 5))
 print(&quot;concordance interpretation: tau = P(concordant) - P(discordant)&quot;)</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>Kendall tau-b = 0.709
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-24" data-copy-target="output-24" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-24" data-export-name="glossary_24_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-24">Kendall tau-b = 0.709
 p = 0.0
 concordance interpretation: tau = P(concordant) - P(discordant)</pre>
   </div>
@@ -1181,7 +1184,7 @@ concordance interpretation: tau = P(concordant) - P(discordant)</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like comparing exam scores after accounting for study hours. You ask whether the remaining difference in scores still follows the remaining difference in the other factor.</span><span class="lang ny">Zili ngati kuyerekeza mphambu za mayeso mutaganizira maola ophunzirira. Mumafunsa kuti kusiyana kotsala kwa mphambu kukutsatabe kusiyana kotsala kwa chinthu china.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-25" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-25" data-copy-target="code-25" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-25" data-export-name="glossary_25_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-25"><code>import numpy as np
 import pandas as pd
 
@@ -1206,8 +1209,8 @@ print(&quot;crude Pearson r =&quot;, round(float(crude), 3))
 print(&quot;partial r controlling age =&quot;, round(float(partial), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>crude Pearson r = 0.871
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-25" data-copy-target="output-25" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-25" data-export-name="glossary_25_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-25">crude Pearson r = 0.871
 partial r controlling age = 0.46</pre>
   </div>
   <p class="field"><span class="field-label"><span class="lang en">Code explanation</span><span class="lang ny">Kufotokozera kwa code</span></span>
@@ -1230,7 +1233,7 @@ partial r controlling age = 0.46</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like scanning many security camera feeds. The more screens you watch, the more likely one flicker looks suspicious; a rule is needed to decide what deserves attention.</span><span class="lang ny">Zili ngati kuyang&#x27;ana makamera ambiri achitetezo. Mukayang&#x27;ana zowonerapo zambiri, kung&#x27;ambika kumodzi kumakhala kotheka kuoneka kokayikitsa; pamafunika lamulo losankha zoyenera kuyang&#x27;ana.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-26" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-26" data-copy-target="code-26" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-26" data-export-name="glossary_26_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-26"><code>import numpy as np
 import pandas as pd
 from scipy import stats
@@ -1253,8 +1256,8 @@ print(res.assign(r=res[&quot;r&quot;].round(3), p=res[&quot;p&quot;].round(4),
                  bh_p=res[&quot;bh_p&quot;].round(4)).to_string(index=False))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>       x        y      r      p   bh_p
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-26" data-copy-target="output-26" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-26" data-export-name="glossary_26_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-26">       x        y      r      p   bh_p
 marker_a marker_b -0.125 0.2386 0.4772
 marker_a marker_c -0.019 0.8559 0.9313
 marker_a marker_d  0.164 0.1228 0.4772
@@ -1286,7 +1289,7 @@ marker_d  outcome  0.135 0.2041 0.4772</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Fitting a straight edge to a scatter of points: the slope tells you how much the line rises for each step sideways.</span><span class="lang ny">Kuyika mzere wowongoka pamfundo zambiri: slope imatiuza kuti mzerewo ukukwera bwanji pa sitepe iliyonse yopita mbali.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-27" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-27" data-copy-target="code-27" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-27" data-export-name="glossary_27_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-27"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -1306,8 +1309,8 @@ print(&quot;p =&quot;, round(float(fit.pvalues[&quot;gestation&quot;]), 6))
 print(&quot;R squared =&quot;, round(float(fit.rsquared), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>intercept = 131.0
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-27" data-copy-target="output-27" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-27" data-export-name="glossary_27_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-27">intercept = 131.0
 slope = 79.1
 95% CI for slope = 66.3 to 91.9
 p = 0.0
@@ -1333,7 +1336,7 @@ R squared = 0.632</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like comparing salaries after accounting for experience and region. Otherwise a group difference may simply reflect who has worked longer.</span><span class="lang ny">Zili ngati kuyerekeza malipiro mutaganizira zokumana nazo ndi dera. Popanda izi, kusiyana kwa magulu kungakhale chifukwa choti ena agwira ntchito nthawi yayitali.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-28" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-28" data-copy-target="code-28" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-28" data-export-name="glossary_28_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-28"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -1358,8 +1361,8 @@ for name, fit in [(&quot;crude&quot;, crude), (&quot;adjusted&quot;, adjusted)]:
           &quot;p =&quot;, round(float(fit.pvalues[&quot;exposure&quot;]), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>crude exposure coefficient = 4.33 95% CI 2.03 to 6.63 p = 0.0003
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-28" data-copy-target="output-28" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-28" data-export-name="glossary_28_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-28">crude exposure coefficient = 4.33 95% CI 2.03 to 6.63 p = 0.0003
 adjusted exposure coefficient = 4.46 95% CI 2.43 to 6.49 p = 0.0</pre>
   </div>
   <p class="field"><span class="field-label"><span class="lang en">Code explanation</span><span class="lang ny">Kufotokozera kwa code</span></span>
@@ -1382,7 +1385,7 @@ adjusted exposure coefficient = 4.46 95% CI 2.43 to 6.49 p = 0.0</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">If a treatment changes the odds from 1 in 9 to 2 in 9, the odds ratio is 2, but the risk itself did not double. Odds and probability are different scales.</span><span class="lang ny">Ngati chithandizo chasintha ma odds kuchokera 1 mwa 9 kufika 2 mwa 9, odds ratio ndi 2, koma mwayiwo sunawirikizeke. Ma odds ndi probability zili pa miyezo yosiyana.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-29" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-29" data-copy-target="code-29" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-29" data-export-name="glossary_29_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-29"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -1407,8 +1410,8 @@ for name in [&quot;exposure&quot;, &quot;age&quot;]:
           &quot;p =&quot;, round(float(fit.pvalues[name]), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>event count = 55 of 220
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-29" data-copy-target="output-29" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-29" data-export-name="glossary_29_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-29">event count = 55 of 220
 exposure OR = 3.773 95% CI 1.919 to 7.416 p = 0.0001
 age OR = 1.078 95% CI 1.033 to 1.125 p = 0.0006</pre>
   </div>
@@ -1432,7 +1435,7 @@ age OR = 1.078 95% CI 1.033 to 1.125 p = 0.0006</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like modelling the number of buses arriving at a stop per hour: counts cannot be negative, and the model works in log scale to respect that.</span><span class="lang ny">Zili ngati kuyerekeza kuchuluka kwa mabasi ofika pa siteshoni pa ola limodzi: kuchuluka sikungakhale koyipa, kotero model imagwiritsa ntchito log kuti ipewe zotsatira zosatheka.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-30" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-30" data-copy-target="code-30" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-30" data-export-name="glossary_30_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-30"><code>import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -1456,8 +1459,8 @@ for name in [&quot;group&quot;, &quot;age&quot;]:
 print(&quot;Pearson chi2 / df =&quot;, round(float(fit.pearson_chi2/fit.df_resid), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>group rate ratio = 1.402 95% CI 1.217 to 1.616
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-30" data-copy-target="output-30" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-30" data-export-name="glossary_30_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-30">group rate ratio = 1.402 95% CI 1.217 to 1.616
 age rate ratio = 1.009 95% CI 1.002 to 1.016
 Pearson chi2 / df = 1.204</pre>
   </div>
@@ -1481,7 +1484,7 @@ Pearson chi2 / df = 1.204</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Poisson is like assuming every bus stop has the same unpredictability. Negative binomial allows some stops to be much more erratic than others.</span><span class="lang ny">Poisson ili ngati kuganiza kuti mabasi pa siteshoni zilizonse ali ndi kusadziwikiratu kofanana. Negative binomial imalola kuti zina zikhale zosasinthasintha kwambiri kuposa zina.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-31" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-31" data-copy-target="code-31" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-31" data-export-name="glossary_31_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-31"><code>import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -1504,8 +1507,8 @@ print(&quot;NegBin alpha =&quot;, round(float(nb.params[&quot;alpha&quot;]), 3))
 print(&quot;group rate ratio =&quot;, round(float(np.exp(nb.params[&quot;group&quot;])), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>Poisson AIC = 1146.5
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-31" data-copy-target="output-31" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-31" data-export-name="glossary_31_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-31">Poisson AIC = 1146.5
 NegBin AIC = 963.0
 NegBin alpha = 0.552
 group rate ratio = 2.082</pre>
@@ -1530,7 +1533,7 @@ group rate ratio = 2.082</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like comparing household spending: a few very large bills stretch the distribution, so a ratio of typical spending is more stable than a raw mean difference.</span><span class="lang ny">Zili ngati kuyerekeza ndalama zapakhomo: mabilu akuluakulu ochepa amatambasula kagawidwe, kotero chiŵerengero cha ndalama zamba chimakhala chokhazikika kuposa kusiyana kwa avareji yaiwisi.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-32" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-32" data-copy-target="code-32" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-32" data-export-name="glossary_32_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-32"><code>import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -1553,8 +1556,8 @@ print(&quot;95% CI =&quot;, round(float(ci[0]), 3), &quot;to&quot;, round(float(
 print(&quot;p =&quot;, round(float(fit.pvalues[&quot;group&quot;]), 4))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>group geometric mean ratio = 1.306
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-32" data-copy-target="output-32" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-32" data-export-name="glossary_32_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-32">group geometric mean ratio = 1.306
 95% CI = 1.107 to 1.54
 p = 0.0016</pre>
   </div>
@@ -1578,7 +1581,7 @@ p = 0.0016</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Ice cream sales and drowning both rise in summer. Summer is the confounder; banning ice cream would not prevent drowning.</span><span class="lang ny">Kugulitsa ayisikilimu ndi kumira m&#x27;madzi zimawonjezeka chilimwe. Chilimwe ndi chosokoneza; kuletsa ayisikilimu sikungaletse kumira.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-33" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-33" data-copy-target="code-33" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-33" data-export-name="glossary_33_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-33"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -1599,8 +1602,8 @@ print(&quot;age-adjusted OR =&quot;, round(float(np.exp(adj.params[&quot;exposur
 print(&quot;age OR =&quot;, round(float(np.exp(adj.params[&quot;age&quot;])), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>crude OR = 2.77
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-33" data-copy-target="output-33" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-33" data-export-name="glossary_33_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-33">crude OR = 2.77
 age-adjusted OR = 2.652
 age OR = 1.048</pre>
   </div>
@@ -1624,7 +1627,7 @@ age OR = 1.048</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">A fertiliser that works well in wet soil but not in dry soil. The average effect hides an important interaction with soil condition.</span><span class="lang ny">Feteleza wogwira bwino m&#x27;nthaka yonyowa koma osagwira m&#x27;nthaka youma. Zotsatira za avareji zimabisala kuyanjana kwakukulu ndi mtunda wa nthaka.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-34" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-34" data-copy-target="code-34" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-34" data-export-name="glossary_34_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-34"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -1647,8 +1650,8 @@ print(&quot;OR in sex=0 =&quot;, round(float(or_g0), 3))
 print(&quot;OR in sex=1 =&quot;, round(float(or_g1), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>interaction p = 0.2849
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-34" data-copy-target="output-34" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-34" data-export-name="glossary_34_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-34">interaction p = 0.2849
 OR in sex=0 = 1.323
 OR in sex=1 = 2.605</pre>
   </div>
@@ -1672,7 +1675,7 @@ OR in sex=1 = 2.605</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">Two witnesses who give identical testimony. Their agreement does not provide two independent pieces of evidence, and the court cannot tell which one drives the conclusion.</span><span class="lang ny">Mboni ziwiri zopereka umboni wofanana. Kuvomerezana kwawo sikupereka umboni wawiri wodziyimira pawokha, ndipo khoti silikudziwa kuti ndani akuyendetsa chigamulo.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-35" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-35" data-copy-target="code-35" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-35" data-export-name="glossary_35_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-35"><code>import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -1693,8 +1696,8 @@ print(pd.DataFrame({&quot;predictor&quot;: X.columns,
 print(&quot;correlation x1-x2 =&quot;, round(float(X[&quot;x1&quot;].corr(X[&quot;x2&quot;])), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>predictor   VIF
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-35" data-copy-target="output-35" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-35" data-export-name="glossary_35_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-35">predictor   VIF
        x1 13.44
        x2 13.39
        x3  1.02
@@ -1720,7 +1723,7 @@ correlation x1-x2 = 0.962</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like tracking several plants: each plant starts at a different height, but you can still estimate the average weekly growth while allowing each plant its own starting point.</span><span class="lang ny">Zili ngati kuyang&#x27;ana zomera zambiri: chilichonse chimayamba kutalika kosiyana, koma mumathabe kuyerekeza kukula kwamba pa sabata pamene malola chilichonse kukhala ndi poyambira chake.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-36" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-36" data-copy-target="code-36" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-36" data-export-name="glossary_36_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-36"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -1743,8 +1746,8 @@ print(&quot;between-person variance =&quot;,
 print(&quot;within-person variance =&quot;, round(float(fit.scale), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>fixed intercept = 11.754
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-36" data-copy-target="output-36" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-36" data-export-name="glossary_36_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-36">fixed intercept = 11.754
 fixed week slope = 0.196
 between-person variance = 1.98
 within-person variance = 0.867</pre>
@@ -1769,7 +1772,7 @@ within-person variance = 0.867</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like surveying the same households repeatedly. You still want the city-wide average, but you must not count each household reply as fully independent evidence.</span><span class="lang ny">Zili ngati kufunsa mabanja omwewo mobwerezabwereza. Mukufabe avareji ya mzinda wonse, koma simuyenera kuwerengera yankho lililonse ngati umboni wodziyimira pawokha.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-37" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-37" data-copy-target="code-37" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-37" data-export-name="glossary_37_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-37"><code>import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -1794,8 +1797,8 @@ for name in [&quot;visit&quot;, &quot;group&quot;]:
 print(&quot;n clusters =&quot;, df[&quot;id&quot;].nunique())</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>visit log-OR = 0.379 p = 0.0315
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-37" data-copy-target="output-37" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-37" data-export-name="glossary_37_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-37">visit log-OR = 0.379 p = 0.0315
 group log-OR = 0.506 p = 0.132
 n clusters = 60</pre>
   </div>
@@ -1838,7 +1841,7 @@ n clusters = 60</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like tracking how many runners are still uninjured at each mile, while allowing that some runners leave the study for reasons unrelated to injury.</span><span class="lang ny">Zili ngati kuyang&#x27;ana othamanga angati omwe alibe kuvulala pa mailo iliyonse, ndikuvomereza kuti ena amachoka mu kafukufuku pazifukwa zosagwirizana ndi kuvulala.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-39" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-39" data-copy-target="code-39" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-39" data-export-name="glossary_39_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-39"><code>import numpy as np
 import pandas as pd
 from statsmodels.duration.survfunc import SurvfuncRight
@@ -1861,8 +1864,8 @@ for month in [3, 6, 12]:
           round(float(sf.surv_prob[idx]), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>participants = 160 events = 86
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-39" data-copy-target="output-39" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-39" data-export-name="glossary_39_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-39">participants = 160 events = 86
 survival at month 3 = 0.812
 survival at month 6 = 0.634
 survival at month 12 = 0.384</pre>
@@ -1887,7 +1890,7 @@ survival at month 12 = 0.384</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like comparing two groups&#x27; chances of a breakdown at any given mile of a journey, assuming one group&#x27;s relative risk stays constant throughout the trip.</span><span class="lang ny">Zili ngati kuyerekeza mwayi wakuti magulu awiri awonongeke pa mailo iliyonse ya ulendo, poganiza kuti kusiyana kwawo kumakhalabe kofanana pa ulendo wonse.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-40" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-40" data-copy-target="code-40" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-40" data-export-name="glossary_40_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-40"><code>import numpy as np
 import pandas as pd
 from statsmodels.duration.hazard_regression import PHReg
@@ -1913,8 +1916,8 @@ for i, name in enumerate([&quot;age&quot;, &quot;group&quot;]):
 print(&quot;events =&quot;, int(df[&quot;event&quot;].sum()))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>age HR = 1.043 p = 0.0005
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-40" data-copy-target="output-40" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-40" data-export-name="glossary_40_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-40">age HR = 1.043 p = 0.0005
 group HR = 1.652 p = 0.0092
 events = 121</pre>
   </div>
@@ -1957,7 +1960,7 @@ events = 121</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like repeatedly drawing new handfuls from the same bag of beads to see how much the proportion of colours varies, without going back to the factory.</span><span class="lang ny">Zili ngati kutenga mikono yatsopano mobwerezabwereza kuchokera m&#x27;thumba la mikanda kuti muone kuchuluka kwa mitundu kumasiyana bwanji, popanda kubwerera ku fakitale.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-42" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-42" data-copy-target="code-42" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-42" data-export-name="glossary_42_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-42"><code>import numpy as np
 
 # SIMULATED TEACHING DATA — not real patient records.
@@ -1978,8 +1981,8 @@ print(&quot;bootstrap 95% percentile CI =&quot;, round(float(lo), 3),
 print(&quot;resamples =&quot;, B)</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>observed median difference = 50.381
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-42" data-copy-target="output-42" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-42" data-export-name="glossary_42_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-42">observed median difference = 50.381
 bootstrap 95% percentile CI = -24.038 to 92.207
 resamples = 5000</pre>
   </div>
@@ -2003,7 +2006,7 @@ resamples = 5000</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like a metal detector: sensitivity is how often it finds real metal, specificity is how often it stays quiet for harmless objects, and the threshold controls how beep-happy it is.</span><span class="lang ny">Zili ngati chida chozindikira zitsulo: sensitivity ndi kuchuluka kwa zitsulo zenizeni zomwe chazipeza, specificity ndi kuchuluka kwa zinthu zopanda vuto zomwe chakhala chete, ndipo malire amalamulira kuchuluka kwa kubweep.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-43" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-43" data-copy-target="code-43" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-43" data-export-name="glossary_43_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-43"><code>import numpy as np
 from sklearn.metrics import roc_curve, auc, confusion_matrix
 
@@ -2028,8 +2031,8 @@ print(&quot;confusion matrix [[TN, FP], [FN, TP]] =&quot;,
       [[int(tn), int(fp)], [int(fn), int(tp)]])</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>AUC = 0.901
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-43" data-copy-target="output-43" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-43" data-export-name="glossary_43_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-43">AUC = 0.901
 Youden J = 0.658
 candidate threshold = 1.133
 sensitivity = 0.864 specificity = 0.794
@@ -2055,7 +2058,7 @@ confusion matrix [[TN, FP], [FN, TP]] = [[127, 33], [19, 121]]</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like practising several mock exams with different question sets, rather than memorising one practice paper and then sitting the same paper again.</span><span class="lang ny">Zili ngati kuchita mayeso oyerekeza ambiri ndi mafunso osiyanasiyana, osati kukumbukira pepala limodzi la maphunziro kenako ndikuchitanso pepala lomwelo.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-44" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-44" data-copy-target="code-44" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-44" data-export-name="glossary_44_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-44"><code>import numpy as np
 import pandas as pd
 from sklearn.pipeline import Pipeline
@@ -2082,8 +2085,8 @@ print(&quot;mean CV AUC =&quot;, round(float(scores.mean()), 3))
 print(&quot;SD across folds =&quot;, round(float(scores.std(ddof=1)), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>folds = 15
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-44" data-copy-target="output-44" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-44" data-export-name="glossary_44_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-44">folds = 15
 mean CV AUC = 0.819
 SD across folds = 0.068</pre>
   </div>
@@ -2107,7 +2110,7 @@ SD across folds = 0.068</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like asking whether exercise improves sleep directly or through reducing stress. You must measure stress at the right time and rule out other influences before claiming the pathway.</span><span class="lang ny">Zili ngati kufunsa kuti kuchita masewera kumapangitsa kugona bwino mwachindunji kapena kudzera kuchepetsa nkhawa. Muyenera kuyeza nkhawa pa nthawi yoyenera ndikuchotsa zinthu zina musananene kuti njirayo ndi yoona.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-45" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-45" data-copy-target="code-45" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-45" data-export-name="glossary_45_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-45"><code>import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -2132,8 +2135,8 @@ print(&quot;direct effect c-prime =&quot;, round(float(cp), 3))
 print(&quot;total effect =&quot;, round(float(indirect + cp), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>a path = 0.704
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-45" data-copy-target="output-45" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-45" data-export-name="glossary_45_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-45">a path = 0.704
 b path = 0.414
 indirect effect a*b = 0.291
 direct effect c-prime = 0.633
@@ -2159,7 +2162,7 @@ total effect = 0.925</pre>
   <p class="field"><span class="field-label"><span class="lang en">Analogy</span><span class="lang ny">Fanizo</span></span>
 <span class="lang en">It is like checking whether a survey conclusion survives if non-respondents would have answered somewhat differently. You do not know their answers, so you test a range of reasonable possibilities.</span><span class="lang ny">Zili ngati kuyang&#x27;ana kuti chigamulo cha kafukufuku chikapitilizabe ngati omwe sanayankhe akanayankha mosiyana pang&#x27;ono. Simudziwa mayankho awo, choncho muyesa zotheka zingapo zomveka.</span></p>
   <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-46" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="code-46" data-copy-target="code-46" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="code-46" data-export-name="glossary_46_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="code-46"><code>import numpy as np
 import pandas as pd
 
@@ -2193,8 +2196,8 @@ for delta in [-1.0, 0.0, 1.0]:
           round(float(diff_after_delta(delta)), 3))</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>missing rate by group = {0: 0.133, 1: 0.347}
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="output-46" data-copy-target="output-46" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="output-46" data-export-name="glossary_46_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="output-46">missing rate by group = {0: 0.133, 1: 0.347}
 complete-case difference = 1.751
 delta scenario -1.0 difference = 1.398
 delta scenario 0.0 difference = 1.746
@@ -2252,18 +2255,37 @@ delta scenario 1.0 difference = 2.093</pre>
     body.setAttribute('data-lang','en');
   });
   apply();
+  function flash(btn){var old=btn.innerHTML;btn.textContent='✓';setTimeout(function(){btn.innerHTML=old;},1200);}
+  function downloadText(text,name,mime){
+    var blob=new Blob([text],{type:mime});
+    var url=URL.createObjectURL(blob);
+    var link=document.createElement('a');
+    link.href=url;link.download=name;
+    document.body.appendChild(link);link.click();document.body.removeChild(link);
+    setTimeout(function(){URL.revokeObjectURL(url);},0);
+  }
   document.addEventListener('click',function(ev){
-    var btn=ev.target.closest('.copy-btn');
-    if(!btn) return;
-    var target=document.getElementById(btn.getAttribute('data-target'));
-    if(!target) return;
-    var text=target.innerText||target.textContent;
-    function done(){var old=btn.innerHTML;btn.textContent='✓';setTimeout(function(){btn.innerHTML=old;},1200);}
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done,function(){});
-    } else {
-      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();
+    var copy=ev.target.closest('.copy-btn');
+    if(copy){
+      var id=copy.getAttribute('data-copy-target')||copy.getAttribute('data-target');
+      var target=document.getElementById(id);
+      if(!target) return;
+      var text=target.innerText||target.textContent;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){flash(copy);},function(){});
+      } else {
+        var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);flash(copy);
+      }
+      return;
     }
+    var exp=ev.target.closest('.export-btn');
+    if(!exp) return;
+    var exportTarget=document.getElementById(exp.getAttribute('data-target'));
+    if(!exportTarget) return;
+    downloadText(exportTarget.innerText||exportTarget.textContent,
+      exp.getAttribute('data-export-name')||'glossary-export.txt',
+      exp.getAttribute('data-export-mime')||'text/plain;charset=utf-8');
+    flash(exp);
   });
   document.getElementById('back').addEventListener('click',function(){
     if(history.length>1) history.back(); else location.href='/';

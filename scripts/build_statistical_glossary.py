@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 BUILD = "2026.11.26-exams-deeplink-v3"
-EXTENSION_GUARD_QUERY = "2026.11.29-stat8100-output-actions"
+EXTENSION_GUARD_QUERY = "2026.11.29-all-output-actions"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
 CRARA_KNOWLEDGE_OUTPUT = ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json"
@@ -2313,13 +2313,14 @@ def render_entry(entry: dict[str, Any], index: int) -> str:
     code_html = ""
     if entry["code"] and entry["output"]:
         code_id = f"code-{index}"
+        output_id = f"output-{index}"
         code_html = f"""  <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="{code_id}" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button></div>
+    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="{code_id}" data-copy-target="{code_id}" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="{code_id}" data-export-name="glossary_{index:02d}_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
     <pre id="{code_id}"><code>{html.escape(entry['code'])}</code></pre>
   </div>
   <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span></div>
-    <pre>{html.escape(entry['output'])}</pre>
+    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="{output_id}" data-copy-target="{output_id}" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="{output_id}" data-export-name="glossary_{index:02d}_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
+    <pre id="{output_id}">{html.escape(entry['output'])}</pre>
   </div>
 """
     return f"""<article class="entry" data-category="{html.escape(entry['category'])}" data-search="{html.escape(searchable, quote=True)}">
@@ -2407,14 +2408,17 @@ main{{max-width:1180px;margin:0 auto;padding:28px 18px 72px}}
 body[data-lang="en"] .lang.ny,body[data-lang="ny"] .lang.en{{display:none}}
 .code-wrap,.output-wrap{{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:#060a11}}
 .code-head,.out-head{{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:#111c2b;color:var(--muted);font-size:.82rem;border-bottom:1px solid var(--line)}}
-.copy-btn{{padding:4px 9px;font-size:.8rem;color:var(--gold2);background:#0a111c}}
+.copy-btn,.export-btn{{padding:4px 9px;font-size:.8rem;border:1px solid #2b3c55;border-radius:5px;background:#0a111c;cursor:pointer}}
+.copy-btn{{color:var(--gold2)}}
+.export-btn{{color:#9dd6ff}}
+.copy-btn:hover,.export-btn:hover{{border-color:var(--gold2)}}
 pre{{margin:0;padding:13px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.86rem;line-height:1.5}}
 .output-wrap pre{{color:#c9f7e8;background:#07120f}}
 .empty{{display:none;border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}}
 .result-count{{color:var(--muted);font-size:.85rem;margin:8px 0 0;font-variant-numeric:tabular-nums}}
 footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding-top:18px;margin-top:34px}}
 @media(max-width:640px){{main{{padding:18px 12px 60px}}.topbar{{padding:10px 12px}}.brand{{width:100%;margin-right:0}}input[type=search]{{width:100%}}.controls{{width:100%}}.entry{{padding:14px}}}}
-@media print{{.topbar,.categories,.copy-btn{{display:none}}body{{background:#fff;color:#111}}.entry,.hero{{background:#fff;color:#111;border-color:#aaa}}.field-label,.eyebrow{{color:#5b4600}}.output-wrap pre{{background:#f5f5f5;color:#111}}}}
+@media print{{.topbar,.categories,.copy-btn,.export-btn{{display:none}}body{{background:#fff;color:#111}}.entry,.hero{{background:#fff;color:#111;border-color:#aaa}}.field-label,.eyebrow{{color:#5b4600}}.output-wrap pre{{background:#f5f5f5;color:#111}}}}
 </style>
 </head>
 <body data-lang="en">
@@ -2488,18 +2492,37 @@ footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;pad
     body.setAttribute('data-lang','en');
   }});
   apply();
+  function flash(btn){{var old=btn.innerHTML;btn.textContent='✓';setTimeout(function(){{btn.innerHTML=old;}},1200);}}
+  function downloadText(text,name,mime){{
+    var blob=new Blob([text],{{type:mime}});
+    var url=URL.createObjectURL(blob);
+    var link=document.createElement('a');
+    link.href=url;link.download=name;
+    document.body.appendChild(link);link.click();document.body.removeChild(link);
+    setTimeout(function(){{URL.revokeObjectURL(url);}},0);
+  }}
   document.addEventListener('click',function(ev){{
-    var btn=ev.target.closest('.copy-btn');
-    if(!btn) return;
-    var target=document.getElementById(btn.getAttribute('data-target'));
-    if(!target) return;
-    var text=target.innerText||target.textContent;
-    function done(){{var old=btn.innerHTML;btn.textContent='✓';setTimeout(function(){{btn.innerHTML=old;}},1200);}}
-    if(navigator.clipboard&&navigator.clipboard.writeText){{
-      navigator.clipboard.writeText(text).then(done,function(){{}});
-    }} else {{
-      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();
+    var copy=ev.target.closest('.copy-btn');
+    if(copy){{
+      var id=copy.getAttribute('data-copy-target')||copy.getAttribute('data-target');
+      var target=document.getElementById(id);
+      if(!target) return;
+      var text=target.innerText||target.textContent;
+      if(navigator.clipboard&&navigator.clipboard.writeText){{
+        navigator.clipboard.writeText(text).then(function(){{flash(copy);}},function(){{}});
+      }} else {{
+        var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);flash(copy);
+      }}
+      return;
     }}
+    var exp=ev.target.closest('.export-btn');
+    if(!exp) return;
+    var exportTarget=document.getElementById(exp.getAttribute('data-target'));
+    if(!exportTarget) return;
+    downloadText(exportTarget.innerText||exportTarget.textContent,
+      exp.getAttribute('data-export-name')||'glossary-export.txt',
+      exp.getAttribute('data-export-mime')||'text/plain;charset=utf-8');
+    flash(exp);
   }});
   document.getElementById('back').addEventListener('click',function(){{
     if(history.length>1) history.back(); else location.href='/';
