@@ -438,9 +438,10 @@ else:
     <p>This summarises numeric columns with count, mean, standard deviation, minimum, quartiles and maximum. In a clinical dataset it can show average maternal age, the range of haemoglobin values, or the spread of neonatal birthweight.</p>
 
     <h3>Reusable copy and export helper for any output</h3>
-    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell · define once</span><button class="copy" type="button" data-copy="cmd-output-helper">Copy</button></div><pre><code id="cmd-output-helper">from IPython.display import HTML, Javascript, display
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell · define once</span><button class="copy" type="button" data-copy="cmd-output-helper">Copy</button></div><pre><code id="cmd-output-helper">from IPython.display import HTML, display
 import base64
 import io
+import json
 
 _action_count = 0
 
@@ -454,6 +455,7 @@ def show_output(obj, name="result"):
         copy_text = obj.to_string()
         export_text = obj.to_csv()
         export_name = name + ".csv"
+        mime = "text/csv;charset=utf-8"
         view = obj.to_html(classes="mnh-table", border=0, escape=True)
         style = (
             "&lt;style&gt;.mnh-table{border-collapse:collapse;width:100%;font-size:13px}"
@@ -467,12 +469,14 @@ def show_output(obj, name="result"):
         export_text = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
         copy_text = export_text
         export_name = name + ".png"
+        mime = "image/png"
         view = '&lt;img src="' + export_text + '" alt="' + name + '" style="max-width:100%;height:auto"&gt;'
         style = ""
     else:
         copy_text = str(obj)
         export_text = copy_text
         export_name = name + ".txt"
+        mime = "text/plain;charset=utf-8"
         view = "&lt;pre&gt;" + copy_text.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;") + "&lt;/pre&gt;"
         style = ""
 
@@ -493,37 +497,59 @@ def show_output(obj, name="result"):
         '&lt;pre id="' + uid + '-copy-text" style="display:none"&gt;' + esc(copy_text) + '&lt;/pre&gt;'
         '&lt;pre id="' + uid + '-export-text" style="display:none"&gt;' + esc(export_text) + '&lt;/pre&gt;'
     )
-    display(HTML(style + controls + view + hidden))
-    display(Javascript("""
+    script = """
+&lt;script&gt;
 (function () {
-    var uid = '%s';
-    var copyButton = document.getElementById(uid + '-copy');
-    var exportButton = document.getElementById(uid + '-export');
-    var copyText = document.getElementById(uid + '-copy-text').textContent;
-    var exportText = document.getElementById(uid + '-export-text').textContent;
+    var uid = "__UID__";
+    var fileName = __FILE__;
+    var mime = "__MIME__";
+    var copyButton = document.getElementById(uid + "-copy");
+    var exportButton = document.getElementById(uid + "-export");
+    var copyText = document.getElementById(uid + "-copy-text").textContent;
+    var exportText = document.getElementById(uid + "-export-text").textContent;
     function label(button, text) { button.textContent = text; }
+    function fallbackCopy(text) {
+        if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).then(function () { label(copyButton, "Copied"); });
+        }
+        label(copyButton, "Copy blocked");
+    }
     copyButton.onclick = function () {
-        if (copyText.indexOf('data:image/png;base64,') === 0 && window.ClipboardItem && navigator.clipboard.write) {
-            fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
-                return navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
-            }).then(function () { label(copyButton, 'Copied'); });
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(copyText).then(function () { label(copyButton, 'Copied'); });
+        if (copyText.indexOf("data:image/png;base64,") === 0) {
+            if (window.ClipboardItem &amp;&amp; navigator.clipboard.write) {
+                fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                    return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+                }).then(function () { label(copyButton, "Copied"); }).catch(function () { fallbackCopy(copyText); });
+            } else {
+                fallbackCopy(copyText);
+            }
+        } else {
+            fallbackCopy(copyText);
         }
     };
     exportButton.onclick = function () {
-        var link = document.createElement('a');
-        link.href = exportText;
-        link.download = '%s';
+        var link = document.createElement("a");
+        link.download = fileName;
+        var url = "";
+        if (exportText.indexOf("data:image/png;base64,") === 0) {
+            link.href = exportText;
+        } else {
+            var blob = new Blob([exportText], {type: mime});
+            url = URL.createObjectURL(blob);
+            link.href = url;
+        }
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        label(exportButton, 'Exported');
+        if (url) { URL.revokeObjectURL(url); }
+        label(exportButton, "Exported");
     };
 })();
-""" % (uid, export_name)))
+&lt;/script&gt;
+""".replace("__UID__", uid).replace("__FILE__", json.dumps(export_name)).replace("__MIME__", mime)
+    display(HTML(style + controls + view + hidden + script))
 </code></pre></div>
-    <p>Run this cell once near the top of your notebook. After that, use <span class="file">show_output(anything, "name")</span> instead of <span class="file">display(anything)</span>. It adds the same two icons to tables, figures and text: clipboard to copy, down-arrow to export. Tables export as CSV, figures as PNG, and other text as TXT. If a figure copy is not allowed by your browser, use the export icon to save the PNG.</p>
+    <p>JupyterLab does not run a separate Javascript display output. This helper puts its script inside the HTML output, so the buttons work in a cell you run yourself. Run this cell once near the top of your notebook. After that, use <span class="file">show_output(anything, "name")</span> instead of <span class="file">display(anything)</span>. It adds the same two icons to tables, figures and text: clipboard to copy, down-arrow to export. Tables export as CSV, figures as PNG, and other text as TXT. If a figure copy is not allowed by your browser, use the export icon to save the PNG.</p>
     <div class="illus" aria-label="Illustration of reusable copy and export icons on a table and a graph">
       <div class="illus-title">Illustration — same icons on any generated output</div>
       <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div>
@@ -546,7 +572,7 @@ summary = summary[["n_non_missing", "n_missing", "mean", "sd", "median", "IQR"]]
 summary.index.name = "variable"
 show_output(summary, "summary_table")</code></pre></div>
     <p>Run the helper cell once first. Then run this cell after <span class="file">df</span> exists. Variables appear as rows, statistics as columns, with the table rules used in scientific papers. The helper places the clipboard and export icons at the top right; the down-arrow exports <span class="file">summary_table.csv</span>.</p>
-    <p>JupyterLab runs Javascript output from cells you run yourself. If you open a notebook downloaded from someone else, trust the notebook or re-run the helper cell and this cell before using the icons.</p>
+    <p>JupyterLab runs embedded scripts in HTML output from cells you run yourself. If you open a notebook downloaded from someone else, trust the notebook or re-run the helper cell and this cell before using the icons.</p>
     <div class="illus" aria-label="Illustration of publication-style summary table with copy and export icons">
       <div class="illus-title">Illustration — publication-style table with copy and export icons</div>
       <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>show_output(summary, "summary_table")</code></div>
@@ -559,7 +585,7 @@ show_output(summary, "summary_table")</code></pre></div>
       <div class="illus-title">Illustration — first rows displayed in JupyterLab</div>
       <table class="df-preview"><tr><th></th><th>facility</th><th>age</th><th>gestational_age_weeks</th><th>birthweight_g</th></tr><tr><td>0</td><td>Central</td><td>27</td><td>39</td><td>3100</td></tr><tr><td>1</td><td>Rural A</td><td>31</td><td>38</td><td>2850</td></tr><tr><td>2</td><td>Central</td><td>24</td><td>40</td><td>3300</td></tr><tr><td>3</td><td>Rural B</td><td>29</td><td>37</td><td>2700</td></tr><tr><td>4</td><td>Central</td><td>35</td><td>39</td><td>3050</td></tr></table>
     </div>
-    <details class="fix"><summary>If a command does not work</summary><div class="fix-body"><ul><li>Run the CSV selection cell again first. The name <span class="file">df</span> only exists after that cell has run successfully.</li><li>Make sure you are using a notebook code cell, not a PowerShell prompt.</li><li>If a column name is misspelled, check the output of <span class="file">df.columns</span>.</li><li>If the copy or export icons do not work, run the helper cell again, then re-run the output cell in your own notebook; Javascript output from a notebook opened from another person must be trusted first.</li><li>Restart the kernel and run the cells from top to bottom if results look out of order.</li></ul></div></details>
+    <details class="fix"><summary>If a command does not work</summary><div class="fix-body"><ul><li>Run the CSV selection cell again first. The name <span class="file">df</span> only exists after that cell has run successfully.</li><li>Make sure you are using a notebook code cell, not a PowerShell prompt.</li><li>If a column name is misspelled, check the output of <span class="file">df.columns</span>.</li><li>If the copy or export icons do not work, run the helper cell again, then re-run the output cell in your own notebook; HTML output with embedded scripts from a notebook opened from another person must be trusted first.</li><li>Restart the kernel and run the cells from top to bottom if results look out of order.</li></ul></div></details>
   </section>
 
   <section class="phase" id="phase-11">

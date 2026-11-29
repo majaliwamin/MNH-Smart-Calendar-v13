@@ -836,10 +836,18 @@ def test_reusable_output_helper_adds_copy_export_icons_to_any_output():
         assert 'hasattr(obj, "savefig")' in helper
         assert 'obj.savefig(buffer, format="png", bbox_inches="tight")' in helper
         assert '"data:image/png;base64,"' in helper
-        assert "new ClipboardItem({'image/png': blob})" in helper
+        assert 'new ClipboardItem({"image/png": blob})' in helper
         assert "navigator.clipboard.writeText" in helper
         assert "justify-content:flex-end" in helper
-        assert "link.download = '%s'" in helper
+        assert "link.download = fileName" in helper
+        assert "new Blob([exportText], {type: mime})" in helper
+        assert "URL.createObjectURL(blob)" in helper
+        assert "from IPython.display import HTML, display" in helper
+        assert "import json" in helper
+        assert "<script>" in helper
+        assert "json.dumps(export_name)" in helper
+        assert "display(HTML(style + controls + view + hidden + script))" in helper
+        assert "display(Javascript(" not in helper
         assert "show_output(summary, \"summary_table\")" in summary
         assert "display(HTML(" not in summary
         assert "display(Javascript(" not in summary
@@ -853,6 +861,8 @@ def test_reusable_output_helper_adds_copy_export_icons_to_any_output():
     assert 'show_output(fig, "birthweight_plot")' in guide
     assert ".fake-graph" in guide
     assert 'use <span class="file">show_output(anything, "name")</span>' in guide
+    assert "JupyterLab does not run a separate Javascript display output" in guide
+    assert "HTML output with embedded scripts from a notebook opened from another person must be trusted first" in guide
     assert "Tables export as CSV, figures as PNG, and other text as TXT" in guide
     assert "Reusable copy and export helper added for tables, figures and text" in guide
 
@@ -880,7 +890,7 @@ def test_publication_summary_table_has_scientific_rows():
         assert row in guide
     assert '<span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span>' in guide
     assert '<span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span>' in guide
-    assert "Javascript output from a notebook opened from another person must be trusted first" in guide
+    assert "JupyterLab runs embedded scripts in HTML output from cells you run yourself" in guide
 
 
 def test_python_library_topics_are_organized_into_tracks():
@@ -1370,7 +1380,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-generic-output-actions"
+    assert build == "2026.11.29-jupyterlab-inline-actions"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
