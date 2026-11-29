@@ -349,11 +349,16 @@ root.destroy()
 
 if file:
     selected_file_name = os.path.basename(file)
+    # This print line shows the picked file name directly under this cell.
     print("File selected in this cell:", selected_file_name)
     df = pd.read_csv(file)
     display(df.head())
 else:
     print("No file selected.")</code></pre></div>
+    <div class="illus" aria-label="Expected notebook output showing the selected CSV file name">
+      <div class="illus-title">Expected output — file name shown under this cell</div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>print("File selected in this cell:", selected_file_name)</code></div><div class="nb-out">File selected in this cell: anc_cohort.csv</div><div class="nb-out">[first five rows of anc_cohort.csv appear here]</div></div>
+    </div>
     <ol class="steps">
       <li>Copy the complete updated cell into a new notebook cell. Use <span class="file">import pandas as pd</span>; <span class="file">mport pandas as pd</span> is a typo and will stop the cell.</li>
       <li>Click inside the cell, then press <span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">Enter</span>.</li>
@@ -377,10 +382,9 @@ else:
         <li><strong>display(df.head())</strong> shows the first five rows.</li>
       </ul>
     </div>
-    <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog and its notebook output">
-      <div class="illus-title">Illustration — Windows file selector and cell output</div>
+    <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog">
+      <div class="illus-title">Illustration — Windows file selector</div>
       <div class="fake-dialog"><div class="fake-bar"><strong>Select your CSV file</strong><span class="fake-url">Look in: My Documents</span></div><div class="dialog-body"><aside>Desktop<br>Downloads<br>Documents<br>This PC</aside><main><div class="file-row">anc_cohort.csv</div></main></div><div class="dialog-buttons"><span>Open</span><span>Cancel</span></div></div>
-      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>print("File selected in this cell:", selected_file_name)</code></div><div class="nb-out">File selected in this cell: anc_cohort.csv</div></div>
     </div>
     <details class="fix"><summary>If the selector fails or still appears behind JupyterLab</summary><div class="fix-body"><ul><li>Rerun the complete updated cell; older copies did not force the dialog to the front.</li><li>Click once inside the notebook cell before running it so Windows gives focus to JupyterLab.</li><li>If the dialog still opens behind, press <span class="kbd">Alt</span>+<span class="kbd">Tab</span> or click <strong>Select your CSV file</strong> on the Windows taskbar; do not minimize JupyterLab.</li><li>If you see <span class="file">SyntaxError: invalid syntax</span>, check the first line is <span class="file">import pandas as pd</span>, not <span class="file">mport pandas as pd</span>.</li><li>If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing the CSV file.</li><li>If you see <span class="file">ModuleNotFoundError: pandas</span>, run <span class="kbd">py -m pip install pandas</span>, then restart the kernel and run the cell again.</li><li>If <span class="file">tkinter</span> is missing, reinstall Python from Python Manager with the standard optional components, then restart JupyterLab.</li><li>For a very large CSV file, the first read may take a few seconds. Wait for the output before running the next cell.</li></ul></div></details>
   </section>
