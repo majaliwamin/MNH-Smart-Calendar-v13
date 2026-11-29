@@ -810,7 +810,7 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
     assert "only four imports" in guide
 
 
-def test_publication_summary_table_has_copy_export_icons_and_scientific_rows():
+def test_reusable_output_helper_adds_copy_export_icons_to_any_output():
     import re
     from html import unescape
 
@@ -818,38 +818,51 @@ def test_publication_summary_table_has_copy_export_icons_and_scientific_rows():
         ROOT / "site" / "resources" / "python-jupyter-windows-setup-simulation.html",
         ROOT / "frontend" / "resources" / "python-jupyter-windows-setup-simulation.html",
     )
-    snippets = []
+    helpers = []
+    summaries = []
     for path in paths:
         text = path.read_text(encoding="utf-8")
-        match = re.search(r'<code id="cmd-summary-table">(.*?)</code>', text, re.S)
-        assert match, path
-        code = unescape(match.group(1))
-        compile(code, str(path), "exec")
-        snippets.append(code)
-        assert "from IPython.display import HTML, Javascript, display" in code
-        assert 'df.select_dtypes("number")' in code
-        assert 'summary.columns = ["n_non_missing", "mean", "sd", "median"]' in code
-        assert 'summary.insert(1, "n_missing"' in code
-        assert 'summary.insert(5, "IQR"' in code
-        assert 'summary.index.name = "variable"' in code
-        assert "table_text = summary.to_string()" in code
-        assert "csv_text = summary.to_csv()" in code
-        assert "border-collapse:collapse" in code
-        assert "text-align:" in code
-        assert "justify-content:flex-end" in code
-        assert 'id="copy-summary"' in code
-        assert 'id="export-summary"' in code
-        assert "navigator.clipboard.writeText" in code
-        assert "new Blob([csv]" in code
-        assert "link.download = 'summary_table.csv'" in code
-        assert "URL.createObjectURL" in code
-        assert "display(Javascript(" in code
-        assert 'table_text.replace("&", "&amp;").replace("<", "&lt;")' in code
-        assert 'csv_text.replace("&", "&amp;").replace("<", "&lt;")' in code
+        helper = unescape(re.search(r'<code id="cmd-output-helper">(.*?)</code>', text, re.S).group(1))
+        summary = unescape(re.search(r'<code id="cmd-summary-table">(.*?)</code>', text, re.S).group(1))
+        compile(helper, str(path) + ":helper", "exec")
+        compile(summary, str(path) + ":summary", "exec")
+        helpers.append(helper)
+        summaries.append(summary)
+        assert "def show_output(obj, name=\"result\"):" in helper
+        assert "global _action_count" in helper
+        assert 'hasattr(obj, "to_csv") and hasattr(obj, "to_html")' in helper
+        assert 'obj.to_html(classes="mnh-table", border=0, escape=True)' in helper
+        assert "obj.to_csv()" in helper
+        assert 'hasattr(obj, "savefig")' in helper
+        assert 'obj.savefig(buffer, format="png", bbox_inches="tight")' in helper
+        assert '"data:image/png;base64,"' in helper
+        assert "new ClipboardItem({'image/png': blob})" in helper
+        assert "navigator.clipboard.writeText" in helper
+        assert "justify-content:flex-end" in helper
+        assert "link.download = '%s'" in helper
+        assert "show_output(summary, \"summary_table\")" in summary
+        assert "display(HTML(" not in summary
+        assert "display(Javascript(" not in summary
 
-    assert snippets[0] == snippets[1]
+    assert helpers[0] == helpers[1]
+    assert summaries[0] == summaries[1]
     guide = paths[0].read_text(encoding="utf-8")
     assert '<link rel="icon" href="data:,">' in guide
+    assert 'aria-label="Illustration of reusable copy and export icons on a table and a graph"' in guide
+    assert 'show_output(df.head(), "first_five")' in guide
+    assert 'show_output(fig, "birthweight_plot")' in guide
+    assert ".fake-graph" in guide
+    assert 'use <span class="file">show_output(anything, "name")</span>' in guide
+    assert "Tables export as CSV, figures as PNG, and other text as TXT" in guide
+    assert "Reusable copy and export helper added for tables, figures and text" in guide
+
+
+def test_publication_summary_table_has_scientific_rows():
+    paths = (
+        ROOT / "site" / "resources" / "python-jupyter-windows-setup-simulation.html",
+        ROOT / "frontend" / "resources" / "python-jupyter-windows-setup-simulation.html",
+    )
+    guide = paths[0].read_text(encoding="utf-8")
     assert 'aria-label="Illustration of publication-style summary table with copy and export icons"' in guide
     assert ".pub-table" in guide
     assert ".pub-table th{border-top:2px solid #1d2b3a" in guide
@@ -866,8 +879,7 @@ def test_publication_summary_table_has_copy_export_icons_and_scientific_rows():
     ):
         assert row in guide
     assert '<span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span>' in guide
-    assert '<span class="nb-action-btn nb-export-btn">&amp;#8681; Export CSV</span>' in guide
-    assert "Publication-style table displayed with copy and export icons" in guide
+    assert '<span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span>' in guide
     assert "Javascript output from a notebook opened from another person must be trusted first" in guide
 
 
@@ -1358,7 +1370,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-table-icons-clean-favicon"
+    assert build == "2026.11.29-generic-output-actions"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index

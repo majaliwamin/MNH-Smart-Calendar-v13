@@ -121,6 +121,8 @@ code{font-family:inherit}
 .nb-actions{display:flex;justify-content:flex-end;gap:6px;margin:10px 0 0}
 .nb-action-btn{display:inline-block;padding:5px 10px;border:0;border-radius:6px;background-color:#1b8a3a;color:#fff;font:700 12px Consolas,monospace}
 .nb-export-btn{background-color:#123c69}
+.fake-graph{display:flex;align-items:flex-end;gap:8px;height:110px;padding:10px;border:1px solid #c8d3de;background:#fff}
+.fake-graph i{display:block;width:36px;background:#5ea7d8;border-radius:3px 3px 0 0}
 .nb-copy-btn{display:inline-block;padding:5px 10px;border:0;border-radius:6px;background-color:#1b8a3a;color:#fff;font:700 12px Consolas,monospace}
 table.info{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
 table.info th,table.info td{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}
@@ -435,77 +437,120 @@ else:
     <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-describe">Copy</button></div><pre><code id="cmd-describe">df.describe()</code></pre></div>
     <p>This summarises numeric columns with count, mean, standard deviation, minimum, quartiles and maximum. In a clinical dataset it can show average maternal age, the range of haemoglobin values, or the spread of neonatal birthweight.</p>
 
-    <h3>Create a publication-style summary table with copy and export icons</h3>
-    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell · complete cell</span><button class="copy" type="button" data-copy="cmd-summary-table">Copy</button></div><pre><code id="cmd-summary-table">from IPython.display import HTML, Javascript, display
+    <h3>Reusable copy and export helper for any output</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell · define once</span><button class="copy" type="button" data-copy="cmd-output-helper">Copy</button></div><pre><code id="cmd-output-helper">from IPython.display import HTML, Javascript, display
+import base64
+import io
 
-numeric = df.select_dtypes("number")
+_action_count = 0
+
+def show_output(obj, name="result"):
+    """Display a table, text, or figure with Copy and Export icons."""
+    global _action_count
+    _action_count += 1
+    uid = "mnh_output_%d" % _action_count
+
+    if hasattr(obj, "to_csv") and hasattr(obj, "to_html"):
+        copy_text = obj.to_string()
+        export_text = obj.to_csv()
+        export_name = name + ".csv"
+        view = obj.to_html(classes="mnh-table", border=0, escape=True)
+        style = (
+            "&lt;style&gt;.mnh-table{border-collapse:collapse;width:100%;font-size:13px}"
+            ".mnh-table th,.mnh-table td{padding:4px 8px;text-align:right;border-bottom:1px solid #ddd}"
+            ".mnh-table th{border-top:2px solid #222;border-bottom:1px solid #222}"
+            ".mnh-table th:first-child,.mnh-table td:first-child{text-align:left}&lt;/style&gt;"
+        )
+    elif hasattr(obj, "savefig"):
+        buffer = io.BytesIO()
+        obj.savefig(buffer, format="png", bbox_inches="tight")
+        export_text = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+        copy_text = export_text
+        export_name = name + ".png"
+        view = '&lt;img src="' + export_text + '" alt="' + name + '" style="max-width:100%;height:auto"&gt;'
+        style = ""
+    else:
+        copy_text = str(obj)
+        export_text = copy_text
+        export_name = name + ".txt"
+        view = "&lt;pre&gt;" + copy_text.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;") + "&lt;/pre&gt;"
+        style = ""
+
+    def esc(value):
+        return value.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;")
+
+    controls = (
+        '&lt;div id="' + uid + '-actions" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px"&gt;'
+        '&lt;button id="' + uid + '-copy" type="button" title="Copy output" '
+        'style="background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer"&gt;'
+        '&amp;#128203; Copy&lt;/button&gt;'
+        '&lt;button id="' + uid + '-export" type="button" title="Export output" '
+        'style="background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer"&gt;'
+        '&amp;#8681; Export&lt;/button&gt;'
+        '&lt;/div&gt;'
+    )
+    hidden = (
+        '&lt;pre id="' + uid + '-copy-text" style="display:none"&gt;' + esc(copy_text) + '&lt;/pre&gt;'
+        '&lt;pre id="' + uid + '-export-text" style="display:none"&gt;' + esc(export_text) + '&lt;/pre&gt;'
+    )
+    display(HTML(style + controls + view + hidden))
+    display(Javascript("""
+(function () {
+    var uid = '%s';
+    var copyButton = document.getElementById(uid + '-copy');
+    var exportButton = document.getElementById(uid + '-export');
+    var copyText = document.getElementById(uid + '-copy-text').textContent;
+    var exportText = document.getElementById(uid + '-export-text').textContent;
+    function label(button, text) { button.textContent = text; }
+    copyButton.onclick = function () {
+        if (copyText.indexOf('data:image/png;base64,') === 0 && window.ClipboardItem && navigator.clipboard.write) {
+            fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                return navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+            }).then(function () { label(copyButton, 'Copied'); });
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copyText).then(function () { label(copyButton, 'Copied'); });
+        }
+    };
+    exportButton.onclick = function () {
+        var link = document.createElement('a');
+        link.href = exportText;
+        link.download = '%s';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        label(exportButton, 'Exported');
+    };
+})();
+""" % (uid, export_name)))
+</code></pre></div>
+    <p>Run this cell once near the top of your notebook. After that, use <span class="file">show_output(anything, "name")</span> instead of <span class="file">display(anything)</span>. It adds the same two icons to tables, figures and text: clipboard to copy, down-arrow to export. Tables export as CSV, figures as PNG, and other text as TXT. If a figure copy is not allowed by your browser, use the export icon to save the PNG.</p>
+    <div class="illus" aria-label="Illustration of reusable copy and export icons on a table and a graph">
+      <div class="illus-title">Illustration — same icons on any generated output</div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div>
+        <div class="nb-cell"><span>In [ ]:</span><code>show_output(df.head(), "first_five")</code></div>
+        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
+        <table class="pub-table"><thead><tr><th></th><th>facility</th><th>age</th><th>birthweight_g</th></tr></thead><tbody><tr><td>0</td><td>Central</td><td>27</td><td>3100</td></tr><tr><td>1</td><td>Rural A</td><td>31</td><td>2850</td></tr></tbody></table>
+        <div class="nb-cell"><span>In [ ]:</span><code>show_output(fig, "birthweight_plot")</code></div>
+        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
+        <div class="fake-graph"><i style="height:42%"></i><i style="height:64%"></i><i style="height:78%"></i><i style="height:55%"></i><i style="height:70%"></i></div>
+      </div>
+    </div>
+
+    <h3>Create a publication-style summary table with copy and export icons</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-summary-table">Copy</button></div><pre><code id="cmd-summary-table">numeric = df.select_dtypes("number")
 summary = numeric.agg(["count", "mean", "std", "median"]).T
 summary.columns = ["n_non_missing", "mean", "sd", "median"]
 summary.insert(1, "n_missing", len(df) - summary["n_non_missing"])
 summary.insert(5, "IQR", numeric.quantile(.75) - numeric.quantile(.25))
 summary = summary[["n_non_missing", "n_missing", "mean", "sd", "median", "IQR"]].round(3)
 summary.index.name = "variable"
-
-table_text = summary.to_string()
-csv_text = summary.to_csv()
-head = "".join(
-    f'&lt;th style="border-top:2px solid #222;border-bottom:1px solid #222;text-align:{"left" if i == 0 else "right"};padding:4px 8px"&gt;{c}&lt;/th&gt;'
-    for i, c in enumerate(["variable"] + list(summary.columns))
-)
-rows = "".join(
-    "&lt;tr&gt;" + "".join(
-        f'&lt;td style="border-bottom:1px solid #ddd;text-align:{"left" if j == 0 else "right"};padding:4px 8px"&gt;{v}&lt;/td&gt;'
-        for j, v in enumerate([name] + list(row))
-    ) + "&lt;/tr&gt;"
-    for name, row in summary.iterrows()
-)
-controls = (
-    '&lt;div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px"&gt;'
-    '&lt;button id="copy-summary" type="button" title="Copy table" '
-    'style="background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer"&gt;'
-    '&amp;#128203; Copy&lt;/button&gt;'
-    '&lt;button id="export-summary" type="button" title="Export table as CSV" '
-    'style="background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer"&gt;'
-    '&amp;#8681; Export CSV&lt;/button&gt;'
-    '&lt;/div&gt;'
-)
-hidden = (
-    '&lt;pre id="copy-summary-text" style="display:none"&gt;'
-    + table_text.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;")
-    + '&lt;/pre&gt;&lt;pre id="export-summary-text" style="display:none"&gt;'
-    + csv_text.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;")
-    + '&lt;/pre&gt;'
-)
-display(HTML(controls + "&lt;table style='border-collapse:collapse;width:100%;font-size:13px'&gt;&lt;thead&gt;&lt;tr&gt;" + head + "&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;" + rows + "&lt;/tbody&gt;&lt;/table&gt;" + hidden))
-display(Javascript("""
-(function () {
-    var copyButton = document.getElementById('copy-summary');
-    var exportButton = document.getElementById('export-summary');
-    copyButton.onclick = function () {
-        navigator.clipboard.writeText(document.getElementById('copy-summary-text').textContent);
-        this.textContent = 'Copied';
-    };
-    exportButton.onclick = function () {
-        var csv = document.getElementById('export-summary-text').textContent;
-        var blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = 'summary_table.csv';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        this.textContent = 'Exported';
-    };
-})();
-"""))</code></pre></div>
-    <p>Run this cell after <span class="file">df</span> exists. Variables appear as rows, statistics as columns, with the table rules used in scientific papers. The clipboard icon at the top right copies the plain-text table; the down-arrow icon exports a CSV file named <span class="file">summary_table.csv</span>. The clicked icon briefly changes to <span class="file">Copied</span> or <span class="file">Exported</span>.</p>
-    <p>JupyterLab runs Javascript output from cells you run yourself. If you open a notebook downloaded from someone else, trust the notebook or re-run this cell before using the icons.</p>
+show_output(summary, "summary_table")</code></pre></div>
+    <p>Run the helper cell once first. Then run this cell after <span class="file">df</span> exists. Variables appear as rows, statistics as columns, with the table rules used in scientific papers. The helper places the clipboard and export icons at the top right; the down-arrow exports <span class="file">summary_table.csv</span>.</p>
+    <p>JupyterLab runs Javascript output from cells you run yourself. If you open a notebook downloaded from someone else, trust the notebook or re-run the helper cell and this cell before using the icons.</p>
     <div class="illus" aria-label="Illustration of publication-style summary table with copy and export icons">
       <div class="illus-title">Illustration — publication-style table with copy and export icons</div>
-      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>display(HTML(summary_table))</code></div>
-        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export CSV</span></div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>show_output(summary, "summary_table")</code></div>
+        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
         <table class="pub-table"><thead><tr><th>variable</th><th>n_non_missing</th><th>n_missing</th><th>mean</th><th>sd</th><th>median</th><th>IQR</th></tr></thead><tbody><tr><td>age</td><td>400</td><td>0</td><td>26.010</td><td>5.878</td><td>26.000</td><td>8.000</td></tr><tr><td>bmi</td><td>390</td><td>10</td><td>22.733</td><td>3.858</td><td>22.400</td><td>5.650</td></tr><tr><td>hb</td><td>382</td><td>18</td><td>11.487</td><td>1.415</td><td>11.500</td><td>1.975</td></tr><tr><td>gest_age</td><td>400</td><td>0</td><td>38.560</td><td>2.458</td><td>39.200</td><td>1.900</td></tr><tr><td>birthweight</td><td>400</td><td>0</td><td>3046.892</td><td>442.437</td><td>3040.500</td><td>561.750</td></tr></tbody></table>
       </div>
     </div>
@@ -514,7 +559,7 @@ display(Javascript("""
       <div class="illus-title">Illustration — first rows displayed in JupyterLab</div>
       <table class="df-preview"><tr><th></th><th>facility</th><th>age</th><th>gestational_age_weeks</th><th>birthweight_g</th></tr><tr><td>0</td><td>Central</td><td>27</td><td>39</td><td>3100</td></tr><tr><td>1</td><td>Rural A</td><td>31</td><td>38</td><td>2850</td></tr><tr><td>2</td><td>Central</td><td>24</td><td>40</td><td>3300</td></tr><tr><td>3</td><td>Rural B</td><td>29</td><td>37</td><td>2700</td></tr><tr><td>4</td><td>Central</td><td>35</td><td>39</td><td>3050</td></tr></table>
     </div>
-    <details class="fix"><summary>If a command does not work</summary><div class="fix-body"><ul><li>Run the CSV selection cell again first. The name <span class="file">df</span> only exists after that cell has run successfully.</li><li>Make sure you are using a notebook code cell, not a PowerShell prompt.</li><li>If a column name is misspelled, check the output of <span class="file">df.columns</span>.</li><li>If the copy or export icons do not work, re-run this cell in your own notebook; Javascript output from a notebook opened from another person must be trusted first.</li><li>Restart the kernel and run the cells from top to bottom if results look out of order.</li></ul></div></details>
+    <details class="fix"><summary>If a command does not work</summary><div class="fix-body"><ul><li>Run the CSV selection cell again first. The name <span class="file">df</span> only exists after that cell has run successfully.</li><li>Make sure you are using a notebook code cell, not a PowerShell prompt.</li><li>If a column name is misspelled, check the output of <span class="file">df.columns</span>.</li><li>If the copy or export icons do not work, run the helper cell again, then re-run the output cell in your own notebook; Javascript output from a notebook opened from another person must be trusted first.</li><li>Restart the kernel and run the cells from top to bottom if results look out of order.</li></ul></div></details>
   </section>
 
   <section class="phase" id="phase-11">
@@ -530,7 +575,7 @@ display(Javascript("""
       <div><b>✓</b> CSV selected with the Windows dialog</div>
       <div><b>✓</b> <span class="file">df</span> contains your dataset</div>
       <div><b>✓</b> Inspection cells ran</div>
-      <div><b>✓</b> Publication-style table displayed with copy and export icons</div>
+      <div><b>✓</b> Reusable copy and export helper added for tables, figures and text</div>
     </div>
     <div class="note"><strong>Remember:</strong> all tools here are free. You never had to buy software, search installation folders manually, or type a CSV file path.</div>
   </section>
