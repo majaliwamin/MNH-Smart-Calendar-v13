@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../js/extension-guard.js?v=2026.11.30-chi-square-lab-v1"></script>
+<script src="../js/extension-guard.js?v=2026.11.30-multi-csv-loader-v1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chi-square Test (χ²) Lab</title>
 <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
@@ -333,7 +333,54 @@ footer{max-width:1480px;margin:0 auto;padding:0 22px 36px;color:var(--muted);fon
  <h2>13 · Practical Python (reveal after the manual stages)</h2>
  <button type="button" class="act" id="python-toggle">Show Python examples</button>
  <div id="python-content" hidden>
-  <h3>Independence test with SciPy</h3>
+  <!-- MNH_MULTI_CSV_LOADER_START -->
+   <h3>Load your own CSV files — multiple selection</h3>
+   <p class="muted">Use this same cell in any chi-square notebook that needs your own data. Ctrl-click or Shift-click to select several files; <code>dataframes</code> holds every table and <code>df</code> is the first selected table.</p>
+   <div class="code-wrap"><div class="code-head"><span>JupyterLab cell · one or more CSV files · tkinter + pandas</span><span class="tools"><button type="button" data-copy-target="multi-csv-loader">Copy</button><button type="button" data-export-target="multi-csv-loader" data-export-name="multi_csv_loader.py">Export</button></span></div><pre><code id="multi-csv-loader">import os
+import pandas as pd
+import tkinter as tk
+from tkinter import filedialog
+from IPython.display import HTML, display
+
+root = tk.Tk()
+root.withdraw()
+root.attributes("-topmost", True)
+root.update()
+
+files = filedialog.askopenfilenames(
+    parent=root,
+    title="Select one or more CSV files",
+    filetypes=[("CSV files", "*.csv")]
+)
+
+root.attributes("-topmost", False)
+root.destroy()
+
+if files:
+    dataframes = {}
+    for file in files:
+        selected_file_name = os.path.basename(file)
+        link = os.path.relpath(file).replace("\\", "/")
+        key = selected_file_name
+        duplicate_number = 2
+        while key in dataframes:
+            key = f"{selected_file_name} ({duplicate_number})"
+            duplicate_number += 1
+        display(HTML(
+            f'File selected in this cell: '
+            f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;"&gt;{selected_file_name}&lt;/a&gt;'
+        ))
+        dataframes[key] = pd.read_csv(file)
+        display(dataframes[key].head())
+    first_file = next(iter(dataframes))
+    df = dataframes[first_file]
+    print(f"Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.")
+else:
+    dataframes = {}
+    df = None
+    print("No file selected.")
+</code></pre></div>
+   <!-- MNH_MULTI_CSV_LOADER_END --><h3>Independence test with SciPy</h3>
   <div class="code-wrap"><div class="code-head"><span>Q1 · Pearson χ², expected counts and Cramér's V</span><span class="tools"><button type="button" data-copy-target="code-1">Copy</button><button type="button" data-export-target="code-1" data-export-name="chi2_independence.py">Export</button></span></div><pre><code id="code-1">import numpy as np
 from scipy import stats
 
@@ -415,7 +462,7 @@ print(res.statistic, res.pvalue)
 </main>
 </div>
 <footer>
- <p>Chi-square tables generated with SciPy. Teaching resource build marker: 2026.11.30-chi-square-lab-v1. All examples are simulated teaching values.</p>
+ <p>Chi-square tables generated with SciPy. Teaching resource build marker: 2026.11.30-multi-csv-loader-v1. All examples are simulated teaching values.</p>
 </footer>
 
 <script id="chi-square-math-engine">

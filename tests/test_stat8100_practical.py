@@ -341,7 +341,7 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "68,841 person-days" in _card(companion, "Q10d")
     assert "simulated teaching data" in companion
     assert "not an exact" in companion
-    assert '<script src="../js/extension-guard.js?v=2026.11.30-chi-square-lab-v1"></script>' in companion
+    assert '<script src="../js/extension-guard.js?v=2026.11.30-multi-csv-loader-v1"></script>' in companion
     assert "<strong>Output actions:</strong>" in companion
     assert "inside JupyterLab, every code cell and every output block has a green" in companion
     assert "Q2(c) code and its printed summary are both covered." in companion
@@ -365,7 +365,7 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
         flags=re.S,
     )
     assert len(code_blocks) == 27
-    assert companion.count('<button class="copy-code"') == 27
+    assert companion.count('<button class="copy-code"') == 28
     assert companion.count('data-requires-setup="true"') == 26
     assert companion.count('<button class="copy-cell-only"') == 26
     assert all("language-python" not in _card(companion, qid) for qid in ("Q2a", "Q3c"))

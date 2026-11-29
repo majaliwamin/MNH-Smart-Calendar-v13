@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_RESOURCE = ROOT / "frontend" / "resources" / "chi-square-test-lab.html"
 SITE_RESOURCE = ROOT / "site" / "resources" / "chi-square-test-lab.html"
-STATIC_BUILD = "2026.11.30-chi-square-lab-v1"
+STATIC_BUILD = "2026.11.30-multi-csv-loader-v1"
 KATEX_BUILD = "2026.11.26-exams-deeplink-v3"
 
 MATH_FUNCTIONS = (

@@ -7,6 +7,7 @@ import json
 import tempfile
 from pathlib import Path
 
+from multi_csv_loader import CODE as MULTI_CSV_CODE
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
 from stat8100_reporting import work_report, worked_template_examples
@@ -29,7 +30,7 @@ def _atomic_write_text(path: Path, text: str) -> None:
 
 
 BUILD_LABEL = "STAT 8100 · Lectures 1–6 · simulated teaching datasets"
-EXTENSION_GUARD_QUERY = "2026.11.30-chi-square-lab-v1"
+EXTENSION_GUARD_QUERY = "2026.11.30-multi-csv-loader-v1"
 DATA_HASHES = {
     "anc_cohort.csv": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA",
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
@@ -308,6 +309,26 @@ def build_notebook():
     cells.append(nbf.v4.new_markdown_cell("## Machine-readable verification record"))
     cells.append(nbf.v4.new_code_cell(CODE["results"]))
 
+    # Appended last so the executed question cells keep their established indices.
+    cells.append(nbf.v4.new_markdown_cell("\n".join([
+        "## Load your own CSV files — multiple selection",
+        "",
+        "Copy the cell below into a new Jupyter cell when you want to choose your "
+        "own CSV files. It is deliberately not executed during the verified build "
+        "because a Windows file dialog needs a person at the keyboard.",
+        "",
+        "- Ctrl-click or Shift-click to select several CSV files in one dialog.",
+        "- Every selected file gets a green clickable name, its first five rows "
+        "and an entry in `dataframes`.",
+        "- `df` stays as the first selected table so the verified question cells "
+        "keep working without changes.",
+        "",
+        "```python",
+        MULTI_CSV_CODE.rstrip("\n"),
+        "```",
+        "",
+    ])))
+
     notebook = nbf.v4.new_notebook(
         cells=cells,
         metadata={
@@ -324,12 +345,13 @@ def build_notebook():
     return NOTEBOOK_PATH
 
 
-def _code_block(key):
+def _code_block(key, requires_setup=True, code_id=None, source=None):
     # Preserve the executable source byte-for-byte, including its final newline.
     # The browser highlighter uses textContent, so copy buttons return this
     # exact string rather than a separately maintained UI representation.
-    code = html.escape(CODE[key])
-    requires_setup = key != "setup"
+    code = html.escape(CODE[key] if source is None else source)
+    id_attr = ' id="' + html.escape(code_id) + '"' if code_id else ""
+    requires_setup = requires_setup and key != "setup"
     attrs = f' data-cell="{html.escape(key)}"'
     prerequisites = CELL_PREREQUISITES.get(key, [])
     if requires_setup:
@@ -357,7 +379,7 @@ def _code_block(key):
     return (
         '<div class="code-wrap"' + attrs + '>'
         '<div class="code-head"><span>' + label + '</span>' + buttons + '</div>'
-        '<pre><code class="language-python">' + code + '</code></pre></div>'
+        '<pre><code' + id_attr + ' class="language-python">' + code + '</code></pre></div>'
     )
 
 
@@ -724,7 +746,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel.</p>
+      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel. To use your own CSV files instead of the bundled simulated files, copy the optional <a href="#multi-csv-loader">multiple-file loader</a> into the same kernel first.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -749,6 +771,12 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     <section class="panel" id="setup-cell">
       <h2>Reusable setup cell</h2>
       {_code_block('setup')}
+    </section>
+
+    <section class="panel" id="multi-csv-loader">
+      <h2>Load your own CSV files — multiple selection</h2>
+      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Ctrl-click or Shift-click to select several CSV files at once. Every file is stored in <code>dataframes</code>; <code>df</code> remains the first selected table for the verified question cells. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
+      {_code_block('csv_picker', requires_setup=False, code_id='multi-csv-loader', source=MULTI_CSV_CODE)}
     </section>
 
     {''.join(cards)}

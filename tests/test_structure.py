@@ -671,9 +671,10 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert "py -m jupyter lab" in simulation
     assert "Biostatistics_Practical.ipynb" in simulation
     assert 'print("JupyterLab is working!")' in simulation
-    assert "filedialog.askopenfilename" in simulation
+    assert "filedialog.askopenfilenames" in simulation
+    assert "for file in files:" in simulation
     assert "pd.read_csv(file)" in simulation
-    assert "display(df.head())" in simulation
+    assert "display(dataframes[key].head())" in simulation
     assert "df.head()" in simulation
     assert "df.shape" in simulation
     assert "df.columns" in simulation
@@ -770,7 +771,9 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
         assert not any(line.startswith("mport pandas as pd") for line in code.splitlines())
         assert 'root.attributes("-topmost", True)' in code
         assert "parent=root" in code
-        assert "filedialog.askopenfilename" in code
+        assert "filedialog.askopenfilenames" in code
+        assert "for file in files:" in code
+        assert "dataframes = {}" in code
         assert 'root.attributes("-topmost", False)' in code
         assert "from IPython.display import HTML, display" in code
         assert "import html" not in code
@@ -791,16 +794,17 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
         assert len(imports) == 5
         assert code.index("selected_file_name = os.path.basename(file)") < code.index("display(HTML(")
         assert code.index("link = os.path.relpath(file)") < code.index("display(HTML(")
-        assert "pd.read_csv(file)" in code
-        assert "display(df.head())" in code
+        assert "dataframes[key] = pd.read_csv(file)" in code
+        assert "display(dataframes[key].head())" in code
+        assert "df = dataframes[first_file]" in code
         assert 'print("No file selected.")' in code
 
     assert snippets[0] == snippets[1]
     guide = paths[0].read_text(encoding="utf-8")
     assert "still appears behind JupyterLab" in guide
     assert "mport pandas as pd</span> is a typo" in guide
-    assert 'aria-label="Expected notebook output showing the selected CSV file name in green"' in guide
-    assert "Expected output — green, clickable file name under this cell" in guide
+    assert 'aria-label="Expected notebook output showing each selected CSV file name in green"' in guide
+    assert "Expected output — green, clickable file names and first rows for every selected file" in guide
     assert 'color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>' in guide
     assert "text-decoration:underline;" not in guide
     assert "without an underline" in guide
@@ -1380,7 +1384,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.30-chi-square-lab-v1"
+    assert build == "2026.11.30-multi-csv-loader-v1"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
@@ -1509,7 +1513,7 @@ def test_hidden_resource_frames_load_only_when_opened():
         assert all(" src=" not in frame for frame in resource_frames)
         chi_frames = [
             frame for frame in resource_frames
-            if f'{prefix}chi-square-test-lab.html?v=2026.11.30-chi-square-lab-v1' in frame
+            if f'{prefix}chi-square-test-lab.html?v=2026.11.30-multi-csv-loader-v1' in frame
         ]
         assert len(chi_frames) == 1
         assert 'id="view-chi-square-lab"' in text
