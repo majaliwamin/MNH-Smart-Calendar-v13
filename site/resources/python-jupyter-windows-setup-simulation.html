@@ -328,35 +328,44 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
 
   <section class="phase" id="phase-9">
     <div class="phase-head"><span class="phase-no">9</span><div><h2>Read a CSV file using the graphical file selector</h2><p class="phase-lead">You will browse to your file with a Windows dialog. You do not need to know or type the file path.</p></div></div>
-    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · complete cell</span><button class="copy" type="button" data-copy="cmd-csv-selector">Copy</button></div><pre><code id="cmd-csv-selector">import pandas as pd
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · complete cell</span><button class="copy" type="button" data-copy="cmd-csv-selector">Copy</button></div><pre><code id="cmd-csv-selector">import os
+import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
 
 root = tk.Tk()
 root.withdraw()
+root.attributes("-topmost", True)
+root.update()
 
 file = filedialog.askopenfilename(
+    parent=root,
     title="Select your CSV file",
     filetypes=[("CSV files", "*.csv")]
 )
 
+root.attributes("-topmost", False)
+root.destroy()
+
 if file:
+    print("Selected file:", os.path.basename(file))
     df = pd.read_csv(file)
     display(df.head())
 else:
     print("No file selected.")</code></pre></div>
     <ol class="steps">
-      <li>Copy the code into a new notebook cell.</li>
-      <li>Press <span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">Enter</span>.</li>
-      <li>Wait for the Windows file-selection window to appear.</li>
+      <li>Copy the complete updated cell into a new notebook cell. Use <span class="file">import pandas as pd</span>; <span class="file">mport pandas as pd</span> is a typo and will stop the cell.</li>
+      <li>Click inside the cell, then press <span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">Enter</span>.</li>
+      <li>The file window is marked as topmost, so it should open in front of JupyterLab.</li>
       <li>Navigate to the folder containing your dataset.</li>
-      <li>Click the CSV file.</li>
-      <li>Click <strong>Open</strong>.</li>
-      <li>The first rows of your dataset should appear in JupyterLab.</li>
+      <li>Click the CSV file, then click <strong>Open</strong>.</li>
+      <li>The cell prints <span class="file">Selected file: your_file.csv</span> and shows the first five rows.</li>
     </ol>
     <div class="note">
       <strong>What each part does:</strong>
       <ul>
+        <li><strong>os.path.basename()</strong> displays only the selected file name, not the full path.</li>
+        <li><strong>root.attributes("-topmost", True)</strong> and <strong>parent=root</strong> keep the dialog in front of JupyterLab.</li>
         <li><strong>pandas</strong> manages and analyses datasets.</li>
         <li><strong>tkinter</strong> provides the Windows graphical file-selection window.</li>
         <li><strong>askopenfilename()</strong> lets you browse and select a file; no typing is needed.</li>
@@ -365,11 +374,12 @@ else:
         <li><strong>display(df.head())</strong> shows the first five rows.</li>
       </ul>
     </div>
-    <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog">
-      <div class="illus-title">Illustration — Windows file selector</div>
+    <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog and its notebook output">
+      <div class="illus-title">Illustration — Windows file selector and cell output</div>
       <div class="fake-dialog"><div class="fake-bar"><strong>Select your CSV file</strong><span class="fake-url">Look in: My Documents</span></div><div class="dialog-body"><aside>Desktop<br>Downloads<br>Documents<br>This PC</aside><main><div class="file-row">anc_cohort.csv</div></main></div><div class="dialog-buttons"><span>Open</span><span>Cancel</span></div></div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>print("Selected file:", os.path.basename(file))</code></div><div class="nb-out">Selected file: anc_cohort.csv</div></div>
     </div>
-    <details class="fix"><summary>If the selector fails or appears behind the browser</summary><div class="fix-body"><ul><li>Check the Windows taskbar for a hidden dialog window and click it.</li><li>If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing the CSV file.</li><li>If you see <span class="file">ModuleNotFoundError: pandas</span>, run <span class="kbd">py -m pip install pandas</span>, then restart the kernel and run the cell again.</li><li>If <span class="file">tkinter</span> is missing, reinstall Python from Python Manager with the standard optional components, then restart JupyterLab.</li><li>For a very large CSV file, the first read may take a few seconds. Wait for the output before running the next cell.</li></ul></div></details>
+    <details class="fix"><summary>If the selector fails or still appears behind JupyterLab</summary><div class="fix-body"><ul><li>Rerun the complete updated cell; older copies did not force the dialog to the front.</li><li>Click once inside the notebook cell before running it so Windows gives focus to JupyterLab.</li><li>If the dialog still opens behind, press <span class="kbd">Alt</span>+<span class="kbd">Tab</span> or click <strong>Select your CSV file</strong> on the Windows taskbar; do not minimize JupyterLab.</li><li>If you see <span class="file">SyntaxError: invalid syntax</span>, check the first line is <span class="file">import pandas as pd</span>, not <span class="file">mport pandas as pd</span>.</li><li>If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing the CSV file.</li><li>If you see <span class="file">ModuleNotFoundError: pandas</span>, run <span class="kbd">py -m pip install pandas</span>, then restart the kernel and run the cell again.</li><li>If <span class="file">tkinter</span> is missing, reinstall Python from Python Manager with the standard optional components, then restart JupyterLab.</li><li>For a very large CSV file, the first read may take a few seconds. Wait for the output before running the next cell.</li></ul></div></details>
   </section>
 
   <section class="phase" id="phase-10">

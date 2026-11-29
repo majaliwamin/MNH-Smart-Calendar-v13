@@ -749,6 +749,41 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert ".python-library-back" in css
 
 
+def test_csv_picker_opens_in_front_and_reports_selected_file_name():
+    import re
+    from html import unescape
+
+    paths = (
+        ROOT / "site" / "resources" / "python-jupyter-windows-setup-simulation.html",
+        ROOT / "frontend" / "resources" / "python-jupyter-windows-setup-simulation.html",
+    )
+    snippets = []
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        match = re.search(r'<code id="cmd-csv-selector">(.*?)</code>', text, re.S)
+        assert match, path
+        code = unescape(match.group(1))
+        compile(code, str(path), "exec")
+        snippets.append(code)
+        assert "import os" in code
+        assert "import pandas as pd" in code
+        assert not any(line.startswith("mport pandas as pd") for line in code.splitlines())
+        assert 'root.attributes("-topmost", True)' in code
+        assert "parent=root" in code
+        assert "filedialog.askopenfilename" in code
+        assert 'root.attributes("-topmost", False)' in code
+        assert 'print("Selected file:", os.path.basename(file))' in code
+        assert "pd.read_csv(file)" in code
+        assert "display(df.head())" in code
+        assert 'print("No file selected.")' in code
+
+    assert snippets[0] == snippets[1]
+    guide = paths[0].read_text(encoding="utf-8")
+    assert "still appears behind JupyterLab" in guide
+    assert "mport pandas as pd</span> is a typo" in guide
+    assert "Selected file: anc_cohort.csv" in guide
+
+
 def test_python_library_topics_are_organized_into_tracks():
     import re
 
@@ -1236,7 +1271,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-hide-readonly-banner"
+    assert build == "2026.11.29-csv-picker-front"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
