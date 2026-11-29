@@ -329,9 +329,6 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
   <section class="phase" id="phase-9">
     <div class="phase-head"><span class="phase-no">9</span><div><h2>Read a CSV file using the graphical file selector</h2><p class="phase-lead">You will browse to your file with a Windows dialog. You do not need to know or type the file path.</p></div></div>
     <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · complete cell</span><button class="copy" type="button" data-copy="cmd-csv-selector">Copy</button></div><pre><code id="cmd-csv-selector">import os
-import html
-from urllib.parse import quote
-from pathlib import Path
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -353,15 +350,10 @@ root.destroy()
 
 if file:
     selected_file_name = os.path.basename(file)
-    try:
-        selected_file_link = quote(os.path.relpath(file, os.getcwd()).replace(os.sep, "/"))
-    except ValueError:
-        selected_file_link = quote(Path(file).as_uri(), safe=":/%")
-    # This displays the picked file name in green and clickable under this cell.
+    link = os.path.relpath(file).replace("\\", "/")
     display(HTML(
         f'File selected in this cell: '
-        f'&lt;a href="{selected_file_link}" target="_blank" rel="noopener" '
-        f'style="color:#1b8a3a;font-weight:700;text-decoration:underline;"&gt;{html.escape(selected_file_name)}&lt;/a&gt;'
+        f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:underline;"&gt;{selected_file_name}&lt;/a&gt;'
     ))
     df = pd.read_csv(file)
     display(df.head())
@@ -384,9 +376,9 @@ else:
       <ul>
         <li><strong>selected_file_name</strong> stores the name of the CSV file chosen in this cell.</li>
         <li><strong>display(HTML(...))</strong> shows that name as a green clickable link in the cell output.</li>
-        <li><strong>html.escape()</strong> keeps the displayed name safe if it contains special characters.</li>
-        <li><strong>selected_file_link</strong> makes the green name clickable to the selected file.</li>
+        <li><strong>link = os.path.relpath(file).replace("\\", "/")</strong> makes the green name open the CSV from the notebook folder.</li>
         <li><strong>os.path.basename()</strong> extracts only the file name from the full path.</li>
+        <li>The cell uses only four imports: <span class="file">os</span>, <span class="file">pandas</span>, <span class="file">tkinter</span>, and <span class="file">IPython.display</span>.</li>
         <li><strong>root.attributes("-topmost", True)</strong> and <strong>parent=root</strong> keep the dialog in front of JupyterLab.</li>
         <li><strong>pandas</strong> manages and analyses datasets.</li>
         <li><strong>tkinter</strong> provides the Windows graphical file-selection window.</li>

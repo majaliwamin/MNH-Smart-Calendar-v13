@@ -772,17 +772,24 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
         assert "parent=root" in code
         assert "filedialog.askopenfilename" in code
         assert 'root.attributes("-topmost", False)' in code
-        assert "import html" in code
-        assert "from urllib.parse import quote" in code
-        assert "from pathlib import Path" in code
         assert "from IPython.display import HTML, display" in code
+        assert "import html" not in code
+        assert "from urllib.parse import quote" not in code
+        assert "from pathlib import Path" not in code
         assert "selected_file_name = os.path.basename(file)" in code
-        assert 'selected_file_link = quote(os.path.relpath(file, os.getcwd()).replace(os.sep, "/"))' in code
-        assert "# This displays the picked file name in green and clickable under this cell." in code
+        assert "link = os.path.relpath(file)" in code
+        assert ".replace(" in code
+        assert '"/")' in code
+        assert "os.sep" not in code
         assert "display(HTML(" in code
         assert 'style="color:#1b8a3a;font-weight:700;text-decoration:underline;"' in code
-        assert "html.escape(selected_file_name)" in code
+        assert "html.escape" not in code
+        assert "try:" not in code
+        assert "except ValueError" not in code
+        imports = [line for line in code.splitlines() if line.startswith(("import ", "from "))]
+        assert len(imports) == 5
         assert code.index("selected_file_name = os.path.basename(file)") < code.index("display(HTML(")
+        assert code.index("link = os.path.relpath(file)") < code.index("display(HTML(")
         assert "pd.read_csv(file)" in code
         assert "display(df.head())" in code
         assert 'print("No file selected.")' in code
@@ -794,6 +801,9 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
     assert 'aria-label="Expected notebook output showing the selected CSV file name in green"' in guide
     assert "Expected output — green, clickable file name under this cell" in guide
     assert 'color:#1b8a3a;font-weight:700;text-decoration:underline;">bp_paired.csv</a>' in guide
+    assert "html.escape" not in guide
+    assert "selected_file_link" not in guide
+    assert "only four imports" in guide
 
 
 def test_python_library_topics_are_organized_into_tracks():
@@ -1283,7 +1293,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-green-clickable-file-name"
+    assert build == "2026.11.29-simplified-green-file-link"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
