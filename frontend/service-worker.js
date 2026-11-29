@@ -43,6 +43,7 @@ const APP_FILES = [
   "/resources/python-statistical-tests-glossary.html",
   "/resources/stat8100_practical_companion.html",
   "/resources/hypothesis-testing-lab.html",
+  "/resources/chi-square-test-lab.html",
   "/resources/data/statistical-tables.json",
   "/resources/crara-classroom/index.html",
   "/resources/crara-classroom/crara-classroom.js",

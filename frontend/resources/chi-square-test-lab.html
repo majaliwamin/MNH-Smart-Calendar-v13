@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../js/extension-guard.js?v=2026.11.30-chi-square-lab-v1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chi-square Test (χ²) Lab</title>
+<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
+<style>
+:root{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--gold:#d8a12a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--subtle:#f1f5f9;--code:#0b1b2e;--code-ink:#e6edf7;--reject:#f8d7da;--reject-line:#c53030;--accept:#e7f4ea;--accept-line:#2f855a;--focus:#f6c453;--violet:#5b3fa8;--violet-soft:#efeaff;--warn-bg:#fff8e8;--warn-line:#b7791f}
+body[data-theme="dark"]{color-scheme:dark;--navy:#8ec5ff;--blue:#9ed0ff;--gold:#f2c14e;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--bg:#0b1220;--card:#111e30;--subtle:#17263a;--code:#070f1c;--code-ink:#eaf1f9;--reject:#4a2028;--reject-line:#ff9aa2;--accept:#173b2a;--accept-line:#8ce6b0;--focus:#f2c14e;--violet:#b9a5ff;--violet-soft:#241d3d;--warn-bg:#3a2a12;--warn-line:#f2c14e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+header.top{max-width:1480px;margin:0 auto;padding:20px 22px 12px;display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+header.top h1{margin:0;color:var(--navy);font-size:1.65rem;letter-spacing:-.02em}
+header.top p{margin:4px 0 0;color:var(--muted);font-size:.93rem}
+.theme-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.layout{max-width:1480px;margin:0 auto;padding:0 22px 30px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+aside h2{margin:2px 4px 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+aside nav{display:flex;flex-direction:column;gap:3px}
+aside nav a{display:flex;gap:9px;align-items:baseline;padding:7px 9px;border-radius:7px;text-decoration:none;color:var(--ink);font-size:.88rem}
+aside nav a:hover{background:var(--subtle)}
+aside nav a span{color:var(--blue);font-weight:800;font-size:.75rem;min-width:30px}
+main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.panel h2{margin:0 0 10px;color:var(--navy);font-size:1.22rem}
+.panel h3{margin:18px 0 7px;color:var(--blue);font-size:1.02rem}
+.panel h4{margin:12px 0 5px;color:var(--navy);font-size:.95rem}
+p{margin:7px 0}
+.muted{color:var(--muted);font-size:.9rem}
+.callout{border-left:4px solid var(--gold);background:var(--subtle);border-radius:8px;padding:10px 13px;margin:10px 0}
+.callout.violet{border-left-color:var(--violet);background:var(--violet-soft)}
+.callout.warn{border-left-color:var(--warn-line);background:var(--warn-bg)}
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
+label{font-weight:650;font-size:.88rem}
+select,input[type=number],input[type=text]{border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);padding:7px 9px;font:inherit;min-width:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+input[aria-invalid="true"]{border:2px solid var(--reject-line);background:var(--reject)}
+button.act{border:1px solid var(--line);background:var(--subtle);color:var(--ink);border-radius:8px;padding:7px 11px;font:inherit;font-weight:650;cursor:pointer}
+button.act:hover{border-color:var(--blue)}
+button.act.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+body[data-theme="dark"] button.act.primary{color:#08111f}
+.status{border-radius:8px;padding:8px 11px;margin:8px 0;font-size:.88rem;border:1px solid var(--line);background:var(--subtle)}
+.status.error{border-color:var(--reject-line);background:var(--reject);color:var(--reject-line);font-weight:700}
+.status.ok{border-color:var(--accept-line);background:var(--accept);color:var(--accept-line)}
+.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:10px 0}
+table.stat{border-collapse:separate;border-spacing:0;width:100%;min-width:620px;font-size:.88rem}
+table.stat caption{text-align:left;padding:10px 12px;font-weight:800;color:var(--navy);background:var(--subtle);border-bottom:1px solid var(--line)}
+table.stat th,table.stat td{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
+table.stat th:last-child,table.stat td:last-child{border-right:0}
+table.stat tbody tr:last-child th,table.stat tbody tr:last-child td{border-bottom:0}
+table.stat thead th{background:var(--subtle);color:var(--navy);font-weight:800;text-align:center;position:sticky;top:0;z-index:1}
+table.stat th.rowhead,table.stat td.rowhead{text-align:left;font-weight:750;background:var(--subtle);color:var(--ink);white-space:nowrap}
+table.stat td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.stat tr.total th,table.stat tr.total td{background:var(--subtle);font-weight:800;border-top:2px solid var(--line)}
+table.stat tr.grand th,table.stat tr.grand td{background:var(--violet-soft);font-weight:900}
+table.stat td.expected{background:var(--violet-soft)}
+table.stat td.cell-high{border-left:4px solid var(--reject-line)}
+table.stat td.cell-medium{border-left:4px solid var(--gold)}
+table.stat td.res-pos{border-left:4px solid var(--blue)}
+table.stat td.res-neg{border-left:4px solid var(--reject-line)}
+table.stat td.expected-warn{outline:2px dashed var(--warn-line);outline-offset:-3px}
+table.stat td.critical{background:var(--accept)!important;color:var(--accept-line);font-weight:850;outline:2px solid var(--accept-line);outline-offset:-2px}
+.observed-input{width:86px;text-align:right}
+.label-input{width:150px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;font-size:.82rem;color:var(--muted)}
+.legend .item{display:inline-flex;gap:6px;align-items:center}
+.swatch{display:inline-block;width:15px;height:15px;border-radius:4px;border:1px solid var(--line)}
+.swatch.high{background:var(--reject);border-left:4px solid var(--reject-line)}
+.swatch.medium{background:var(--focus);border-left:4px solid var(--gold)}
+.swatch.warn{background:var(--warn-bg);outline:2px dashed var(--warn-line)}
+.swatch.pos{background:var(--accept);border-left:4px solid var(--blue)}
+.swatch.neg{background:var(--reject);border-left:4px solid var(--reject-line)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+.readout div{background:var(--subtle);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.readout span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.readout strong{display:block;font-size:1.08rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.verdict{font-weight:850;color:var(--navy)}
+.verdict.reject{color:var(--reject-line)}
+.verdict.keep{color:var(--accept-line)}
+.walk{border-left:4px solid var(--blue);background:var(--subtle);border-radius:8px;padding:10px 13px;margin:10px 0;font-size:.9rem}
+.walk ol{margin:6px 0 0;padding-left:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:11px}
+.card{border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--subtle)}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--navy)}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:800;background:var(--violet-soft);color:var(--violet);margin-bottom:6px}
+.heatmap{display:grid;gap:6px;margin:10px 0;overflow:auto}
+.heat-row{display:flex;gap:6px;min-width:max-content}
+.heat-cell{min-width:104px;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:.8rem;background:var(--subtle)}
+.heat-cell.strong-pos{background:var(--accept);border-left:5px solid var(--accept-line)}
+.heat-cell.strong-neg{background:var(--reject);border-left:5px solid var(--reject-line)}
+.heat-cell.mid{background:var(--focus);border-left:5px solid var(--gold)}
+.report{background:var(--subtle);border:1px solid var(--line);border-radius:10px;padding:13px;font-family:Georgia,"Times New Roman",serif;line-height:1.65;min-height:90px}
+.code-wrap{border-radius:10px;overflow:hidden;background:var(--code);border:1px solid var(--code);margin:12px 0}
+.code-head{padding:7px 10px;background:#132947;color:#dbeafe;font-size:.78rem;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.code-head .tools{display:flex;gap:6px;flex-wrap:wrap}
+.code-head button{border:1px solid #4b6386;background:#1c3354;color:#e6f0ff;border-radius:6px;padding:3px 8px;font-size:.75rem;cursor:pointer}
+pre{margin:0;overflow:auto}
+pre code{padding:13px;display:block;font:13px/1.55 "Cascadia Code",Consolas,monospace;color:var(--code-ink)}
+.locked{opacity:.72}
+.solution{display:none;margin-top:8px;padding:9px;border-left:4px solid var(--blue);background:var(--subtle);border-radius:6px}
+.solution.show{display:block}
+footer{max-width:1480px;margin:0 auto;padding:0 22px 36px;color:var(--muted);font-size:.82rem}
+@media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}header.top{padding:18px}.theme-btn{float:none;margin-top:8px}}
+@media(max-width:620px){header.top{display:block}.theme-btn{margin-top:10px}.panel{padding:15px}table.stat{min-width:560px}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}.observed-input{width:72px}.label-input{width:125px}}
+@media(forced-colors:active){button.act,.heat-cell,td.lookup,td.critical{outline:3px solid Highlight!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div>
+  <h1>Chi-square Test (χ²) Lab</h1>
+  <p>Manual-first teaching resource for categorical data, contingency tables and frequency evidence.</p>
+ </div>
+ <button type="button" class="theme-btn" id="theme-btn">Dark theme</button>
+</header>
+<div class="layout">
+<aside>
+ <h2>Learning path</h2>
+ <nav>
+  <a href="#concept"><span>01</span> Introduction</a>
+  <a href="#test-types"><span>02</span> Types of χ² test</a>
+  <a href="#hypotheses"><span>03</span> Hypotheses</a>
+  <a href="#formula"><span>04</span> Formula and E</a>
+  <a href="#independence-section"><span>05</span> Independence calculator</a>
+  <a href="#gof-section"><span>06</span> Goodness-of-fit calculator</a>
+  <a href="#distribution-section"><span>07</span> Distribution and critical values</a>
+  <a href="#decision-tree"><span>08</span> Test-selection tree</a>
+  <a href="#related-tests"><span>09</span> Related tests</a>
+  <a href="#residuals-section"><span>10</span> Residuals and effect size</a>
+  <a href="#assumptions"><span>11</span> Assumptions</a>
+  <a href="#reporting"><span>12</span> Professional reporting</a>
+  <a href="#python-section"><span>13</span> Practical Python</a>
+  <a href="#examples-practice"><span>14</span> Worked examples and practice</a>
+ </nav>
+</aside>
+<main>
+
+<section class="panel" id="concept">
+ <h2>01 · Introduction — what question does χ² answer?</h2>
+ <p>The chi-square (χ²) family of tests examines <strong>categorical variables</strong> and <strong>frequency counts</strong>. Instead of comparing means, it asks whether the observed counts in categories are compatible with a claimed pattern or with independence between two classifications.</p>
+ <div class="cards">
+  <div class="card"><span class="tag">Counts</span><h3>Observed frequencies (O)</h3><p>Counts actually recorded in each cell of a contingency table.</p></div>
+  <div class="card"><span class="tag">Expectation</span><h3>Expected frequencies (E)</h3><p>Counts expected under the null hypothesis, calculated from the table margins or from proposed proportions.</p></div>
+  <div class="card"><span class="tag">Structure</span><h3>Contingency table</h3><p>A cross-classification of cases by two categorical variables, with row totals, column totals and a grand total.</p></div>
+ </div>
+ <div class="callout"><strong>Statistical inference with categories:</strong> χ² compares the whole pattern of counts with what would be expected if the null model were adequate. It does not prove the model; it measures how far the observed table is from it in a standardized way.</div>
+ <p class="muted">All numbers in this lab are simulated teaching values. They are not real patient records and must not be used for clinical or programme decisions.</p>
+</section>
+
+<section class="panel" id="test-types">
+ <h2>02 · Three types of chi-square test</h2>
+ <div class="cards">
+  <div class="card"><span class="tag">Association</span><h3>Test of independence</h3><p><strong>Question:</strong> Are two categorical variables associated in one sampled population?</p><p><strong>Data:</strong> One sample cross-classified in an r×c table. <strong>H₀:</strong> the variables are independent.</p><p><strong>df:</strong> \( (r-1)(c-1) \).</p></div>
+  <div class="card"><span class="tag">Distribution</span><h3>Goodness-of-fit test</h3><p><strong>Question:</strong> Do observed category counts match a proposed distribution?</p><p><strong>Data:</strong> One categorical variable with k categories and expected proportions. <strong>H₀:</strong> the proportions equal the proposed values.</p><p><strong>df:</strong> \( k-1 \), reduced further if parameters are estimated from the data.</p></div>
+  <div class="card"><span class="tag">Groups</span><h3>Test of homogeneity</h3><p><strong>Question:</strong> Do several independently sampled groups have the same categorical outcome distribution?</p><p><strong>Data:</strong> Separate samples from each group, arranged as an r×c table. <strong>H₀:</strong> the outcome distributions are identical across groups.</p><p><strong>df:</strong> \( (r-1)(c-1) \).</p></div>
+ </div>
+ <p class="muted">Independence and homogeneity use the same Pearson calculation; the distinction comes from sampling and the research question, not from the arithmetic.</p>
+</section>
+
+<section class="panel" id="hypotheses">
+ <h2>03 · Writing H₀ and H₁</h2>
+ <div class="walk">
+  <ol>
+   <li><strong>Independence:</strong> H₀ — education level and anaemia status are independent. H₁ — they are associated.</li>
+   <li><strong>Goodness-of-fit:</strong> H₀ — the category proportions are 0.75 and 0.25. H₁ — at least one proportion differs.</li>
+   <li><strong>Homogeneity:</strong> H₀ — the distribution of the outcome is the same in all sampled groups. H₁ — at least one group distribution differs.</li>
+  </ol>
+ </div>
+ <div class="callout violet"><strong>Why H₁ is not automatically directional:</strong> a standard Pearson χ² statistic accumulates squared differences in every cell. It detects <em>any</em> departure from the null pattern, so the alternative is two-sided in the broad sense: “not equal” or “associated”, not “higher” or “lower” in a single direction.</div>
+</section>
+
+<section class="panel" id="formula">
+ <h2>04 · The formula and expected counts</h2>
+ <p>\(\displaystyle \chi^2=\sum_{\text{cells}}\frac{(O-E)^2}{E}\)</p>
+ <p><strong>O</strong> is the observed cell count; <strong>E</strong> is the expected cell count under H₀. Each cell contributes a non-negative amount. The statistic is the sum of those contributions, so a larger χ² means the whole table is farther from the null expectation.</p>
+ <p>For an independence or homogeneity table, each expected count is:</p>
+ <p>\(\displaystyle E=\frac{\text{row total}\times\text{column total}}{\text{grand total}}\)</p>
+ <p>For goodness-of-fit, \(E_i=N\times p_i\), where \(p_i\) is the proposed proportion for category \(i\). Expected proportions and expected frequencies are <strong>not</strong> the same thing: proportions are the model; frequencies are the counts implied by that model for the observed sample size.</p>
+</section>
+
+<section class="panel" id="independence-section">
+ <h2>05 · Interactive test of independence</h2>
+ <p class="muted">Edit the observed counts, add or remove category levels, choose α and compare the uncorrected Pearson statistic with Yates' correction for a 2×2 table.</p>
+ <div class="controls">
+  <label for="ind-alpha">Significance level α</label>
+  <select id="ind-alpha"><option value="0.10">0.10</option><option value="0.05" selected>0.05</option><option value="0.025">0.025</option><option value="0.01">0.01</option><option value="0.005">0.005</option></select>
+  <label><input type="checkbox" id="ind-yates"> Show Yates-corrected 2×2 result</label>
+  <button type="button" class="act" id="ind-add-row">Add row</button>
+  <button type="button" class="act" id="ind-add-col">Add column</button>
+  <button type="button" class="act" id="ind-remove-row">Remove row</button>
+  <button type="button" class="act" id="ind-remove-col">Remove column</button>
+  <button type="button" class="act" id="ind-worked">Load worked example</button>
+  <button type="button" class="act" id="ind-practice">Load practice example</button>
+  <button type="button" class="act" id="ind-reset">Reset table</button>
+ </div>
+ <div class="status" id="ind-validation" role="status" aria-live="polite">Enter non-negative whole-number counts. Calculations update when every entry is valid.</div>
+ <div class="table-scroll" id="ind-observed-table"></div>
+ <div class="status" id="ind-expected-note"></div>
+ <div class="table-scroll" id="ind-expected-table"></div>
+ <div class="table-scroll" id="ind-contribution-table"></div>
+ <div class="readout" id="ind-results" aria-live="polite"></div>
+ <div class="walk" id="ind-step-table" aria-live="polite"></div>
+ <div class="controls">
+  <button type="button" class="act" data-copy-table="ind-contribution-table">Copy contribution table</button>
+  <button type="button" class="act" data-export-table="ind-contribution-table" data-export-name="chi2_independence_contributions.tsv">Export contribution table</button>
+  <button type="button" class="act" data-copy-table="ind-expected-table">Copy expected table</button>
+ </div>
+</section>
+
+<section class="panel" id="gof-section">
+ <h2>06 · Interactive goodness-of-fit calculator</h2>
+ <p class="muted">Enter observed counts and proposed proportions. Proportions must be non-negative and sum to 1 within a 0.01 tolerance.</p>
+ <div class="controls">
+  <label for="gof-alpha">Significance level α</label>
+  <select id="gof-alpha"><option value="0.10">0.10</option><option value="0.05" selected>0.05</option><option value="0.025">0.025</option><option value="0.01">0.01</option><option value="0.005">0.005</option></select>
+  <label for="gof-estimated-params">Parameters estimated from data</label>
+  <input type="number" id="gof-estimated-params" min="0" max="5" step="1" value="0">
+  <button type="button" class="act" id="gof-worked">Load worked example</button>
+  <button type="button" class="act" id="gof-reset">Reset</button>
+ </div>
+ <div class="status" id="gof-validation" role="status" aria-live="polite">Proportions are validated before calculation.</div>
+ <div class="table-scroll" id="gof-observed-table"></div>
+ <div class="table-scroll" id="gof-proportions-table"></div>
+ <div class="table-scroll" id="gof-expected-table"></div>
+ <div class="table-scroll" id="gof-contribution-table"></div>
+ <div class="walk" id="gof-step-table" aria-live="polite"></div>
+ <div class="readout" id="gof-results" aria-live="polite"></div>
+ <div class="controls">
+  <button type="button" class="act" data-copy-table="gof-contribution-table">Copy goodness-of-fit table</button>
+  <button type="button" class="act" data-export-table="gof-contribution-table" data-export-name="chi2_goodness_of_fit.tsv">Export goodness-of-fit table</button>
+ </div>
+</section>
+
+<section class="panel" id="distribution-section">
+ <h2>07 · Chi-square distribution, critical values and p-values</h2>
+ <p>The Pearson χ² statistic is non-negative and its reference distribution is right-skewed. For a standard Pearson test, evidence against H₀ lies in the <strong>upper (right) tail</strong>: larger discrepancies produce larger χ² values.</p>
+ <div class="controls">
+  <label for="dist-context">Use results from</label>
+  <select id="dist-context"><option value="independence">Independence calculator</option><option value="gof">Goodness-of-fit calculator</option></select>
+ </div>
+ <div id="dist-svg" role="img" aria-label="Chi-square distribution with observed statistic and upper-tail rejection region"></div>
+ <div class="legend">
+  <span class="item"><span class="swatch medium"></span> Upper-tail p-value region</span>
+  <span class="item"><span class="swatch high"></span> Critical region at the selected α</span>
+ </div>
+ <div class="readout" id="dist-readout" aria-live="polite"></div>
+ <div class="walk"><strong>Two equivalent routes.</strong> P-value route: reject H₀ when \(p\le\alpha\). Critical-value route: find the upper-tail critical value for the df and α, then reject H₀ when \(\chi^2_{\text{obs}}>\chi^2_{\text{crit}}\). Otherwise do not reject H₀. “Do not reject” is not proof that H₀ is true.</div>
+ <h3>Chi-square critical-value reference</h3>
+ <p class="muted">Values are upper-tail critical values generated with SciPy. Find the df row, then the α column. Confirm the table convention before use: these entries satisfy \(P(\chi^2_df&gt;\chi^2_{\text{crit}})=\alpha\).</p>
+ <div class="table-scroll" id="chi2-reference-table"></div>
+</section>
+
+<section class="panel" id="decision-tree">
+ <h2>08 · Test-selection decision pathway</h2>
+ <p class="muted">Categorical data do not automatically mean chi-square. Study design, pairing, sample size and the research question all matter.</p>
+ <div class="controls">
+  <label for="tree-q1">1. Main outcome type</label>
+  <select id="tree-q1"><option value="counts">Counts in categories</option><option value="measurements">Measurements / scores</option></select>
+  <label for="tree-q2">2. Design</label>
+  <select id="tree-q2"><option value="one">One sample / one variable</option><option value="independent">Independent groups or one cross-classified sample</option><option value="paired">Paired, matched or repeated observations</option></select>
+  <label for="tree-q3">3. Table / counts</label>
+  <select id="tree-q3"><option value="two-by-two">2×2 table</option><option value="large">Larger r×c table</option><option value="small">Small expected counts (&lt;5)</option></select>
+  <label for="tree-q4">4. Research question</label>
+  <select id="tree-q4"><option value="fit">Does the distribution match a claimed pattern?</option><option value="association">Are two variables associated?</option><option value="difference">Do group distributions differ?</option></select>
+ </div>
+ <div class="callout violet" id="tree-result" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="related-tests">
+ <h2>09 · Related tests and when to use them</h2>
+ <div class="cards">
+  <div class="card"><span class="tag">Pearson</span><h3>Pearson χ²</h3><p>Asymptotic test for independence, homogeneity or goodness-of-fit. Needs adequate expected counts and independent observations.</p></div>
+  <div class="card"><span class="tag">Likelihood</span><h3>Likelihood-ratio χ² (G²)</h3><p>\(G^2=2\sum O\ln(O/E)\). It compares the fit of the null model with a saturated model and is often similar to Pearson χ² in large samples.</p></div>
+  <div class="card"><span class="tag">Exact</span><h3>Fisher's exact test</h3><p>Uses the hypergeometric probability of the 2×2 table conditional on its margins. Useful when expected counts are small.</p></div>
+  <div class="card"><span class="tag">Paired</span><h3>McNemar's test</h3><p>For paired binary outcomes. It uses discordant pairs only; ordinary independence χ² is not the correct test for repeated binary measurements.</p></div>
+  <div class="card"><span class="tag">Correction</span><h3>Yates' continuity correction</h3><p>Traditionally subtracts 0.5 from \(|O-E|\) in a 2×2 table. It is conservative and controversial; this lab always labels corrected and uncorrected results separately.</p></div>
+ </div>
+ <h3>Fisher's exact test — 2×2 table</h3>
+ <p class="muted">Enter four non-negative integer counts. The two-sided p-value is the sum of hypergeometric probabilities no greater than the observed table probability.</p>
+ <div class="table-scroll" id="fisher-table"></div>
+ <div class="readout" id="fisher-results" aria-live="polite"></div>
+ <h3>McNemar's test — paired binary data</h3>
+ <p class="muted"><strong>b</strong> = positive then negative; <strong>c</strong> = negative then positive. The exact test uses the binomial distribution of the discordant pairs.</p>
+ <div class="table-scroll" id="mcnemar-table"></div>
+ <div class="readout" id="mcnemar-results" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="residuals-section">
+ <h2>10 · Residuals, contributions and effect size</h2>
+ <p><strong>Pearson residual</strong> \(r=(O-E)/\sqrt{E}\). Its square is the cell's χ² contribution. A positive residual means the observed count exceeds expectation; a negative residual means it is below expectation.</p>
+ <p><strong>Adjusted standardized residual</strong> for an independence table is \(r_{\text{adj}}=(O-E)/\sqrt{E(1-r_i/N)(1-c_j/N)}\). It accounts for the fixed margins and is more useful for comparing cells.</p>
+ <div class="callout warn"><strong>Exploratory, not automatic inference:</strong> large residuals show which cells drive the overall statistic. They do not by themselves prove that an individual cell is significant. Formal cell-level comparisons require an appropriate post-hoc method and multiplicity adjustment.</div>
+ <p class="muted" id="residual-source">Source: independence calculator.</p>
+ <div class="legend">
+  <span class="item"><span class="swatch pos"></span> Positive residual (▲)</span>
+  <span class="item"><span class="swatch neg"></span> Negative residual (▼)</span>
+  <span class="item"><span class="swatch medium"></span> Large contribution</span>
+  <span class="item"><span class="swatch warn"></span> Expected count &lt; 5</span>
+ </div>
+ <div class="table-scroll" id="residual-table"></div>
+ <div class="heatmap" id="residual-heatmap" role="img" aria-label="Heatmap of adjusted standardized residuals"></div>
+ <h3>Effect size</h3>
+ <p>For a 2×2 table, <strong>phi</strong> is \(\phi=\sqrt{\chi^2/N}\) (signed phi can also be calculated from the cross-product). For larger r×c tables, <strong>Cramér's V</strong> is \(V=\sqrt{\chi^2/[N\min(r-1,c-1)]}\). For goodness-of-fit, Cohen's \(w=\sqrt{\chi^2/N}\) is reported.</p>
+ <p class="muted">Effect-size benchmarks depend on table dimensions and subject matter. Treat generic cut-offs as rough guidance, not universal laws.</p>
+ <div class="readout" id="effect-readout" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="assumptions">
+ <h2>11 · Assumptions and limitations</h2>
+ <div class="cards">
+  <div class="card"><h3>Independence</h3><p>Observations must be independent. Repeated measurements on the same subject require paired methods such as McNemar's test.</p></div>
+  <div class="card"><h3>Categorical counts</h3><p>Data must be frequencies in mutually exclusive categories, not means or measurements.</p></div>
+  <div class="card"><h3>Expected frequencies</h3><p>Common guidance prefers all expected counts ≥5, or no more than about 20% below 5 and none below 1. This is guidance for the asymptotic approximation, not a guarantee that every assumption holds.</p></div>
+  <div class="card"><h3>Study design</h3><p>Sampling scheme determines whether the calculation answers independence, homogeneity or goodness-of-fit. χ² alone cannot repair a biased or confounded design.</p></div>
+  <div class="card"><h3>No causation</h3><p>An association does not establish causation. Confounding, selection and measurement error must be considered separately.</p></div>
+  <div class="card"><h3>Alternatives</h3><p>Small expected counts in 2×2 tables → Fisher's exact. Paired binary data → McNemar. Complex survey or clustered data → design-aware methods.</p></div>
+ </div>
+</section>
+
+<section class="panel" id="reporting">
+ <h2>12 · Professional reporting</h2>
+ <p class="muted">The paragraph below is generated from the current calculator results. It deliberately avoids causal language and includes the statistic, df, p-value, sample size and effect size.</p>
+ <div class="report" id="report-output" aria-live="polite">Load a calculator result to generate a report.</div>
+ <div class="controls">
+  <button type="button" class="act primary" id="report-copy">Copy report</button>
+  <button type="button" class="act" id="report-export" data-export-name="chi2_report.txt">Export report</button>
+ </div>
+</section>
+
+<section class="panel locked" id="python-section">
+ <h2>13 · Practical Python (reveal after the manual stages)</h2>
+ <button type="button" class="act" id="python-toggle">Show Python examples</button>
+ <div id="python-content" hidden>
+  <h3>Independence test with SciPy</h3>
+  <div class="code-wrap"><div class="code-head"><span>Q1 · Pearson χ², expected counts and Cramér's V</span><span class="tools"><button type="button" data-copy-target="code-1">Copy</button><button type="button" data-export-target="code-1" data-export-name="chi2_independence.py">Export</button></span></div><pre><code id="code-1">import numpy as np
+from scipy import stats
+
+observed = np.array([[42, 18],
+                     [35, 25],
+                     [23, 37]])
+chi2, p, dof, expected = stats.chi2_contingency(observed, correction=False)
+n = observed.sum()
+v = np.sqrt(chi2 / (n * min(observed.shape[0] - 1, observed.shape[1] - 1)))
+print(chi2, dof, p, expected.min(), v)
+# 12.465 2 0.0019645344163097033 26.666666666666668 0.26315394733881536</code></pre></div>
+  <h3>2×2 table: uncorrected and Yates-corrected</h3>
+  <div class="code-wrap"><div class="code-head"><span>Q2 · Yates correction is explicit</span><span class="tools"><button type="button" data-copy-target="code-2">Copy</button><button type="button" data-export-target="code-2" data-export-name="chi2_yates.py">Export</button></span></div><pre><code id="code-2">import numpy as np
+from scipy import stats
+
+tab2 = np.array([[30, 10],
+                 [20, 20]])
+uncorrected = stats.chi2_contingency(tab2, correction=False)
+corrected = stats.chi2_contingency(tab2, correction=True)
+print(uncorrected[0], uncorrected[1])
+print(corrected[0], corrected[1])
+# 5.333333333333334 0.020921335337794004
+# 4.32 0.03766692222862869</code></pre></div>
+  <h3>Fisher's exact test</h3>
+  <div class="code-wrap"><div class="code-head"><span>Q3 · Small expected counts</span><span class="tools"><button type="button" data-copy-target="code-3">Copy</button><button type="button" data-export-target="code-3" data-export-name="fisher_exact.py">Export</button></span></div><pre><code id="code-3">import numpy as np
+from scipy import stats
+
+tab = np.array([[8, 2],
+                [1, 9]])
+result = stats.fisher_exact(tab, alternative="two-sided")
+print(result.statistic, result.pvalue)
+# 36.0 0.005477494641581329</code></pre></div>
+  <h3>Goodness-of-fit test</h3>
+  <div class="code-wrap"><div class="code-head"><span>Q4 · Proposed proportions</span><span class="tools"><button type="button" data-copy-target="code-4">Copy</button><button type="button" data-export-target="code-4" data-export-name="chi2_gof.py">Export</button></span></div><pre><code id="code-4">import numpy as np
+from scipy import stats
+
+observed = np.array([280, 120])
+expected = np.array([300, 100])  # N * [0.75, 0.25]
+chi2, p = stats.chisquare(f_obs=observed, f_exp=expected)
+df = len(observed) - 1
+print(chi2, df, p)
+# 5.333333333333333 1 0.020921335337794035</code></pre></div>
+  <h3>McNemar's exact test</h3>
+  <div class="code-wrap"><div class="code-head"><span>Q5 · Paired binary data</span><span class="tools"><button type="button" data-copy-target="code-5">Copy</button><button type="button" data-export-target="code-5" data-export-name="mcnemar_exact.py">Export</button></span></div><pre><code id="code-5">import numpy as np
+from statsmodels.stats.contingency_tables import mcnemar
+
+paired = np.array([[4, 7],
+                   [2, 6]])  # off-diagonals b=7, c=2
+res = mcnemar(paired, exact=True)
+print(res.statistic, res.pvalue)
+# statistic is the exact binomial probability count; p = 0.1796875</code></pre></div>
+  <p class="muted">These results match the interactive calculators when the same counts are loaded. Python appears last so the manual logic is learned first.</p>
+ </div>
+</section>
+
+<section class="panel" id="examples-practice">
+ <h2>14 · Worked examples and practice</h2>
+ <h3>Beginner-friendly worked example</h3>
+ <p>A simulated education and anaemia screening table gives observed counts \([[42,18],[35,25],[23,37]]\). Expected counts are 33.333 and 26.667 in every row. The cell contributions sum to χ² = 12.465, df = 2 and p = 0.001965. At α = 0.05, the critical value is 5.991; 12.465 exceeds it, and p ≤ 0.05. Reject H₀. There is evidence of association in these simulated data.</p>
+ <button type="button" class="act" data-solution="sol-worked">Show step-by-step solution</button>
+ <div class="solution" id="sol-worked"><p>For each cell: \(O-E\), then \((O-E)^2\), then divide by \(E\). For the first cell, \(42-33.333=8.667\), \((8.667)^2=75.111\), and \(75.111/33.333=2.253\). Repeat for all six cells and add the six contributions: 12.465.</p></div>
+ <h3>Advanced example — small expected counts</h3>
+ <p>For \([[8,2],[1,9]]\), Pearson expected counts include values below 5. Fisher's exact two-sided p-value is 0.005477 with an odds ratio of 36. In a 2×2 design with small expected counts, prefer Fisher's exact test over relying on the asymptotic χ² approximation.</p>
+ <div class="controls">
+  <label for="practice-scenario">Practice scenario</label>
+  <select id="practice-scenario">
+   <option value="independent">Three independent groups, outcome Yes/No, all expected counts above 5</option>
+   <option value="paired">Same clients before and after a binary outcome</option>
+   <option value="small">2×2 table with an expected count of 2.1</option>
+   <option value="fit">One variable compared with a 0.60/0.40 claimed distribution</option>
+   <option value="measurement">Mean systolic pressure in three independent groups</option>
+  </select>
+ </div>
+ <div id="practice-options" class="controls"></div>
+ <button type="button" class="act primary" id="practice-check">Check answer</button>
+ <div class="status" id="practice-feedback" aria-live="polite">Choose a method, then check your answer.</div>
+</section>
+
+</main>
+</div>
+<footer>
+ <p>Chi-square tables generated with SciPy. Teaching resource build marker: 2026.11.30-chi-square-lab-v1. All examples are simulated teaching values.</p>
+</footer>
+
+<script id="chi-square-math-engine">
+(function () {
+  "use strict";
+  function logGamma(z) {
+    if (z <= 0 || !isFinite(z)) return NaN;
+    var cof = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
+      -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+      9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    var x = 0.99999999999980993;
+    z -= 1;
+    for (var i = 0; i < cof.length; i++) x += cof[i] / (z + i + 1);
+    var t = z + cof.length - 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+  function gammaSeries(s, x) {
+    var sum = 1 / s, term = sum;
+    for (var n = 1; n < 1000; n++) {
+      term *= x / (s + n);
+      sum += term;
+      if (Math.abs(term) < Math.abs(sum) * 1e-14) break;
+    }
+    return sum * Math.exp(-x + s * Math.log(x) - logGamma(s));
+  }
+  function gammaCF(s, x) {
+    var tiny = 1e-300, b = x + 1 - s, c = 1 / tiny, d = 1 / b, h = d;
+    for (var i = 1; i < 1000; i++) {
+      var an = -i * (i - s);
+      b += 2;
+      d = an * d + b;
+      if (Math.abs(d) < tiny) d = tiny;
+      c = b + an / c;
+      if (Math.abs(c) < tiny) c = tiny;
+      d = 1 / d;
+      var del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-14) break;
+    }
+    return Math.exp(-x + s * Math.log(x) - logGamma(s)) * h;
+  }
+  function gammaP(s, x) {
+    if (!(s > 0) || !(x >= 0)) return NaN;
+    if (x === 0) return 0;
+    if (x < s + 1) return gammaSeries(s, x);
+    return 1 - gammaCF(s, x);
+  }
+  function gammaQ(s, x) {
+    if (!(s > 0) || !(x >= 0)) return NaN;
+    if (x === 0) return 1;
+    if (x > s + 1) return gammaCF(s, x);
+    return 1 - gammaSeries(s, x);
+  }
+  function chi2Pdf(x, df) {
+    if (!(x > 0) || !(df > 0)) return 0;
+    return Math.exp((df / 2 - 1) * Math.log(x) - x / 2 - (df / 2) * Math.log(2) - logGamma(df / 2));
+  }
+  function chi2Cdf(x, df) {
+    if (!(df > 0)) return NaN;
+    if (!(x > 0)) return 0;
+    return gammaP(df / 2, x / 2);
+  }
+  function chi2Sf(x, df) {
+    if (!(df > 0)) return NaN;
+    if (!(x > 0)) return 1;
+    return gammaQ(df / 2, x / 2);
+  }
+  function chi2Critical(alpha, df) {
+    if (!(alpha > 0) || !(alpha < 1) || !(df > 0)) return NaN;
+    var lo = 0, hi = Math.max(10, 2 * df + 10 * Math.sqrt(2 * df) + 10);
+    var guard = 0;
+    while (chi2Sf(hi, df) > alpha && guard < 60) { hi *= 2; guard++; }
+    for (var i = 0; i < 160; i++) {
+      var mid = (lo + hi) / 2;
+      if (chi2Sf(mid, df) > alpha) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  function logChoose(n, k) {
+    if (k < 0 || k > n) return -Infinity;
+    return logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1);
+  }
+  function choose(n, k) {
+    if (k < 0 || k > n) return 0;
+    return Math.exp(logChoose(n, k));
+  }
+  function fisherExact(a, b, c, d) {
+    var r1 = a + b, r2 = c + d, c1 = a + c, c2 = b + d, n = r1 + r2;
+    var lo = Math.max(0, c1 - r2), hi = Math.min(r1, c1);
+    var probs = [], total = 0, pObs = 0;
+    for (var x = lo; x <= hi; x++) {
+      var pX = choose(c1, x) * choose(c2, r1 - x) / choose(n, r1);
+      probs.push({x: x, p: pX});
+      total += pX;
+      if (x === a) pObs = pX;
+    }
+    var tol = Math.max(1e-10, pObs * 1e-9);
+    var two = 0, less = 0, greater = 0;
+    probs.forEach(function (row) {
+      if (row.p <= pObs + tol) two += row.p;
+      if (row.p <= pObs + tol) less += row.p;
+      if (row.p >= pObs - tol) greater += row.p;
+    });
+    return {
+      oddsRatio: (b === 0 || c === 0) ? Infinity : (a * d) / (b * c),
+      pTwoSided: Math.min(1, two / total),
+      pLess: Math.min(1, less / total),
+      pGreater: Math.min(1, greater / total),
+      tableProbability: pObs / total,
+      support: probs
+    };
+  }
+  function binomCdf(k, n) {
+    if (k < 0) return 0;
+    if (k >= n) return 1;
+    var sum = 0;
+    for (var i = 0; i <= k; i++) sum += choose(n, i) * Math.pow(0.5, n);
+    return sum;
+  }
+  function binomSf(k, n) {
+    if (k <= 0) return 1;
+    if (k > n) return 0;
+    return 1 - binomCdf(k - 1, n);
+  }
+  function mcnemarExact(b, c, alpha) {
+    var n = b + c;
+    if (n <= 0) return {pExact: NaN, chi2Corrected: NaN, chi2Uncorrected: NaN, critical: NaN};
+    var pExact = Math.min(1, 2 * Math.min(binomCdf(Math.min(b, c), n), binomSf(Math.max(b, c), n)));
+    var chi2Uncorrected = Math.pow(b - c, 2) / n;
+    var chi2Corrected = Math.pow(Math.max(0, Math.abs(b - c) - 1), 2) / n;
+    var a = typeof alpha === "number" ? alpha : 0.05;
+    return {
+      pExact: pExact,
+      pAsymptotic: chi2Sf(chi2Corrected, 1),
+      chi2Corrected: chi2Corrected,
+      chi2Uncorrected: chi2Uncorrected,
+      critical: chi2Critical(a, 1),
+      discordant: n
+    };
+  }
+  function validateMatrix(table) {
+    if (!Array.isArray(table) || table.length < 1) return null;
+    var cols = table[0].length;
+    if (!(cols > 0)) return null;
+    var clean = table.map(function (row) {
+      if (!Array.isArray(row) || row.length !== cols) return null;
+      return row.map(function (v) { return Number(v); });
+    });
+    if (clean.some(function (row) { return !row || row.some(function (v) { return !isFinite(v) || v < 0; }); })) return null;
+    return clean;
+  }
+  function pearsonTable(table) {
+    var t = validateMatrix(table);
+    if (!t) return null;
+    var r = t.length, c = t[0].length;
+    var rowTotals = t.map(function (row) { return row.reduce(function (a, b) { return a + b; }, 0); });
+    var colTotals = [];
+    for (var j = 0; j < c; j++) colTotals.push(t.reduce(function (sum, row) { return sum + row[j]; }, 0));
+    var n = rowTotals.reduce(function (a, b) { return a + b; }, 0);
+    if (!(n > 0)) return null;
+    var expected = [], contributions = [], residuals = [], standardized = [], chi2 = 0, minExpected = Infinity;
+    for (var i = 0; i < r; i++) {
+      expected.push([]); contributions.push([]); residuals.push([]); standardized.push([]);
+      for (var k = 0; k < c; k++) {
+        var e = rowTotals[i] * colTotals[k] / n;
+        var diff = t[i][k] - e;
+        var contrib = e > 0 ? diff * diff / e : 0;
+        var res = e > 0 ? diff / Math.sqrt(e) : 0;
+        var adjDen = e * (1 - rowTotals[i] / n) * (1 - colTotals[k] / n);
+        var adj = adjDen > 0 ? diff / Math.sqrt(adjDen) : 0;
+        expected[i].push(e); contributions[i].push(contrib); residuals[i].push(res); standardized[i].push(adj);
+        chi2 += contrib;
+        if (e < minExpected) minExpected = e;
+      }
+    }
+    return {
+      observed: t, expected: expected, contributions: contributions,
+      residuals: residuals, standardized: standardized, chi2: chi2,
+      df: (r - 1) * (c - 1), n: n, rowTotals: rowTotals, colTotals: colTotals,
+      minExpected: minExpected, r: r, c: c
+    };
+  }
+  function pearsonGOF(observed, proportions, estimatedParams) {
+    var obs = observed.map(Number), props = proportions.map(Number);
+    var m = typeof estimatedParams === "number" ? estimatedParams : 0;
+    var n = obs.reduce(function (a, b) { return a + b; }, 0);
+    if (!(n > 0) || obs.some(function (v) { return !isFinite(v) || v < 0; })) return null;
+    if (props.some(function (v) { return !isFinite(v) || v < 0; })) return null;
+    var expected = props.map(function (p) { return n * p; });
+    var contrib = obs.map(function (o, i) { return expected[i] > 0 ? Math.pow(o - expected[i], 2) / expected[i] : 0; });
+    var chi2 = contrib.reduce(function (a, b) { return a + b; }, 0);
+    return {
+      observed: obs, proportions: props, expected: expected, contributions: contrib,
+      chi2: chi2, df: Math.max(0, obs.length - 1 - m), n: n,
+      minExpected: Math.min.apply(null, expected)
+    };
+  }
+  function phi(table) {
+    var res = pearsonTable(table);
+    if (!res) return null;
+    var magnitude = Math.sqrt(res.chi2 / res.n);
+    var signed = null;
+    if (res.r === 2 && res.c === 2) {
+      var den = Math.sqrt(res.rowTotals[0] * res.rowTotals[1] * res.colTotals[0] * res.colTotals[1]);
+      signed = den > 0 ? (res.observed[0][0] * res.observed[1][1] - res.observed[0][1] * res.observed[1][0]) / den : null;
+    }
+    return {magnitude: magnitude, signed: signed, chi2: res.chi2, n: res.n};
+  }
+  function cramersV(table) {
+    var res = pearsonTable(table);
+    if (!res) return null;
+    var denom = res.n * Math.min(res.r - 1, res.c - 1);
+    return denom > 0 ? Math.sqrt(res.chi2 / denom) : null;
+  }
+  function cohensW(chi2, n) {
+    return n > 0 ? Math.sqrt(Math.max(0, Number(chi2)) / n) : NaN;
+  }
+  window.ChiSquareMath = {
+    logGamma: logGamma, gammaP: gammaP, gammaQ: gammaQ,
+    chi2Pdf: chi2Pdf, chi2Cdf: chi2Cdf, chi2Sf: chi2Sf, chi2Critical: chi2Critical,
+    choose: choose, fisherExact: fisherExact, mcnemarExact: mcnemarExact,
+    pearsonTable: pearsonTable, pearsonGOF: pearsonGOF,
+    phi: phi, cramersV: cramersV, cohensW: cohensW
+  };
+}());
+</script>
+
+<script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script>
+(function () {
+  "use strict";
+  var math = window.ChiSquareMath;
+  function $(id) { return document.getElementById(id); }
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch];
+    });
+  }
+  function fmt(value, digits) {
+    if (!isFinite(value)) return "—";
+    var d = typeof digits === "number" ? digits : 4;
+    return Number(value).toFixed(d);
+  }
+  function pfmt(value) {
+    if (!isFinite(value)) return "—";
+    if (value < 0.0001) return value.toExponential(3);
+    return value.toFixed(4);
+  }
+  function flash(btn) {
+    var old = btn.textContent;
+    btn.textContent = "✓";
+    window.setTimeout(function () { btn.textContent = old; }, 1100);
+  }
+  function downloadText(text, name, mime) {
+    var blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = name || "chi-square-export.txt";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  }
+  function copyText(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { if (btn) flash(btn); }, function () { fallbackCopy(text, btn); });
+    } else {
+      fallbackCopy(text, btn);
+    }
+  }
+  function fallbackCopy(text, btn) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (err) { /* clipboard unavailable */ }
+    document.body.removeChild(ta);
+    if (btn) flash(btn);
+  }
+  function tableRows(table) {
+    return Array.prototype.map.call(table.querySelectorAll("tr"), function (row) {
+      return Array.prototype.map.call(row.querySelectorAll("th,td"), function (cell) {
+        var input = cell.querySelector("input,select");
+        var value = input ? input.value : (cell.textContent || "");
+        return String(value).replace(/\s+/g, " ").trim();
+      });
+    });
+  }
+  function tableTSV(table) {
+    return tableRows(table).map(function (row) { return row.join("\t"); }).join("\n");
+  }
+  function statTable(caption, headers, rows, options) {
+    var opt = options || {};
+    var html = "<table class=\"stat\"><caption>" + esc(caption) + "</caption><thead><tr>";
+    headers.forEach(function (h) { html += "<th scope=\"col\">" + esc(h) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    rows.forEach(function (row, ri) {
+      var rowClass = row._class || "";
+      html += "<tr class=\"" + rowClass + "\">";
+      row.cells.forEach(function (cell, ci) {
+        var tag = (ci === 0 && !opt.noRowHeader) ? "th" : "td";
+        var attrs = "";
+        if (ci === 0 && !opt.noRowHeader) attrs = " scope=\"row\" class=\"rowhead\"";
+        else attrs = " class=\"" + (cell.className || "num") + "\"";
+        if (cell.title) attrs += " title=\"" + esc(cell.title) + "\"";
+        html += "<" + tag + attrs + ">" + esc(cell.text) + "</" + tag + ">";
+      });
+      html += "</tr>";
+    });
+    return html + "</tbody></table>";
+  }
+  function cell(text, className, title) { return {text: text, className: className || "num", title: title || ""}; }
+  function rowhead(text) { return {cells: [cell(text, "rowhead")], _class: ""}; }
+
+  var state = {
+    ind: {
+      rowLabels: ["Completed secondary", "Diploma", "Degree"],
+      colLabels: ["Anaemia yes", "Anaemia no"],
+      counts: [[42, 18], [35, 25], [23, 37]],
+      alpha: 0.05, yates: false, result: null, corrected: null
+    },
+    gof: {
+      labels: ["Expected pattern A", "Expected pattern B"],
+      observed: [280, 120],
+      proportions: [0.75, 0.25],
+      estimatedParams: 0, alpha: 0.05, result: null
+    },
+    fisher: {a: 8, b: 2, c: 1, d: 9},
+    mcnemar: {b: 7, c: 2},
+    reference: null,
+    lastModel: "independence"
+  };
+
+  function renderObservedIndependence() {
+    var s = state.ind;
+    var html = "<table class=\"stat\"><caption>Observed Frequencies (O) — editable</caption><thead><tr><th scope=\"col\">Program / group</th>";
+    s.colLabels.forEach(function (label, j) { html += "<th scope=\"col\">" + esc(label) + "</th>"; });
+    html += "<th scope=\"col\">Row total</th></tr></thead><tbody>";
+    s.counts.forEach(function (rowValues, i) {
+      html += "<tr><th scope=\"row\" class=\"rowhead\"><input class=\"label-input\" type=\"text\" maxlength=\"40\" data-ind-row-label=\"" + i + "\" value=\"" + esc(s.rowLabels[i]) + "\" aria-label=\"Row " + (i + 1) + " label\"></th>";
+      rowValues.forEach(function (value, j) {
+        html += "<td class=\"num\"><input class=\"observed-input\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" data-ind-count=\"" + i + "-" + j + "\" value=\"" + esc(value) + "\" aria-label=\"" + esc(s.rowLabels[i]) + " and " + esc(s.colLabels[j]) + "\"></td>";
+      });
+      html += "<td class=\"num total\" data-row-total-label=\"" + i + "\">" + rowValues.reduce(function (a, b) { return a + b; }, 0) + "</td></tr>";
+    });
+    html += "<tr class=\"grand\"><th scope=\"row\" class=\"rowhead\">Column total</th>";
+    for (var j = 0; j < s.colLabels.length; j++) {
+      html += "<td class=\"num\"><input class=\"label-input\" type=\"text\" maxlength=\"40\" data-ind-col-label=\"" + j + "\" value=\"" + esc(s.colLabels[j]) + "\" aria-label=\"Column " + (j + 1) + " label\"><span class=\"muted\" data-col-total-label=\"" + j + "\">" + s.counts.reduce(function (sum, row) { return sum + row[j]; }, 0) + "</span></td>";
+    }
+    var grand = s.counts.reduce(function (sum, row) { return sum + row.reduce(function (a, b) { return a + b; }, 0); }, 0);
+    html += "<td class=\"num grand\">" + grand + "</td></tr></tbody></table>";
+    $("ind-observed-table").innerHTML = html;
+  }
+
+  function renderIndependence() {
+    var s = state.ind;
+    var p = math.pearsonTable(s.counts);
+    if (!p) {
+      $("ind-validation").className = "status error";
+      $("ind-validation").textContent = "Enter non-negative whole-number counts in every cell before calculating.";
+      return;
+    }
+    s.result = p;
+    state.lastModel = "independence";
+    $("ind-validation").className = "status ok";
+    $("ind-validation").textContent = "All entries valid. Calculations update automatically.";
+
+    var expectedRows = p.expected.map(function (erow, i) {
+      var cells = [cell(s.rowLabels[i], "rowhead")];
+      erow.forEach(function (e, j) {
+        cells.push(cell(fmt(e, 3), "num expected", "Row total × column total ÷ grand total"));
+      });
+      cells.push(cell(fmt(p.rowTotals[i], 0), "num"));
+      return {cells: cells};
+    });
+    var expFoot = [cell("Column total", "rowhead")];
+    p.colTotals.forEach(function (ct) { expFoot.push(cell(fmt(ct, 0), "num")); });
+    expFoot.push(cell(fmt(p.n, 0), "num"));
+    expectedRows.push({cells: expFoot, _class: "grand"});
+    $("ind-expected-table").innerHTML = statTable("Expected Frequencies (E)", ["Group"].concat(s.colLabels, ["Row total"]), expectedRows);
+
+    var contribRows = p.contributions.map(function (crow, i) {
+      return {cells: [cell(s.rowLabels[i], "rowhead")].concat(crow.map(function (v, j) {
+        var cls = v >= 4 ? "num cell-high" : (v >= 1 ? "num cell-medium" : "num");
+        return cell(fmt(v, 4), cls, s.colLabels[j] + " — cell contribution to χ²");
+      }))};
+    });
+    $("ind-contribution-table").innerHTML = statTable("Chi-square contribution table", ["Category / cell"].concat(s.colLabels), contribRows);
+
+    var steps = "<ol>";
+    for (var i = 0; i < p.r; i++) {
+      for (var j = 0; j < p.c; j++) {
+        var o = p.observed[i][j], e = p.expected[i][j], d = o - e, sq = d * d;
+        steps += "<li><strong>" + esc(s.rowLabels[i]) + " × " + esc(s.colLabels[j]) + ":</strong> O=" + fmt(o, 0) + "; E=" + fmt(e, 3) + "; O−E=" + fmt(d, 3) + "; (O−E)²=" + fmt(sq, 3) + "; (O−E)²/E=" + fmt(sq / e, 4) + ".</li>";
+      }
+    }
+    steps += "</ol><p><strong>Summation:</strong> the " + (p.r * p.c) + " cell contributions add to χ² = " + fmt(p.chi2, 4) + ".</p>";
+    $("ind-step-table").innerHTML = steps;
+
+    var alpha = s.alpha, crit = math.chi2Critical(alpha, p.df), pValue = math.chi2Sf(p.chi2, p.df);
+    var decision = (pValue <= alpha && p.chi2 > crit) ? "Reject H₀" : "Do not reject H₀";
+    var decisionClass = decision === "Reject H₀" ? "reject" : "keep";
+    var v = math.cramersV(s.counts);
+    var phiResult = math.phi(s.counts);
+    var lowCells = 0;
+    p.expected.forEach(function (erow) { erow.forEach(function (e) { if (e < 5) lowCells++; }); });
+    var concern = lowCells > 0 ? (lowCells + " expected cell(s) below 5") : "All expected counts ≥5";
+    $("ind-expected-note").className = "status " + (lowCells > 0 ? "error" : "ok");
+    $("ind-expected-note").textContent = "Expected-frequency check: " + concern + ". Treat this as guidance for the asymptotic approximation, not proof of every assumption.";
+
+    var readout = [
+      ["Pearson χ²", fmt(p.chi2, 4)], ["df", String(p.df)], ["p-value", pfmt(pValue)],
+      ["α", fmt(alpha, 3)], ["Critical value", fmt(crit, 4)], ["Decision", decision],
+      ["Cramér's V", fmt(v, 4)], ["N", String(p.n)], ["Min expected", fmt(p.minExpected, 3)]
+    ];
+    $("ind-results").innerHTML = readout.map(function (item, idx) {
+      var cls = idx === 5 ? "verdict " + decisionClass : "";
+      return "<div><span>" + esc(item[0]) + "</span><strong class=\"" + cls + "\">" + esc(item[1]) + "</strong></div>";
+    }).join("");
+
+    var corr = null;
+    if (p.r === 2 && p.c === 2) {
+      var sumAbs = 0;
+      for (var ci = 0; ci < 2; ci++) for (var cj = 0; cj < 2; cj++) sumAbs += Math.pow(Math.max(0, Math.abs(p.observed[ci][cj] - p.expected[ci][cj]) - 0.5), 2) / p.expected[ci][cj];
+      var corrP = math.chi2Sf(sumAbs, 1);
+      corr = {chi2: sumAbs, p: corrP};
+      $("ind-results").insertAdjacentHTML("beforeend", "<div><span>Yates χ² (explicit)</span><strong>" + fmt(corr.chi2, 4) + "</strong></div><div><span>Yates p-value</span><strong>" + pfmt(corrP) + "</strong></div>");
+    }
+    s.corrected = corr;
+    renderResiduals(p, s.rowLabels, s.colLabels, "independence", phiResult, v);
+    renderDistribution();
+    renderReport();
+  }
+
+  function validateIndCounts() {
+    var s = state.ind;
+    var inputs = $("ind-observed-table").querySelectorAll("[data-ind-count]");
+    var valid = true;
+    Array.prototype.forEach.call(inputs, function (input) {
+      var raw = input.value.trim();
+      var ok = /^\d+$/.test(raw);
+      input.setAttribute("aria-invalid", ok ? "false" : "true");
+      if (!ok) valid = false;
+    });
+    if (!valid) {
+      $("ind-validation").className = "status error";
+      $("ind-validation").textContent = "Invalid entry. Counts must be non-negative whole numbers; no calculation was performed with invalid values.";
+      return null;
+    }
+    return Array.prototype.map.call(inputs, function (input) { return parseInt(input.value, 10); });
+  }
+
+  function rebuildIndCounts(rows, cols) {
+    var s = state.ind;
+    var previous = s.counts;
+    s.counts = [];
+    for (var i = 0; i < rows; i++) {
+      var row = [];
+      for (var j = 0; j < cols; j++) row.push((previous[i] && previous[i][j]) || 0);
+      s.counts.push(row);
+    }
+    while (s.rowLabels.length < rows) s.rowLabels.push("Group " + (s.rowLabels.length + 1));
+    while (s.colLabels.length < cols) s.colLabels.push("Category " + (s.colLabels.length + 1));
+    s.rowLabels.length = rows;
+    s.colLabels.length = cols;
+    renderObservedIndependence();
+    renderIndependence();
+  }
+
+  function renderGOF() {
+    var s = state.gof;
+    var sum = s.proportions.reduce(function (a, b) { return a + b; }, 0);
+    var valid = s.proportions.every(function (p) { return isFinite(p) && p >= 0; }) && Math.abs(sum - 1) <= 0.0100001;
+    if (!valid) {
+      $("gof-validation").className = "status error";
+      $("gof-validation").textContent = "Expected proportions must be non-negative and sum to 1 within 0.01. Current sum: " + fmt(sum, 4) + ".";
+      return;
+    }
+    $("gof-validation").className = "status ok";
+    $("gof-validation").textContent = "Proportions are valid. Sum = " + fmt(sum, 4) + ".";
+    var p = math.pearsonGOF(s.observed, s.proportions, s.estimatedParams);
+    if (!p) {
+      $("gof-validation").className = "status error";
+      $("gof-validation").textContent = "Observed counts must be non-negative and the total must be greater than zero.";
+      return;
+    }
+    s.result = p;
+    state.lastModel = "gof";
+    var expectedRows = s.labels.map(function (label, i) {
+      return {cells: [cell(label, "rowhead"), cell(fmt(s.observed[i], 0)), cell(fmt(s.proportions[i], 4), "num"), cell(fmt(p.expected[i], 3), "num expected", "N × proposed proportion")]};
+    });
+    expectedRows.push({cells: [cell("Total", "rowhead"), cell(fmt(p.n, 0)), cell(fmt(sum, 4)), cell(fmt(p.expected.reduce(function (a, b) { return a + b; }, 0), 3))], _class: "grand"});
+    $("gof-expected-table").innerHTML = statTable("Expected frequencies implied by the proposed proportions", ["Category", "Observed (O)", "Expected proportion (p)", "Expected frequency (E)"], expectedRows);
+    var contribRows = s.labels.map(function (label, i) {
+      return {cells: [cell(label, "rowhead"), cell(fmt(s.observed[i], 0)), cell(fmt(p.expected[i], 3)), cell(fmt(s.observed[i] - p.expected[i], 3)), cell(fmt(Math.pow(s.observed[i] - p.expected[i], 2), 3)), cell(fmt(p.contributions[i], 4), p.contributions[i] >= 4 ? "num cell-high" : "num")]};
+    });
+    $("gof-contribution-table").innerHTML = statTable("Goodness-of-fit contribution table", ["Category / cell", "Observed (O)", "Expected (E)", "O − E", "(O − E)²", "(O − E)²/E"], contribRows);
+    var gofSteps = "<ol>";
+    s.labels.forEach(function (label, i) {
+      var o = s.observed[i], e = p.expected[i], diff = o - e, sq = diff * diff;
+      gofSteps += "<li><strong>" + esc(label) + ":</strong> E = N × p = " + fmt(p.n, 0) + " × " + fmt(s.proportions[i], 4) + " = " + fmt(e, 3) + "; O − E = " + fmt(diff, 3) + "; (O − E)²/E = " + (e > 0 ? fmt(sq / e, 4) : "undefined because E = 0") + ".</li>";
+    });
+    gofSteps += "</ol><p><strong>Summation:</strong> the " + s.labels.length + " category contributions add to χ² = " + fmt(p.chi2, 4) + ".</p>";
+    $("gof-step-table").innerHTML = gofSteps;
+    var alpha = s.alpha, crit = math.chi2Critical(alpha, p.df), pv = math.chi2Sf(p.chi2, p.df);
+    var decision = (pv <= alpha && p.chi2 > crit) ? "Reject H₀" : "Do not reject H₀";
+    var readout = [["χ²", fmt(p.chi2, 4)], ["df", String(p.df)], ["p-value", pfmt(pv)], ["α", fmt(alpha, 3)], ["Critical value", fmt(crit, 4)], ["Decision", decision], ["Cohen's w", fmt(math.cohensW(p.chi2, p.n), 4)], ["N", String(p.n)], ["Min expected", fmt(p.minExpected, 3)]];
+    $("gof-results").innerHTML = readout.map(function (item, idx) {
+      var cls = idx === 5 ? "verdict " + (decision === "Reject H₀" ? "reject" : "keep") : "";
+      return "<div><span>" + esc(item[0]) + "</span><strong class=\"" + cls + "\">" + esc(item[1]) + "</strong></div>";
+    }).join("");
+    var pseudoTable = s.observed.map(function (o, i) { return [o]; });
+    var residualRows = s.labels.map(function (label, i) {
+      var e = p.expected[i], d = s.observed[i] - e;
+      var res = e > 0 ? d / Math.sqrt(e) : 0;
+      var std = e > 0 ? d / Math.sqrt(e * (1 - s.proportions[i])) : 0;
+      return {cells: [cell(label, "rowhead"), cell(fmt(s.observed[i], 0)), cell(fmt(e, 3), "num expected"), cell(fmt(res, 4), res > 0 ? "num res-pos" : "num res-neg"), cell(fmt(std, 4)), cell(fmt(p.contributions[i], 4), p.contributions[i] >= 4 ? "num cell-high" : "num")]};
+    });
+    $("residual-table").innerHTML = statTable("Residual analysis — goodness-of-fit", ["Category", "Observed", "Expected", "Pearson residual", "Standardized residual", "χ² contribution"], residualRows);
+    var heat = "<div class=\"heat-row\">" + s.labels.map(function (label, i) { return "<div class=\"heat-cell " + (p.contributions[i] >= 4 ? "mid" : "") + "\">" + esc(label) + "<br>" + (p.expected[i] - s.observed[i] > 0 ? "▼ " : "▲ ") + fmt((s.observed[i] - p.expected[i]) / Math.sqrt(p.expected[i]), 3) + "</div>"; }).join("") + "</div>";
+    $("residual-heatmap").innerHTML = heat;
+    $("residual-source").textContent = "Source: goodness-of-fit calculator. Standardized residuals use the proposed category proportions.";
+    $("effect-readout").innerHTML = "<div><span>Effect size</span><strong>Cohen's w = " + fmt(math.cohensW(p.chi2, p.n), 4) + "</strong></div><div><span>Interpretation</span><strong>Descriptive only</strong></div>";
+    renderDistribution();
+    renderReport();
+  }
+
+  function renderResiduals(p, rowLabels, colLabels, source, phiResult, v) {
+    var rows = p.residuals.map(function (rrow, i) {
+      var cells = [cell(rowLabels[i], "rowhead")];
+      for (var j = 0; j < rrow.length; j++) {
+        var cls = "num";
+        if (Math.abs(p.standardized[i][j]) >= 2) cls += p.standardized[i][j] > 0 ? " res-pos" : " res-neg";
+        if (p.expected[i][j] < 5) cls += " expected-warn";
+        cells.push(cell((p.standardized[i][j] > 0 ? "▲ " : p.standardized[i][j] < 0 ? "▼ " : "") + fmt(p.standardized[i][j], 3), cls));
+      }
+      return {cells: cells};
+    });
+    $("residual-table").innerHTML = statTable("Residual analysis — " + source, ["Cell / group"].concat(colLabels), rows);
+    var heat = "";
+    for (var i = 0; i < p.r; i++) {
+      heat += "<div class=\"heat-row\">";
+      for (var j = 0; j < p.c; j++) {
+        var sres = p.standardized[i][j];
+        var cls = Math.abs(sres) >= 2 ? (sres > 0 ? "strong-pos" : "strong-neg") : (p.contributions[i][j] >= 1 ? "mid" : "");
+        heat += "<div class=\"heat-cell " + cls + "\">" + esc(rowLabels[i]) + "<br>" + (sres > 0 ? "▲ " : sres < 0 ? "▼ " : "") + fmt(sres, 2) + "</div>";
+      }
+      heat += "</div>";
+    }
+    $("residual-heatmap").innerHTML = heat;
+    $("residual-source").textContent = "Source: independence calculator. Adjusted standardized residuals are exploratory; formal cell-level claims need post-hoc testing with multiplicity adjustment.";
+    var vText = v === null ? "—" : fmt(v, 4);
+    var phiText = phiResult && phiResult.signed !== null ? fmt(phiResult.signed, 4) : (phiResult ? fmt(phiResult.magnitude, 4) : "—");
+    $("effect-readout").innerHTML = "<div><span>Cramér's V</span><strong>" + vText + "</strong></div><div><span>Phi (signed for 2×2)</span><strong>" + phiText + "</strong></div><div><span>Cohen's w</span><strong>" + fmt(math.cohensW(p.chi2, p.n), 4) + "</strong></div>";
+  }
+
+  var referenceCache = null;
+  function referenceValue(df, alpha) {
+    var key = String(alpha);
+    if (referenceCache && referenceCache.values && referenceCache.values[String(df)]) {
+      var vals = referenceCache.values[String(df)];
+      var keys = referenceCache.alphaKeys || Object.keys(vals);
+      var idx = keys.indexOf(key === "0.10" ? "0.1" : key);
+      if (idx >= 0 && isFinite(vals[idx])) return Number(vals[idx]);
+    }
+    return math.chi2Critical(alpha, df);
+  }
+  function renderReferenceTable() {
+    var df = state.lastModel === "gof" && state.gof.result ? state.gof.result.df : (state.ind.result ? state.ind.result.df : 1);
+    var alpha = state.lastModel === "gof" ? state.gof.alpha : state.ind.alpha;
+    var alphas = [0.10, 0.05, 0.025, 0.01, 0.005];
+    var dfs = [1,2,3,4,5,6,7,8,9,10,12,15,20,30];
+    var rows = dfs.map(function (d) {
+      return {cells: [cell(String(d), "rowhead")].concat(alphas.map(function (a) {
+        var value = referenceValue(d, a);
+        var active = d === df && Math.abs(a - alpha) < 1e-9;
+        return cell(fmt(value, 4), active ? "num critical" : "num", a === alpha ? "Current α" : "");
+      }))};
+    });
+    $("chi2-reference-table").innerHTML = statTable("Upper-tail critical values of χ²", ["df"].concat(alphas.map(function (a) { return "α = " + a.toFixed(3); })), rows);
+  }
+
+  function renderDistribution() {
+    var useGOF = $("dist-context") && $("dist-context").value === "gof";
+    var result = useGOF ? state.gof.result : state.ind.result;
+    var alpha = useGOF ? state.gof.alpha : state.ind.alpha;
+    if (!result) return;
+    var df = result.df, stat = result.chi2, crit = referenceValue(df, alpha), pv = math.chi2Sf(stat, df);
+    var width = 860, height = 360, left = 56, right = 20, top = 42, bottom = 52;
+    var xMax = Math.max(stat * 1.25, crit * 1.25, Math.min(40, df + 5 * Math.sqrt(df) + 8));
+    if (!isFinite(xMax) || xMax <= 1) xMax = 20;
+    var maxY = 0;
+    for (var k = 0; k <= 400; k++) {
+      var xx = xMax * k / 400;
+      var yy = math.chi2Pdf(Math.max(xx, 1e-8), df);
+      if (yy > maxY) maxY = yy;
+    }
+    maxY = maxY * 1.12 || 0.2;
+    function X(v) { return left + (v / xMax) * (width - left - right); }
+    function Y(v) { return height - bottom - (v / maxY) * (height - top - bottom); }
+    function path(from, to) {
+      var d = "", start = Math.max(from, 1e-8);
+      d += "M " + X(start).toFixed(2) + " " + Y(0).toFixed(2);
+      for (var i = 0; i <= 220; i++) {
+        var x = start + (to - start) * i / 220;
+        if (x <= 0) continue;
+        d += " L " + X(x).toFixed(2) + " " + Y(math.chi2Pdf(x, df)).toFixed(2);
+      }
+      d += " L " + X(to).toFixed(2) + " " + Y(0).toFixed(2) + " Z";
+      return d;
+    }
+    var svg = "<svg viewBox='0 0 " + width + " " + height + "' xmlns='http://www.w3.org/2000/svg' aria-label='Chi-square distribution with df " + df + ", statistic " + fmt(stat, 3) + " and critical value " + fmt(crit, 3) + "'>";
+    svg += "<line x1='" + left + "' y1='" + Y(0) + "' x2='" + (width - right) + "' y2='" + Y(0) + "' stroke='var(--muted)'/>";
+    svg += "<line x1='" + left + "' y1='" + top + "' x2='" + left + "' y2='" + Y(0) + "' stroke='var(--muted)'/>";
+    svg += "<path d='" + path(crit, xMax) + "' fill='var(--reject)' opacity='0.85'/>";
+    svg += "<path d='" + path(Math.min(stat, crit), Math.max(stat, crit)) + "' fill='var(--focus)' opacity='0.78'/>";
+    svg += "<path d='" + path(0.0001, xMax) + "' fill='none' stroke='var(--blue)' stroke-width='2.5'/>";
+    svg += "<line x1='" + X(stat) + "' y1='" + top + "' x2='" + X(stat) + "' y2='" + Y(0) + "' stroke='var(--reject-line)' stroke-width='2' stroke-dasharray='5 4'/>";
+    svg += "<line x1='" + X(crit) + "' y1='" + top + "' x2='" + X(crit) + "' y2='" + Y(0) + "' stroke='var(--gold)' stroke-width='2'/>";
+    svg += "<text x='" + X(stat) + "' y='" + (top - 8) + "' text-anchor='middle' fill='var(--reject-line)' font-size='13'>χ² = " + fmt(stat, 2) + "</text>";
+    svg += "<text x='" + X(crit) + "' y='" + (top + 14) + "' text-anchor='middle' fill='var(--gold)' font-size='12'>crit " + fmt(crit, 2) + "</text>";
+    svg += "<text x='" + (width / 2) + "' y='" + (height - 10) + "' text-anchor='middle' fill='var(--muted)' font-size='12'>χ² value</text>";
+    svg += "<text x='12' y='" + (height / 2) + "' transform='rotate(-90 12 " + (height / 2) + ")' text-anchor='middle' fill='var(--muted)' font-size='12'>density</text>";
+    svg += "</svg>";
+    $("dist-svg").innerHTML = svg;
+    var decision = (pv <= alpha && stat > crit) ? "Reject H₀" : "Do not reject H₀";
+    $("dist-readout").innerHTML = [
+      ["df", String(df)], ["α", fmt(alpha, 3)], ["Observed χ²", fmt(stat, 4)],
+      ["Critical value", fmt(crit, 4)], ["Upper-tail p", pfmt(pv)], ["Decision", decision]
+    ].map(function (item, idx) {
+      var cls = idx === 5 ? "verdict " + (decision === "Reject H₀" ? "reject" : "keep") : "";
+      return "<div><span>" + esc(item[0]) + "</span><strong class=\"" + cls + "\">" + esc(item[1]) + "</strong></div>";
+    }).join("");
+    renderReferenceTable();
+  }
+
+  function renderFisher() {
+    var f = state.fisher;
+    var table = [[f.a, f.b], [f.c, f.d]];
+    var html = "<table class=\"stat\"><caption>Fisher exact — observed 2×2 table</caption><thead><tr><th scope=\"col\">Group</th><th scope=\"col\">Outcome +</th><th scope=\"col\">Outcome −</th><th scope=\"col\">Total</th></tr></thead><tbody>";
+    ["Group 1", "Group 2"].forEach(function (label, i) {
+      html += "<tr><th scope=\"row\" class=\"rowhead\">" + label + "</th>";
+      [0,1].forEach(function (j) {
+        var key = ["a","b","c","d"][i*2+j];
+        html += "<td class=\"num\"><input class=\"observed-input\" type=\"number\" min=\"0\" step=\"1\" data-fisher-cell=\"" + key + "\" value=\"" + f[key] + "\" aria-label=\"" + label + " outcome " + (j + 1) + "\"></td>";
+      });
+      html += "<td class=\"num\">" + table[i].reduce(function (a,b){return a+b;},0) + "</td></tr>";
+    });
+    html += "</tbody></table>";
+    $("fisher-table").innerHTML = html;
+    var r = math.fisherExact(f.a, f.b, f.c, f.d);
+    $("fisher-results").innerHTML = [
+      ["Odds ratio", isFinite(r.oddsRatio) ? fmt(r.oddsRatio, 3) : "∞"],
+      ["Two-sided p", pfmt(r.pTwoSided)], ["Table probability", pfmt(r.tableProbability)],
+      ["Lower-tail p", pfmt(r.pLess)], ["Upper-tail p", pfmt(r.pGreater)]
+    ].map(function (item) { return "<div><span>" + esc(item[0]) + "</span><strong>" + esc(item[1]) + "</strong></div>"; }).join("");
+  }
+
+  function renderMcNemar() {
+    var m = state.mcnemar;
+    var html = "<table class=\"stat\"><caption>McNemar — paired binary outcomes</caption><thead><tr><th scope=\"col\">Before ↓ / After →</th><th scope=\"col\">Negative</th><th scope=\"col\">Positive</th></tr></thead><tbody><tr><th scope=\"row\" class=\"rowhead\">Negative</th><td class=\"num\">—</td><td class=\"num\"><input class=\"observed-input\" type=\"number\" min=\"0\" step=\"1\" data-mcnemar-cell=\"b\" value=\"" + m.b + "\" aria-label=\"Negative then positive count b\"></td></tr><tr><th scope=\"row\" class=\"rowhead\">Positive</th><td class=\"num\"><input class=\"observed-input\" type=\"number\" min=\"0\" step=\"1\" data-mcnemar-cell=\"c\" value=\"" + m.c + "\" aria-label=\"Positive then negative count c\"></td><td class=\"num\">—</td></tr></tbody></table>";
+    $("mcnemar-table").innerHTML = html;
+    var r = math.mcnemarExact(m.b, m.c, 0.05);
+    $("mcnemar-results").innerHTML = [
+      ["Discordant pairs", String(r.discordant)], ["Exact two-sided p", pfmt(r.pExact)],
+      ["χ² corrected", fmt(r.chi2Corrected, 4)], ["χ² uncorrected", fmt(r.chi2Uncorrected, 4)],
+      ["Critical value (α=.05)", fmt(r.critical, 4)]
+    ].map(function (item) { return "<div><span>" + esc(item[0]) + "</span><strong>" + esc(item[1]) + "</strong></div>"; }).join("");
+  }
+
+  function renderReport() {
+    var useGOF = state.lastModel === "gof" && state.gof.result;
+    var text;
+    if (useGOF) {
+      var g = state.gof.result, gp = math.chi2Sf(g.chi2, g.df), gdec = gp <= state.gof.alpha ? "Reject H₀" : "Do not reject H₀";
+      text = "A chi-square goodness-of-fit test was used to compare the observed category counts with the proposed proportions " + g.proportions.map(function (p) { return p.toFixed(2); }).join(", ") + ", N = " + g.n + ". The observed distribution differed " + (gdec === "Reject H₀" ? "significantly" : "non-significantly") + " from the proposed distribution, χ²(" + g.df + ") = " + fmt(g.chi2, 2) + ", p = " + pfmt(gp) + ", α = " + state.gof.alpha.toFixed(2) + ", Cohen's w = " + fmt(math.cohensW(g.chi2, g.n), 2) + ". " + gdec + ". " + (g.minExpected < 5 ? "At least one expected count was below 5, so the asymptotic approximation should be interpreted cautiously." : "All expected counts were at least 5.") + " These simulated teaching data do not support causal claims.";
+    } else if (state.ind.result) {
+      var p = state.ind.result, pv = math.chi2Sf(p.chi2, p.df), dec = pv <= state.ind.alpha ? "Reject H₀" : "Do not reject H₀";
+      var v = math.cramersV(state.ind.counts);
+      text = "A Pearson chi-square test of independence was used to examine the association between the row and column classifications, N = " + p.n + ". The association was " + (dec === "Reject H₀" ? "statistically significant" : "not statistically significant") + ", χ²(" + p.df + ") = " + fmt(p.chi2, 2) + ", p = " + pfmt(pv) + ", α = " + state.ind.alpha.toFixed(2) + ", Cramér's V = " + fmt(v, 2) + ". " + dec + ". " + (p.minExpected < 5 ? "At least one expected count was below 5; prefer an exact method for a 2×2 table or interpret cautiously." : "All expected counts were at least 5.") + " The result describes association only and does not establish causation.";
+    } else {
+      text = "Load a calculator result to generate a report.";
+    }
+    $("report-output").textContent = text;
+  }
+
+  function renderTree() {
+    var d = {
+      q1: $("tree-q1").value, q2: $("tree-q2").value,
+      q3: $("tree-q3").value, q4: $("tree-q4").value
+    };
+    var recommendation, reason;
+    if (d.q1 === "measurements") {
+      recommendation = "Use a t-test, ANOVA or an appropriate non-parametric method — not chi-square.";
+      reason = "Means and measurements are not frequency counts in categorical cells.";
+    } else if (d.q2 === "paired") {
+      recommendation = "Use McNemar's test for paired binary outcomes (or a paired / repeated-measures method for more than two categories).";
+      reason = "Paired observations violate the independence assumption of ordinary χ²; discordant pairs carry the information.";
+    } else if (d.q2 === "one") {
+      if (d.q4 === "fit") {
+        recommendation = "Use a chi-square goodness-of-fit test.";
+        reason = "One categorical variable is compared with a proposed distribution; df = k − 1, adjusted for estimated parameters.";
+      } else {
+        recommendation = "Clarify the research question: goodness-of-fit needs a proposed distribution, not an association question.";
+        reason = "A single variable cannot answer an association question without a second classification.";
+      }
+    } else if (d.q3 === "small") {
+      recommendation = "Use Fisher's exact test for a 2×2 table; for a larger table use an exact or Monte-Carlo method. Combine categories only with subject-matter justification.";
+      reason = "Expected-frequency guidance is not satisfied, so the asymptotic χ² approximation may be unreliable.";
+    } else {
+      var method = d.q4 === "fit" ? "goodness-of-fit test (if a proposed distribution truly exists)" : (d.q4 === "difference" ? "chi-square test of homogeneity" : "Pearson chi-square test of independence");
+      recommendation = "Use the " + method + "." + (d.q3 === "two-by-two" ? " Yates' correction may also be reported, but label it explicitly." : "");
+      reason = "Independent groups or one cross-classified sample with adequate expected counts and a categorical association / distribution question.";
+    }
+    $("tree-result").innerHTML = "<strong>Recommended:</strong> " + esc(recommendation) + "<br><span class=\"muted\">" + esc(reason) + "</span>";
+  }
+
+  var practice = {
+    independent: {correct: "chi2-independence", prompt: "Three independent groups, binary outcome, adequate expected counts."},
+    paired: {correct: "mcnemar", prompt: "The same clients are measured before and after."},
+    small: {correct: "fisher", prompt: "A 2×2 table has an expected count of 2.1."},
+    fit: {correct: "gof", prompt: "One categorical variable is compared with 0.60 / 0.40."},
+    measurement: {correct: "anova", prompt: "Mean systolic pressure is compared in three independent groups."}
+  };
+  function renderPractice() {
+    var key = $("practice-scenario").value;
+    var opts = [["chi2-independence","Pearson χ² independence"],["mcnemar","McNemar's test"],["fisher","Fisher's exact test"],["gof","χ² goodness-of-fit"],["anova","ANOVA / t-type method"]];
+    $("practice-options").innerHTML = opts.map(function (o) { return "<label><input type=\"radio\" name=\"practice-choice\" value=\"" + o[0] + "\"> " + o[1] + "</label>"; }).join("");
+    $("practice-feedback").className = "status";
+    $("practice-feedback").textContent = practice[key].prompt + " Choose a method, then check your answer.";
+  }
+
+  function loadTables() {
+    fetch("/resources/data/statistical-tables.json", {cache: "no-store"})
+      .then(function (r) { if (!r.ok) throw new Error("tables unavailable"); return r.json(); })
+      .then(function (data) {
+        referenceCache = data.chi2 || null;
+        if (referenceCache && referenceCache.right_tail_alpha) {
+          referenceCache.alphaKeys = referenceCache.right_tail_alpha.map(function (a) { return String(Number(a)); });
+        }
+        renderReferenceTable();
+        renderDistribution();
+      })
+      .catch(function () { renderReferenceTable(); });
+  }
+
+  function bind() {
+    $("theme-btn").addEventListener("click", function () {
+      var dark = document.body.dataset.theme === "dark";
+      document.body.dataset.theme = dark ? "light" : "dark";
+      $("theme-btn").textContent = dark ? "Dark theme" : "Light theme";
+      renderDistribution();
+    });
+    $("ind-alpha").addEventListener("change", function () { state.ind.alpha = Number(this.value); renderIndependence(); });
+    $("ind-yates").addEventListener("change", function () { state.ind.yates = this.checked; renderIndependence(); });
+    $("ind-add-row").addEventListener("click", function () { var s = state.ind; if (s.counts.length < 6) rebuildIndCounts(s.counts.length + 1, s.colLabels.length); });
+    $("ind-add-col").addEventListener("click", function () { var s = state.ind; if (s.colLabels.length < 6) rebuildIndCounts(s.counts.length, s.colLabels.length + 1); });
+    $("ind-remove-row").addEventListener("click", function () { var s = state.ind; if (s.counts.length > 2) rebuildIndCounts(s.counts.length - 1, s.colLabels.length); });
+    $("ind-remove-col").addEventListener("click", function () { var s = state.ind; if (s.colLabels.length > 2) rebuildIndCounts(s.counts.length, s.colLabels.length - 1); });
+    $("ind-worked").addEventListener("click", function () {
+      state.ind.rowLabels = ["Completed secondary", "Diploma", "Degree"];
+      state.ind.colLabels = ["Anaemia yes", "Anaemia no"];
+      state.ind.counts = [[42,18],[35,25],[23,37]];
+      renderObservedIndependence(); renderIndependence();
+    });
+    $("ind-practice").addEventListener("click", function () {
+      state.ind.rowLabels = ["Clinic A", "Clinic B"];
+      state.ind.colLabels = ["Improved", "Not improved"];
+      state.ind.counts = [[30,10],[20,20]];
+      renderObservedIndependence(); renderIndependence();
+    });
+    $("ind-reset").addEventListener("click", function () {
+      state.ind.rowLabels = ["Group 1", "Group 2"];
+      state.ind.colLabels = ["Category 1", "Category 2"];
+      state.ind.counts = [[10,10],[10,10]];
+      renderObservedIndependence(); renderIndependence();
+    });
+    document.addEventListener("input", function (ev) {
+      var t = ev.target;
+      if (t.hasAttribute && t.hasAttribute("data-ind-count")) {
+        var counts = validateIndCounts();
+        if (counts) {
+          var parts = t.getAttribute("data-ind-count").split("-");
+          state.ind.counts[Number(parts[0])][Number(parts[1])] = Number(t.value);
+          renderIndependence();
+        }
+      } else if (t.hasAttribute && t.hasAttribute("data-ind-row-label")) {
+        state.ind.rowLabels[Number(t.getAttribute("data-ind-row-label"))] = t.value;
+        var rt = $("ind-observed-table").querySelector("[data-row-total-label=\"" + t.getAttribute("data-ind-row-label") + "\"]");
+        if (rt) rt.textContent = state.ind.counts[Number(t.getAttribute("data-ind-row-label"))].reduce(function (a,b){return a+b;},0);
+        renderIndependence();
+      } else if (t.hasAttribute && t.hasAttribute("data-ind-col-label")) {
+        state.ind.colLabels[Number(t.getAttribute("data-ind-col-label"))] = t.value;
+        renderIndependence();
+      } else if (t.hasAttribute && t.hasAttribute("data-gof-label")) {
+        state.gof.labels[Number(t.getAttribute("data-gof-label"))] = t.value;
+        renderGOF();
+      } else if (t.hasAttribute && t.hasAttribute("data-gof-count") || t.hasAttribute && t.hasAttribute("data-gof-proportion")) {
+        var idx = Number(t.getAttribute("data-gof-count") !== null ? t.getAttribute("data-gof-count") : t.getAttribute("data-gof-proportion"));
+        if (t.hasAttribute("data-gof-count")) {
+          if (/^\d+$/.test(t.value.trim())) { state.gof.observed[idx] = Number(t.value); t.setAttribute("aria-invalid","false"); renderGOF(); }
+          else { t.setAttribute("aria-invalid","true"); $("gof-validation").className = "status error"; $("gof-validation").textContent = "Observed counts must be non-negative whole numbers."; }
+        } else {
+          var v = Number(t.value);
+          if (isFinite(v) && v >= 0) { state.gof.proportions[idx] = v; t.setAttribute("aria-invalid","false"); renderGOF(); }
+          else { t.setAttribute("aria-invalid","true"); $("gof-validation").className = "status error"; $("gof-validation").textContent = "Proportions must be non-negative numbers."; }
+        }
+      } else if (t.hasAttribute && t.hasAttribute("data-fisher-cell")) {
+        var key = t.getAttribute("data-fisher-cell");
+        if (/^\d+$/.test(t.value.trim())) { state.fisher[key] = Number(t.value); renderFisher(); renderReport(); }
+      } else if (t.hasAttribute && t.hasAttribute("data-mcnemar-cell")) {
+        var key2 = t.getAttribute("data-mcnemar-cell");
+        if (/^\d+$/.test(t.value.trim())) { state.mcnemar[key2] = Number(t.value); renderMcNemar(); }
+      }
+    });
+    $("gof-alpha").addEventListener("change", function () { state.gof.alpha = Number(this.value); renderGOF(); });
+    $("gof-estimated-params").addEventListener("change", function () { state.gof.estimatedParams = Math.max(0, Math.min(5, Number(this.value) || 0)); renderGOF(); });
+    $("gof-worked").addEventListener("click", function () {
+      state.gof.labels = ["Expected pattern A", "Expected pattern B"];
+      state.gof.observed = [280,120];
+      state.gof.proportions = [0.75,0.25];
+      renderGOFInputs(); renderGOF();
+    });
+    $("gof-reset").addEventListener("click", function () {
+      state.gof.labels = ["Category 1", "Category 2", "Category 3"];
+      state.gof.observed = [20,20,20];
+      state.gof.proportions = [1/3,1/3,1/3];
+      renderGOFInputs(); renderGOF();
+    });
+    $("dist-context").addEventListener("change", renderDistribution);
+    ["tree-q1","tree-q2","tree-q3","tree-q4"].forEach(function (id) { $(id).addEventListener("change", renderTree); });
+    $("practice-scenario").addEventListener("change", renderPractice);
+    $("practice-check").addEventListener("click", function () {
+      var chosen = document.querySelector("input[name=practice-choice]:checked");
+      var key = $("practice-scenario").value;
+      if (!chosen) { $("practice-feedback").className = "status error"; $("practice-feedback").textContent = "Select a method first."; return; }
+      var ok = chosen.value === practice[key].correct;
+      $("practice-feedback").className = "status " + (ok ? "ok" : "error");
+      $("practice-feedback").textContent = ok ? "Correct. " + renderTreeText(practice[key].correct) : "Not quite. Reconsider the design and expected counts, then try again.";
+    });
+    $("python-toggle").addEventListener("click", function () {
+      var content = $("python-content");
+      content.hidden = !content.hidden;
+      $("python-toggle").textContent = content.hidden ? "Show Python examples" : "Hide Python examples";
+    });
+    $("report-copy").addEventListener("click", function () { copyText($("report-output").textContent, this); });
+    $("report-export").addEventListener("click", function () { downloadText($("report-output").textContent, this.getAttribute("data-export-name"), "text/plain;charset=utf-8"); });
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      var copyTarget = t.closest && t.closest("[data-copy-target]");
+      if (copyTarget) { var el = $(copyTarget.getAttribute("data-copy-target")); if (el) copyText(el.textContent, copyTarget); }
+      var exportTarget = t.closest && t.closest("[data-export-target]");
+      if (exportTarget) { var el2 = $(exportTarget.getAttribute("data-export-target")); if (el2) downloadText(el2.textContent, exportTarget.getAttribute("data-export-name"), "text/x-python;charset=utf-8"); }
+      var copyTable = t.closest && t.closest("[data-copy-table]");
+      if (copyTable) { var tb = $(copyTable.getAttribute("data-copy-table")); if (tb) copyText(tableTSV(tb), copyTable); }
+      var exportTable = t.closest && t.closest("[data-export-table]");
+      if (exportTable) { var tb2 = $(exportTable.getAttribute("data-export-table")); if (tb2) downloadText(tableTSV(tb2), exportTable.getAttribute("data-export-name"), "text/tab-separated-values;charset=utf-8"); }
+      var sol = t.closest && t.closest("[data-solution]");
+      if (sol) { var box = $(sol.getAttribute("data-solution")); if (box) box.classList.toggle("show"); }
+    });
+  }
+  function renderTreeText(key) {
+    var map = {
+      "chi2-independence": "Independent groups with adequate expected counts use Pearson χ².",
+      "mcnemar": "Paired binary outcomes use McNemar's test.",
+      "fisher": "Small expected counts in a 2×2 table favour Fisher's exact test.",
+      "gof": "One variable against proposed proportions uses goodness-of-fit.",
+      "anova": "Means are compared with ANOVA or a related method."
+    };
+    return map[key] || "";
+  }
+  function renderGOFInputs() {
+    var s = state.gof;
+    var obsHtml = "<table class=\"stat\"><caption>Observed frequencies — editable</caption><thead><tr><th scope=\"col\">Category</th><th scope=\"col\">Observed count</th></tr></thead><tbody>";
+    var propHtml = "<table class=\"stat\"><caption>Expected proportions — editable</caption><thead><tr><th scope=\"col\">Category</th><th scope=\"col\">Proportion</th><th scope=\"col\">Expected frequency</th></tr></thead><tbody>";
+    s.labels.forEach(function (label, i) {
+      obsHtml += "<tr><th scope=\"row\" class=\"rowhead\"><input class=\"label-input\" type=\"text\" maxlength=\"40\" data-gof-label=\"" + i + "\" value=\"" + esc(label) + "\"></th><td class=\"num\"><input class=\"observed-input\" type=\"number\" min=\"0\" step=\"1\" data-gof-count=\"" + i + "\" value=\"" + s.observed[i] + "\"></td></tr>";
+      propHtml += "<tr><th scope=\"row\" class=\"rowhead\">" + esc(label) + "</th><td class=\"num\"><input class=\"observed-input\" type=\"number\" min=\"0\" max=\"1\" step=\"0.01\" data-gof-proportion=\"" + i + "\" value=\"" + s.proportions[i] + "\"></td><td class=\"num expected\">—</td></tr>";
+    });
+    obsHtml += "</tbody></table>";
+    propHtml += "</tbody></table>";
+    $("gof-observed-table").innerHTML = obsHtml;
+    $("gof-proportions-table").innerHTML = propHtml;
+  }
+
+  function init() {
+    if (typeof window.renderMathInElement === "function") {
+      window.renderMathInElement(document.body, {
+        delimiters: [{left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false}],
+        throwOnError: false
+      });
+    }
+    renderObservedIndependence();
+    renderIndependence();
+    renderGOFInputs();
+    renderGOF();
+    renderFisher();
+    renderMcNemar();
+    renderTree();
+    renderPractice();
+    bind();
+    loadTables();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+}());
+</script>
+</body>
+</html>

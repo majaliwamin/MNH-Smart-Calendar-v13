@@ -15,6 +15,7 @@
     "statistical-glossary",
     "stat8100-practical",
     "hypothesis-lab",
+    "chi-square-lab",
   ]);
 
   let pendingView = null;

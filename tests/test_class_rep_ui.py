@@ -434,7 +434,7 @@ def test_embedded_frames_do_not_delegate_blocked_unload_permission():
         html = (root / "index.html").read_text(encoding="utf-8")
         frames = [block.split("</iframe>")[0] for block in html.split("<iframe")[1:]]
         resource_frames = [frame for frame in frames if 'class="python-library-frame"' in frame]
-        assert len(resource_frames) == 5
+        assert len(resource_frames) == 6
         assert all('allow="unload"' not in frame for frame in resource_frames)
     js = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
     assert 'clipboard-write; fullscreen"' in js

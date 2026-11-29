@@ -45,6 +45,7 @@
     "statistical-glossary": "resources",
     "stat8100-practical": "resources",
     "hypothesis-lab": "resources",
+    "chi-square-lab": "resources",
     "python-setup-simulation": "resources",
   };
 

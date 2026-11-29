@@ -155,6 +155,14 @@
       "url": "../hypothesis-testing-lab.html"
     },
     {
+      "id": "chi-square-test-lab",
+      "kind": "link",
+      "category": "Reference",
+      "title": "Chi-square Test (χ²) Lab",
+      "summary": "Step-by-step chi-square tests for goodness of fit and independence.",
+      "url": "../chi-square-test-lab.html"
+    },
+    {
       "id": "statistical-tests-glossary",
       "kind": "link",
       "category": "Reference",

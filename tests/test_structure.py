@@ -1380,7 +1380,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-hypothesis-lab-v3"
+    assert build == "2026.11.30-chi-square-lab-v1"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
@@ -1503,10 +1503,16 @@ def test_hidden_resource_frames_load_only_when_opened():
         text = path.read_text(encoding="utf-8")
         frames = [block.split("</iframe>")[0] for block in text.split("<iframe")[1:]]
         resource_frames = [frame for frame in frames if 'class="python-library-frame"' in frame]
-        assert len(resource_frames) == 5
+        assert len(resource_frames) == 6
         assert all(prefix in frame for frame in resource_frames)
         assert all('loading="lazy"' in frame for frame in resource_frames)
         assert all(" src=" not in frame for frame in resource_frames)
+        chi_frames = [
+            frame for frame in resource_frames
+            if f'{prefix}chi-square-test-lab.html?v=2026.11.30-chi-square-lab-v1' in frame
+        ]
+        assert len(chi_frames) == 1
+        assert 'id="view-chi-square-lab"' in text
 
     for path in (ROOT / "frontend" / "js" / "app.js", ROOT / "site" / "js" / "app.js"):
         app = path.read_text(encoding="utf-8")
@@ -1574,6 +1580,7 @@ def test_static_public_dashboard_and_resources_protect_everything_else():
     assert open_views == {
         "weekly", "resources", "python-library", "python-setup-simulation",
         "statistical-glossary", "stat8100-practical", "hypothesis-lab",
+        "chi-square-lab",
     }
     protected = {
         "silver-dashboard", "monthly", "modules", "public-chat", "examinations",
