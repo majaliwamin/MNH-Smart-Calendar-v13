@@ -74,6 +74,39 @@ def test_lab_page_is_manual_first_and_self_contained():
     assert "simulated teaching values" in html.lower()
     assert "not real patient records" in html.lower()
     assert "cdn." not in html.lower()
+    assert 'id="advanced"' in html and 'id="errors"' in html
+    assert html.count('class="pair"') == 3
+    assert "function labelBox" in html
+    assert 'svg += labelBox(X(z) - 54, 8, "Observed z="' in html
+    assert "X(rightCrit) + 5" not in html
+    assert "Y(0.045)" not in html
+
+
+def test_advanced_pairs_use_both_tables_with_precise_float_examples():
+    html = (ROOT / "frontend" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
+    assert "\\(\\Phi(3.27)=0.999462\\)" in html
+    assert "\\(\\phi(3.27)=0.001901\\)" in html
+    assert "\\(\\Phi(5.63)=0.999999991\\)" in html
+    assert "\\(\\phi(5.63)=5.22\\times10^{-8}\\)" in html
+    assert "\\(\\Phi(-2.18)=1-\\Phi(2.18)\\)" in html
+    assert "row <strong>3.2</strong> and column <strong>0.07</strong>" in html
+    assert "3.0905" in html and "0.00324" in html
+    assert "2.9146" in html and "5.05\\times10^{-7}" in html
+    assert "2.1314" in html and "2.4899" in html and "0.04560" in html
+    for phrase in ("Z-table", "t-table", "Malawi analogy", "row <strong>df = 24</strong>",
+                   "row <strong>df = 60</strong>", "row <strong>df = 15</strong>"):
+        assert phrase in html
+
+
+def test_error_examples_explain_harms_and_contextual_severity():
+    html = (ROOT / "frontend" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
+    assert "Barabbas" in html and "innocent person" in html
+    assert "<strong>Type I</strong> · false positive" in html
+    assert "<strong>Type II</strong> · false negative" in html
+    assert "Delayed treatment, complications, onward transmission and avoidable death" in html
+    assert "Punishment of the innocent, lost liberty, damage to public trust" in html
+    assert "beyond reasonable doubt" in html
+    assert "Seriousness is a contextual judgement" in html
 
 
 def test_lab_is_integrated_into_existing_app_shell():
@@ -86,9 +119,12 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'src="/resources/hypothesis-testing-lab.html?v=visual-hypothesis-lab-v1"' in index
+    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.11.29-hypothesis-lab-v2"' in index
+    assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app
+    assert "function loadResourceFrame(name)" in app
+    assert "const resourceFrame=loadResourceFrame(name);" in app
     assert 'showView("hypothesis-lab")' in app
     assert 'hypothesis.hidden=name!=="hypothesis-lab"' in app
     assert 'getElementById("open-hypothesis-lab")?.addEventListener("click"' in app

@@ -1065,6 +1065,17 @@ function syncCurrentAcademicWeek(){
  else refreshLiveTimetable();
  refreshHeader();
 }
+const RESOURCE_FRAME_VIEWS={"python-library":"view-python-library","python-setup-simulation":"view-python-setup-simulation","stat8100-practical":"view-stat8100-practical","hypothesis-lab":"view-hypothesis-lab","statistical-glossary":"view-statistical-glossary"};
+function loadResourceFrame(name){
+ const id=RESOURCE_FRAME_VIEWS[name];
+ if(!id)return null;
+ const frame=document.getElementById(id)?.querySelector("iframe.python-library-frame");
+ if(frame&&!frame.getAttribute("src")){
+  const source=frame.getAttribute("data-src");
+  if(source)frame.setAttribute("src",source);
+ }
+ return frame;
+}
 function showView(name){
  // A tap-to-see-name tip is fixed above the page. Dismiss it before rendering
  // a new view so it can never cover the title or text underneath.
@@ -1089,6 +1100,7 @@ function showView(name){
  if(name==="statistical-glossary"&&currentView!=="statistical-glossary")previousNonGlossaryView=currentView;
  else if(name!=="statistical-glossary")previousNonGlossaryView=name;
  currentView=name;
+ const resourceFrame=loadResourceFrame(name);
  document.body.classList.toggle("weekly-view",name==="weekly");
   const menuPageView=["monthly","modules","public-chat","examinations","exams","analytics","communications","history","resources","recurring","export","silver-dashboard"].includes(name);
   document.body.classList.toggle("menu-page-view",menuPageView);
@@ -1097,7 +1109,7 @@ function showView(name){
  const weekly=document.getElementById("view-weekly"),workspace=document.getElementById("view-workspace"),analytics=document.getElementById("view-analytics"),silver=document.getElementById("view-silver-dashboard"),resources=document.getElementById("view-resources"),library=document.getElementById("view-python-library"),simulation=document.getElementById("view-python-setup-simulation"),practical=document.getElementById("view-stat8100-practical"),hypothesis=document.getElementById("view-hypothesis-lab"),glossary=document.getElementById("view-statistical-glossary"),exams=document.getElementById("view-exams");
  weekly.hidden=name!=="weekly";analytics.hidden=name!=="analytics";silver.hidden=name!=="silver-dashboard";resources.hidden=name!=="resources";library.hidden=name!=="python-library";simulation.hidden=name!=="python-setup-simulation";practical.hidden=name!=="stat8100-practical";hypothesis.hidden=name!=="hypothesis-lab";glossary.hidden=name!=="statistical-glossary";if(exams)exams.hidden=name!=="exams";
  if(name==="python-setup-simulation"){
-    const simFrame=simulation.querySelector("iframe"),fitSim=()=>{try{simFrame.contentWindow.fit?.()}catch(e){}};
+    const simFrame=resourceFrame||simulation.querySelector("iframe"),fitSim=()=>{try{simFrame.contentWindow.fit?.()}catch(e){}};
     if(enteringSimulation){
       // The iframe starts loading with the page. Reload it so viewing the
       // simulation always begins at the first "Find" stage, never mid-way.

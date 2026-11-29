@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../js/extension-guard.js?v=2026.11.29-all-output-actions"></script>
+<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CRARA Hypothesis Testing Lab</title>
 <link rel="stylesheet" href="../vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
@@ -69,6 +69,13 @@ pre code{padding:13px;display:block;font:13px/1.55 "Cascadia Code",Consolas,mono
 .card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--subtle)}
 .card h4{margin:0 0 5px;color:var(--navy)}
 .card p{margin:4px 0;font-size:.86rem}
+.pair-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.pair{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--subtle)}
+.pair h3{margin-top:0}
+.pair h4{margin:14px 0 5px;color:var(--blue);font-size:.95rem}
+.analogy{border-left:4px solid var(--gold);padding:8px 11px;background:var(--card);border-radius:7px;margin:8px 0}
+.verdict{font-weight:800;color:var(--navy)}
+.error-note{font-size:.9rem;border-left:4px solid var(--reject-line);padding:8px 11px;background:var(--card);border-radius:7px;margin:8px 0}
 .solution{display:none;margin-top:8px;padding:9px;border-left:4px solid var(--blue);background:var(--subtle);border-radius:6px}
 .solution.show{display:block}
 .locked{border:2px dashed var(--gold);border-radius:10px;padding:16px;background:var(--subtle);text-align:center}
@@ -90,6 +97,8 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   <nav>
     <a href="#concept"><span>01</span> Concept and research problem</a>
     <a href="#worked"><span>02</span> Manual worked example</a>
+    <a href="#advanced"><span>02A</span> Advanced paired examples</a>
+    <a href="#errors"><span>02B</span> Errors and consequences</a>
     <a href="#tables"><span>03</span> Interactive statistical tables</a>
     <a href="#distribution"><span>04</span> Normal distribution</a>
     <a href="#python"><span>05</span> Python in JupyterLab</a>
@@ -158,6 +167,67 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   <details><summary>Step 10 — Scientific interpretation</summary><div>
     <p>There is statistically significant evidence at the 5% level that the population mean birth weight differs from 2,500 g; the sample mean was 150 g higher. Do not equate this with clinical importance without a pre-specified clinical threshold and supporting evidence.</p>
   </div></details>
+</section>
+
+<section class="panel" id="advanced">
+  <h2>02A · Advanced paired examples — Z-table and t-table together</h2>
+  <p class="muted">Each pair asks the same kind of question twice: first when the population standard deviation \(\sigma\) is known (use the Z-table), then when it must be estimated from the sample (use the t-table). All values are simulated teaching numbers, not patient records.</p>
+  <div class="callout"><strong>Read the symbols carefully.</strong> \(\Phi(z)\) is cumulative area to the left of \(z\); \(\phi(z)\) is the density height of the curve at \(z\), not a probability. Standard normal tables print \(\Phi(z)\); Student's t tables print critical values for chosen tail probabilities.</div>
+  <div class="pair-grid">
+    <article class="pair">
+      <h3>Pair 1 · Maize depot calibration — an unusually heavy load</h3>
+      <p class="analogy"><strong>Malawi analogy:</strong> A depot publishes the expected mass of a maize sack and the known variation of its calibrated scale. Finding a whole load much heavier than expected is like noticing that many sacks at a Lilongwe depot are well over the stated mass: the scale rule or the packing process deserves investigation.</p>
+      <h4>Z-table case — known \(\sigma\)</h4>
+      <p>Expected mean \(\mu_0=50.00\) kg, known \(\sigma=2.00\) kg, \(n=100\), \(\bar{x}=50.654\) kg.</p>
+      <p>\(SE=2/\sqrt{100}=0.20\) kg and \(z=(50.654-50)/0.20=3.27\). In the <strong>Z-table</strong>, use row <strong>3.2</strong> and column <strong>0.07</strong>: \(\Phi(3.27)\approx0.9995\). Right tail \(=1-0.9995=0.0005\); two-tailed \(p\approx0.0011\). Full-precision software gives \(\Phi(3.27)=0.999462\), \(\phi(3.27)=0.001901\) and two-tailed \(p=0.001075\).</p>
+      <p class="verdict">At \(\alpha=0.05\), \(|3.27|&gt;1.96\): reject \(H_0\). The load is heavier than the published standard; check calibration and packing before changing the standard.</p>
+      <h4>t-table case — estimated \(\sigma\)</h4>
+      <p>Now the scale variability is unknown: \(n=25\), \(s=1.00\) kg, \(\bar{x}=50.654\) kg. Thus \(SE=1/\sqrt{25}=0.20\) and \(t=(50.654-50)/0.20=3.27\) with \(df=24\).</p>
+      <p>In the <strong>t-table</strong>, row <strong>df = 24</strong> and the <strong>two-tailed \(\alpha=0.005\)</strong> column give <strong>3.0905</strong>. Since \(3.27&gt;3.0905\), \(p&lt;0.005\) (software: \(p=0.00324\)). Reject \(H_0\).</p>
+      <p class="muted">Why pair them? The statistic is the same, but the t-table is wider because a small sample gives a less certain estimate of variability.</p>
+    </article>
+
+    <article class="pair">
+      <h3>Pair 2 · Malaria test positivity — beyond the printed table</h3>
+      <p class="analogy"><strong>Malawi analogy:</strong> A district clinic reports a malaria positivity signal so far above the national benchmark that the ordinary classroom ruler runs out. In advanced work you must say “beyond the table” instead of inventing a table cell; use a tail bound plus software.</p>
+      <h4>Z-table case — known \(\sigma\)</h4>
+      <p>A standardised signal is \(z=5.63\). The printed Z-table stops near \(3.49\), so there is no honest row-and-column lookup for \(5.63\). Software gives \(\Phi(5.63)=0.999999991\), \(\phi(5.63)=5.22\times10^{-8}\), right-tail \(p=9.01\times10^{-9}\) and two-tailed \(p=1.80\times10^{-8}\).</p>
+      <p><strong>Z-table reference:</strong> the largest ordinary row, \(3.4\), already gives a right tail below \(0.0004\). Therefore \(z=5.63\) is far into the rejection region for \(\alpha=0.05\), \(0.01\) or \(0.005\). The table establishes the direction; software quantifies the extreme tail.</p>
+      <p class="verdict">Reject \(H_0\), but investigate data quality first: an extreme signal may be a real outbreak, a coding error or a changed testing policy.</p>
+      <h4>t-table case — estimated \(\sigma\)</h4>
+      <p>A mobile clinic team with \(n=61\) observes \(t=5.63\) with \(df=60\). The <strong>t-table</strong> row <strong>df = 60</strong>, two-tailed \(\alpha=0.005\) column gives <strong>2.9146</strong>. Since \(5.63&gt;2.9146\), \(p&lt;0.005\); software gives \(p=5.05\times10^{-7}\).</p>
+      <p class="muted">Why pair them? Both tables have limits. The Z example teaches table-range honesty; the t example shows how to bracket an extreme result and then refine it computationally.</p>
+    </article>
+
+    <article class="pair">
+      <h3>Pair 3 · Antenatal iron supply — a left-tail shortage</h3>
+      <p class="analogy"><strong>Malawi analogy:</strong> If an antenatal clinic usually expects 30 days of iron supply but a sample shows fewer days, read the shortfall in the left tail. Negative \(z\) is the mirror image of positive \(z\), just as a deficit is the mirror image of a surplus on a clinic stock card.</p>
+      <h4>Z-table case — known \(\sigma\)</h4>
+      <p>Expected mean \(\mu_0=30\) days, known \(\sigma=12\) days, \(n=144\), \(\bar{x}=27.82\) days. Then \(SE=1\) day and \(z=(27.82-30)/1=-2.18\).</p>
+      <p><strong>Z-table reference:</strong> use symmetry, \(\Phi(-2.18)=1-\Phi(2.18)\). Row <strong>2.1</strong>, column <strong>0.08</strong> gives \(\Phi(2.18)\approx0.9854\), so \(\Phi(-2.18)\approx0.0146\). Also \(\phi(-2.18)=0.0371\); two-tailed \(p\approx0.0293\) (software: \(0.02926\)).</p>
+      <p class="verdict">At \(\alpha=0.05\), \(|-2.18|&gt;1.96\): reject \(H_0\). The supply is shorter than the benchmark; check procurement and dispensing records.</p>
+      <h4>t-table case — estimated \(\sigma\)</h4>
+      <p>With \(n=16\), \(s=4\) days and the same mean difference, \(t=-2.18\) with \(df=15\). In the <strong>t-table</strong>, row <strong>df = 15</strong> gives two-tailed critical values <strong>2.1314</strong> for \(\alpha=0.05\) and <strong>2.4899</strong> for \(\alpha=0.025\). Because \(2.1314&lt;|t|&lt;2.4899\), \(0.025&lt;p&lt;0.05\) (software: \(p=0.04560\)).</p>
+      <p class="muted">Why pair them? The Z-table gives an exact left-tail lookup by symmetry; the t-table gives a probability interval, which is often all a hand calculation can honestly claim.</p>
+    </article>
+  </div>
+</section>
+
+<section class="panel" id="errors">
+  <h2>02B · Type I and Type II errors — false alarms and missed signals</h2>
+  <p>A test can be wrong in two distinct ways. \(\alpha=P(\text{Type I error})\), \(\beta=P(\text{Type II error})\), and <strong>power</strong> \(=1-\beta\). Reducing one error often increases the other, so the chosen balance must reflect the harm.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Setting and null</th><th>Wrong decision</th><th>Error name</th><th>Practical implication</th></tr></thead>
+    <tbody>
+      <tr><td>Courtroom: \(H_0=\) “accused is innocent”</td><td>Convict an innocent person</td><td><strong>Type I</strong> · false positive</td><td>Punishment of the innocent, lost liberty, damage to public trust.</td></tr>
+      <tr><td>Courtroom: \(H_0=\) “accused is innocent”</td><td>Release a guilty person</td><td><strong>Type II</strong> · false negative</td><td>A dangerous person returns to the community and may harm others.</td></tr>
+      <tr><td>Disease screening: \(H_0=\) “no disease”</td><td>Tell a healthy person they are infected</td><td><strong>Type I</strong> · false positive</td><td>Anxiety, stigma, unnecessary medicines and cost; confirmatory testing can repair the error.</td></tr>
+      <tr><td>Disease screening: \(H_0=\) “no disease”</td><td>Tell an infected person they are healthy</td><td><strong>Type II</strong> · false negative</td><td>Delayed treatment, complications, onward transmission and avoidable death.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="analogy"><strong>Biblical teaching analogy:</strong> In the Easter story, the crowd chose to release Barabbas, a convicted criminal, while Jesus, presented as innocent, was condemned. Releasing the guilty Barabbas is the <strong>Type II</strong> mistake in this courtroom framing; condemning innocent Jesus is the <strong>Type I</strong> mistake. The story is used here only as a memorable analogy, not as a statistical claim.</div>
+  <div class="error-note"><strong>Which error is more serious?</strong> In a criminal court, <strong>Type I</strong> is usually treated as more serious: punishing an innocent person is a grave injustice, which is why the standard is “beyond reasonable doubt” and why the system accepts that some guilty people may go free (<strong>Type II</strong>). In disease screening, the ordering often reverses: <strong>Type II</strong> is usually more serious because a missed infection can lead to untreated disease and transmission, so programmes accept more false positives and then use a confirmatory test. Seriousness is a contextual judgement, not a fixed property of the statistical label.</div>
+  <div class="callout"><strong>Doctorate-level takeaway:</strong> never report only “significant / not significant”. State \(H_0\), \(\alpha\), the estimated effect, its uncertainty, and which practical error would be worse in that setting.</div>
 </section>
 
 <section class="panel" id="tables">
@@ -496,7 +566,7 @@ plt.show()</code></pre></div>
     var crit = criticalZ();
     var leftCrit = tails === "two" ? -crit : (direction === "left" ? -crit : -4);
     var rightCrit = tails === "two" ? crit : (direction === "right" ? crit : 4);
-    var width = 820, height = 330, left = 52, right = 18, top = 26, bottom = 48;
+    var width = 860, height = 380, left = 52, right = 18, top = 52, bottom = 56;
     var xMin = -4, xMax = 4, maxY = 0.42;
     function X(v) { return left + ((v - xMin) / (xMax - xMin)) * (width - left - right); }
     function Y(v) { return height - bottom - (v / maxY) * (height - top - bottom); }
@@ -511,6 +581,12 @@ plt.show()</code></pre></div>
       d += " L" + X(points[points.length - 1]).toFixed(2) + "," + Y(0).toFixed(2) + " Z";
       return "<path d='" + d + "' fill='" + (from === -4 || to === 4 ? "var(--reject)" : "var(--accept)") + "' opacity='0.85'/>";
     }
+    function labelBox(x, y, text, stroke, fill, textColor) {
+      var w = Math.max(52, text.length * 7.1 + 16);
+      x = Math.max(left, Math.min(width - right - w, x));
+      return "<rect x='" + x.toFixed(1) + "' y='" + y.toFixed(1) + "' width='" + w.toFixed(1) + "' height='20' rx='6' fill='" + fill + "' stroke='" + stroke + "' stroke-width='1'/>" +
+             "<text x='" + (x + w / 2).toFixed(1) + "' y='" + (y + 14).toFixed(1) + "' text-anchor='middle' fill='" + textColor + "' font-size='11' font-weight='700'>" + esc(text) + "</text>";
+    }
     var svg = "<svg viewBox='0 0 " + width + " " + height + "' xmlns='http://www.w3.org/2000/svg' aria-label='Standard normal distribution'>";
     svg += "<line x1='" + X(-4) + "' y1='" + Y(0) + "' x2='" + X(4) + "' y2='" + Y(0) + "' stroke='var(--muted)' stroke-width='1'/>";
     svg += "<line x1='" + X(0) + "' y1='" + Y(0) + "' x2='" + X(0) + "' y2='" + Y(maxY) + "' stroke='var(--muted)' stroke-width='1'/>";
@@ -520,27 +596,32 @@ plt.show()</code></pre></div>
     svg += "<path d='" + curve + "' fill='none' stroke='var(--blue)' stroke-width='2.6'/>";
     if (tails === "two" || direction === "right") {
       svg += "<line x1='" + X(rightCrit) + "' y1='" + Y(0) + "' x2='" + X(rightCrit) + "' y2='" + Y(pdf(rightCrit)) + "' stroke='var(--gold)' stroke-width='2.5' stroke-dasharray='5 4'/>";
-      svg += "<text x='" + (X(rightCrit) + 5) + "' y='" + (Y(pdf(rightCrit)) - 8) + "' fill='var(--gold)' font-size='12'>" + rightCrit.toFixed(2) + "</text>";
     }
     if (tails === "two" || direction === "left") {
       svg += "<line x1='" + X(leftCrit) + "' y1='" + Y(0) + "' x2='" + X(leftCrit) + "' y2='" + Y(pdf(leftCrit)) + "' stroke='var(--gold)' stroke-width='2.5' stroke-dasharray='5 4'/>";
-      svg += "<text x='" + (X(leftCrit) - 52) + "' y='" + (Y(pdf(leftCrit)) - 8) + "' fill='var(--gold)' font-size='12'>" + leftCrit.toFixed(2) + "</text>";
     }
     svg += "<line x1='" + X(z) + "' y1='" + Y(0) + "' x2='" + X(z) + "' y2='" + Y(pdf(z)) + "' stroke='#e53e3e' stroke-width='2.5'/>";
     svg += "<circle cx='" + X(z) + "' cy='" + Y(pdf(z)) + "' r='5' fill='#e53e3e'/>";
-    svg += "<text x='" + Math.min(X(z) + 8, width - 92) + "' y='" + Math.max(Y(pdf(z)) - 12, 18) + "' fill='#e53e3e' font-size='12'>z=" + z.toFixed(2) + "</text>";
+    svg += "<line x1='" + X(z) + "' y1='" + (Y(pdf(z)) + 7) + "' x2='" + X(z) + "' y2='" + (top + 6) + "' stroke='#e53e3e' stroke-width='1' stroke-dasharray='3 3'/>";
+    if (tails === "two") {
+      svg += labelBox(X(leftCrit) - 34, 34, "−" + crit.toFixed(2), "var(--gold)", "var(--card)", "var(--gold)");
+      svg += labelBox(X(rightCrit) - 34, 34, "+" + crit.toFixed(2), "var(--gold)", "var(--card)", "var(--gold)");
+    } else {
+      svg += labelBox(X(direction === "right" ? rightCrit : leftCrit) - 34, 34, (direction === "right" ? "+" : "−") + crit.toFixed(2), "var(--gold)", "var(--card)", "var(--gold)");
+    }
+    svg += labelBox(X(z) - 54, 8, "Observed z=" + z.toFixed(2), "#e53e3e", "var(--card)", "#c53030");
     for (i = -4; i <= 4; i++) {
       svg += "<line x1='" + X(i) + "' y1='" + Y(0) + "' x2='" + X(i) + "' y2='" + (Y(0) + 5) + "' stroke='var(--muted)'/>";
       svg += "<text x='" + (X(i) - 7) + "' y='" + (Y(0) + 20) + "' fill='var(--muted)' font-size='11'>" + i + "</text>";
     }
-    svg += "<text x='" + (width / 2 - 42) + "' y='" + (height - 8) + "' fill='var(--muted)' font-size='12'>Z-score</text>";
-    svg += "<text x='8' y='18' fill='var(--muted)' font-size='12'>Density</text>";
+    svg += "<text x='" + (width - 104) + "' y='" + (height - 8) + "' fill='var(--muted)' font-size='12'>Z-score</text>";
+    svg += "<text x='10' y='" + (top + 8) + "' fill='var(--muted)' font-size='12'>Density</text>";
     if (tails === "two") {
-      svg += "<text x='" + (X(-3.4)) + "' y='" + (Y(0.045) ) + "' fill='var(--reject-line)' font-size='11'>α/2=" + (alpha/2).toFixed(3) + "</text>";
-      svg += "<text x='" + (X(2.55)) + "' y='" + (Y(0.045)) + "' fill='var(--reject-line)' font-size='11'>α/2=" + (alpha/2).toFixed(3) + "</text>";
-      svg += "<text x='" + (X(0) - 48) + "' y='" + (Y(0.30)) + "' fill='var(--accept-line)' font-size='12'>central = " + (1 - alpha).toFixed(2) + "</text>";
+      svg += labelBox(X(-3.62), Y(0.075) - 10, "α/2=" + (alpha/2).toFixed(3), "var(--reject-line)", "var(--card)", "var(--reject-line)");
+      svg += labelBox(X(3.02), Y(0.075) - 10, "α/2=" + (alpha/2).toFixed(3), "var(--reject-line)", "var(--card)", "var(--reject-line)");
+      svg += labelBox(X(0) - 58, Y(0.29) - 10, "central=" + (1 - alpha).toFixed(2), "var(--accept-line)", "var(--card)", "var(--accept-line)");
     } else {
-      svg += "<text x='" + (direction === "right" ? X(2.2) : X(-3.6)) + "' y='" + Y(0.045) + "' fill='var(--reject-line)' font-size='11'>α=" + alpha.toFixed(3) + "</text>";
+      svg += labelBox(direction === "right" ? X(2.15) : X(-3.55), Y(0.075) - 10, "α=" + alpha.toFixed(3), "var(--reject-line)", "var(--card)", "var(--reject-line)");
     }
     svg += "</svg>";
     $("dist-svg").innerHTML = svg;

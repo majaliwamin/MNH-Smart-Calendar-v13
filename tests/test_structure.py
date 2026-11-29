@@ -1380,7 +1380,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-all-output-actions"
+    assert build == "2026.11.29-hypothesis-lab-v2"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
@@ -1492,6 +1492,29 @@ def test_read_only_snapshot_banner_is_not_rendered():
 
     css = (ROOT / "site" / "css" / "static-mode.css").read_text(encoding="utf-8")
     assert "#mnh-static-banner, .mnh-static-banner { display: none !important; }" in css
+
+
+def test_hidden_resource_frames_load_only_when_opened():
+    for path, prefix in (
+        (ROOT / "frontend" / "index.html", 'data-src="/resources/'),
+        (ROOT / "site" / "index.html", 'data-src="./resources/'),
+        (ROOT / "index.html", 'data-src="./resources/'),
+    ):
+        text = path.read_text(encoding="utf-8")
+        frames = [block.split("</iframe>")[0] for block in text.split("<iframe")[1:]]
+        resource_frames = [frame for frame in frames if 'class="python-library-frame"' in frame]
+        assert len(resource_frames) == 5
+        assert all(prefix in frame for frame in resource_frames)
+        assert all('loading="lazy"' in frame for frame in resource_frames)
+        assert all(" src=" not in frame for frame in resource_frames)
+
+    for path in (ROOT / "frontend" / "js" / "app.js", ROOT / "site" / "js" / "app.js"):
+        app = path.read_text(encoding="utf-8")
+        assert "RESOURCE_FRAME_VIEWS" in app
+        assert "function loadResourceFrame(name)" in app
+        assert 'if(frame&&!frame.getAttribute("src"))' in app
+        assert 'frame.setAttribute("src",source);' in app
+        assert "const resourceFrame=loadResourceFrame(name);" in app
 
 
 def test_glossary_every_code_and_output_has_copy_and_export_buttons():

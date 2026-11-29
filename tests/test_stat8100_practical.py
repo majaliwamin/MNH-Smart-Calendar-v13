@@ -332,7 +332,7 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "68,841 person-days" in _card(companion, "Q10d")
     assert "simulated teaching data" in companion
     assert "not an exact" in companion
-    assert '<script src="../js/extension-guard.js?v=2026.11.29-all-output-actions"></script>' in companion
+    assert '<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v2"></script>' in companion
     assert "<strong>Output actions:</strong>" in companion
     assert "inside JupyterLab, every code cell and every output block has a green" in companion
     assert "Q2(c) code and its printed summary are both covered." in companion
