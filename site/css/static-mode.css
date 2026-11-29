@@ -1,17 +1,6 @@
 /* Read-only GitHub Pages copy: notices plus mobile readability fixes. */
-.mnh-static-banner {
-  position: sticky;
-  top: 0;
-  z-index: 9998;
-  padding: 7px 14px;
-  background: #102238;
-  color: #eaf2ff;
-  border-bottom: 1px solid #2a3f65;
-  font: 600 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  text-align: center;
-  letter-spacing: 0.01em;
-}
-.mnh-static-banner a { color: #8ecbff; }
+/* Defensive hide in case an older cached script re-inserts the global banner. */
+#mnh-static-banner, .mnh-static-banner { display: none !important; }
 .mnh-readonly-notice {
   position: fixed;
   right: 16px;

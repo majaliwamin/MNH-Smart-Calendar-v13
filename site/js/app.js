@@ -605,7 +605,7 @@ async function downloadPdf(){
   pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(...cyan);
   txt("CRARA · Your academic partner for excellence",M,PH-M+1);
   txt("Monday–Sunday timetable · Fill empty cells to complete the schedule",PW-M,PH-M+1,{align:"right"});
-  pdf.setProperties({title:"PhD in Maternal and Neonatal Health : 3rd Cohort, 3rd Block - "+WK.label(weekOffset)+" - "+WK.range(weekOffset)});
+  pdf.setProperties({title:"PhD in Maternal and Neonatal Health - "+WK.label(weekOffset)+" - "+WK.range(weekOffset)});
   const blob=pdf.output("blob"),name="MNH-PhD-Timetable-"+WK.isoMonday(weekOffset)+"-"+(weekOffset===0?"this-week":"week-"+weekOffset)+".pdf";
   const url=URL.createObjectURL(blob),l=document.createElement("a");l.href=url;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(url),4000);statusEl.className="status ok";statusEl.textContent="PDF ready.";
  }catch(e){console.error(e);statusEl.className="status error";statusEl.textContent="The PDF could not be created.";}
@@ -909,7 +909,9 @@ function initAlarms(){
  setInterval(alarmTick,1000);
 }
 // ---- Header (editable + navigable) and extra views ----
-const HEADER_DEFAULT={title:"PhD in Maternal and Neonatal Health : 3rd Cohort, 3rd Block",subtitle:"Academic Calendar"};
+const LEGACY_HEADER_SUFFIX=" : 3rd Cohort, 3rd Block";
+function cleanHeaderTitle(value){let title=String(value==null?"":value).trim();if(title.endsWith(LEGACY_HEADER_SUFFIX))title=title.slice(0,-LEGACY_HEADER_SUFFIX.length).trim();return title;}
+const HEADER_DEFAULT={title:"PhD in Maternal and Neonatal Health",subtitle:"Academic Calendar"};
 const headerKey="phd_mnh_header",resKey="phd_mnh_resources",resCloudKey="phd_mnh_res_cloud";
 const VIEWS=["weekly","silver-dashboard","monthly","modules","public-chat","examinations","exams","recurring","communications","analytics","history","export","resources","python-library","python-setup-simulation","stat8100-practical","hypothesis-lab","statistical-glossary"];
 function updateRoleNav(){document.querySelectorAll('.view-tab[data-view="analytics"]').forEach(x=>{x.title="Open access — no password required";});}
@@ -929,7 +931,7 @@ function allEntries(){return days.flatMap((d,c)=>dayEntries(c));}
 // ---- header ----
 function applyHeader(h){
  if(!h)return false;
- const t=String(h.title||"").trim().slice(0,80),s=String(h.subtitle||"").trim().slice(0,60);
+ const t=cleanHeaderTitle(h.title).slice(0,80),s=String(h.subtitle||"").trim().slice(0,60);
  if(!t)return false;
  headerCfg={title:t,subtitle:s};
  document.getElementById("hd-title").textContent=t;document.getElementById("hd-sub").textContent=s;
@@ -2299,7 +2301,7 @@ async function downloadTimetableImage(mime){
   await new Promise(resolve=>{let done=false;const finish=()=>{if(!done){done=true;resolve();}};requestAnimationFrame(()=>requestAnimationFrame(finish));setTimeout(finish,250);});
   const target=weekly.querySelector(".wrap");if(!target)throw new Error("The weekly timetable is not available.");
   const cs=getComputedStyle(document.body),variable=name=>cs.getPropertyValue(name).trim();
-  const headerTitle=(document.getElementById("hd-title")?.textContent||"PhD in Maternal and Neonatal Health : 3rd Cohort, 3rd Block").trim();
+  const headerTitle=(document.getElementById("hd-title")?.textContent||"PhD in Maternal and Neonatal Health").trim();
   const headerSubtitle=(document.getElementById("hd-sub")?.textContent||"Academic Calendar").trim();
   const weekLine=[WK.label(weekOffset),`Monday–Sunday, ${WK.range(weekOffset)}`].filter(Boolean).join(" · ");
   const pageBg=cs.backgroundColor||"#0b1017",ink=variable("--text")||cs.color||"#ffffff";

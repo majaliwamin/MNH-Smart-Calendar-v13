@@ -7,14 +7,9 @@
 
   const MESSAGE = window.MNH_READ_ONLY_MESSAGE || "Read-only version — changes are not saved.";
 
-  function banner() {
-    if (document.getElementById("mnh-static-banner")) return;
-    const bar = document.createElement("div");
-    bar.id = "mnh-static-banner";
-    bar.className = "mnh-static-banner";
-    bar.textContent = "Read-only snapshot · hosted on GitHub Pages · changes and sign-in are unavailable";
-    document.body.insertBefore(bar, document.body.firstChild);
-  }
+  // The global snapshot banner is intentionally not rendered. Read-only state
+  // is shown only in context when a write control is used and in the notices
+  // for views that need the backend.
 
   // The install gate belongs to the hosted app, not to the read-only snapshot.
   // Every other view stays reachable; write controls are disabled below and
@@ -294,7 +289,6 @@
   }
 
   function init() {
-    banner();
     hideBackendViews();
     disableWrites(document);
     wireDownloads();

@@ -1236,7 +1236,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-resources-subtab-password"
+    assert build == "2026.11.29-hide-readonly-banner"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
@@ -1259,3 +1259,81 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     assert 'js/password-gate.js' in site_index
     assert site_index.index("js/api-client.js") < site_index.index("js/password-gate.js") < site_index.index('js/app.js?v=')
     assert "./js/password-gate.js" in worker
+
+
+def test_header_suffix_removed_and_all_phases_are_tappable():
+    suffix = " : 3rd Cohort, 3rd Block"
+    title = "PhD in Maternal and Neonatal Health"
+
+    for path in (
+        ROOT / "frontend" / "index.html",
+        ROOT / "site" / "index.html",
+        ROOT / "index.html",
+    ):
+        html = path.read_text(encoding="utf-8")
+        assert suffix not in html
+        assert f'<div class="hd-main" id="hd-title">{title}</div>' in html
+
+    for path in (ROOT / "frontend" / "js" / "app.js", ROOT / "site" / "js" / "app.js"):
+        app = path.read_text(encoding="utf-8")
+        assert f'"{title}{suffix}"' not in app
+        assert 'const LEGACY_HEADER_SUFFIX=" : 3rd Cohort, 3rd Block"' in app
+        assert "function cleanHeaderTitle(value)" in app
+        assert "const t=cleanHeaderTitle(h.title).slice(0,80)" in app
+
+    guide = (
+        ROOT / "site" / "resources" / "python-jupyter-windows-setup-simulation.html"
+    ).read_text(encoding="utf-8")
+    phases = [
+        (1, "Download Python Manager", "Download Python Manager"),
+        (2, "Install Python Manager", "Install Python Manager"),
+        (3, "Install &amp; verify Python", "Install and verify Python"),
+        (4, "Install JupyterLab", "Install JupyterLab"),
+        (5, "Verify JupyterLab", "Verify JupyterLab"),
+        (6, "Create Desktop shortcut", "Create Desktop shortcut"),
+        (7, "Open JupyterLab", "Open JupyterLab"),
+        (8, "Create a notebook", "Create a notebook"),
+        (9, "Select &amp; read CSV", "Select and read CSV"),
+        (10, "Inspect the data", "Inspect the data"),
+        (11, "Final checklist", "Final checklist"),
+    ]
+    assert 'aria-label="Tutorial phases — tap any phase to jump to it"' in guide
+    assert 'aria-label="Jump to any phase"' in guide
+    assert "function markActive(id)" in guide
+    assert "scrollIntoView({behavior:'smooth',block:'start'})" in guide
+    assert guide.count('class="phase"') == 11
+    assert guide.count('class="roadmap"') == 1
+    assert guide.count('class="toc"') == 1
+    for number, html_label, aria_label in phases:
+        padded = f"{number:02d}"
+        assert f'<a href="#phase-{number}"><b>{padded}</b> {html_label}</a>' in guide
+        assert (
+            f'<a href="#phase-{number}" aria-label="Phase {number}: {aria_label}">'
+            f"<b>{padded}</b>{html_label}</a>"
+        ) in guide
+
+
+def test_read_only_snapshot_banner_is_not_rendered():
+    phrase = "Read-only snapshot · hosted on GitHub Pages · changes and sign-in are unavailable"
+    ui_paths = (
+        ROOT / "frontend" / "index.html",
+        ROOT / "site" / "index.html",
+        ROOT / "index.html",
+        ROOT / "site" / "js" / "static-mode-ui.js",
+        ROOT / "site" / "css" / "static-mode.css",
+    )
+    for path in ui_paths:
+        assert phrase not in path.read_text(encoding="utf-8")
+
+    for path in (ROOT / "frontend" / "index.html", ROOT / "site" / "index.html", ROOT / "index.html"):
+        html = path.read_text(encoding="utf-8")
+        assert 'id="mnh-static-banner"' not in html
+        assert 'class="mnh-static-banner"' not in html
+
+    static_ui = (ROOT / "site" / "js" / "static-mode-ui.js").read_text(encoding="utf-8")
+    assert "mnh-static-banner" not in static_ui
+    assert "function banner()" not in static_ui
+    assert "banner();" not in static_ui
+
+    css = (ROOT / "site" / "css" / "static-mode.css").read_text(encoding="utf-8")
+    assert "#mnh-static-banner, .mnh-static-banner { display: none !important; }" in css

@@ -27,10 +27,13 @@ a{color:#8fd3ff}
 .download-btn:hover,.download-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .download-btn span{font-size:1.4rem}
 .roadmap{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
-.roadmap li{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(6,18,32,.55);font-size:.82rem;color:var(--muted)}
-.roadmap b{display:block;color:var(--ink);font-size:.9rem}
+.roadmap li{padding:0;border:1px solid var(--line);border-radius:10px;background:rgba(6,18,32,.55);font-size:.82rem;color:var(--muted)}
+.roadmap a{display:block;padding:9px 11px;border-radius:10px;color:inherit;text-decoration:none}
+.roadmap a:hover,.roadmap a:focus-visible{background:var(--card2);color:#fff;outline:none}
+.roadmap b{display:block;color:var(--gold);font-size:.9rem}
 .toc{position:sticky;top:64px;z-index:20;margin:18px 0 26px;padding:9px;display:flex;gap:7px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(8,21,36,.96)}
-.toc a{flex:0 0 auto;padding:6px 10px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:.83rem;font-weight:700;white-space:nowrap}
+.toc a{flex:0 0 154px;padding:7px 10px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:700;line-height:1.25;white-space:normal}
+.toc a b{display:block;margin-bottom:2px;color:var(--gold);font-size:.7rem;letter-spacing:.08em}
 .toc a:hover,.toc a.active{background:var(--card2);color:#fff}
 .phase{scroll-margin-top:130px;margin:0 0 24px;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(18,45,73,.96),rgba(10,27,45,.96));box-shadow:0 12px 34px rgba(0,0,0,.22)}
 .phase:target{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,212,59,.16),0 12px 34px rgba(0,0,0,.22)}
@@ -140,26 +143,33 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
     <h1>From no installation to your first CSV dataset</h1>
     <p>Follow the phases in order. You will download Python Manager, install Python, install and verify JupyterLab, create a Desktop shortcut, open a notebook, select a CSV file with a Windows file picker, and inspect the data.</p>
     <a class="download-btn" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">↓</span></a>
-    <ol class="roadmap" aria-label="Tutorial phases">
-      <li><b>01</b> Download Python Manager</li>
-      <li><b>02</b> Install Python Manager</li>
-      <li><b>03</b> Install &amp; verify Python</li>
-      <li><b>04</b> Install JupyterLab</li>
-      <li><b>05</b> Verify JupyterLab</li>
-      <li><b>06</b> Create Desktop shortcut</li>
-      <li><b>07</b> Open JupyterLab</li>
-      <li><b>08</b> Create a notebook</li>
-      <li><b>09</b> Select &amp; read CSV</li>
-      <li><b>10</b> Inspect the data</li>
-      <li><b>11</b> Final checklist</li>
+    <ol class="roadmap" aria-label="Tutorial phases — tap any phase to jump to it">
+      <li><a href="#phase-1"><b>01</b> Download Python Manager</a></li>
+      <li><a href="#phase-2"><b>02</b> Install Python Manager</a></li>
+      <li><a href="#phase-3"><b>03</b> Install &amp; verify Python</a></li>
+      <li><a href="#phase-4"><b>04</b> Install JupyterLab</a></li>
+      <li><a href="#phase-5"><b>05</b> Verify JupyterLab</a></li>
+      <li><a href="#phase-6"><b>06</b> Create Desktop shortcut</a></li>
+      <li><a href="#phase-7"><b>07</b> Open JupyterLab</a></li>
+      <li><a href="#phase-8"><b>08</b> Create a notebook</a></li>
+      <li><a href="#phase-9"><b>09</b> Select &amp; read CSV</a></li>
+      <li><a href="#phase-10"><b>10</b> Inspect the data</a></li>
+      <li><a href="#phase-11"><b>11</b> Final checklist</a></li>
     </ol>
   </section>
 
-  <nav class="toc" aria-label="Jump to phase">
-    <a href="#phase-1">1 Download</a><a href="#phase-2">2 Install manager</a><a href="#phase-3">3 Python</a>
-    <a href="#phase-4">4 JupyterLab</a><a href="#phase-5">5 Verify</a><a href="#phase-6">6 Shortcut</a>
-    <a href="#phase-7">7 Open</a><a href="#phase-8">8 Notebook</a><a href="#phase-9">9 CSV</a>
-    <a href="#phase-10">10 Inspect</a><a href="#phase-11">11 Checklist</a>
+  <nav class="toc" aria-label="Jump to any phase">
+    <a href="#phase-1" aria-label="Phase 1: Download Python Manager"><b>01</b>Download Python Manager</a>
+    <a href="#phase-2" aria-label="Phase 2: Install Python Manager"><b>02</b>Install Python Manager</a>
+    <a href="#phase-3" aria-label="Phase 3: Install and verify Python"><b>03</b>Install &amp; verify Python</a>
+    <a href="#phase-4" aria-label="Phase 4: Install JupyterLab"><b>04</b>Install JupyterLab</a>
+    <a href="#phase-5" aria-label="Phase 5: Verify JupyterLab"><b>05</b>Verify JupyterLab</a>
+    <a href="#phase-6" aria-label="Phase 6: Create Desktop shortcut"><b>06</b>Create Desktop shortcut</a>
+    <a href="#phase-7" aria-label="Phase 7: Open JupyterLab"><b>07</b>Open JupyterLab</a>
+    <a href="#phase-8" aria-label="Phase 8: Create a notebook"><b>08</b>Create a notebook</a>
+    <a href="#phase-9" aria-label="Phase 9: Select and read CSV"><b>09</b>Select &amp; read CSV</a>
+    <a href="#phase-10" aria-label="Phase 10: Inspect the data"><b>10</b>Inspect the data</a>
+    <a href="#phase-11" aria-label="Phase 11: Final checklist"><b>11</b>Final checklist</a>
   </nav>
 
   <section class="phase" id="phase-1">
@@ -447,11 +457,23 @@ else:
     });
   });
   var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  function markActive(id){links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});}
+  Array.prototype.slice.call(document.querySelectorAll('.roadmap a,.toc a,.start-link')).forEach(function(link){
+    link.addEventListener('click',function(event){
+      var id=(link.getAttribute('href')||'').replace('#','');
+      var target=document.getElementById(id);
+      if(!target)return;
+      event.preventDefault();
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+      try{history.replaceState(null,'','#'+id)}catch(e){}
+      markActive(id);
+    });
+  });
   if('IntersectionObserver' in window){
     var observer=new IntersectionObserver(function(entries){
       entries.forEach(function(entry){
         if(!entry.isIntersecting)return;
-        links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id)});
+        markActive(entry.target.id);
       });
     },{rootMargin:'-130px 0px -65% 0px',threshold:0});
     document.querySelectorAll('.phase').forEach(function(section){observer.observe(section)});
