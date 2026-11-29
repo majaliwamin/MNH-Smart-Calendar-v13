@@ -772,7 +772,11 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
         assert "parent=root" in code
         assert "filedialog.askopenfilename" in code
         assert 'root.attributes("-topmost", False)' in code
-        assert 'print("Selected file:", os.path.basename(file))' in code
+        assert "selected_file_name = os.path.basename(file)" in code
+        assert 'print("File selected in this cell:", selected_file_name)' in code
+        assert code.index("selected_file_name = os.path.basename(file)") < code.index(
+            'print("File selected in this cell:", selected_file_name)'
+        )
         assert "pd.read_csv(file)" in code
         assert "display(df.head())" in code
         assert 'print("No file selected.")' in code
@@ -781,7 +785,7 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
     guide = paths[0].read_text(encoding="utf-8")
     assert "still appears behind JupyterLab" in guide
     assert "mport pandas as pd</span> is a typo" in guide
-    assert "Selected file: anc_cohort.csv" in guide
+    assert "File selected in this cell: anc_cohort.csv" in guide
 
 
 def test_python_library_topics_are_organized_into_tracks():
@@ -1271,7 +1275,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-csv-picker-front"
+    assert build == "2026.11.29-show-selected-file-name"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index

@@ -348,7 +348,8 @@ root.attributes("-topmost", False)
 root.destroy()
 
 if file:
-    print("Selected file:", os.path.basename(file))
+    selected_file_name = os.path.basename(file)
+    print("File selected in this cell:", selected_file_name)
     df = pd.read_csv(file)
     display(df.head())
 else:
@@ -359,12 +360,14 @@ else:
       <li>The file window is marked as topmost, so it should open in front of JupyterLab.</li>
       <li>Navigate to the folder containing your dataset.</li>
       <li>Click the CSV file, then click <strong>Open</strong>.</li>
-      <li>The cell prints <span class="file">Selected file: your_file.csv</span> and shows the first five rows.</li>
+      <li>The cell prints <span class="file">File selected in this cell: your_file.csv</span> and shows the first five rows.</li>
     </ol>
     <div class="note">
       <strong>What each part does:</strong>
       <ul>
-        <li><strong>os.path.basename()</strong> displays only the selected file name, not the full path.</li>
+        <li><strong>selected_file_name</strong> stores the name of the CSV file chosen in this cell.</li>
+        <li><strong>print("File selected in this cell:", selected_file_name)</strong> shows that name in the cell output.</li>
+        <li><strong>os.path.basename()</strong> extracts only the file name from the full path.</li>
         <li><strong>root.attributes("-topmost", True)</strong> and <strong>parent=root</strong> keep the dialog in front of JupyterLab.</li>
         <li><strong>pandas</strong> manages and analyses datasets.</li>
         <li><strong>tkinter</strong> provides the Windows graphical file-selection window.</li>
@@ -377,7 +380,7 @@ else:
     <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog and its notebook output">
       <div class="illus-title">Illustration — Windows file selector and cell output</div>
       <div class="fake-dialog"><div class="fake-bar"><strong>Select your CSV file</strong><span class="fake-url">Look in: My Documents</span></div><div class="dialog-body"><aside>Desktop<br>Downloads<br>Documents<br>This PC</aside><main><div class="file-row">anc_cohort.csv</div></main></div><div class="dialog-buttons"><span>Open</span><span>Cancel</span></div></div>
-      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>print("Selected file:", os.path.basename(file))</code></div><div class="nb-out">Selected file: anc_cohort.csv</div></div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>print("File selected in this cell:", selected_file_name)</code></div><div class="nb-out">File selected in this cell: anc_cohort.csv</div></div>
     </div>
     <details class="fix"><summary>If the selector fails or still appears behind JupyterLab</summary><div class="fix-body"><ul><li>Rerun the complete updated cell; older copies did not force the dialog to the front.</li><li>Click once inside the notebook cell before running it so Windows gives focus to JupyterLab.</li><li>If the dialog still opens behind, press <span class="kbd">Alt</span>+<span class="kbd">Tab</span> or click <strong>Select your CSV file</strong> on the Windows taskbar; do not minimize JupyterLab.</li><li>If you see <span class="file">SyntaxError: invalid syntax</span>, check the first line is <span class="file">import pandas as pd</span>, not <span class="file">mport pandas as pd</span>.</li><li>If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing the CSV file.</li><li>If you see <span class="file">ModuleNotFoundError: pandas</span>, run <span class="kbd">py -m pip install pandas</span>, then restart the kernel and run the cell again.</li><li>If <span class="file">tkinter</span> is missing, reinstall Python from Python Manager with the standard optional components, then restart JupyterLab.</li><li>For a very large CSV file, the first read may take a few seconds. Wait for the output before running the next cell.</li></ul></div></details>
   </section>
