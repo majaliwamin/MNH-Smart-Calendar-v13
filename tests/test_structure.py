@@ -849,6 +849,7 @@ def test_publication_summary_table_has_copy_export_icons_and_scientific_rows():
 
     assert snippets[0] == snippets[1]
     guide = paths[0].read_text(encoding="utf-8")
+    assert '<link rel="icon" href="data:,">' in guide
     assert 'aria-label="Illustration of publication-style summary table with copy and export icons"' in guide
     assert ".pub-table" in guide
     assert ".pub-table th{border-top:2px solid #1d2b3a" in guide
@@ -1357,7 +1358,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-table-copy-export-icons"
+    assert build == "2026.11.29-table-icons-clean-favicon"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
