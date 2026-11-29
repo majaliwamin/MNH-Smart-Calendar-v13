@@ -353,7 +353,7 @@ if file:
     link = os.path.relpath(file).replace("\\", "/")
     display(HTML(
         f'File selected in this cell: '
-        f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:underline;"&gt;{selected_file_name}&lt;/a&gt;'
+        f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;"&gt;{selected_file_name}&lt;/a&gt;'
     ))
     df = pd.read_csv(file)
     display(df.head())
@@ -361,7 +361,7 @@ else:
     print("No file selected.")</code></pre></div>
     <div class="illus" aria-label="Expected notebook output showing the selected CSV file name in green">
       <div class="illus-title">Expected output — green, clickable file name under this cell</div>
-      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>display(HTML("File selected in this cell: &lt;a ...&gt;bp_paired.csv&lt;/a&gt;"))</code></div><div class="nb-out">File selected in this cell: <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:underline;">bp_paired.csv</a></div><div class="nb-out">[first five rows of bp_paired.csv appear here]</div></div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>display(HTML("File selected in this cell: &lt;a ...&gt;bp_paired.csv&lt;/a&gt;"))</code></div><div class="nb-out">File selected in this cell: <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a></div><div class="nb-out">[first five rows of bp_paired.csv appear here]</div></div>
     </div>
     <ol class="steps">
       <li>Copy the complete updated cell into a new notebook cell. Use <span class="file">import pandas as pd</span>; <span class="file">mport pandas as pd</span> is a typo and will stop the cell.</li>
@@ -369,13 +369,13 @@ else:
       <li>The file window is marked as topmost, so it should open in front of JupyterLab.</li>
       <li>Navigate to the folder containing your dataset.</li>
       <li>Click the CSV file, then click <strong>Open</strong>.</li>
-      <li>The cell shows <span class="file">File selected in this cell: </span> with the file name in green and clickable, for example <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:underline;">bp_paired.csv</a>, then the first five rows.</li>
+      <li>The cell shows <span class="file">File selected in this cell: </span> with the file name in green and clickable, without an underline, for example <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>, then the first five rows.</li>
     </ol>
     <div class="note">
       <strong>What each part does:</strong>
       <ul>
         <li><strong>selected_file_name</strong> stores the name of the CSV file chosen in this cell.</li>
-        <li><strong>display(HTML(...))</strong> shows that name as a green clickable link in the cell output.</li>
+        <li><strong>display(HTML(...))</strong> shows that name as a green clickable link, with no underline, in the cell output.</li>
         <li><strong>link = os.path.relpath(file).replace("\\", "/")</strong> makes the green name open the CSV from the notebook folder.</li>
         <li><strong>os.path.basename()</strong> extracts only the file name from the full path.</li>
         <li>The cell uses only four imports: <span class="file">os</span>, <span class="file">pandas</span>, <span class="file">tkinter</span>, and <span class="file">IPython.display</span>.</li>

@@ -782,7 +782,8 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
         assert '"/")' in code
         assert "os.sep" not in code
         assert "display(HTML(" in code
-        assert 'style="color:#1b8a3a;font-weight:700;text-decoration:underline;"' in code
+        assert 'style="color:#1b8a3a;font-weight:700;text-decoration:none;"' in code
+        assert "text-decoration:underline;" not in code
         assert "html.escape" not in code
         assert "try:" not in code
         assert "except ValueError" not in code
@@ -800,7 +801,10 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
     assert "mport pandas as pd</span> is a typo" in guide
     assert 'aria-label="Expected notebook output showing the selected CSV file name in green"' in guide
     assert "Expected output — green, clickable file name under this cell" in guide
-    assert 'color:#1b8a3a;font-weight:700;text-decoration:underline;">bp_paired.csv</a>' in guide
+    assert 'color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>' in guide
+    assert "text-decoration:underline;" not in guide
+    assert "without an underline" in guide
+    assert "with no underline" in guide
     assert "html.escape" not in guide
     assert "selected_file_link" not in guide
     assert "only four imports" in guide
@@ -1293,7 +1297,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-simplified-green-file-link"
+    assert build == "2026.11.29-green-file-name-no-underline"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
