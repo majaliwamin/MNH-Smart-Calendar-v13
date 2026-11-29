@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="grammarly" content="false">
 <meta name="grammarly:disable" content="true">
-<script src="./js/extension-guard.js?v=2026.11.26-exams-deeplink-v3"></script>
+<script src="./js/extension-guard.js?v=2026.11.29-stat8100-output-actions"></script>
 <title>PhD Maternal and Neonatal Health — Weekly Schedule</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2026.11.26-exams-deeplink-v3">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -21,20 +21,8 @@
 
 <script src="./vendor/html2canvas.min.js?v=2026.11.26-exams-deeplink-v3&amp;local=1" defer></script>
 <script src="./vendor/jspdf.umd.min.js?v=2026.11.26-exams-deeplink-v3&amp;local=1" defer></script>
-<script>
-(function () {
-  "use strict";
-  // Capture the real browser install event before any other page script can
-  // reload or replace the navigation. Chrome/Chromium on Android uses this
-  // event to offer its own install sheet; iOS Safari exposes no such API.
-  window.__mnhDeferredInstallPrompt = null;
-  window.addEventListener("beforeinstallprompt", function (event) {
-    event.preventDefault();
-    window.__mnhDeferredInstallPrompt = event;
-  }, true);
-})();
-</script>
-<script>window.MNH_BUILD="2026.11.29-jupyterlab-inline-actions";</script>
+<!-- Static GitHub Pages copy: no install gate is shown, so no beforeinstallprompt listener is registered. -->
+<script>window.MNH_BUILD="2026.11.29-stat8100-output-actions";</script>
 <script>
 (function () {
   "use strict";
@@ -103,13 +91,13 @@
 </script>
 <!-- Static copy: no live backend build check. -->
 <script src="./js/week-model.js?v=2026.11.26-exams-deeplink-v3"></script>
-<script src="./js/api-client.js?v=2026.11.29-jupyterlab-inline-actions"></script>
-<script src="./js/password-gate.js?v=2026.11.29-jupyterlab-inline-actions" defer></script>
+<script src="./js/api-client.js?v=2026.11.29-stat8100-output-actions"></script>
+<script src="./js/password-gate.js?v=2026.11.29-stat8100-output-actions" defer></script>
 
-  <link rel="stylesheet" href="./css/app.css?v=2026.11.29-jupyterlab-inline-actions&amp;local-fonts=1&amp;resource-tabs=1&amp;book-resource=1">
+  <link rel="stylesheet" href="./css/app.css?v=2026.11.29-stat8100-output-actions&amp;local-fonts=1&amp;resource-tabs=1&amp;book-resource=1">
 <link rel="stylesheet" href="./css/class-rep.css?v=2026.11.26-exams-deeplink-v3&amp;crara-header=1">
 <link rel="stylesheet" href="./css/exams.css?v=2026.11.26-exams-deeplink-v3">
-<link rel="stylesheet" href="./css/static-mode.css?v=2026.11.29-jupyterlab-inline-actions">
+<link rel="stylesheet" href="./css/static-mode.css?v=2026.11.29-stat8100-output-actions">
 
 <link rel="stylesheet" href="./vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
 <script src="./vendor/marked.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
@@ -271,27 +259,24 @@
  <button type="button" class="python-library-back" id="python-library-back" aria-label="Back to Resources">&#8592; Back</button>
  <iframe
   class="python-library-frame"
-  src="./resources/python-command-library.html?runner=off&full=1&v=2026.11.29-jupyterlab-inline-actions"
-  title="Python Command Library for biomedical and health sciences"
-  allow="unload" loading="eager">
+  src="./resources/python-command-library.html?runner=off&full=1&v=2026.11.29-stat8100-output-actions"
+  title="Python Command Library for biomedical and health sciences" loading="eager">
  </iframe>
 </section>
 <section class="view vw" id="view-statistical-glossary" hidden>
  <button type="button" class="python-library-back" id="statistical-glossary-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
  <iframe
   class="python-library-frame"
-  src="./resources/python-statistical-tests-glossary.html?v=2026.11.29-jupyterlab-inline-actions&amp;glossary-labels=1&amp;resource-tabs=1"
-  title="Statistical Tests and Modelling Glossary"
-  allow="unload" loading="eager">
+  src="./resources/python-statistical-tests-glossary.html?v=2026.11.29-stat8100-output-actions&amp;glossary-labels=1&amp;resource-tabs=1"
+  title="Statistical Tests and Modelling Glossary" loading="eager">
  </iframe>
 </section>
 <section class="view vw" id="view-stat8100-practical" hidden>
   <button type="button" class="python-library-back" id="stat8100-practical-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
   <iframe
    class="python-library-frame"
-   src="./resources/stat8100_practical_companion.html?v=2026.11.29-jupyterlab-inline-actions"
-   title="STAT 8100 Biostatistics and Epidemiology Practical Companion"
-   allow="unload" loading="eager">
+   src="./resources/stat8100_practical_companion.html?v=2026.11.29-stat8100-output-actions"
+   title="STAT 8100 Biostatistics and Epidemiology Practical Companion" loading="eager">
   </iframe>
  </section>
 <section class="view vw" id="view-hypothesis-lab" hidden>
@@ -299,17 +284,15 @@
    <iframe
     class="python-library-frame"
     src="./resources/hypothesis-testing-lab.html?v=visual-hypothesis-lab-v1"
-    title="CRARA Hypothesis Testing Lab"
-    allow="unload" loading="eager">
+    title="CRARA Hypothesis Testing Lab" loading="eager">
    </iframe>
   </section>
 <section class="view vw" id="view-python-setup-simulation" hidden>
   <button type="button" class="python-library-back" id="python-setup-simulation-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
   <iframe
    class="python-library-frame"
-   src="./resources/python-jupyter-windows-setup-simulation.html?v=2026.11.29-jupyterlab-inline-actions"
-   title="Windows Python and JupyterLab setup guide"
-   allow="unload" loading="eager">
+   src="./resources/python-jupyter-windows-setup-simulation.html?v=2026.11.29-stat8100-output-actions"
+   title="Windows Python and JupyterLab setup guide" loading="eager">
   </iframe>
 </section>
 <section class="view vw" id="view-analytics" hidden>
@@ -454,17 +437,20 @@
 
 
 
-<script src="./js/app.js?v=2026.11.29-jupyterlab-inline-actions&amp;local-resources=1" defer></script>
+<script src="./js/app.js?v=2026.11.29-stat8100-output-actions&amp;local-resources=1" defer></script>
 <script src="./js/class-rep-renderer.js?v=2026.11.26-exams-deeplink-v3" defer></script>
-<script src="./js/class-rep.js?v=2026.11.29-jupyterlab-inline-actions&amp;crara-header=1&amp;chat-speech=1" defer></script>
+<script src="./js/class-rep.js?v=2026.11.29-stat8100-output-actions&amp;crara-header=1&amp;chat-speech=1" defer></script>
 <script src="./js/exams.js?v=2026.11.26-exams-deeplink-v3" defer></script>
-<script src="./js/static-mode-ui.js?v=2026.11.29-jupyterlab-inline-actions" defer></script>
+<script src="./js/static-mode-ui.js?v=2026.11.29-stat8100-output-actions" defer></script>
 <!-- Static copy: service worker registration disabled. -->
 
 
 <script>
 (function(){
  "use strict";
+ // The read-only snapshot has no install gate. Skipping this block entirely
+ // avoids Chrome's "beforeinstallprompt prevented but never prompted" notice.
+ if (window.MNH_STATIC_MODE) { return; }
  let deferredPrompt=window.__mnhDeferredInstallPrompt||null;
  let busy=false;
  let userClosed=false;

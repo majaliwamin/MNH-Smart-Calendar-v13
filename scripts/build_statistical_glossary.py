@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 BUILD = "2026.11.26-exams-deeplink-v3"
+EXTENSION_GUARD_QUERY = "2026.11.29-stat8100-output-actions"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
 CRARA_KNOWLEDGE_OUTPUT = ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json"
@@ -2366,6 +2367,7 @@ def render_page() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../js/extension-guard.js?v={EXTENSION_GUARD_QUERY}"></script>
 <meta name="color-scheme" content="dark">
 <title>Statistical tests and modelling — English glossary</title>
 <style>

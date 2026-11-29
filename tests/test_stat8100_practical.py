@@ -138,6 +138,25 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         if "image/png" in output.get("data", {})
     )
     assert images >= 10
+    action_outputs = sum(
+        1
+        for cell in code_cells
+        for output in cell.get("outputs", [])
+        if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
+    )
+    assert action_outputs == images
+    assert all("copyButton.onclick" in "".join(
+        output.get("data", {}).get("text/html", ""))
+        for cell in code_cells
+        for output in cell.get("outputs", [])
+        if "image/png" in output.get("data", {})
+    )
+    assert all("exportButton.onclick" in "".join(
+        output.get("data", {}).get("text/html", ""))
+        for cell in code_cells
+        for output in cell.get("outputs", [])
+        if "image/png" in output.get("data", {})
+    )
 
     markdown = "\n".join(
         _source(cell) for cell in cells if cell.get("cell_type") == "markdown"
@@ -164,6 +183,15 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     assert "schoenfeld_residuals" in sources
     assert "multipletests(" in sources
     assert "lifelines" not in sources
+
+    # Generated plots use the reusable JupyterLab-safe display helper and a
+    # clean paper-style theme rather than a default full grid.
+    assert "def show_output(obj, name=\"result\"):" in sources
+    assert sources.count("show_output(plt.gcf(), ") == 13
+    assert "plt.show()" not in sources
+    assert 'sns.set_theme(style="ticks", context="notebook")' in sources
+    assert "whitegrid" not in sources
+    assert "Both buttons work inside JupyterLab." in markdown
 
     for title, _ in [
         ("Descriptive statistics", ""), ("Kaplan-Meier analysis", ""),
@@ -249,6 +277,11 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "68,841 person-days" in _card(companion, "Q10d")
     assert "simulated teaching data" in companion
     assert "not an exact" in companion
+    assert '<script src="../js/extension-guard.js?v=2026.11.29-stat8100-output-actions"></script>' in companion
+    assert "<strong>Output actions:</strong>" in companion
+    assert "Both buttons work inside JupyterLab." in companion
+    assert companion.count("show_output(plt.gcf(), ") == 13
+    assert "whitegrid" not in companion
 
     match = re.search(
         r'<script type="application/json" id="verified-results">(.*?)</script>',

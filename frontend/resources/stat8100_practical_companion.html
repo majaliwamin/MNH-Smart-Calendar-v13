@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../js/extension-guard.js?v=2026.11.29-stat8100-output-actions"></script>
 <title>STAT 8100 Practical Companion</title>
 <style>
 :root{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--gold:#d8a12a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--summary:#fbfdff;--subtle:#f1f5f9;--code:#0f172a;--code-head:#1e293b;--code-ink:#e2e8f0;--on-navy:#fff;--warning-bg:#fff8e8;--worked-bg:#f8fbff;--worked-line:#c8dcf2;--hover-bg:#eaf2fb;--progress-bg:#dbe4ef;--tag-code-bg:#e4f0ff;--tag-code-ink:#0b4f8a;--tag-concept-bg:#f3e9ff;--tag-concept-ink:#6b21a8;--tag-calc-bg:#e8f7ee;--tag-calc-ink:#166534;--tag-report-bg:#fff4d8;--tag-report-ink:#8a5a00}
@@ -155,6 +156,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
       <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel.</p>
+      <p class="muted"><strong>Output actions:</strong> in the notebook, every plot and table is displayed by <code>show_output()</code>. Use the green <strong>Copy</strong> button to copy the output and the blue <strong>Export</strong> button to save a PNG graph or CSV table. Both buttons work inside JupyterLab.</p>
     </section>
 
     <section class="panel">
@@ -179,10 +181,13 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <h2>Reusable setup cell</h2>
       <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>setup</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
 from pathlib import Path
+import html as _html
 import json
 import math
 import os
 import warnings
+import base64
+import io
 
 import numpy as np
 import pandas as pd
@@ -204,11 +209,149 @@ from statsmodels.duration.hazard_regression import PHReg
 
 # Matplotlib&#x27;s inline backend is the Jupyter default; no IPython-only magic
 # is needed, so this cell also parses and runs under plain Python.
-sns.set_theme(style=&quot;whitegrid&quot;, context=&quot;notebook&quot;)
+# Clean paper-style output: no automatic background grid. Individual cells
+# still add a light grid where a scale genuinely needs it.
+sns.set_theme(style=&quot;ticks&quot;, context=&quot;notebook&quot;)
 plt.rcParams[&quot;figure.dpi&quot;] = 110
 pd.set_option(&quot;display.max_columns&quot;, 50)
 pd.set_option(&quot;display.width&quot;, 130)
 warnings.filterwarnings(&quot;ignore&quot;, category=FutureWarning)
+
+# Every plot/table from this notebook is displayed through show_output().
+# The inline script below runs in JupyterLab&#x27;s trusted HTML output, so the
+# Copy and Export buttons work there as well as in classic notebooks.
+_output_actions = 0
+
+def show_output(obj, name=&quot;result&quot;):
+    &quot;&quot;&quot;Display a table, figure or text with working Copy and Export icons.&quot;&quot;&quot;
+    global _output_actions
+    _output_actions += 1
+    uid = &quot;mnh_stat8100_output_%d&quot; % _output_actions
+    png_bytes = None
+
+    if hasattr(obj, &quot;to_csv&quot;) and hasattr(obj, &quot;to_html&quot;):
+        copy_text = obj.to_string()
+        export_text = obj.to_csv()
+        export_name = name + &quot;.csv&quot;
+        mime = &quot;text/csv;charset=utf-8&quot;
+        view = obj.to_html(classes=&quot;mnh-table&quot;, border=0, escape=True)
+        style = (
+            &quot;&lt;style&gt;.mnh-table{border-collapse:collapse;width:100%;font-size:13px}&quot;
+            &quot;.mnh-table th,.mnh-table td{padding:4px 8px;text-align:right;border-bottom:1px solid #ddd}&quot;
+            &quot;.mnh-table th{border-top:2px solid #222;border-bottom:1px solid #222}&quot;
+            &quot;.mnh-table th:first-child,.mnh-table td:first-child{text-align:left}&lt;/style&gt;&quot;
+        )
+        plain_text = copy_text
+    elif hasattr(obj, &quot;savefig&quot;):
+        buffer = io.BytesIO()
+        obj.savefig(buffer, format=&quot;png&quot;, bbox_inches=&quot;tight&quot;)
+        png_bytes = buffer.getvalue()
+        image_url = &quot;data:image/png;base64,&quot; + base64.b64encode(png_bytes).decode(&quot;ascii&quot;)
+        copy_text = image_url
+        export_text = image_url
+        export_name = name + &quot;.png&quot;
+        mime = &quot;image/png&quot;
+        view = (&#x27;&lt;img src=&quot;&#x27; + image_url + &#x27;&quot; alt=&quot;&#x27; +
+                _html.escape(name, quote=True) +
+                &#x27;&quot; style=&quot;max-width:100%;height:auto&quot;&gt;&#x27;)
+        style = &quot;&quot;
+        plain_text = &quot;Figure: &quot; + name
+    else:
+        copy_text = str(obj)
+        export_text = copy_text
+        export_name = name + &quot;.txt&quot;
+        mime = &quot;text/plain;charset=utf-8&quot;
+        view = &quot;&lt;pre&gt;&quot; + _html.escape(copy_text) + &quot;&lt;/pre&gt;&quot;
+        style = &quot;&quot;
+        plain_text = copy_text
+
+    def esc(value):
+        return value.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;)
+
+    controls = (
+        &#x27;&lt;div id=&quot;&#x27; + uid + &#x27;-actions&quot; style=&quot;display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px&quot;&gt;&#x27;
+        &#x27;&lt;button id=&quot;&#x27; + uid + &#x27;-copy&quot; type=&quot;button&quot; title=&quot;Copy output&quot; &#x27;
+        &#x27;style=&quot;background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer&quot;&gt;&#x27;
+        &#x27;&amp;#128203; Copy&lt;/button&gt;&#x27;
+        &#x27;&lt;button id=&quot;&#x27; + uid + &#x27;-export&quot; type=&quot;button&quot; title=&quot;Export output&quot; &#x27;
+        &#x27;style=&quot;background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer&quot;&gt;&#x27;
+        &#x27;&amp;#8681; Export&lt;/button&gt;&#x27;
+        &#x27;&lt;/div&gt;&#x27;
+    )
+    hidden = (
+        &#x27;&lt;pre id=&quot;&#x27; + uid + &#x27;-copy-text&quot; style=&quot;display:none&quot;&gt;&#x27; + esc(copy_text) + &#x27;&lt;/pre&gt;&#x27;
+        &#x27;&lt;pre id=&quot;&#x27; + uid + &#x27;-export-text&quot; style=&quot;display:none&quot;&gt;&#x27; + esc(export_text) + &#x27;&lt;/pre&gt;&#x27;
+    )
+    script = &quot;&quot;&quot;
+    &lt;script&gt;
+    (function () {
+        var uid = &quot;__UID__&quot;;
+        var fileName = __FILE__;
+        var mime = &quot;__MIME__&quot;;
+        var copyButton = document.getElementById(uid + &quot;-copy&quot;);
+        var exportButton = document.getElementById(uid + &quot;-export&quot;);
+        if (!copyButton || !exportButton) { return; }
+        var copyText = document.getElementById(uid + &quot;-copy-text&quot;).textContent;
+        var exportText = document.getElementById(uid + &quot;-export-text&quot;).textContent;
+        function label(button, text) { button.textContent = text; }
+        function fallbackCopy(text) {
+            if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).then(function () { label(copyButton, &quot;Copied&quot;); });
+            }
+            label(copyButton, &quot;Copy blocked&quot;);
+        }
+        copyButton.onclick = function () {
+            if (copyText.indexOf(&quot;data:image/png;base64,&quot;) === 0) {
+                if (window.ClipboardItem &amp;&amp; navigator.clipboard.write) {
+                    fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                        return navigator.clipboard.write([new ClipboardItem({&quot;image/png&quot;: blob})]);
+                    }).then(function () { label(copyButton, &quot;Copied&quot;); }).catch(function () { fallbackCopy(copyText); });
+                } else {
+                    fallbackCopy(copyText);
+                }
+            } else {
+                fallbackCopy(copyText);
+            }
+        };
+        exportButton.onclick = function () {
+            var link = document.createElement(&quot;a&quot;);
+            link.download = fileName;
+            var url = &quot;&quot;;
+            if (exportText.indexOf(&quot;data:image/png;base64,&quot;) === 0) {
+                link.href = exportText;
+            } else {
+                var blob = new Blob([exportText], {type: mime});
+                url = URL.createObjectURL(blob);
+                link.href = url;
+            }
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            if (url) { URL.revokeObjectURL(url); }
+            label(exportButton, &quot;Exported&quot;);
+        };
+    })();
+    &lt;/script&gt;
+    &quot;&quot;&quot;.replace(&quot;__UID__&quot;, uid).replace(&quot;__FILE__&quot;, json.dumps(export_name)).replace(&quot;__MIME__&quot;, mime)
+
+    bundle = {
+        &quot;text/plain&quot;: plain_text,
+        &quot;text/html&quot;: style + controls + view + hidden + script,
+    }
+    if png_bytes is not None:
+        # Keep the real PNG in the notebook record while JupyterLab renders
+        # the HTML bundle that carries the two action buttons.
+        bundle[&quot;image/png&quot;] = png_bytes
+
+    try:
+        shell = get_ipython()
+    except NameError:
+        shell = None
+    if shell is not None:
+        display(bundle, raw=True)
+    else:
+        print(&quot;Displayed &quot; + name + &quot; — open the notebook in JupyterLab to use Copy and Export.&quot;)
+    return obj
 
 DATA_FILES = {
     &quot;anc&quot;: &quot;anc_cohort.csv&quot;,
@@ -777,7 +920,7 @@ for axis, column in zip(axes, dist_columns):
         &quot;iqr_outliers_high&quot;: int((values &gt; high).sum()),
     })
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q2c_distributions&quot;)
 plt.close(&quot;all&quot;)
 q2c_summary = pd.DataFrame(dist_rows)
 print(q2c_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
@@ -878,7 +1021,7 @@ sns.regplot(
 )
 plt.title(&quot;Gestational age vs birthweight (simulated teaching data)&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q2d_correlation&quot;)
 plt.close(&quot;all&quot;)
 print(f&quot;Pearson r  = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, &quot;
       f&quot;95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]&quot;)
@@ -1243,7 +1386,7 @@ ax.set_xlabel(&quot;Facility type&quot;)
 ax.set_ylabel(&quot;Birthweight (g)&quot;)
 ax.grid(axis=&quot;y&quot;, alpha=0.3)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q3d_facility_ci&quot;)
 plt.close(&quot;all&quot;)
 record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
@@ -1359,7 +1502,7 @@ sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;
 axes[1].set_title(&quot;Distribution by group&quot;)
 axes[1].legend()
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q4_iptp3_comparison&quot;)
 plt.close(&quot;all&quot;)
 
 print(group_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.2f}&quot;))
@@ -1501,7 +1644,7 @@ for _, row in paired.head(20).iterrows():
 axes[1].set_xticks([0, 1], [&quot;Booking&quot;, &quot;36 weeks&quot;])
 axes[1].set_title(&quot;First 20 paired profiles&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q5_paired_bp&quot;)
 plt.close(&quot;all&quot;)
 
 print(bp_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
@@ -1657,7 +1800,7 @@ axes[2].set_xlabel(&quot;Fitted group mean&quot;)
 axes[2].set_ylabel(&quot;Residual&quot;)
 axes[2].set_title(&quot;Residuals vs fitted&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q6_anova_diagnostics&quot;)
 plt.close(&quot;all&quot;)
 
 print(hb_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
@@ -1837,7 +1980,7 @@ plt.xlabel(&quot;Education&quot;)
 plt.ylabel(&quot;Count&quot;)
 plt.xticks(rotation=0)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q7a_education_anaemia&quot;)
 plt.close(&quot;all&quot;)
 
 print(&quot;Observed counts:&quot;)
@@ -2203,7 +2346,7 @@ sns.regplot(data=anc, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
 plt.title(f&quot;Simple linear regression: birthweight ~ gest_age &quot;
           f&quot;(slope = {model_simple.params[&#x27;gest_age&#x27;]:.1f} g/week)&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q8a_simple_regression&quot;)
 plt.close(&quot;all&quot;)
 print(simple_terms.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
 print(f&quot;R-squared = {model_simple.rsquared:.4f}; n = {int(model_simple.nobs)}&quot;)
@@ -2470,7 +2613,7 @@ axes[1, 1].axvline(threshold, color=&quot;#d97706&quot;, linestyle=&quot;:&quot;
 axes[1, 1].set(title=&quot;Leverage vs studentised residual (bubble = Cook&#x27;s D)&quot;,
                xlabel=&quot;Leverage&quot;, ylabel=&quot;Studentised residual&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q8c_regression_diagnostics&quot;)
 plt.close(&quot;all&quot;)
 
 print(f&quot;Durbin-Watson statistic = {durbin_watson(residuals):.4f} &quot;
@@ -2818,7 +2961,7 @@ sns.lineplot(data=curve, x=&quot;anc_visits&quot;, y=&quot;predicted_probability
 plt.title(&quot;Model-based preterm probability by ANC visits and anaemia (age = 25)&quot;)
 plt.ylabel(&quot;Predicted probability&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q9_logistic_probability&quot;)
 plt.close(&quot;all&quot;)
 
 print(logit_terms.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
@@ -3091,7 +3234,7 @@ table.auto_set_font_size(False)
 table.set_fontsize(9)
 table.scale(1, 1.6)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q10b_kaplan_meier&quot;)
 plt.close(&quot;all&quot;)
 
 print(f&quot;Survival at 90 days: {s90:.4f} (95% CI {ci90[0]:.4f} to {ci90[1]:.4f})&quot;)
@@ -3232,7 +3375,7 @@ ax.set(title=&quot;Kaplan-Meier curves by anaemia status&quot;,
 ax.set_ylim(0, 1.02)
 ax.legend()
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q10c_km_by_anaemia&quot;)
 plt.close(&quot;all&quot;)
 
 print(f&quot;Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}&quot;)
@@ -3585,7 +3728,7 @@ for axis, term in zip(np.atleast_1d(axes), cox_design.columns):
     axis.plot(x_line, intercept + slope * x_line, color=&quot;#dc2626&quot;)
     axis.set(title=f&quot;Schoenfeld: {term}&quot;, xlabel=&quot;log(time)&quot;, ylabel=&quot;Residual&quot;)
 plt.tight_layout()
-plt.show()
+show_output(plt.gcf(), &quot;q10f_schoenfeld&quot;)
 plt.close(&quot;all&quot;)
 
 print(ph_tests.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))

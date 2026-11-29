@@ -412,25 +412,33 @@ def test_first_party_scripts_do_not_register_deprecated_unload_handlers():
                 path for path in (frontend / folder).rglob(pattern)
                 if "vendor" not in path.parts
             )
+    files.extend([ROOT / "site" / "index.html", ROOT / "site" / "js" / "extension-guard.js"])
     for path in files:
         text = path.read_text(encoding="utf-8", errors="ignore")
+        if path.name == "extension-guard.js":
+            # The guard is the one deliberate exception: it replaces the
+            # deprecated API before any bundled script can register a handler.
+            assert 'if (type === "unload") { return; }' in text
+            assert "onunload" not in text
+            continue
         assert "addEventListener(\"unload\"" not in text, path
         assert "addEventListener('unload'" not in text, path
         assert "onunload" not in text, path
 
 
-def test_every_embedded_frame_delegates_unload_permission():
-    # Chrome's default unload allowlist is (); without allow="unload" on each
-    # iframe, handlers registered inside that frame are blocked and Chrome logs
-    # one violation per frame on navigation.
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    frames = [block.split("</iframe>")[0] for block in html.split("<iframe")[1:]]
-    resource_frames = [frame for frame in frames if 'class="python-library-frame"' in frame]
-    assert len(resource_frames) == 5
-    for frame in resource_frames:
-        assert 'allow="unload"' in frame
+def test_embedded_frames_do_not_delegate_blocked_unload_permission():
+    # GitHub Pages cannot send Permissions-Policy: unload=self, and Chrome's
+    # default allowlist is (). An iframe allow attribute cannot override that,
+    # so the pages register no unload handlers instead of logging violations.
+    for root in (ROOT / "frontend", ROOT / "site"):
+        html = (root / "index.html").read_text(encoding="utf-8")
+        frames = [block.split("</iframe>")[0] for block in html.split("<iframe")[1:]]
+        resource_frames = [frame for frame in frames if 'class="python-library-frame"' in frame]
+        assert len(resource_frames) == 5
+        assert all('allow="unload"' not in frame for frame in resource_frames)
     js = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
-    assert 'clipboard-write; fullscreen; unload"' in js
+    assert 'clipboard-write; fullscreen"' in js
+    assert "unload" not in js
 
 
 def test_crara_renderer_repairs_math_and_has_readable_fallback():

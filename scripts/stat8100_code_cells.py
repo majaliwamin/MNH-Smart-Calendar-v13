@@ -11,10 +11,13 @@ CODE = {}
 CODE["setup"] = dedent(r'''
     # Reusable setup — run this once before any question.
     from pathlib import Path
+    import html as _html
     import json
     import math
     import os
     import warnings
+    import base64
+    import io
 
     import numpy as np
     import pandas as pd
@@ -36,11 +39,149 @@ CODE["setup"] = dedent(r'''
 
     # Matplotlib's inline backend is the Jupyter default; no IPython-only magic
     # is needed, so this cell also parses and runs under plain Python.
-    sns.set_theme(style="whitegrid", context="notebook")
+    # Clean paper-style output: no automatic background grid. Individual cells
+    # still add a light grid where a scale genuinely needs it.
+    sns.set_theme(style="ticks", context="notebook")
     plt.rcParams["figure.dpi"] = 110
     pd.set_option("display.max_columns", 50)
     pd.set_option("display.width", 130)
     warnings.filterwarnings("ignore", category=FutureWarning)
+
+    # Every plot/table from this notebook is displayed through show_output().
+    # The inline script below runs in JupyterLab's trusted HTML output, so the
+    # Copy and Export buttons work there as well as in classic notebooks.
+    _output_actions = 0
+
+    def show_output(obj, name="result"):
+        """Display a table, figure or text with working Copy and Export icons."""
+        global _output_actions
+        _output_actions += 1
+        uid = "mnh_stat8100_output_%d" % _output_actions
+        png_bytes = None
+
+        if hasattr(obj, "to_csv") and hasattr(obj, "to_html"):
+            copy_text = obj.to_string()
+            export_text = obj.to_csv()
+            export_name = name + ".csv"
+            mime = "text/csv;charset=utf-8"
+            view = obj.to_html(classes="mnh-table", border=0, escape=True)
+            style = (
+                "<style>.mnh-table{border-collapse:collapse;width:100%;font-size:13px}"
+                ".mnh-table th,.mnh-table td{padding:4px 8px;text-align:right;border-bottom:1px solid #ddd}"
+                ".mnh-table th{border-top:2px solid #222;border-bottom:1px solid #222}"
+                ".mnh-table th:first-child,.mnh-table td:first-child{text-align:left}</style>"
+            )
+            plain_text = copy_text
+        elif hasattr(obj, "savefig"):
+            buffer = io.BytesIO()
+            obj.savefig(buffer, format="png", bbox_inches="tight")
+            png_bytes = buffer.getvalue()
+            image_url = "data:image/png;base64," + base64.b64encode(png_bytes).decode("ascii")
+            copy_text = image_url
+            export_text = image_url
+            export_name = name + ".png"
+            mime = "image/png"
+            view = ('<img src="' + image_url + '" alt="' +
+                    _html.escape(name, quote=True) +
+                    '" style="max-width:100%;height:auto">')
+            style = ""
+            plain_text = "Figure: " + name
+        else:
+            copy_text = str(obj)
+            export_text = copy_text
+            export_name = name + ".txt"
+            mime = "text/plain;charset=utf-8"
+            view = "<pre>" + _html.escape(copy_text) + "</pre>"
+            style = ""
+            plain_text = copy_text
+
+        def esc(value):
+            return value.replace("&", "&amp;").replace("<", "&lt;")
+
+        controls = (
+            '<div id="' + uid + '-actions" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px">'
+            '<button id="' + uid + '-copy" type="button" title="Copy output" '
+            'style="background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer">'
+            '&#128203; Copy</button>'
+            '<button id="' + uid + '-export" type="button" title="Export output" '
+            'style="background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer">'
+            '&#8681; Export</button>'
+            '</div>'
+        )
+        hidden = (
+            '<pre id="' + uid + '-copy-text" style="display:none">' + esc(copy_text) + '</pre>'
+            '<pre id="' + uid + '-export-text" style="display:none">' + esc(export_text) + '</pre>'
+        )
+        script = """
+        <script>
+        (function () {
+            var uid = "__UID__";
+            var fileName = __FILE__;
+            var mime = "__MIME__";
+            var copyButton = document.getElementById(uid + "-copy");
+            var exportButton = document.getElementById(uid + "-export");
+            if (!copyButton || !exportButton) { return; }
+            var copyText = document.getElementById(uid + "-copy-text").textContent;
+            var exportText = document.getElementById(uid + "-export-text").textContent;
+            function label(button, text) { button.textContent = text; }
+            function fallbackCopy(text) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(text).then(function () { label(copyButton, "Copied"); });
+                }
+                label(copyButton, "Copy blocked");
+            }
+            copyButton.onclick = function () {
+                if (copyText.indexOf("data:image/png;base64,") === 0) {
+                    if (window.ClipboardItem && navigator.clipboard.write) {
+                        fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                            return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+                        }).then(function () { label(copyButton, "Copied"); }).catch(function () { fallbackCopy(copyText); });
+                    } else {
+                        fallbackCopy(copyText);
+                    }
+                } else {
+                    fallbackCopy(copyText);
+                }
+            };
+            exportButton.onclick = function () {
+                var link = document.createElement("a");
+                link.download = fileName;
+                var url = "";
+                if (exportText.indexOf("data:image/png;base64,") === 0) {
+                    link.href = exportText;
+                } else {
+                    var blob = new Blob([exportText], {type: mime});
+                    url = URL.createObjectURL(blob);
+                    link.href = url;
+                }
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                if (url) { URL.revokeObjectURL(url); }
+                label(exportButton, "Exported");
+            };
+        })();
+        </script>
+        """.replace("__UID__", uid).replace("__FILE__", json.dumps(export_name)).replace("__MIME__", mime)
+
+        bundle = {
+            "text/plain": plain_text,
+            "text/html": style + controls + view + hidden + script,
+        }
+        if png_bytes is not None:
+            # Keep the real PNG in the notebook record while JupyterLab renders
+            # the HTML bundle that carries the two action buttons.
+            bundle["image/png"] = png_bytes
+
+        try:
+            shell = get_ipython()
+        except NameError:
+            shell = None
+        if shell is not None:
+            display(bundle, raw=True)
+        else:
+            print("Displayed " + name + " — open the notebook in JupyterLab to use Copy and Export.")
+        return obj
 
     DATA_FILES = {
         "anc": "anc_cohort.csv",
@@ -293,7 +434,7 @@ CODE["q2c"] = dedent(r'''
             "iqr_outliers_high": int((values > high).sum()),
         })
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q2c_distributions")
     plt.close("all")
     q2c_summary = pd.DataFrame(dist_rows)
     print(q2c_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
@@ -312,7 +453,7 @@ CODE["q2d"] = dedent(r'''
     )
     plt.title("Gestational age vs birthweight (simulated teaching data)")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q2d_correlation")
     plt.close("all")
     print(f"Pearson r  = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, "
           f"95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]")
@@ -406,7 +547,7 @@ CODE["q3d"] = dedent(r'''
     ax.set_ylabel("Birthweight (g)")
     ax.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q3d_facility_ci")
     plt.close("all")
     record("Q3d", facility_summary.to_dict(orient="records"))
 ''').strip() + "\n"
@@ -436,7 +577,7 @@ CODE["q4"] = dedent(r'''
     axes[1].set_title("Distribution by group")
     axes[1].legend()
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q4_iptp3_comparison")
     plt.close("all")
 
     print(group_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
@@ -488,7 +629,7 @@ CODE["q5"] = dedent(r'''
     axes[1].set_xticks([0, 1], ["Booking", "36 weeks"])
     axes[1].set_title("First 20 paired profiles")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q5_paired_bp")
     plt.close("all")
 
     print(bp_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
@@ -551,7 +692,7 @@ CODE["q6"] = dedent(r'''
     axes[2].set_ylabel("Residual")
     axes[2].set_title("Residuals vs fitted")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q6_anova_diagnostics")
     plt.close("all")
 
     print(hb_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
@@ -608,7 +749,7 @@ CODE["q7a"] = dedent(r'''
     plt.ylabel("Count")
     plt.xticks(rotation=0)
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q7a_education_anaemia")
     plt.close("all")
 
     print("Observed counts:")
@@ -702,7 +843,7 @@ CODE["q8a"] = dedent(r'''
     plt.title(f"Simple linear regression: birthweight ~ gest_age "
               f"(slope = {model_simple.params['gest_age']:.1f} g/week)")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q8a_simple_regression")
     plt.close("all")
     print(simple_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
     print(f"R-squared = {model_simple.rsquared:.4f}; n = {int(model_simple.nobs)}")
@@ -770,7 +911,7 @@ CODE["q8c"] = dedent(r'''
     axes[1, 1].set(title="Leverage vs studentised residual (bubble = Cook's D)",
                    xlabel="Leverage", ylabel="Studentised residual")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q8c_regression_diagnostics")
     plt.close("all")
 
     print(f"Durbin-Watson statistic = {durbin_watson(residuals):.4f} "
@@ -866,7 +1007,7 @@ CODE["q9"] = dedent(r'''
     plt.title("Model-based preterm probability by ANC visits and anaemia (age = 25)")
     plt.ylabel("Predicted probability")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q9_logistic_probability")
     plt.close("all")
 
     print(logit_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
@@ -966,7 +1107,7 @@ CODE["q10b"] = dedent(r'''
     table.set_fontsize(9)
     table.scale(1, 1.6)
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q10b_kaplan_meier")
     plt.close("all")
 
     print(f"Survival at 90 days: {s90:.4f} (95% CI {ci90[0]:.4f} to {ci90[1]:.4f})")
@@ -1023,7 +1164,7 @@ CODE["q10c"] = dedent(r'''
     ax.set_ylim(0, 1.02)
     ax.legend()
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q10c_km_by_anaemia")
     plt.close("all")
 
     print(f"Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}")
@@ -1128,7 +1269,7 @@ CODE["q10f"] = dedent(r'''
         axis.plot(x_line, intercept + slope * x_line, color="#dc2626")
         axis.set(title=f"Schoenfeld: {term}", xlabel="log(time)", ylabel="Residual")
     plt.tight_layout()
-    plt.show()
+    show_output(plt.gcf(), "q10f_schoenfeld")
     plt.close("all")
 
     print(ph_tests.to_string(index=False, float_format=lambda v: f"{v:.5g}"))

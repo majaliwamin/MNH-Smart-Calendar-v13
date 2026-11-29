@@ -1,6 +1,17 @@
 (function () {
   "use strict";
 
+  // Chrome now denies unload handlers by default. No first-party feature needs
+  // them, so silently ignore late registrations from bundled or injected
+  // scripts instead of logging a Permissions Policy violation in every frame.
+  try {
+    var nativeAddEventListener = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type) {
+      if (type === "unload") { return; }
+      return nativeAddEventListener.apply(this, arguments);
+    };
+  } catch (_) {}
+
   var EXTENSION_ATTRS = [
     "data-gr-ext-installed",
     "data-new-gr-c-s-check-loaded",
@@ -72,7 +83,7 @@
         if (a && a.message) return String(a.message);
         return "";
       }).join(" ");
-      return /grammarly|permissions policy violation: unload/i.test(text);
+      return /grammarly|permissions policy violation: unload|banner not shown: beforeinstallpromptevent/i.test(text);
     } catch (_) {
       return false;
     }

@@ -29,6 +29,7 @@ def _atomic_write_text(path: Path, text: str) -> None:
 
 
 BUILD_LABEL = "STAT 8100 · Lectures 1–6 · simulated teaching datasets"
+EXTENSION_GUARD_QUERY = "2026.11.29-stat8100-output-actions"
 DATA_HASHES = {
     "anc_cohort.csv": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA",
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
@@ -201,6 +202,7 @@ def build_notebook():
         "",
         "- Run **Reusable setup** once before any question code cell. Question cells reuse `anc`, `record()` and the other objects created there; running one alone now gives a clear prerequisite error.",
         "- Run **Dataset audit** once to reproduce the verification recorded below.",
+        "- Every plot and table displayed by the notebook uses `show_output()`. Use the green **Copy** button for the output itself and the blue **Export** button to save a graph as PNG or a table as CSV. Both buttons work inside JupyterLab.",
         "- For each question, read the learning guide, run the listed code cell(s), inspect the output, then write your own interpretation and report.",
         "- The `mark_done` cell at the end of each question updates the progress indicator.",
         "- Each reporting template is shown twice: once as a reusable sentence frame and once as a worked example filled from the executed notebook.",
@@ -570,6 +572,7 @@ def build_html(results=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../js/extension-guard.js?v={EXTENSION_GUARD_QUERY}"></script>
 <title>STAT 8100 Practical Companion</title>
 <style>
 :root{{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--gold:#d8a12a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--summary:#fbfdff;--subtle:#f1f5f9;--code:#0f172a;--code-head:#1e293b;--code-ink:#e2e8f0;--on-navy:#fff;--warning-bg:#fff8e8;--worked-bg:#f8fbff;--worked-line:#c8dcf2;--hover-bg:#eaf2fb;--progress-bg:#dbe4ef;--tag-code-bg:#e4f0ff;--tag-code-ink:#0b4f8a;--tag-concept-bg:#f3e9ff;--tag-concept-ink:#6b21a8;--tag-calc-bg:#e8f7ee;--tag-calc-ink:#166534;--tag-report-bg:#fff4d8;--tag-report-ink:#8a5a00}}
@@ -722,6 +725,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
       <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel.</p>
+      <p class="muted"><strong>Output actions:</strong> in the notebook, every plot and table is displayed by <code>show_output()</code>. Use the green <strong>Copy</strong> button to copy the output and the blue <strong>Export</strong> button to save a PNG graph or CSV table. Both buttons work inside JupyterLab.</p>
     </section>
 
     <section class="panel">
