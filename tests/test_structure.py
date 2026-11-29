@@ -810,6 +810,56 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
     assert "only four imports" in guide
 
 
+def test_publication_summary_table_has_copy_button_and_scientific_rows():
+    import re
+    from html import unescape
+
+    paths = (
+        ROOT / "site" / "resources" / "python-jupyter-windows-setup-simulation.html",
+        ROOT / "frontend" / "resources" / "python-jupyter-windows-setup-simulation.html",
+    )
+    snippets = []
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        match = re.search(r'<code id="cmd-summary-table">(.*?)</code>', text, re.S)
+        assert match, path
+        code = unescape(match.group(1))
+        compile(code, str(path), "exec")
+        snippets.append(code)
+        assert "from IPython.display import HTML, Javascript, display" in code
+        assert 'df.select_dtypes("number")' in code
+        assert 'summary.columns = ["n_non_missing", "mean", "sd", "median"]' in code
+        assert 'summary.insert(1, "n_missing"' in code
+        assert 'summary.insert(5, "IQR"' in code
+        assert 'summary.index.name = "variable"' in code
+        assert "table_text = summary.to_string()" in code
+        assert "border-collapse:collapse" in code
+        assert "text-align:" in code
+        assert 'id="copy-summary"' in code
+        assert "navigator.clipboard.writeText" in code
+        assert "display(Javascript(" in code
+        assert 'table_text.replace("&", "&amp;").replace("<", "&lt;")' in code
+
+    assert snippets[0] == snippets[1]
+    guide = paths[0].read_text(encoding="utf-8")
+    assert 'aria-label="Illustration of publication-style summary table with copy button"' in guide
+    assert ".pub-table" in guide
+    assert ".pub-table th{border-top:2px solid #1d2b3a" in guide
+    for heading in ("variable", "n_non_missing", "n_missing", "mean", "sd", "median", "IQR"):
+        assert f"<th>{heading}</th>" in guide
+    for row in (
+        "<tr><td>age</td><td>400</td><td>0</td><td>26.010</td><td>5.878</td><td>26.000</td><td>8.000</td></tr>",
+        "<tr><td>bmi</td><td>390</td><td>10</td><td>22.733</td><td>3.858</td><td>22.400</td><td>5.650</td></tr>",
+        "<tr><td>hb</td><td>382</td><td>18</td><td>11.487</td><td>1.415</td><td>11.500</td><td>1.975</td></tr>",
+        "<tr><td>gest_age</td><td>400</td><td>0</td><td>38.560</td><td>2.458</td><td>39.200</td><td>1.900</td></tr>",
+        "<tr><td>birthweight</td><td>400</td><td>0</td><td>3046.892</td><td>442.437</td><td>3040.500</td><td>561.750</td></tr>",
+    ):
+        assert row in guide
+    assert '<span class="nb-copy-btn">Copy table</span>' in guide
+    assert "Publication-style table displayed with Copy table button" in guide
+    assert "Javascript output from a notebook opened from another person must be trusted first" in guide
+
+
 def test_python_library_topics_are_organized_into_tracks():
     import re
 
@@ -1297,7 +1347,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.29-green-file-name-no-underline"
+    assert build == "2026.11.29-publication-table-copy"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
