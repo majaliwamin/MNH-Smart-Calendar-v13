@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v2"></script>
+<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v3"></script>
 <title>STAT 8100 Practical Companion</title>
 <style>
 :root{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--gold:#d8a12a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--summary:#fbfdff;--subtle:#f1f5f9;--code:#0f172a;--code-head:#1e293b;--code-ink:#e2e8f0;--on-navy:#fff;--warning-bg:#fff8e8;--worked-bg:#f8fbff;--worked-line:#c8dcf2;--hover-bg:#eaf2fb;--progress-bg:#dbe4ef;--tag-code-bg:#e4f0ff;--tag-code-ink:#0b4f8a;--tag-concept-bg:#f3e9ff;--tag-concept-ink:#6b21a8;--tag-calc-bg:#e8f7ee;--tag-calc-ink:#166534;--tag-report-bg:#fff4d8;--tag-report-ink:#8a5a00}
@@ -1962,7 +1962,7 @@ record(&quot;Q5&quot;, {
         </section>
         <section class="card-section">
           <h4>Learning guide — the ten questions answered</h4>
-          <ol class="learning"><li>What is being asked? Compare three independent groups and handle multiplicity.</li><li>Statistical concept: One-way ANOVA compares means; Alexander-Govern provides a heteroscedastic alternative; Kruskal-Wallis compares distributions/ranks; Tukey HSD adjusts pairwise comparisons under equal variances.</li><li>Do you need to write code? Yes — one comparison cell.</li><li>What to do in Jupyter: Run Q6 and read the boxplot, residual plot, Levene, ANOVA, Tukey table, Alexander-Govern and Kruskal results.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Group summaries, diagnostic plots, Levene p, ANOVA F/df/p, Tukey adjusted comparisons, Alexander-Govern A/p and Kruskal H/p.</li><li>Important values or observations: The overall p-value, which Tukey pairs differ and whether Levene&#x27;s significant result shifts emphasis to Alexander-Govern/Kruskal.</li><li>How to interpret it: A significant overall test does not say which groups differ; post-hoc tests must account for multiplicity.</li><li>What to report: Report the overall test first, then adjusted pairwise differences only if warranted.</li><li>Common mistakes to avoid: Running unadjusted pairwise t-tests and calling them pre-planned, or ignoring assumption checks.</li></ol>
+          <ol class="learning"><li>What is being asked? Compare three independent groups and handle multiplicity.</li><li>Statistical concept: One-way ANOVA compares means; decide systematically either by the critical-region route (observed F beyond the F critical value) or the p-value route (p &lt;= alpha), with &#x27;do not reject H0&#x27; otherwise. The MUST program example in the Hypothesis Testing Lab states H0: all program means are equal for one module and H1: at least one program mean differs. Alexander-Govern provides a heteroscedastic alternative; Kruskal-Wallis compares distributions/ranks; Tukey HSD adjusts pairwise comparisons under equal variances.</li><li>Do you need to write code? Yes — one comparison cell.</li><li>What to do in Jupyter: Run Q6 and read the boxplot, residual plot, Levene, ANOVA, Tukey table, Alexander-Govern and Kruskal results.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Group summaries, diagnostic plots, Levene p, ANOVA F/df/p, Tukey adjusted comparisons, Alexander-Govern A/p and Kruskal H/p.</li><li>Important values or observations: The overall p-value, which Tukey pairs differ and whether Levene&#x27;s significant result shifts emphasis to Alexander-Govern/Kruskal.</li><li>How to interpret it: A significant overall test does not say which groups differ; post-hoc tests must account for multiplicity.</li><li>What to report: Report the overall test first, then adjusted pairwise differences only if warranted.</li><li>Common mistakes to avoid: Running unadjusted pairwise t-tests and calling them pre-planned, or ignoring assumption checks.</li></ol>
         </section>
         <section class="card-section">
           <h4>Code</h4>
@@ -2126,7 +2126,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
-          <p class="warning">Treating each pairwise comparison as an independent primary question.</p>
+          <p class="warning">Using a p-value without stating H0, H1 and alpha, or claiming that every program mean differs after a significant ANOVA.</p>
         </section>
         <div class="card-actions">
           <a class="jump" href="#section-Q6">Notebook section Q6</a>

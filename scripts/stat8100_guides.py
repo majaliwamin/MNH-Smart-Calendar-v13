@@ -332,7 +332,7 @@ add(
     True,
     learning_points(
         "Compare three independent groups and handle multiplicity.",
-        "One-way ANOVA compares means; Alexander-Govern provides a heteroscedastic alternative; Kruskal-Wallis compares distributions/ranks; Tukey HSD adjusts pairwise comparisons under equal variances.",
+        "One-way ANOVA compares means; decide systematically either by the critical-region route (observed F beyond the F critical value) or the p-value route (p <= alpha), with 'do not reject H0' otherwise. The MUST program example in the Hypothesis Testing Lab states H0: all program means are equal for one module and H1: at least one program mean differs. Alexander-Govern provides a heteroscedastic alternative; Kruskal-Wallis compares distributions/ranks; Tukey HSD adjusts pairwise comparisons under equal variances.",
         "Yes — one comparison cell.",
         "Run Q6 and read the boxplot, residual plot, Levene, ANOVA, Tukey table, Alexander-Govern and Kruskal results.",
         "Use the verified Q6 code cell.",
@@ -345,7 +345,7 @@ add(
     "All ANOVA, diagnostic and post-hoc outputs.",
     "Use the overall test to justify post-hoc comparisons and report adjusted p-values.",
     "Report F, df, p, then Tukey differences with CIs and adjusted p-values where relevant.",
-    "Treating each pairwise comparison as an independent primary question.",
+    "Using a p-value without stating H0, H1 and alpha, or claiming that every program mean differs after a significant ANOVA.",
 )
 
 add(

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v2"></script>
+<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v3"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CRARA Hypothesis Testing Lab</title>
 <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
@@ -75,6 +75,13 @@ pre code{padding:13px;display:block;font:13px/1.55 "Cascadia Code",Consolas,mono
 .pair h4{margin:14px 0 5px;color:var(--blue);font-size:.95rem}
 .analogy{border-left:4px solid var(--gold);padding:8px 11px;background:var(--card);border-radius:7px;margin:8px 0}
 .verdict{font-weight:800;color:var(--navy)}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.route{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:14px;background:var(--subtle)}
+.route:nth-child(2){border-left-color:var(--gold)}
+.route h3{margin-top:0;color:var(--navy)}
+.route ol{margin:8px 0 0;padding-left:20px}
+.route li{margin:6px 0;font-size:.9rem}
+.route .verdict{margin-top:10px}
 .error-note{font-size:.9rem;border-left:4px solid var(--reject-line);padding:8px 11px;background:var(--card);border-radius:7px;margin:8px 0}
 .solution{display:none;margin-top:8px;padding:9px;border-left:4px solid var(--blue);background:var(--subtle);border-radius:6px}
 .solution.show{display:block}
@@ -97,8 +104,10 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   <nav>
     <a href="#concept"><span>01</span> Concept and research problem</a>
     <a href="#worked"><span>02</span> Manual worked example</a>
-    <a href="#advanced"><span>02A</span> Advanced paired examples</a>
-    <a href="#errors"><span>02B</span> Errors and consequences</a>
+    <a href="#decision-routes"><span>02A</span> Two decision routes</a>
+    <a href="#must-program-means"><span>02A·1</span> MUST program means example</a>
+    <a href="#advanced"><span>02B</span> Advanced paired examples</a>
+    <a href="#errors"><span>02C</span> Errors and consequences</a>
     <a href="#tables"><span>03</span> Interactive statistical tables</a>
     <a href="#distribution"><span>04</span> Normal distribution</a>
     <a href="#python"><span>05</span> Python in JupyterLab</a>
@@ -111,7 +120,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 <section class="panel" id="concept">
   <h2>01 · Concept and research problem</h2>
   <p>A hypothesis test asks whether observed data are compatible with a claimed population value. The claim being tested is the <strong>null hypothesis</strong>, \(H_0\). The researcher's competing claim is the <strong>alternative hypothesis</strong>, \(H_1\).</p>
-  <div class="callout"><strong>Teaching order in this lab:</strong> concept → research question → hypotheses → assumptions → manual calculation → distribution → table → critical value → decision regions → decision → interpretation → Python → comparison. Python never appears before the manual stages are complete.</div>
+  <div class="callout"><strong>Teaching order in this lab:</strong> concept → research question → hypotheses → assumptions → manual calculation → distribution → table → critical value → decision regions → two decision routes → decision → interpretation → Python → comparison. Python never appears before the manual stages are complete.</div>
   <h3>The worked research example</h3>
   <p>A researcher wants to know whether mean birth weight in a study population differs from 2,500 g. The illustrative information is \(n=36\), \(\bar{x}=2650\) g, population \(\sigma=450\) g and \(\alpha=0.05\), tested two-tailed. These are teaching numbers, not patient records.</p>
 </section>
@@ -160,8 +169,10 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <p>The central 95% is the non-rejection region. Each shaded tail holds 2.5%. Scroll to <a href="#distribution">the interactive normal curve</a> to change the inputs.</p>
   </div></details>
 
-  <details><summary>Step 9 — Decision</summary><div>
-    <p>Since \(z=2.00>1.96\), the statistic lies in the upper rejection region. <strong>Reject \(H_0\)</strong> at the 5% level.</p>
+  <details><summary>Step 9 — Decision by both routes</summary><div>
+    <p><strong>Critical region route:</strong> \(z=2.00&gt;1.96\), so the statistic lies in the upper rejection region. <strong>Reject \(H_0\)</strong> at the 5% level.</p>
+    <p><strong>p-value route:</strong> \(p=0.0455\le\alpha=0.05\), so the evidence is strong enough at the 5% level. <strong>Reject \(H_0\)</strong>.</p>
+    <p>Both routes give the same decision. If either comparison had failed, the correct wording would be <em>do not reject \(H_0\)</em>, not <em>accept \(H_0\)</em>.</p>
   </div></details>
 
   <details><summary>Step 10 — Scientific interpretation</summary><div>
@@ -169,14 +180,78 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   </div></details>
 </section>
 
+<section class="panel" id="decision-routes">
+  <h2>02A · Two decision routes — critical region and p-value</h2>
+  <p class="muted">Decision-rule framing follows James Chirombo’s STAT 8100 notes on performing hypothesis tests.</p>
+  <p>To make a decision about \(H_0\), calculate a test statistic from the sample data. You can then use <strong>either</strong> of two equivalent routes. The route changes the comparison you make, not the strength of the underlying evidence.</p>
+  <div class="callout"><strong>Shared first steps for both routes:</strong> state \(H_0\) and \(H_1\); choose \(\alpha\) and the tail direction before looking at the data; check assumptions; calculate the test statistic from the sample data; and interpret the decision in the context of the research question.</div>
+  <div class="route-grid">
+    <article class="route">
+      <h3>Route A — Critical region approach</h3>
+      <ol>
+        <li>Choose the significance level \(\alpha\) and decide whether the test is left-tailed, right-tailed or two-tailed.</li>
+        <li>Use the appropriate statistical table to find the <strong>critical value(s)</strong> that cut off \(\alpha\) (or \(\alpha/2\) in each tail).</li>
+        <li>Define the <strong>critical region</strong>: all test-statistic values more extreme than the critical value(s).</li>
+        <li>Calculate the test statistic from the sample data.</li>
+        <li>Compare the statistic with the critical value. If it is <strong>more extreme</strong> than the critical value, <strong>reject \(H_0\)</strong>. If it is not more extreme, <strong>do not reject \(H_0\)</strong>.</li>
+        <li>Write the conclusion in the language of the research question.</li>
+      </ol>
+      <p class="verdict">Decision rule: two-tailed \(\lvert z\rvert&gt;z_{1-\alpha/2}\) (or \(\lvert t\rvert&gt;t_{1-\alpha/2,df}\)) → reject \(H_0\); otherwise do not reject.</p>
+    </article>
+    <article class="route">
+      <h3>Route B — p-value approach</h3>
+      <ol>
+        <li>Choose \(\alpha\) and the tail direction before looking at the data.</li>
+        <li>Calculate the test statistic from the sample data.</li>
+        <li>Compute the <strong>p-value</strong>: the probability of observing sample data at least as extreme as the observed test statistic, <strong>assuming \(H_0\) is true</strong>.</li>
+        <li>Compare the p-value with \(\alpha\). If \(p\le\alpha\), <strong>reject \(H_0\)</strong>. If \(p&gt;\alpha\), <strong>do not reject \(H_0\)</strong>.</li>
+        <li>The smaller the p-value, the stronger the evidence against the null hypothesis. The p-value is <strong>not</strong> \(P(H_0\text{ is true})\).</li>
+        <li>Write the conclusion in the language of the research question.</li>
+      </ol>
+      <p class="verdict">Decision rule: \(p\le\alpha\) → reject \(H_0\); \(p&gt;\alpha\) → do not reject.</p>
+    </article>
+  </div>
+  <h3>Both routes applied to the worked birth-weight example</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Item</th><th>Critical region route</th><th>p-value route</th></tr></thead>
+    <tbody>
+      <tr><td>Inputs from sample</td><td colspan="2">\(n=36\), \(\bar{x}=2650\) g, \(\sigma=450\) g, \(\alpha=0.05\), two-tailed</td></tr>
+      <tr><td>Test statistic</td><td colspan="2">\(z=(2650-2500)/(450/\sqrt{36})=2.00\)</td></tr>
+      <tr><td>Boundary</td><td>Critical values \(-1.96\) and \(+1.96\); rejection region \(\lvert z\rvert&gt;1.96\)</td><td>\(p=2[1-\Phi(2.00)]=0.0455\)</td></tr>
+      <tr><td>Comparison</td><td>\(\lvert 2.00\rvert&gt;1.96\): more extreme than the critical value</td><td>\(0.0455\le0.05\): the p-value is no larger than \(\alpha\)</td></tr>
+      <tr><td>Decision</td><td><strong>Reject \(H_0\)</strong></td><td><strong>Reject \(H_0\)</strong></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><strong>Why the routes agree:</strong> for a two-tailed Z-test, \(p\le\alpha\) is exactly the same condition as \(\lvert z\rvert\ge z_{1-\alpha/2}\). At \(\alpha=0.05\), \(z_{0.975}=1.96\). Use whichever route your course or report requires, but report the same evidence and the same contextual interpretation. Say <strong>“do not reject \(H_0\)”</strong>, not “accept \(H_0\)”, when the evidence is insufficient.</div>
+
+  <h3 id="must-program-means">MUST example — mean scores across programs in one module</h3>
+  <p class="muted">Teaching illustration only: the program names and scores are not observed MUST results.</p>
+  <p>Suppose the same Physics module is taken by students specialising in Medical Microbiology, Immunology, Sports Science, Computer Science, and Disaster and Risk Management at Malawi University of Science and Technology (MUST). Let \(\mu_{MM}\), \(\mu_{IM}\), \(\mu_{SS}\), \(\mu_{CS}\), and \(\mu_{DRM}\) be the population mean scores for those five programs.</p>
+  <div class="route-grid">
+    <article class="route">
+      <h3>Set up the hypotheses</h3>
+      <p><strong>Null hypothesis:</strong> \(H_0: \mu_{MM}=\mu_{IM}=\mu_{SS}=\mu_{CS}=\mu_{DRM}\). The mean Physics scores are the same in all five programs.</p>
+      <p><strong>Alternative hypothesis:</strong> \(H_1:\) not all program means are equal; at least one program mean differs.</p>
+      <p>Use one-way ANOVA with \(k=5\) programs. If \(N\) students are analysed, the between-program degrees of freedom are \(k-1=4\) and the within-program degrees of freedom are \(N-k=N-5\). The statistic is \(F=MS_{\text{between}}/MS_{\text{within}}\), and the critical region is in the right tail.</p>
+    </article>
+    <article class="route">
+      <h3>Apply both decision routes</h3>
+      <p><strong>Critical region route:</strong> at \(\alpha=0.05\), reject \(H_0\) when \(F_{\text{obs}}&gt;F_{0.95;4,N-5}\); otherwise do not reject \(H_0\).</p>
+      <p><strong>p-value route:</strong> \(p=P(F_{4,N-5}\ge F_{\text{obs}}\mid H_0\text{ is true})\). If \(p\le\alpha\), reject \(H_0\); if \(p&gt;\alpha\), do not reject \(H_0\).</p>
+      <p>A smaller p-value is stronger evidence that at least one program mean differs. Rejecting \(H_0\) does not mean all five means differ; use planned comparisons or a post-hoc test to locate differences.</p>
+    </article>
+  </div>
+  <div class="callout"><strong>Interpretation sentence:</strong> “At the 5% significance level, the data provide [sufficient / insufficient] evidence that mean Physics scores differ across the five MUST programs.” Write “sufficient” only when both routes lead to reject \(H_0\).</div>
+</section>
+
 <section class="panel" id="advanced">
-  <h2>02A · Advanced paired examples — Z-table and t-table together</h2>
+  <h2>02B · Advanced paired examples — Z-table and t-table together</h2>
   <p class="muted">Each pair asks the same kind of question twice: first when the population standard deviation \(\sigma\) is known (use the Z-table), then when it must be estimated from the sample (use the t-table). All values are simulated teaching numbers, not patient records.</p>
   <div class="callout"><strong>Read the symbols carefully.</strong> \(\Phi(z)\) is cumulative area to the left of \(z\); \(\phi(z)\) is the density height of the curve at \(z\), not a probability. Standard normal tables print \(\Phi(z)\); Student's t tables print critical values for chosen tail probabilities.</div>
   <div class="pair-grid">
     <article class="pair">
       <h3>Pair 1 · Maize depot calibration — an unusually heavy load</h3>
-      <p class="analogy"><strong>Malawi analogy:</strong> A depot publishes the expected mass of a maize sack and the known variation of its calibrated scale. Finding a whole load much heavier than expected is like noticing that many sacks at a Lilongwe depot are well over the stated mass: the scale rule or the packing process deserves investigation.</p>
+      <p class="analogy"><strong>Analogy:</strong> A depot publishes the expected mass of a maize sack and the known variation of its calibrated scale. Finding a whole load much heavier than expected is like noticing that many sacks at a Lilongwe depot are well over the stated mass: the scale rule or the packing process deserves investigation.</p>
       <h4>Z-table case — known \(\sigma\)</h4>
       <p>Expected mean \(\mu_0=50.00\) kg, known \(\sigma=2.00\) kg, \(n=100\), \(\bar{x}=50.654\) kg.</p>
       <p>\(SE=2/\sqrt{100}=0.20\) kg and \(z=(50.654-50)/0.20=3.27\). In the <strong>Z-table</strong>, use row <strong>3.2</strong> and column <strong>0.07</strong>: \(\Phi(3.27)\approx0.9995\). Right tail \(=1-0.9995=0.0005\); two-tailed \(p\approx0.0011\). Full-precision software gives \(\Phi(3.27)=0.999462\), \(\phi(3.27)=0.001901\) and two-tailed \(p=0.001075\).</p>
@@ -189,7 +264,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 
     <article class="pair">
       <h3>Pair 2 · Malaria test positivity — beyond the printed table</h3>
-      <p class="analogy"><strong>Malawi analogy:</strong> A district clinic reports a malaria positivity signal so far above the national benchmark that the ordinary classroom ruler runs out. In advanced work you must say “beyond the table” instead of inventing a table cell; use a tail bound plus software.</p>
+      <p class="analogy"><strong>Analogy:</strong> A district clinic reports a malaria positivity signal so far above the national benchmark that the ordinary classroom ruler runs out. In advanced work you must say “beyond the table” instead of inventing a table cell; use a tail bound plus software.</p>
       <h4>Z-table case — known \(\sigma\)</h4>
       <p>A standardised signal is \(z=5.63\). The printed Z-table stops near \(3.49\), so there is no honest row-and-column lookup for \(5.63\). Software gives \(\Phi(5.63)=0.999999991\), \(\phi(5.63)=5.22\times10^{-8}\), right-tail \(p=9.01\times10^{-9}\) and two-tailed \(p=1.80\times10^{-8}\).</p>
       <p><strong>Z-table reference:</strong> the largest ordinary row, \(3.4\), already gives a right tail below \(0.0004\). Therefore \(z=5.63\) is far into the rejection region for \(\alpha=0.05\), \(0.01\) or \(0.005\). The table establishes the direction; software quantifies the extreme tail.</p>
@@ -201,7 +276,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 
     <article class="pair">
       <h3>Pair 3 · Antenatal iron supply — a left-tail shortage</h3>
-      <p class="analogy"><strong>Malawi analogy:</strong> If an antenatal clinic usually expects 30 days of iron supply but a sample shows fewer days, read the shortfall in the left tail. Negative \(z\) is the mirror image of positive \(z\), just as a deficit is the mirror image of a surplus on a clinic stock card.</p>
+      <p class="analogy"><strong>Analogy:</strong> If an antenatal clinic usually expects 30 days of iron supply but a sample shows fewer days, read the shortfall in the left tail. Negative \(z\) is the mirror image of positive \(z\), just as a deficit is the mirror image of a surplus on a clinic stock card.</p>
       <h4>Z-table case — known \(\sigma\)</h4>
       <p>Expected mean \(\mu_0=30\) days, known \(\sigma=12\) days, \(n=144\), \(\bar{x}=27.82\) days. Then \(SE=1\) day and \(z=(27.82-30)/1=-2.18\).</p>
       <p><strong>Z-table reference:</strong> use symmetry, \(\Phi(-2.18)=1-\Phi(2.18)\). Row <strong>2.1</strong>, column <strong>0.08</strong> gives \(\Phi(2.18)\approx0.9854\), so \(\Phi(-2.18)\approx0.0146\). Also \(\phi(-2.18)=0.0371\); two-tailed \(p\approx0.0293\) (software: \(0.02926\)).</p>
@@ -214,7 +289,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 </section>
 
 <section class="panel" id="errors">
-  <h2>02B · Type I and Type II errors — false alarms and missed signals</h2>
+  <h2>02C · Type I and Type II errors — false alarms and missed signals</h2>
   <p>A test can be wrong in two distinct ways. \(\alpha=P(\text{Type I error})\), \(\beta=P(\text{Type II error})\), and <strong>power</strong> \(=1-\beta\). Reducing one error often increases the other, so the chosen balance must reflect the harm.</p>
   <div class="table-scroll"><table>
     <thead><tr><th>Setting and null</th><th>Wrong decision</th><th>Error name</th><th>Practical implication</th></tr></thead>

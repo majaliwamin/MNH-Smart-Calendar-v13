@@ -110,6 +110,15 @@ def test_practical_resources_exist_and_match_the_uploaded_csvs():
     assert results["Audit"]["preterm_mismatches"] == 9
 
 
+def test_q6_teaches_both_decision_routes_and_must_example():
+    companion = COMPANION.read_text(encoding="utf-8")
+    notebook_text = "\n".join(_source(cell) for cell in _notebook()["cells"])
+    for phrase in ("critical-region route", "p-value route", "do not reject H0",
+                   "MUST program example", "H1: at least one program mean differs"):
+        assert phrase in companion
+        assert phrase in notebook_text
+
+
 def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     notebook = _notebook()
     assert notebook.get("nbformat") == 4
@@ -332,7 +341,7 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "68,841 person-days" in _card(companion, "Q10d")
     assert "simulated teaching data" in companion
     assert "not an exact" in companion
-    assert '<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v2"></script>' in companion
+    assert '<script src="../js/extension-guard.js?v=2026.11.29-hypothesis-lab-v3"></script>' in companion
     assert "<strong>Output actions:</strong>" in companion
     assert "inside JupyterLab, every code cell and every output block has a green" in companion
     assert "Q2(c) code and its printed summary are both covered." in companion

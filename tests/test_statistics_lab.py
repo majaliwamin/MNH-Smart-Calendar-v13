@@ -74,12 +74,52 @@ def test_lab_page_is_manual_first_and_self_contained():
     assert "simulated teaching values" in html.lower()
     assert "not real patient records" in html.lower()
     assert "cdn." not in html.lower()
+    assert 'id="decision-routes"' in html
     assert 'id="advanced"' in html and 'id="errors"' in html
     assert html.count('class="pair"') == 3
     assert "function labelBox" in html
     assert 'svg += labelBox(X(z) - 54, 8, "Observed z="' in html
     assert "X(rightCrit) + 5" not in html
     assert "Y(0.045)" not in html
+
+
+def test_decision_routes_are_explicit_and_systematic():
+    html = (ROOT / "frontend" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
+    assert 'id="decision-routes"' in html
+    assert "02A · Two decision routes — critical region and p-value" in html
+    assert "James Chirombo" in html and "STAT 8100" in html
+    assert "Route A — Critical region approach" in html
+    assert "Route B — p-value approach" in html
+    assert "probability of observing sample data at least as extreme" in html
+    assert "assuming \\(H_0\\) is true" in html
+    assert "\\(p\\le\\alpha\\)" in html and "\\(p&gt;\\alpha\\)" in html
+    assert "The p-value is <strong>not</strong> \\(P(H_0\\text{ is true})\\)" in html
+    assert "do not reject \\(H_0\\)" in html
+    assert "Step 9 — Decision by both routes" in html
+    assert "Critical region route:" in html and "p-value route:" in html
+    decision_section = html[html.index('id="decision-routes"'):html.index('id="advanced"')]
+    assert html.index('id="decision-routes"') < html.index('id="advanced"')
+    assert decision_section.count('class="route"') == 4
+
+
+def test_must_program_means_example_uses_both_routes():
+    html = (ROOT / "frontend" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
+    deployed = (ROOT / "site" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
+    assert 'id="must-program-means"' in html
+    assert '<span>02A·1</span> MUST program means example' in html
+    assert "Malawi University of Science and Technology (MUST)" in html
+    for program in ("Medical Microbiology", "Immunology", "Sports Science",
+                    "Computer Science", "Disaster and Risk Management"):
+        assert program in html
+    assert "\\(H_0: \\mu_{MM}=\\mu_{IM}=\\mu_{SS}=\\mu_{CS}=\\mu_{DRM}\\)" in html
+    assert "not all program means are equal" in html
+    assert "one-way ANOVA with \\(k=5\\) programs" in html
+    assert "\\(N-k=N-5\\)" in html
+    assert "\\(F_{\\text{obs}}&gt;F_{0.95;4,N-5}\\)" in html
+    assert "\\(p=P(F_{4,N-5}\\ge F_{\\text{obs}}\\mid H_0\\text{ is true})\\)" in html
+    assert "[sufficient / insufficient] evidence that mean Physics scores differ" in html
+    assert 'id="must-program-means"' in deployed
+    assert "Malawi University of Science and Technology (MUST)" in deployed
 
 
 def test_advanced_pairs_use_both_tables_with_precise_float_examples():
@@ -93,9 +133,10 @@ def test_advanced_pairs_use_both_tables_with_precise_float_examples():
     assert "3.0905" in html and "0.00324" in html
     assert "2.9146" in html and "5.05\\times10^{-7}" in html
     assert "2.1314" in html and "2.4899" in html and "0.04560" in html
-    for phrase in ("Z-table", "t-table", "Malawi analogy", "row <strong>df = 24</strong>",
+    for phrase in ("Z-table", "t-table", "<strong>Analogy:</strong>", "row <strong>df = 24</strong>",
                    "row <strong>df = 60</strong>", "row <strong>df = 15</strong>"):
         assert phrase in html
+    assert "Malawi analogy" not in html
 
 
 def test_error_examples_explain_harms_and_contextual_severity():
@@ -119,7 +160,7 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.11.29-hypothesis-lab-v2"' in index
+    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.11.29-hypothesis-lab-v3"' in index
     assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app

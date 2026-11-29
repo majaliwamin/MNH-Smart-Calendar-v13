@@ -29,7 +29,7 @@ def _atomic_write_text(path: Path, text: str) -> None:
 
 
 BUILD_LABEL = "STAT 8100 · Lectures 1–6 · simulated teaching datasets"
-EXTENSION_GUARD_QUERY = "2026.11.29-hypothesis-lab-v2"
+EXTENSION_GUARD_QUERY = "2026.11.29-hypothesis-lab-v3"
 DATA_HASHES = {
     "anc_cohort.csv": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA",
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
