@@ -20,8 +20,8 @@
 
 <script src="./vendor/html2canvas.min.js?v=2026.11.26-exams-deeplink-v3&amp;local=1" defer></script>
 <script src="./vendor/jspdf.umd.min.js?v=2026.11.26-exams-deeplink-v3&amp;local=1" defer></script>
-<!-- Static GitHub Pages copy: no install gate is shown, so no beforeinstallprompt listener is registered. -->
-<script>window.MNH_BUILD="2026.11.30-multi-csv-loader-v1";</script>
+<!-- Static GitHub Pages copy: service worker registration stays disabled; the install popup opens from the top bar. -->
+<script>window.MNH_BUILD="2026.11.30-install-popup-v1";</script>
 <script>
 (function () {
   "use strict";
@@ -179,6 +179,9 @@
      <button type="button" role="menuitem" data-fmt="xlsx">Excel</button>
     </div>
    </div>
+   <button type="button" class="hd-dlbtn mnh-install-trigger" id="mnh-install-trigger" aria-label="Install MNH Calendar" title="Install MNH Calendar" aria-haspopup="dialog" aria-controls="mnh-first-open-gate">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 6v8"/><path d="M9 11l3 3 3-3"/><path d="M9.5 18.5h5"/></svg>
+   </button>
    <button type="button" class="hd-user" id="menu-btn" aria-label="Open menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel" data-label="Menu"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span></button>
   </div>
  </div>
@@ -456,9 +459,9 @@
 <script>
 (function(){
  "use strict";
- // The read-only snapshot has no install gate. Skipping this block entirely
- // avoids Chrome's "beforeinstallprompt prevented but never prompted" notice.
- if (window.MNH_STATIC_MODE) { return; }
+ // The read-only snapshot has no service worker, so a native install event is
+ // unlikely. The top-bar button still opens this popup and uses a real browser
+ // install API when one is available.
  let deferredPrompt=window.__mnhDeferredInstallPrompt||null;
  let busy=false;
  let userClosed=false;
@@ -474,8 +477,8 @@
  const isLikelyAndroid=()=>/Android|SamsungBrowser/i.test(navigator.userAgent)||
   (!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)&&!/iPhone|iPad|iPod/i.test(navigator.userAgent));
  const closeInstallGate=()=>{
-  if(dialog)dialog.hidden=true;
-  document.documentElement.classList.remove("mnh-gate-open");
+  if(dialog){dialog.hidden=true;dialog.style.display="";}
+  document.documentElement.classList.remove("mnh-gate-open","mnh-install-gate-user-open");
  };
  const ensureDialog=()=>{
   if(dialog)return dialog;
@@ -502,14 +505,25 @@
   const box=ensureDialog();
   const accept=box.querySelector("#mnh-install-accept");
   accept.hidden=false;
+  if(!canInstall())accept.hidden=true;
   accept.disabled=false;
   accept.setAttribute("aria-disabled","false");
   accept.textContent="Install";
   box.hidden=false;
+  box.style.display="";
   document.documentElement.classList.remove("mnh-install-exempt");
-  document.documentElement.classList.add("mnh-gate-open");
-  accept.focus();
+  document.documentElement.classList.add("mnh-gate-open","mnh-install-gate-user-open");
+  (accept.hidden?(box.querySelector("#mnh-install-decline")||box):accept).focus();
  };
+ const installTrigger=document.getElementById("mnh-install-trigger");
+ if(installTrigger){
+  installTrigger.addEventListener("click",()=>{
+   if(isStandalone()||hasInstalled())return;
+   userClosed=false;
+   openInstallChoice();
+  });
+  if(isStandalone()||hasInstalled())installTrigger.hidden=true;
+ }
  async function installFromChoice(){
   if(busy)return;
   const accept=dialog&&dialog.querySelector("#mnh-install-accept");
@@ -569,6 +583,7 @@
   busy=false;
   userClosed=false;
   markInstalled();
+  if(installTrigger)installTrigger.hidden=true;
   const accept=dialog&&dialog.querySelector("#mnh-install-accept");
   if(accept)accept.hidden=true;
   closeInstallGate();

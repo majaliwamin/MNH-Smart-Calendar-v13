@@ -11,11 +11,15 @@
   // is shown only in context when a write control is used and in the notices
   // for views that need the backend.
 
-  // The install gate belongs to the hosted app, not to the read-only snapshot.
-  // Every other view stays reachable; write controls are disabled below and
-  // backend-only views carry an explicit read-only notice.  The gate also locks
-  // page scrolling, so clear its class even if the install script re-adds it.
+  // The install gate stays closed on load in the read-only snapshot. A tap on
+  // the top-bar Install control marks the gate as user-opened; keep that popup
+  // visible even while the view observer refreshes read-only state.
+  function gateOpenedByUser() {
+    return document.documentElement.classList.contains("mnh-install-gate-user-open");
+  }
+
   function clearInstallGate() {
+    if (gateOpenedByUser()) return;
     const root = document.documentElement;
     if (root.classList.contains("mnh-gate-open")) {
       root.classList.remove("mnh-gate-open");
@@ -25,6 +29,7 @@
 
   function hideBackendViews() {
     clearInstallGate();
+    if (gateOpenedByUser()) return;
     document.querySelectorAll("#mnh-first-open-gate").forEach((node) => {
       node.hidden = true;
       node.style.display = "none";

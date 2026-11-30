@@ -36,7 +36,7 @@ button[disabled].mnh-readonly-disabled { opacity: 0.42; cursor: not-allowed; }
 .mnh-view-notice[hidden] { display: none; }
 .resource-tab--classroom { --tab-bg: #0b5a6e; --tab-border: #073f4d; --tab-shadow: #052c36; }
 .resource-tab--setup { --tab-bg: #b45309; --tab-border: #92400e; --tab-shadow: #78350f; }
-#mnh-first-open-gate { display: none !important; }
+html:not(.mnh-install-gate-user-open) #mnh-first-open-gate { display: none !important; }
 
 /* Client-side access gate for non-Resources views in the read-only snapshot. */
 .mnh-password-overlay {

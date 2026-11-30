@@ -105,3 +105,9 @@ The existing analytics implementation and dashboard calculations were retained. 
 
 - The app now honours `?view=<name>` on first load, so `http://127.0.0.1:8000/?view=exams` opens the EXAMS workspace directly. Unknown view names still fall back to the weekly timetable.
 - Build metadata moved to `2026.11.26-exams-deeplink-v3` across the app shell, service worker, backend config, generated artifacts and test assertions.
+
+## v48 (30 Nov 2026) — top-bar install popup
+
+- Added a top-bar Install control to the hosted app, static GitHub Pages mirror and root Pages entry. It opens the existing install dialog, which uses `navigator.install()` or a captured `beforeinstallprompt` when the browser provides one.
+- The read-only static copy no longer suppresses the install dialog. Its initial gate stays hidden, but the top-bar control opens it and read-only view maintenance no longer closes a dialog opened by the user.
+- Static build metadata moved to `2026.11.30-install-popup-v1` so cached Pages visitors refresh to the new control. The hosted app build remains `2026.11.26-exams-deeplink-v3`.
