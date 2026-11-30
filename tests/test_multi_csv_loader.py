@@ -74,6 +74,16 @@ def test_data_loading_tabs_explain_multiple_selection():
             assert "one or more csv files" in markup.lower()
 
 
+def test_setup_illustration_reports_the_loaded_files_only_once():
+    marker = "Loaded 2 CSV file(s). df is bp_paired.csv; use dataframes[name] for every selected table."
+    for base in ("frontend", "site"):
+        markup = (ROOT / base / "resources" /
+                  "python-jupyter-windows-setup-simulation.html").read_text(
+            encoding="utf-8", newline=""
+        )
+        assert markup.count(marker) == 1, base
+
+
 def test_static_loader_mirrors_keep_relative_asset_paths():
     for name in RESOURCE_NAMES:
         markup = (ROOT / "site" / "resources" / name).read_text(

@@ -86,26 +86,26 @@ add(
 
 add(
     "Q2a", "Measurement scales",
-    "Classify facility_type, education, anc_visits, bmi and birthweight by measurement scale.",
+    "State the measurement scale (nominal, ordinal, interval, ratio) of facility_type, education, anc_visits, bmi and birthweight.",
     "Conceptual",
     "Study the table; no analysis cell is required.",
     False,
     learning_points(
         "Identify the correct measurement scale for five variables.",
-        "Nominal categories have no order; ordinal categories have order; counts are discrete; measurements such as BMI and birthweight are continuous.",
+        "Use only the four options in the question: nominal for unordered categories, ordinal for ordered categories, interval for equal distances without a true zero, and ratio for equal distances with a meaningful zero.",
         "No — this is conceptual.",
         "Read the concise classification table and explain each choice in your own words.",
         "No code is needed; use the table in the practical.",
         "A five-row table with variable, scale and justification.",
-        "education is ordinal (None < Primary < Secondary+); anc_visits is a count; bmi and birthweight are continuous.",
+        "facility_type is nominal; education is ordinal; anc_visits, bmi and birthweight are ratio. None of these five variables is interval.",
         "The scale determines which summaries and plots are meaningful.",
-        "Report the scale and a one-sentence justification for each variable.",
-        "Do not call facility_type ordinal, and do not treat anc_visits as continuous merely because it is numeric.",
+        "State one of the four supplied scales and a one-sentence justification for each variable.",
+        "Do not replace the four supplied options with labels such as 'discrete count' or 'continuous', and do not call facility_type ordinal.",
     ),
     "The classification table only.",
     "Measurement scale guides the choice of summaries, plots and statistical models.",
-    "Use the table language, but write the justification yourself.",
-    "Calling a numeric count continuous, or assuming ordered categories are numeric distances.",
+    "Use one of the four options supplied in the question, but write the justification yourself.",
+    "Using a scale label outside the four options, calling a meaningful-zero count interval, or assuming ordered education categories are equal numeric distances.",
 )
 
 add(

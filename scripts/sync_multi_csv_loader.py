@@ -45,11 +45,13 @@ def _replace_once(text: str, old: str, new: str, label: str) -> str:
 
 
 def _replace_once_or_done(text: str, old: str, new: str, label: str) -> str:
+    # Check the completed state first: some replacements contain ``old`` as a
+    # prefix, so counting ``old`` after a successful patch would append it again.
+    if new in text:
+        return text
     count = text.count(old)
     if count == 1:
         return text.replace(old, new)
-    if count == 0 and new in text:
-        return text
     raise RuntimeError(f"{label}: expected one match or an already-patched string, found {count}")
 
 

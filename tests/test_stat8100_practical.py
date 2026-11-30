@@ -172,7 +172,13 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         assert f"#### {qid} —" in markdown
         assert f"**Worked report from the executed notebook.**" in markdown
     assert "**Measurement-scale classification table (verified against the supplied file)**" in markdown
+    assert "Use only the four options given in the question: nominal, ordinal, interval, ratio." in markdown
     assert "| Variable | Scale | Why | Verified evidence |" in markdown
+    assert "| facility_type | Nominal |" in markdown
+    assert "| education | Ordinal |" in markdown
+    assert "| anc_visits | Ratio |" in markdown
+    assert "| bmi | Ratio |" in markdown
+    assert "| birthweight | Ratio |" in markdown
     assert markdown.count("**Reusable pattern**") == len(TEMPLATE_TITLES)
     assert markdown.count("**Worked example from Q") == len(TEMPLATE_TITLES)
     for group in QUESTION_GROUPS:
@@ -334,7 +340,12 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
         assert "<strong>Teaching note:</strong>" in card
     q2a = _card(companion, "Q2a")
     assert "Measurement-scale classification table" in q2a
+    assert "Use only the four options given in the question: nominal, ordinal, interval, ratio." in q2a
     assert "<th>Verified evidence</th>" in q2a
+    assert q2a.count("<td>Ratio</td>") == 3
+    assert "Discrete count" not in q2a
+    assert "iptp3 is a nominal binary label" not in q2a
+    assert "None of these five variables is interval." in q2a
     assert "Urban (n=154)" in q2a
     assert "47/400" in _card(companion, "Q1a")
     assert "139/382" in _card(companion, "Q3b")

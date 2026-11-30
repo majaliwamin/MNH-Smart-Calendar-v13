@@ -146,15 +146,15 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
     if qid == "Q2a":
         levels = audit.get("education_levels", {})
         facilities = audit.get("facility_levels", {})
-        iptp = audit.get("iptp3_levels", {})
         level_text = ", ".join(f"{name} (n={_i(count)})" for name, count in levels.items())
         facility_text = ", ".join(f"{name} (n={_i(count)})" for name, count in facilities.items())
-        iptp_text = ", ".join(f"{name} (n={_i(count)})" for name, count in iptp.items())
         return _work(
             qid,
             f"facility_type is nominal: {facility_text} have no intrinsic order. Education is ordinal: "
-            f"{level_text}. iptp3 is a nominal binary label: {iptp_text}. anc_visits is a discrete count, "
-            "while bmi and birthweight are continuous measurements.",
+            f"{level_text}, an ordered attainment with unequal gaps. anc_visits is ratio: a whole-number "
+            "count with a meaningful zero (no visits). bmi is ratio: a measured quantity with a meaningful "
+            "zero and interpretable ratios. birthweight is ratio: a measured mass with a meaningful zero "
+            "and interpretable ratios. None of these five variables is interval.",
             "Dataset audit and column definitions · anc_cohort.csv",
             "The literal education category 'None' is data, not a missing-value marker. Scale determines which summaries and plots are meaningful.",
         )

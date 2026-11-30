@@ -128,11 +128,11 @@ def classification_rows(results):
          ", ".join(f"{k} (n={v})" for k, v in facility.items()) or "Levels not verified"],
         ["education", "Ordinal", "Ordered attainment, but gaps are not numeric distances.",
          ", ".join(f"{k} (n={v})" for k, v in education.items()) or "Levels not verified"],
-        ["anc_visits", "Discrete count", "Non-negative whole-number visit count.",
-         f"Numeric column in the {anc_rows}-row ANC file."],
-        ["bmi", "Continuous", "Measured quantity with meaningful decimals.",
+        ["anc_visits", "Ratio", "Count with equal one-visit steps and a meaningful zero (no visits).",
+         f"Non-negative whole-number count in the {anc_rows}-row ANC file."],
+        ["bmi", "Ratio", "Measured kg/m² quantity with a meaningful zero and interpretable ratios.",
          "10 missing values; summarise on 390 evaluable records."],
-        ["birthweight", "Continuous", "Measured quantity with meaningful decimals.",
+        ["birthweight", "Ratio", "Measured mass with a meaningful zero and interpretable ratios.",
          f"Complete for all {anc_rows} records."],
     ]
 
@@ -168,6 +168,8 @@ def guide_markdown(qid, results):
     if qid == "Q2a":
         lines.extend([
             "**Measurement-scale classification table (verified against the supplied file)**",
+            "",
+            "Use only the four options given in the question: nominal, ordinal, interval, ratio.",
             "",
             _md_table(
                 ["Variable", "Scale", "Why", "Verified evidence"],
@@ -399,6 +401,8 @@ def _guide_html(qid, results):
     if qid == "Q2a":
         rows = classification_rows(results)
         concept_table = (
+            '<p class="setup-note">Use only the four options given in the question: '
+            'nominal, ordinal, interval, ratio.</p>'
             '<section class="card-section"><h4>Measurement-scale classification table '
             '(verified against the supplied file)</h4><div style="overflow:auto"><table>'
             '<thead><tr>' + "".join(f"<th>{html.escape(h)}</th>" for h in
