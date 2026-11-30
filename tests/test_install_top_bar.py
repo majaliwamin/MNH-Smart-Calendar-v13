@@ -27,9 +27,14 @@ def test_install_trigger_is_in_every_top_bar():
 
 
 def test_static_install_popup_is_not_suppressed_by_read_only_mode():
+    import json
+
     html = _read("site", "index.html")
+    build = json.loads(_read("site", "build.json"))["build"]
     assert "if (window.MNH_STATIC_MODE) { return; }" not in html
     assert "installTrigger.addEventListener(\"click\"" in html
+    assert f'./css/static-mode.css?v={build}' in html
+    assert f'./js/static-mode-ui.js?v={build}' in html
 
     static_ui = _read("site", "js", "static-mode-ui.js")
     assert "function gateOpenedByUser()" in static_ui
