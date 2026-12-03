@@ -134,6 +134,10 @@ def analyse_correlation(dataset: dict[str, Any]) -> dict[str, Any]:
     sumx, sumy, sumcross = float(dx2.sum()), float(dy2.sum()), float(cross.sum())
     manual = sumcross/math.sqrt(sumx*sumy)
     rx, ry = stats.rankdata(x,method="average"), stats.rankdata(y,method="average")
+    rank_dx, rank_dy = rx-rx.mean(), ry-ry.mean()
+    rank_sum_x2, rank_sum_y2 = float((rank_dx**2).sum()), float((rank_dy**2).sum())
+    rank_sum_cross = float((rank_dx*rank_dy).sum())
+    rank_manual = rank_sum_cross/math.sqrt(rank_sum_x2*rank_sum_y2)
     d = rx-ry
     ci = pr.confidence_interval(confidence_level=.95)
     tied_x, tied_y = len(np.unique(x)) < n, len(np.unique(y)) < n
@@ -143,6 +147,7 @@ def analyse_correlation(dataset: dict[str, Any]) -> dict[str, Any]:
         "pearson_manual":manual,"pearson_p":float(pr.pvalue),"pearson_ci95":[float(ci.low),float(ci.high)],
         "spearman":float(sr.statistic),"spearman_p":float(sr.pvalue),"kendall":float(kr.statistic),"kendall_p":float(kr.pvalue),
         "rank_x":rx.tolist(),"rank_y":ry.tolist(),"d":d.tolist(),"d2":(d**2).tolist(),"sum_d2":float((d**2).sum()),
+        "rank_mean_x":float(rx.mean()),"rank_mean_y":float(ry.mean()),"rank_sum_x2":rank_sum_x2,"rank_sum_y2":rank_sum_y2,"rank_sum_cross":rank_sum_cross,"spearman_manual":rank_manual,
         "tied_x":tied_x,"tied_y":tied_y,"has_ties":tied_x or tied_y,
         "pearson_rows":[{"id":f"P{pairs[i][0]:02d}","x":float(x[i]),"y":float(y[i]),"dx":float(dx[i]),"dy":float(dy[i]),
             "dx2":float(dx2[i]),"dy2":float(dy2[i]),"cross":float(cross[i])} for i in range(n)],
