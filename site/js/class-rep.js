@@ -1398,6 +1398,7 @@
         await send(spokenText);
       };
       try {
+        state.recording = true;
         recognition.start();
         return;
       } catch (_) {
