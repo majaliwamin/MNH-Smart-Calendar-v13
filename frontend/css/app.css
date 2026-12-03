@@ -2926,8 +2926,6 @@ body.resources-view{
 body.resources-view main{background:linear-gradient(180deg,#0b1230 0%,#070b22 100%)!important}
 body.resources-view #view-resources{max-width:1180px;margin:0 auto;padding:0 16px 40px}
 .resources-page{display:flex;flex-direction:column;gap:18px}
-.resources-hero-static{width:100%;margin:0 0 18px;overflow:hidden;border-radius:16px;line-height:0;background:#170b58}
-.resources-hero-static img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
 .resources-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:228px;padding:26px 28px 24px;margin:0 -16px 18px;border:1px solid rgba(154,105,255,.72);border-bottom:2px solid rgba(139,75,255,.9);border-radius:16px;background:radial-gradient(90% 130% at 100% 0%,rgba(111,39,255,.45),transparent 55%),radial-gradient(80% 120% at 8% 10%,rgba(112,54,255,.32),transparent 55%),linear-gradient(120deg,#10134a 0%,#1a0d50 58%,#271078 100%);position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(13,7,49,.24)}
 .resources-hero::after{content:"";position:absolute;right:-60px;top:-40px;width:240px;height:240px;border-radius:50%;background:rgba(113,56,245,.12);pointer-events:none}
 .resources-hero-left{display:flex;align-items:center;gap:18px;min-width:0;z-index:1}
