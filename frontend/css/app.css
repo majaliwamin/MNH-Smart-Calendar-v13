@@ -3021,3 +3021,19 @@ body.resources-view .resource-reader-download,body.resources-view .resource-read
  .resource-card-icon{width:42px;height:42px;flex-basis:42px}
  .resource-card-title{font-size:.98rem}
 }
+
+/* Unified Resources dashboard: original learning pages open inline beneath their resource card. */
+.resource-inline-panel{grid-column:1/-1;min-width:0;width:100%;margin:12px 0 18px;overflow:hidden;border:1px solid rgba(143,119,255,.48);border-radius:16px;background:linear-gradient(145deg,rgba(15,24,53,.98),rgba(11,17,39,.98));box-shadow:0 14px 34px rgba(0,0,0,.24);}
+.resource-inline-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid rgba(143,119,255,.24);background:rgba(34,38,83,.72);}
+.resource-inline-heading{display:flex;flex-direction:column;gap:3px;min-width:180px;}
+.resource-inline-heading strong{color:#f5f4ff;font-size:1rem;font-weight:750;}
+.resource-inline-heading span{color:#c5c7e8;font-size:.78rem;}
+.resource-inline-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.resource-inline-switcher{display:flex;gap:6px;flex-wrap:wrap;}
+.resource-inline-switch,.resource-inline-close{border:1px solid rgba(177,164,255,.42);border-radius:9px;padding:8px 11px;background:#18254b;color:#f5f4ff;font:inherit;font-size:.82rem;font-weight:600;line-height:1.2;cursor:pointer;}
+.resource-inline-switch.active,.resource-inline-switch:hover{border-color:#a88aff;background:#4d2ca7;color:#fff;}
+.resource-inline-close{background:#25345d;border-color:#8290bd;}
+.resource-inline-close:hover{background:#354778;border-color:#c5c7e8;}
+.resource-inline-frame{display:block;width:100%;height:min(82vh,1050px);min-height:640px;border:0;background:#fff;}
+.resource-card[aria-expanded="true"]{border-color:#a88aff;box-shadow:0 0 0 2px rgba(135,59,255,.18);}
+@media(max-width:640px){.resource-inline-panel{margin:10px 0 14px;border-radius:12px;}.resource-inline-toolbar{align-items:flex-start;padding:10px;}.resource-inline-actions{width:100%;justify-content:space-between;}.resource-inline-switcher{width:100%;}.resource-inline-switch{flex:1;}.resource-inline-frame{height:76vh;min-height:560px;}}
