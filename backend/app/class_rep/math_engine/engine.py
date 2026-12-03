@@ -27,7 +27,7 @@ _CAPABILITIES: dict[str, list[str]] = {
         "F", "exponential", "uniform", "central limit theorem",
     ],
     "statistics": [
-        "descriptive statistics with explicit quartile conventions", "frequency tables",
+        "descriptive statistics with explicit quartile conventions", "frequency tables", "Shapiro–Wilk normality testing", "Fisher’s exact test for 2x2 categorical tables",
         "confidence intervals", "one-sample, independent and paired t tests", "chi-square tests",
         "ANOVA", "Mann–Whitney, Wilcoxon and Kruskal–Wallis tests", "multiple-comparison correction",
         "power analysis", "correlation and regression",
@@ -550,6 +550,11 @@ def _dispatch(text: str, context: str, message: str) -> MathResult | None:
         tends = re.search(r"(?:as|at|to)\s+(" + parsing._NUMBER + r"|x)\s*(?:→|->|approaches|tends to)?", text, re.I)
         return symbolic.limit(expression, variable=_variable_from(text), tends_to=tends.group(1) if tends else "0")
 
+    # Normality diagnostics must run before descriptive-summary routing.
+    if _has(text, r"\bnormality\b|\bshapiro(?:[-\s]?wilk)?\b"):
+        values, _meta = _dataset(message, context)
+        return inference.normality_test(values)
+
     # Descriptive statistics.
     if _has(text, r"\bmean\b|\bmedian\b|\bmode\b|\bvariance\b|standard\s+deviation|\bquartile|\biqr\b|"
                   r"\brange\b|five[-\s]number|descriptive\s+statistics|\bsummarise\b|\bsummarize\b|"
@@ -587,6 +592,12 @@ def _dispatch(text: str, context: str, message: str) -> MathResult | None:
         if len(groups) < 2:
             return blocked_result("anova", "Provide at least two groups with two or more observations each.", domain="inference")
         return inference.anova(groups)
+    if _has(text, r"\bfisher(?:'s)?(?:\s+exact)?\s+test\b|\bfisher's\s+exact\b"):
+        table = _contingency(context)
+        if not table:
+            return blocked_result("fisher_exact", "Provide a 2x2 contingency table, for example [[10,20],[20,10]].", domain="inference")
+        alternative = "greater" if _has(text, r"\bgreater\b") else "less" if _has(text, r"\bless\b") else "two-sided"
+        return inference.fisher_exact([[table["a"], table["b"]], [table["c"], table["d"]]], alternative=alternative)
     if _has(text, r"\bchi[-\s]?square\b|contingency\s+table|\bcram[eé]r\b"):
         table = _contingency(context)
         if not table:
