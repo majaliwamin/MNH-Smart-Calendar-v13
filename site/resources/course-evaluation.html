@@ -17,14 +17,12 @@ main{max-width:960px;margin:0 auto;padding:20px 14px 48px}.hero{padding:24px;bor
 <main>
 <header class="hero"><div class="eyebrow">MNH SMART TIMETABLE · STUDENT FEEDBACK</div><h1>Course & Lecturer Evaluation</h1><p>Your confidential feedback helps strengthen course delivery, teaching and learning.</p><span class="pill">Anonymous feedback · Academic quality improvement</span></header>
 <section class="card">
-<h2>Course information</h2><p class="intro">Choose the module and lecturer you are evaluating.</p>
-<div class="grid">
+<h2>Course information</h2><p class="intro">Select the module you are evaluating.</p>
 <div class="field"><label for="module">Course / module</label><select id="module"><option value="">Loading modules…</option></select></div>
-<div class="field"><label for="lecturer">Lecturer being evaluated</label><select id="lecturer"><option value="">Select lecturer</option></select><input id="lecturer-other" maxlength="120" placeholder="Enter lecturer name" hidden></div>
-</div>
 <p class="muted" id="year"></p>
 </section>
 <form id="evaluation">
+<section class="card" aria-label="Rating key"><h2>Rating key</h2><div class="scale"><span class="notice"><strong>1</strong> — Strongly disagree</span><span class="notice"><strong>2</strong> — Disagree</span><span class="notice"><strong>3</strong> — Neutral</span><span class="notice"><strong>4</strong> — Agree</span><span class="notice"><strong>5</strong> — Strongly agree</span><span class="notice"><strong>N/A</strong> — Not applicable</span></div></section>
 <div id="questions"></div>
 <section class="card">
 <h2>Written feedback (optional)</h2>
@@ -49,26 +47,17 @@ main{max-width:960px;margin:0 auto;padding:20px 14px 48px}.hero{padding:24px;bor
 "use strict";
 const API=location.hostname.endsWith("github.io")?"https://mnh-smart-calendar-v13.onrender.com":location.origin;
 const $=id=>document.getElementById(id);
-const moduleSelect=$("module"),lecturer=$("lecturer"),lecturerOther=$("lecturer-other"),questions=$("questions"),status=$("status"),submit=$("submit");
+const moduleSelect=$("module"),questions=$("questions"),status=$("status"),submit=$("submit");
 let catalogue=null;
 function token(){let value=localStorage.getItem("mnh_course_eval_device");if(!value){const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);value=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("mnh_course_eval_device",value)}return value}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadCatalogue(){
  const response=await fetch(API+"/api/course-evaluation/catalogue",{cache:"no-store"});if(!response.ok)throw Error("Course catalogue is unavailable.");
  catalogue=await response.json();moduleSelect.innerHTML='<option value="">Select a course</option>';
- (catalogue.modules||[]).forEach(m=>{const o=document.createElement("option");o.value=m.code;o.textContent=m.code+" — "+m.title;o.dataset.lecturer=m.lecturer||"";moduleSelect.appendChild(o)});
+ (catalogue.modules||[]).filter(m=>!(/library|seminar/i.test(String(m.code)+" "+String(m.title)))).forEach(m=>{const o=document.createElement("option");o.value=m.code;o.textContent=m.code+" — "+m.title;moduleSelect.appendChild(o)});
  $("year").textContent="Academic year: "+catalogue.academic_year;
  questions.innerHTML=(catalogue.domains||[]).map(d=>'<section class="card"><h2>'+esc(d.title)+'</h2><p class="intro">Choose 1, 2, 3, 4, 5, or N/A.</p><div class="domain">'+d.questions.map(q=>'<div class="question"><span class="qtitle">'+esc(q.text)+'</span><div class="scale">'+catalogue.scale.map(s=>'<label><input type="radio" name="'+esc(q.id)+'" value="'+s.value+'"><span>'+String(s.value)+'</span></label>').join("")+'<label><input type="radio" name="'+esc(q.id)+'" value="na"><span>N/A</span></label></div></div>').join("")+'</div></section>').join("");
- moduleSelect.addEventListener("change",()=>{
- const mod=(catalogue.modules||[]).find(m=>m.code===moduleSelect.value);
- lecturer.innerHTML='<option value="">Select lecturer</option>';
- (mod?.lecturers||[]).forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;lecturer.appendChild(option)});
- const other=document.createElement("option");other.value="__other__";other.textContent="Lecturer not listed";lecturer.appendChild(other);
- lecturerOther.hidden=true;lecturerOther.value="";
- if(mod?.lecturers?.length===1)lecturer.value=mod.lecturers[0];
- else if(!mod?.lecturers?.length){lecturer.value="__other__";lecturerOther.hidden=false;}
-});
-lecturer.addEventListener("change",()=>{const custom=lecturer.value==="__other__";lecturerOther.hidden=!custom;if(custom)lecturerOther.focus()});
+
 }
 async function loadSummary(){
  const response=await fetch(API+"/api/course-evaluation/summary?academic_year="+(catalogue?.academic_year||new Date().getFullYear()),{cache:"no-store"});
@@ -80,18 +69,16 @@ async function loadSummary(){
 $("evaluation").addEventListener("submit",async event=>{
  event.preventDefault();status.className="notice";status.textContent="";
  if(!moduleSelect.value){status.textContent="Please select a course.";return}
- const lecturerValue=lecturer.value==="__other__"?lecturerOther.value.trim():lecturer.value;
- if(!lecturerValue){status.textContent="Please select or enter the lecturer being evaluated.";return}
  const ratings={};let missing=0;
  (catalogue.domains||[]).forEach(d=>d.questions.forEach(q=>{const selected=document.querySelector('input[name="'+q.id+'"]:checked');if(!selected)missing++;else ratings[q.id]=selected.value==="na"?"na":Number(selected.value)}));
  if(missing){status.textContent="Please rate every statement or choose N/A. "+missing+" response(s) remain.";return}
  submit.disabled=true;submit.textContent="Submitting…";
  try{
-  const response=await fetch(API+"/api/course-evaluation/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({module_code:moduleSelect.value,lecturer:lecturerValue,academic_year:catalogue.academic_year,device_token:token(),ratings,comments:{worked_well:$("worked").value,improvements:$("improvements").value,additional:$("additional").value}})});
+  const response=await fetch(API+"/api/course-evaluation/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({module_code:moduleSelect.value,academic_year:catalogue.academic_year,device_token:token(),ratings,comments:{worked_well:$("worked").value,improvements:$("improvements").value,additional:$("additional").value}})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(data.detail||"Submission failed.");
   status.className="notice good";status.textContent=data.message||"Evaluation submitted.";
-  $("evaluation").reset();moduleSelect.value="";lecturer.value="";lecturerOther.value="";lecturerOther.hidden=true;
+  $("evaluation").reset();moduleSelect.value="";
   await loadSummary();
  }catch(error){status.className="notice bad";status.textContent=error.message}
  finally{submit.disabled=false;submit.textContent="Submit confidential evaluation"}
