@@ -7,7 +7,7 @@
   const LANGUAGE_TOGGLE_OWNER_EMAIL = "majaliwamin@gmail.com";
   const GUEST_STORAGE_KEY = "crara_guest_id";
   const GUEST_COOKIE_NAME = "cara_guest";
-  const state = { history: [], busy: false, ready: false, voice: false, uploads: false, audioUploads: true, recording: false, voiceConversation: false, recorder: null, audioParts: [], documentToken: "", analyticsPassword: "", previousBodyOverflow: "", user: null, guest: true, conversationId: null, responseLanguage: "EN", speechMode: localStorage.getItem("crara_speech_mode") || "chat", speechStyle: localStorage.getItem("crara_speech_style") || "natural", lastLessonTopic: "", classroom: { open: false, topic: "", busy: false, generation: 0, fullscreen: false, joinCode: "", room: "", cohostAuthority: "", cohostRoom: "" } };
+  const state = { history: [], busy: false, ready: false, voice: false, uploads: false, audioUploads: true, recording: false, voiceConversation: false, recorder: null, speechRecognition: null, recognitionSilenceTimer: 0, audioParts: [], documentToken: "", analyticsPassword: "", previousBodyOverflow: "", user: null, guest: true, conversationId: null, responseLanguage: "EN", speechMode: localStorage.getItem("crara_speech_mode") || "chat", speechStyle: localStorage.getItem("crara_speech_style") || "natural", lastLessonTopic: "", classroom: { open: false, topic: "", busy: false, generation: 0, fullscreen: false, joinCode: "", room: "", cohostAuthority: "", cohostRoom: "" } };
   let classroomCodeRequest = null;
   let replyAudio = null;
   let replyAudioUrl = "";
@@ -1307,17 +1307,109 @@
     finally { attachButton.disabled = false; }
   });
   recordButton.addEventListener("click", async () => {
+    if (state.recording && state.speechRecognition) {
+      state.voiceConversation = false;
+      window.clearTimeout(state.recognitionSilenceTimer);
+      state.recognitionSilenceTimer = 0;
+      try { state.speechRecognition.stop(); } catch (_) {}
+      return;
+    }
     if (state.recording && state.recorder) {
       // A second tap ends the hands-free conversation after submitting this turn.
       state.voiceConversation = false;
       if (state.recorder.state !== "inactive") state.recorder.stop();
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      status("Audio recording is not supported in this browser", false); return;
-    }
     state.voiceConversation = true;
     stopReplySpeech();
+
+    // Browser-native live recognition provides interim captions where supported.
+    // Whisper/MediaRecorder remains the compatibility fallback.
+    const NativeRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (NativeRecognition && state.responseLanguage !== "CH") {
+      const recognition = new NativeRecognition();
+      state.speechRecognition = recognition;
+      recognition.lang = "en-US";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      let finalTranscript = "";
+      let interimTranscript = "";
+      let submitted = false;
+      const resetSilenceTimer = () => {
+        window.clearTimeout(state.recognitionSilenceTimer);
+        state.recognitionSilenceTimer = window.setTimeout(() => {
+          state.recognitionSilenceTimer = 0;
+          if (state.speechRecognition === recognition) {
+            try { recognition.stop(); } catch (_) {}
+          }
+        }, 1800);
+      };
+      recognition.onstart = () => {
+        state.recording = true;
+        recordButton.textContent = "■";
+        recordButton.setAttribute("aria-label", "Stop listening and send");
+        recordButton.title = "Stop listening and send";
+        setVoiceIndicator("listening");
+        status("Listening", true);
+      };
+      recognition.onresult = event => {
+        interimTranscript = "";
+        for (let index = event.resultIndex; index < event.results.length; index++) {
+          const transcript = String(event.results[index][0]?.transcript || "").trim();
+          if (!transcript) continue;
+          if (event.results[index].isFinal) finalTranscript += (finalTranscript ? " " : "") + transcript;
+          else interimTranscript += (interimTranscript ? " " : "") + transcript;
+        }
+        const liveText = (finalTranscript + " " + interimTranscript).trim();
+        if (liveText) {
+          input.value = liveText;
+          updateComposerAction();
+          setVoiceIndicator("listening");
+          resetSilenceTimer();
+        }
+      };
+      recognition.onerror = event => {
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          status("Live speech recognition was interrupted. Please try the microphone again.", false);
+        }
+      };
+      recognition.onend = async () => {
+        window.clearTimeout(state.recognitionSilenceTimer);
+        state.recognitionSilenceTimer = 0;
+        if (state.speechRecognition !== recognition || submitted) return;
+        submitted = true;
+        state.speechRecognition = null;
+        state.recording = false;
+        recordButton.replaceChildren(micIcon);
+        recordButton.setAttribute("aria-label", "Record a voice question");
+        recordButton.title = "Voice input";
+        const spokenText = (finalTranscript + " " + interimTranscript).trim();
+        if (!spokenText) {
+          setVoiceIndicator("idle");
+          if (state.voiceConversation) status("No speech detected. Please try again.", false);
+          state.voiceConversation = false;
+          return;
+        }
+        input.value = spokenText;
+        updateComposerAction();
+        setVoiceIndicator("idle");
+        await send(spokenText);
+      };
+      try {
+        state.recording = true;
+        recognition.start();
+        return;
+      } catch (_) {
+        state.speechRecognition = null;
+        state.recording = false;
+      }
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      state.voiceConversation = false;
+      status("Audio recording is not supported in this browser", false); return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(type => MediaRecorder.isTypeSupported(type));
@@ -1464,6 +1556,12 @@
   function setOpen(open) {
     if (!open) {
       state.voiceConversation = false;
+      window.clearTimeout(state.recognitionSilenceTimer);
+      state.recognitionSilenceTimer = 0;
+      if (state.speechRecognition) {
+        try { state.speechRecognition.abort(); } catch (_) {}
+        state.speechRecognition = null;
+      }
       if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
       closeClassroom(); stopReplySpeech();
     }
