@@ -226,7 +226,16 @@
     void openClassroom(state.lastLessonTopic || "general", opening);
   });
   form.append(attachButton, input, classroomLaunch, recordButton, sendButton);
-  body.append(transcript, classroomLaunchStatus, form, fileInput, statusNode, uploadStatus);
+  const voiceIndicator = el("div", "cr-voice-indicator");
+  voiceIndicator.hidden = true;
+  voiceIndicator.setAttribute("role", "status");
+  voiceIndicator.setAttribute("aria-live", "polite");
+  const voiceLabel = el("span", "cr-voice-label");
+  const doppler = el("span", "cr-doppler");
+  doppler.setAttribute("aria-hidden", "true");
+  for (let wave = 0; wave < 3; wave++) doppler.append(el("i", "cr-doppler-wave"));
+  voiceIndicator.append(voiceLabel, doppler);
+  body.append(transcript, classroomLaunchStatus, voiceIndicator, form, fileInput, statusNode, uploadStatus);
   const authPanel = el("section", "cr-auth-panel");
   const authCard = el("div", "cr-auth-card");
   const authTitle = el("strong", "cr-auth-title", "Your private CRARA account");
@@ -405,6 +414,18 @@
     const node = statusNode;
     node.textContent = text;
     node.dataset.state = ready ? "ready" : "unavailable";
+  }
+  function setVoiceIndicator(mode) {
+    const labels = {
+      listening: "Listening",
+      transcribing: "Transcribing your voice…",
+      speaking: "CRARA is speaking"
+    };
+    const active = Boolean(labels[mode]);
+    voiceIndicator.hidden = !active;
+    voiceIndicator.dataset.state = active ? mode : "idle";
+    voiceLabel.textContent = labels[mode] || "";
+    recordButton.classList.toggle("is-listening", mode === "listening");
   }
   function uploadMessage(text, ready) {
     uploadStatus.textContent = text;
@@ -827,6 +848,7 @@
       try { URL.revokeObjectURL(replyAudioUrl); } catch (_) {}
       replyAudioUrl = "";
     }
+    setVoiceIndicator("idle");
   }
   function plainSpeechText(value) {
     return String(value || "")
@@ -865,11 +887,18 @@
       const audio = new Audio(url);
       replyAudio = audio;
       replyAudioUrl = url;
+      audio.addEventListener("play", function () {
+        if (replyAudio === audio) setVoiceIndicator("speaking");
+      });
       audio.addEventListener("ended", function () {
         if (replyAudio !== audio) return;
         replyAudio = null;
         try { URL.revokeObjectURL(url); } catch (_) {}
         replyAudioUrl = "";
+        setVoiceIndicator("idle");
+      });
+      audio.addEventListener("error", function () {
+        if (replyAudio === audio) setVoiceIndicator("idle");
       });
       return audio.play().catch(function () { stopReplySpeech(); });
     }).catch(function () {});
@@ -1277,29 +1306,110 @@
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       status("Audio recording is not supported in this browser", false); return;
     }
+    stopReplySpeech();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(type => MediaRecorder.isTypeSupported(type));
       state.recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       state.audioParts = [];
+      let audioContext = null;
+      let analyser = null;
+      let vadFrame = 0;
+      let speechStartedAt = 0;
+      let lastVoiceAt = 0;
+      const recordingStartedAt = performance.now();
+      const stopMonitor = () => {
+        if (vadFrame) cancelAnimationFrame(vadFrame);
+        vadFrame = 0;
+        if (audioContext && audioContext.state !== "closed") {
+          audioContext.close().catch(() => {});
+        }
+        audioContext = null;
+        analyser = null;
+      };
+      const stopAfterSilence = () => {
+        if (state.recording && state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
+      };
       state.recorder.ondataavailable = event => { if (event.data.size) state.audioParts.push(event.data); };
       state.recorder.onstop = async () => {
+        stopMonitor();
         stream.getTracks().forEach(track => track.stop());
-        state.recording = false; recordButton.replaceChildren(micIcon); recordButton.setAttribute("aria-label", "Record a voice question");
+        state.recording = false;
+        recordButton.replaceChildren(micIcon);
+        recordButton.setAttribute("aria-label", "Record a voice question");
+        recordButton.title = "Voice input";
+        setVoiceIndicator("idle");
         const audio = new Blob(state.audioParts, { type: state.recorder.mimeType || "audio/webm" });
-        const data = new FormData(); data.append("file", audio, "cara-question.webm");
-        recordButton.disabled = true; status("Transcribing your question…", false);
+        if (!speechStartedAt || audio.size < 500) {
+          status("No speech detected. Tap the microphone and try again.", false);
+          return;
+        }
+        const data = new FormData(); data.append("file", audio, "crara-question.webm");
+        recordButton.disabled = true;
+        setVoiceIndicator("transcribing");
         try {
-          const response = await fetch("/api/class-rep/transcribe", { method: "POST", body: data });
+          const response = await fetch("/api/class-rep/transcribe", { method: "POST", credentials: "same-origin", body: data });
           const result = await response.json();
           if (!response.ok) throw new Error(readableError(result.detail) || "Transcription failed");
-          input.value = result.text; updateComposerAction(); input.focus(); status("Question transcribed · review and press Enter", true);
-        } catch (error) { status(readableError(error) || "Transcription failed", false); }
-        finally { recordButton.disabled = false; }
+          const spokenText = String(result.text || "").trim();
+          if (!spokenText) throw new Error("No speech could be transcribed. Please try again.");
+          input.value = spokenText;
+          updateComposerAction();
+          setVoiceIndicator("idle");
+          await send(spokenText);
+        } catch (error) {
+          setVoiceIndicator("idle");
+          status(readableError(error) || "Transcription failed", false);
+        } finally {
+          recordButton.disabled = false;
+        }
       };
-      state.recorder.start(); state.recording = true;
-      recordButton.textContent = "■"; recordButton.setAttribute("aria-label", "Stop recording"); status("Listening… select Stop to finish", true);
-    } catch (_) { status("Microphone permission was not granted", false); }
+      state.recorder.start(200);
+      state.recording = true;
+      recordButton.textContent = "■";
+      recordButton.setAttribute("aria-label", "Stop listening and send");
+      recordButton.title = "Stop listening and send";
+      setVoiceIndicator("listening");
+      status("Listening", true);
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioContext = new AudioContextClass();
+          const source = audioContext.createMediaStreamSource(stream);
+          analyser = audioContext.createAnalyser();
+          analyser.fftSize = 512;
+          source.connect(analyser);
+          if (audioContext.state === "suspended") await audioContext.resume();
+        }
+      } catch (_) { analyser = null; }
+      const monitorSilence = () => {
+        if (!state.recording || !analyser) return;
+        const samples = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const sample = (samples[i] - 128) / 128;
+          sum += sample * sample;
+        }
+        const rms = Math.sqrt(sum / samples.length);
+        const now = performance.now();
+        if (rms >= 0.018) {
+          if (!speechStartedAt) speechStartedAt = now;
+          lastVoiceAt = now;
+        } else if (speechStartedAt && now - lastVoiceAt >= 1800) {
+          stopAfterSilence();
+          return;
+        } else if (!speechStartedAt && now - recordingStartedAt >= 20000) {
+          stopAfterSilence();
+          return;
+        }
+        vadFrame = requestAnimationFrame(monitorSilence);
+      };
+      if (analyser) vadFrame = requestAnimationFrame(monitorSilence);
+    } catch (_) {
+      setVoiceIndicator("idle");
+      status("Microphone permission was not granted", false);
+    }
   });
   form.addEventListener("submit", event => { event.preventDefault(); send(); });
   input.addEventListener("input", updateComposerAction);
