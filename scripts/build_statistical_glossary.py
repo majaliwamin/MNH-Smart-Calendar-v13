@@ -2487,7 +2487,7 @@ def render_entry(entry: dict[str, Any], index: int) -> str:
             f'        <pre id="{output_id}" class="output-raw">{html.escape(entry["output"])}</pre>\n'
             f'      </div>\n'
             f'      <div class="output-panel output-panel-pub">\n'
-            f'        <div class="output-panel-label"><span class="lang en">Publishable table view</span><span class="lang ny">Mawonekedwe a tebulo lofalitsidwa</span></div>\n'
+            f'        <div class="output-panel-label"><span class="lang en">Tables</span><span class="lang ny">Matebulo</span></div>\n'
             f'        <div class="publishable-output">{publishable}</div>\n'
             f'      </div>\n'
             f'    </div>\n'
