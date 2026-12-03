@@ -102,15 +102,16 @@ def reply(message: str, history: list[dict], management_analytics: dict | None =
     # CRARA had authored them.
     history = clean_history(history)
     memory_context = clean_transient_error_text(memory_context) if memory_context else memory_context
-    from app.class_rep import memory as class_rep_memory
-    simulated_answer, simulated_context = simulation.handle_turn(
-        message, user_id=owner_id, conversation_id=conversation_id, memory_module=class_rep_memory
-    )
-    if simulated_context:
-        memory_context = (memory_context or "") + "\\n\\n" + simulated_context
-    if simulated_answer is not None:
-        return simulated_answer, "deterministic-simulation", "numpy-scipy-simulation-v1", None
     mode = detect_mode(message, history)
+    if mode not in ("translate_into_chichewa", "translate_into_english"):
+        from app.class_rep import memory as class_rep_memory
+        simulated_answer, simulated_context = simulation.handle_turn(
+            message, user_id=owner_id, conversation_id=conversation_id, memory_module=class_rep_memory
+        )
+        if simulated_context:
+            memory_context = (memory_context or "\\n\\n") + simulated_context
+        if simulated_answer is not None:
+            return simulated_answer, "deterministic-simulation", "numpy-scipy-simulation-v1", None
     detected_language = detect_language(message)
     tone = detect_tone(message, history)
     # An explicit subscribed-book chapter reading must win over both the
