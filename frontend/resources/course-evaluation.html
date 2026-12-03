@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Course & Lecturer Evaluation | MNH</title>
+<title>Course Evaluation | MNH</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1424;--panel:#111f34;--panel2:#172842;--line:#344762;--text:#edf2fa;--muted:#aebbd0;--accent:#a78bfa;--accent2:#7c6bd1;--good:#67d6b0}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1424,#121c31 65%,#171c36);color:var(--text);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
@@ -15,7 +15,7 @@ main{max-width:960px;margin:0 auto;padding:20px 14px 48px}.hero{padding:24px;bor
 </head>
 <body>
 <main>
-<header class="hero"><div class="eyebrow">MNH SMART TIMETABLE · STUDENT FEEDBACK</div><h1>Course & Lecturer Evaluation</h1><p>Your confidential feedback helps strengthen course delivery, teaching and learning.</p><span class="pill">Anonymous feedback · Academic quality improvement</span></header>
+<header class="hero"><div class="eyebrow">MNH SMART TIMETABLE · STUDENT FEEDBACK</div><h1>Course Evaluation</h1><p>Your confidential feedback helps strengthen course delivery, teaching and learning.</p><span class="pill">Anonymous feedback · Academic quality improvement</span></header>
 <section class="card">
 <h2>Course information</h2><p class="intro">Select the module you are evaluating.</p>
 <div class="field"><label for="module">Course / module</label><select id="module"><option value="">Loading modules…</option></select></div>
@@ -64,7 +64,7 @@ async function loadSummary(){
  if(!response.ok)throw Error("Summary unavailable");
  const data=await response.json();
  if(!data.courses?.length){$("summary").textContent="No course has reached the minimum reporting threshold yet.";return}
- $("summary").className="table-wrap";$("summary").innerHTML='<table><thead><tr><th>Course</th><th>Lecturer</th><th>Responses</th><th>Average / 5</th></tr></thead><tbody>'+data.courses.map(x=>'<tr><td>'+esc(x.module_code)+'</td><td>'+esc(x.lecturer)+'</td><td>'+x.responses+'</td><td>'+Number(x.average_score).toFixed(2)+'</td></tr>').join("")+'</tbody></table>';
+ $("summary").className="table-wrap";$("summary").innerHTML='<table><thead><tr><th>Course</th><th>Responses</th><th>Average / 5</th></tr></thead><tbody>'+data.courses.map(x=>'<tr><td>'+esc(x.module_code)+'</td><td>'+x.responses+'</td><td>'+Number(x.average_score).toFixed(2)+'</td></tr>').join("")+'</tbody></table>';
 }
 $("evaluation").addEventListener("submit",async event=>{
  event.preventDefault();status.className="notice";status.textContent="";
