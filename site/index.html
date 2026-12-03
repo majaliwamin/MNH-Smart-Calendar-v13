@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="grammarly" content="false">
 <meta name="grammarly:disable" content="true">
-<script src="./js/extension-guard.js?v=2026.12.03-resources-ui-v1"></script>
+<script src="./js/extension-guard.js?v=2026.11.30-multi-csv-loader-v1"></script>
 <title>PhD Maternal and Neonatal Health — Weekly Schedule</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2026.12.03-resources-ui-v1">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2026.11.26-exams-deeplink-v3">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="manifest" href="./manifest.json?v=2026.12.03-resources-ui-v1">
+<link rel="manifest" href="./manifest.json?v=2026.11.26-exams-deeplink-v3">
 <meta name="theme-color" content="#0b1930">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,10 +18,10 @@
 
 
 
-<script src="./vendor/html2canvas.min.js?v=2026.12.03-resources-ui-v1&amp;local=1" defer></script>
-<script src="./vendor/jspdf.umd.min.js?v=2026.12.03-resources-ui-v1&amp;local=1" defer></script>
+<script src="./vendor/html2canvas.min.js?v=2026.11.26-exams-deeplink-v3&amp;local=1" defer></script>
+<script src="./vendor/jspdf.umd.min.js?v=2026.11.26-exams-deeplink-v3&amp;local=1" defer></script>
 <!-- Static GitHub Pages copy: service worker registration stays disabled; the install popup opens from the top bar. -->
-<script>window.MNH_BUILD="2026.12.03-resources-ui-v1";</script>
+<script>window.MNH_BUILD="2026.11.30-install-popup-v1";</script>
 <script>
 (function () {
   "use strict";
@@ -89,21 +89,21 @@
 })();
 </script>
 <!-- Static copy: no live backend build check. -->
-<script src="./js/week-model.js?v=2026.12.03-resources-ui-v1"></script>
-<script src="./js/api-client.js?v=2026.12.03-resources-ui-v1"></script>
-<script src="./js/password-gate.js?v=2026.12.03-resources-ui-v1" defer></script>
+<script src="./js/week-model.js?v=2026.11.26-exams-deeplink-v3"></script>
+<script src="./js/api-client.js?v=2026.11.30-multi-csv-loader-v1"></script>
+<script src="./js/password-gate.js?v=2026.11.30-multi-csv-loader-v1" defer></script>
 
-  <link rel="stylesheet" href="./css/app.css?v=2026.12.03-resources-ui-v1&amp;local-fonts=1&amp;resource-tabs=1&amp;book-resource=1">
-<link rel="stylesheet" href="./css/class-rep.css?v=2026.12.03-resources-ui-v1&amp;crara-header=1">
-<link rel="stylesheet" href="./css/exams.css?v=2026.12.03-resources-ui-v1">
-<link rel="stylesheet" href="./css/static-mode.css?v=2026.12.03-resources-ui-v1">
+  <link rel="stylesheet" href="./css/app.css?v=2026.11.30-multi-csv-loader-v1&amp;local-fonts=1&amp;resource-tabs=1&amp;book-resource=1">
+<link rel="stylesheet" href="./css/class-rep.css?v=2026.11.26-exams-deeplink-v3&amp;crara-header=1">
+<link rel="stylesheet" href="./css/exams.css?v=2026.11.26-exams-deeplink-v3">
+<link rel="stylesheet" href="./css/static-mode.css?v=2026.11.30-install-popup-v1">
 
-<link rel="stylesheet" href="./vendor/katex/katex.min.css?v=2026.12.03-resources-ui-v1">
-<script src="./vendor/marked.min.js?v=2026.12.03-resources-ui-v1" defer></script>
-<script src="./vendor/purify.min.js?v=2026.12.03-resources-ui-v1" defer></script>
-<script src="./vendor/katex/katex.min.js?v=2026.12.03-resources-ui-v1" defer></script>
-<script src="./vendor/katex/auto-render.min.js?v=2026.12.03-resources-ui-v1" defer></script>
-<script src="./vendor/chart.umd.min.js?v=2026.12.03-resources-ui-v1" defer></script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
+<script src="./vendor/marked.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="./vendor/purify.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="./vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="./vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="./vendor/chart.umd.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
 </head>
 <body data-theme="dark">
 <script>
@@ -246,139 +246,31 @@
  <div class="cards" id="modules-body"></div>
 </section>
 <section class="view vw" id="view-resources" hidden>
- <div class="resources-page" aria-label="Resources">
-  <section class="resources-hero" aria-label="Resources introduction">
-   <div class="resources-hero-left">
-    <div class="resources-hero-icon" aria-hidden="true">
-     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 14c0-3.314 2.686-6 6-6h28v40H18c-3.314 0-6 2.686-6 6V14Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M12 48c0-3.314 2.686-6 6-6h28" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M22 18h14M22 26h14M22 34h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+ <h2>Resources</h2>
+ <section class="python-library-section" aria-label="Python Command Library for biomedical and health sciences">
+   <button type="button" class="resources-back resource-tab resource-tab--glossary" id="open-statistical-glossary" aria-label="Statistical Tests Glossary">Statistical Tests Glossary</button>
+   <button type="button" class="resources-back resource-tab resource-tab--python" id="open-python-library" aria-label="Python Library">Python Library</button>
+   <button type="button" class="resources-back resource-tab resource-tab--setup" id="open-python-setup-guide" aria-label="Python &amp; Jupyter Setup Guide">Python &amp; Jupyter Setup Guide</button>
+   <button type="button" class="resources-back resource-tab resource-tab--stat8100" id="open-stat8100-practical" aria-label="STAT 8100 Practical Companion">STAT 8100 Practical Companion</button>
+   <button type="button" class="resources-back resource-tab resource-tab--lab" id="open-hypothesis-lab" aria-label="Hypothesis Testing Lab">Hypothesis Testing Lab</button>
+   <button type="button" class="resources-back resource-tab resource-tab--chi" id="open-chi-square-lab" aria-label="Chi-square Test (χ²)">Chi-square Test (χ²)</button>
+   <details class="alternative-python-guide resource-tab resource-tab--alternative-python">
+    <summary>Alternative Python Guide</summary>
+    <div class="alternative-python-guide-links" aria-label="Alternative Python Guide materials">
+     <a href="./resources/alternative-python-guide-must-teaching-slides.html" target="_blank" rel="noopener noreferrer">A first Python analysis — MUST teaching guide</a>
+     <a href="./resources/stat-8100-biostatistics-python-workbook.html" target="_blank" rel="noopener noreferrer">STAT 8100 Biostatistics Python Workbook</a>
     </div>
-<<<<<<< HEAD
    </details>
    <a class="resources-back resource-tab resource-tab--reader" href="./resources/document-reader.html" aria-label="Open PowerPoint and Word Document Reader">Document Reader (PPTX / DOCX)</a>
     <a class="resources-back resource-tab resource-tab--classroom" href="./resources/crara-classroom/index.html?v=2026.11.27-restored-views" target="_blank" rel="noopener noreferrer" aria-label="CRARA 1:1 Classroom">CRARA Classroom</a>
  </section>
  <div id="res-list"></div><div id="res-form-wrap"></div>
-=======
-    <div>
-     <h2 class="resources-hero-title">Resources</h2>
-     <p class="resources-hero-subtitle">Learning materials, statistical tools and academic support</p>
-    </div>
-   </div>
-   <div class="resources-hero-art" aria-hidden="true">
-    <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img"><defs><linearGradient id="rg1s" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8a4bff" stop-opacity=".95"/><stop offset="100%" stop-color="#5b2fd6" stop-opacity=".95"/></linearGradient><linearGradient id="rg2s" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c5c7e8" stop-opacity=".9"/><stop offset="100%" stop-color="#8f95d8" stop-opacity=".85"/></linearGradient></defs><ellipse cx="170" cy="150" rx="120" ry="18" fill="#000" opacity=".18"/><g transform="translate(42,38)"><rect x="0" y="18" width="58" height="84" rx="6" fill="url(#rg1s)"/><rect x="8" y="18" width="6" height="84" fill="#ffffff" opacity=".18"/><rect x="48" y="24" width="54" height="78" rx="6" fill="#24305f" stroke="#6f79c8" stroke-width="2"/><rect x="92" y="14" width="58" height="88" rx="6" fill="url(#rg2s)"/><rect x="100" y="14" width="6" height="88" fill="#ffffff" opacity=".25"/><rect x="140" y="28" width="54" height="74" rx="6" fill="#1b244f" stroke="#7b48f0" stroke-width="2"/><rect x="184" y="20" width="46" height="82" rx="6" fill="#7138f5" opacity=".9"/><path d="M62 58h26M62 70h26M106 42h30M106 54h30M154 52h24M154 64h24" stroke="#f5f4ff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g></svg>
-   </div>
-  </section>
-
-  <section class="resources-section" aria-labelledby="resources-sec-1-title">
-   <div class="resources-section-head">
-    <div class="resources-section-title-wrap">
-     <span class="resources-sec-num" aria-hidden="true">1</span>
-     <h3 id="resources-sec-1-title" class="resources-section-title">Statistical &amp; Research Tools</h3>
-    </div>
-    <button type="button" class="resources-collapse" data-target="resources-sec-1-body" aria-expanded="true" aria-controls="resources-sec-1-body" aria-label="Collapse Statistical &amp; Research Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-   </div>
-   <div class="resources-section-body" id="resources-sec-1-body">
-    <div class="resources-grid resources-grid--2col">
-     <button type="button" class="resource-card" id="open-statistical-glossary" aria-label="Statistical Tests Glossary">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h8l4 4v12H6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 4v4h4M8 15h8M8 12h3M8 18h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">Statistical Tests Glossary</span><span class="resource-card-desc">Key statistical terms</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </button>
-     <button type="button" class="resource-card" id="open-hypothesis-lab" aria-label="Hypothesis Testing Lab">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4.5 7.8A3 3 0 008.1 20h7.8a3 3 0 002.6-4.2L14 8V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">Hypothesis Testing Lab</span><span class="resource-card-desc">Practice &amp; examples</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </button>
-     <button type="button" class="resource-card" id="open-chi-square-lab" aria-label="Chi-square Test">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 16l3-4 2 2 3-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 8.5h2v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">Chi-square Test</span><span class="resource-card-desc">Theory &amp; application</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </button>
-     <button type="button" class="resource-card" id="open-stat8100-practical" aria-label="STAT 8100 Companion">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">STAT 8100 Companion</span><span class="resource-card-desc">Study guide &amp; notes</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </button>
-    </div>
-   </div>
-  </section>
-
-  <section class="resources-section" aria-labelledby="resources-sec-2-title">
-   <div class="resources-section-head">
-    <div class="resources-section-title-wrap">
-     <span class="resources-sec-num" aria-hidden="true">2</span>
-     <h3 id="resources-sec-2-title" class="resources-section-title">Python &amp; Computing</h3>
-    </div>
-    <button type="button" class="resources-collapse" data-target="resources-sec-2-body" aria-expanded="true" aria-controls="resources-sec-2-body" aria-label="Collapse Python &amp; Computing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-   </div>
-   <div class="resources-section-body" id="resources-sec-2-body">
-    <div class="resources-grid resources-grid--1col">
-     <button type="button" class="resource-card resource-card--row" id="open-python-library" aria-label="Python Library">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c-4 0-4 1.7-4 1.7v2.1h4v.7H6.4S4 7.3 4 11.2s2.1 3.8 2.1 3.8H7.4v-1.8s-.1-2.1 2.1-2.1h3.6s2-.1 2-2V5.1S15.4 3 12 3Z" fill="currentColor" opacity=".95"/><path d="M12 21c4 0 4-1.7 4-1.7v-2.1h-4v-.7h5.6S20 16.7 20 12.8s-2.1-3.8-2.1-3.8h-1.3v1.8s.1 2.1-2.1 2.1h-3.6s-2 .1-2 2v3.8S8.6 21 12 21Z" fill="currentColor" opacity=".55"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">Python Library</span><span class="resource-card-desc">Packages and examples</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </button>
-     <button type="button" class="resource-card resource-card--row resource-tab--setup" id="open-python-setup-guide" aria-label="Python &amp; Jupyter Setup Guide">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M10 16v4m4-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">Python &amp; Jupyter Setup Guide</span><span class="resource-card-desc">Installation and usage guide</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </button>
-     <details class="resource-accordion" id="alternative-python-guide">
-      <summary class="resource-card resource-card--row resource-card--summary" aria-label="Alternative Python Guide">
-       <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h7l3 3v13H7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 4v3h3M9 12h6M9 15h6M9 9h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-       <span class="resource-card-text"><span class="resource-card-title">Alternative Python Guide</span><span class="resource-card-desc">Other helpful resources</span></span>
-       <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </summary>
-      <div class="resource-accordion-body">
-       <a class="resource-subfile" href="./resources/alternative-python-guide-must-teaching-slides.html" target="_blank" rel="noopener noreferrer"><span>HTML — A first Python analysis — MUST teaching slides</span><span aria-hidden="true">↗</span></a>
-       <a class="resource-subfile" href="./resources/stat-8100-biostatistics-python-workbook.html" target="_blank" rel="noopener noreferrer"><span>HTML — STAT 8100 Biostatistics Python Workbook</span><span aria-hidden="true">↗</span></a>
-      </div>
-     </details>
-    </div>
-   </div>
-  </section>
-
-  <section class="resources-section" aria-labelledby="resources-sec-3-title">
-   <div class="resources-section-head">
-    <div class="resources-section-title-wrap">
-     <span class="resources-sec-num" aria-hidden="true">3</span>
-     <h3 id="resources-sec-3-title" class="resources-section-title">Academic Support</h3>
-    </div>
-    <button type="button" class="resources-collapse" data-target="resources-sec-3-body" aria-expanded="true" aria-controls="resources-sec-3-body" aria-label="Collapse Academic Support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-   </div>
-   <div class="resources-section-body" id="resources-sec-3-body">
-    <div class="resources-grid resources-grid--1col">
-     <a class="resource-card resource-card--row" href="./resources/crara-classroom/index.html?v=2026.11.27-restored-views" target="_blank" rel="noopener noreferrer" aria-label="CRARA Classroom">
-      <span class="resource-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 10-8 0 4 4 0 008 0Zm-10 9c0-2.761 2.686-5 6-5s6 2.239 6 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17.5 10.5a2.5 2.5 0 11-1 .2M20 20c0-1.657-1.343-3-3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-      <span class="resource-card-text"><span class="resource-card-title">CRARA Classroom</span><span class="resource-card-desc">Interactive learning space</span></span>
-      <span class="resource-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     </a>
-    </div>
-   </div>
-  </section>
-
-  <section class="resources-section resources-notes" aria-labelledby="resources-notes-title">
-   <div class="resources-section-head">
-    <div class="resources-section-title-wrap">
-     <span class="resources-notes-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-     <h3 id="resources-notes-title" class="resources-section-title">Lecture Notes</h3>
-     <span id="lecture-notes-count" class="resources-count-badge" aria-live="polite">0</span>
-    </div>
-    <button type="button" class="resources-collapse" data-target="lecture-notes-body" aria-expanded="true" aria-controls="lecture-notes-body" aria-label="Collapse Lecture Notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-   </div>
-   <div class="resources-section-body" id="lecture-notes-body">
-    <div id="res-list"></div>
-    <div id="res-form-wrap"></div>
-   </div>
-  </section>
- </div>
->>>>>>> cb15884 (Redesign Resources page and fix alternative guide links)
 </section>
 <section class="view vw" id="view-python-library" hidden>
  <button type="button" class="python-library-back" id="python-library-back" aria-label="Back to Resources">&#8592; Back</button>
  <iframe
   class="python-library-frame"
-  data-src="./resources/python-command-library.html?runner=off&full=1&v=2026.12.03-resources-ui-v1"
+  data-src="./resources/python-command-library.html?runner=off&full=1&v=2026.11.30-multi-csv-loader-v1"
   title="Python Command Library for biomedical and health sciences" loading="lazy">
  </iframe>
 </section>
@@ -386,7 +278,7 @@
  <button type="button" class="python-library-back" id="statistical-glossary-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
  <iframe
   class="python-library-frame"
-  data-src="./resources/python-statistical-tests-glossary.html?v=2026.12.03-resources-ui-v1&amp;glossary-labels=1&amp;resource-tabs=1"
+  data-src="./resources/python-statistical-tests-glossary.html?v=2026.11.30-multi-csv-loader-v1&amp;glossary-labels=1&amp;resource-tabs=1"
   title="Statistical Tests and Modelling Glossary" loading="lazy">
  </iframe>
 </section>
@@ -402,7 +294,7 @@
    <button type="button" class="python-library-back" id="hypothesis-lab-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
    <iframe
     class="python-library-frame"
-    data-src="./resources/hypothesis-testing-lab.html?v=2026.12.03-resources-ui-v1"
+    data-src="./resources/hypothesis-testing-lab.html?v=2026.11.30-multi-csv-loader-v1"
     title="CRARA Hypothesis Testing Lab" loading="lazy">
    </iframe>
   </section>
@@ -410,7 +302,7 @@
    <button type="button" class="python-library-back" id="chi-square-lab-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
    <iframe
     class="python-library-frame"
-    data-src="./resources/chi-square-test-lab.html?v=2026.12.03-resources-ui-v1"
+    data-src="./resources/chi-square-test-lab.html?v=2026.11.30-multi-csv-loader-v1"
     title="Chi-square Test (χ²) Lab" loading="lazy">
    </iframe>
   </section>
@@ -418,7 +310,7 @@
   <button type="button" class="python-library-back" id="python-setup-simulation-back" aria-label="Back to Resources">&#8592; Back to Resources</button>
   <iframe
    class="python-library-frame"
-   data-src="./resources/python-jupyter-windows-setup-simulation.html?v=2026.12.03-resources-ui-v1"
+   data-src="./resources/python-jupyter-windows-setup-simulation.html?v=2026.11.30-multi-csv-loader-v1"
    title="Windows Python and JupyterLab setup guide" loading="lazy">
   </iframe>
 </section>
@@ -564,11 +456,11 @@
 
 
 
-<script src="./js/app.js?v=2026.12.03-resources-ui-v1&amp;local-resources=1" defer></script>
-<script src="./js/class-rep-renderer.js?v=2026.12.03-resources-ui-v1" defer></script>
-<script src="./js/class-rep.js?v=2026.12.03-resources-ui-v1&amp;crara-header=1&amp;chat-speech=1" defer></script>
-<script src="./js/exams.js?v=2026.12.03-resources-ui-v1" defer></script>
-<script src="./js/static-mode-ui.js?v=2026.12.03-resources-ui-v1" defer></script>
+<script src="./js/app.js?v=2026.11.30-multi-csv-loader-v1&amp;local-resources=1" defer></script>
+<script src="./js/class-rep-renderer.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="./js/class-rep.js?v=2026.11.30-multi-csv-loader-v1&amp;crara-header=1&amp;chat-speech=1" defer></script>
+<script src="./js/exams.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="./js/static-mode-ui.js?v=2026.11.30-install-popup-v1" defer></script>
 <!-- Static copy: service worker registration disabled. -->
 
 
