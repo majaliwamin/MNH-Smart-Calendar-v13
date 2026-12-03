@@ -4,6 +4,7 @@ import pytest
 from scipy import stats
 
 from app.class_rep import simulation
+from app.class_rep.math_engine import inference, solve
 
 
 class FakeMemory:
