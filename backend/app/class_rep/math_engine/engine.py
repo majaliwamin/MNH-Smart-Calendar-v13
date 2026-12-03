@@ -51,7 +51,7 @@ _MATH_CUE = re.compile(
     r"cross\s+product|magnitude|distance|midpoint|slope|gradient|permutation|combination|"
     r"factorial|probability|chance|bayes|binomial|poisson|normal\s+distribution|percentile|"
     r"quantile|mean|median|mode|variance|standard\s+deviation|quartile|iqr|confidence\s+interval|"
-    r"t[-\s]?test|chi[-\s]?square|anova|mann[-\s]?whitney|wilcoxon|kruskal|multiple\s+comparison|"
+    r"t[-\s]?test|chi[-\s]?square|fisher|normality|shapiro|anova|mann[-\s]?whitney|wilcoxon|kruskal|multiple\s+comparison|"
     r"holm|bonferroni|fdr|power|correlation|regression|odds\s+ratio|risk\s+ratio|relative\s+risk|"
     r"hazard\s+ratio|nn[ht]|sensitivity|specificity|predictive\s+value|roc|auc|sample\s+size|"
     r"effect\s+size|cohen|kaplan|survival|cox|summarise|summarize|descriptive\s+statistics|root|"
