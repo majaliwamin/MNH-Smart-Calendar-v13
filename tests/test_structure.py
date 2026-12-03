@@ -595,7 +595,7 @@ def test_crara_preserves_latex_delimiters_through_markdown_and_bumps_assets():
     assert "window.renderMathInElement(bubble" in renderer
     import re
     build = re.search(r'BUILD_ID = "([^"]+)"', backend_config).group(1)
-    assert build == "2026.11.26-exams-deeplink-v3"
+    assert build == "2026.12.03-resources-ui-v1"
     assert f'window.MNH_BUILD="{build}"' in html
     assert f'const BUILD = "{build}"' in worker
     assert f'?v={build}' in html
@@ -606,7 +606,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     main = (ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
     resource_dir = ROOT / "frontend" / "resources"
 
-    assert 'src="/resources/python-command-library.html?runner=off&full=1&v=2026.11.28-setup-guide-complete"' in html
+    assert 'src="/resources/python-command-library.html?runner=off&full=1&v=2026.12.03-resources-ui-v1"' in html
     assert 'id="view-python-library"' in html
     assert 'id="python-library-back"' in html
     # All four reference views are launched from Resources only; they have no
@@ -617,8 +617,8 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert 'data-view="hypothesis-lab"' not in html
     assert 'data-view="statistical-glossary"' not in html
     assert 'id="open-python-library"' in html
-    assert 'class="resources-back resource-tab resource-tab--python" id="open-python-library"' in html
-    assert ">Python Library</button>" in html
+    assert 'aria-label="Python Library"' in html
+    assert 'Python Library</span>' in html
     for old_label in (
         "Open Python Library full screen",
         "Open Statistical Tests Glossary full screen",
@@ -626,20 +626,20 @@ def test_python_library_resource_is_served_with_opt_in_runner():
         "Open Hypothesis Testing Lab",
     ):
         assert old_label not in html
-    # The Resources section is a launcher only; its old placeholder copy is gone.
+    # The Resources section is a launcher; legacy placeholder copy is gone.
     assert "Python &amp; Jupyter Command Library" not in html
     assert "Installation guidance, Python commands and Jupyter Notebook reference." not in html
     assert "The reference is available in this section." not in html
     assert "Backend execution starts off" not in html
-    assert 'aria-label="Python Command Library for biomedical and health sciences"' in html
-    assert 'title="Python Command Library for biomedical and health sciences"' in html
+    assert 'id="view-resources"' in html
+    assert 'id="open-python-library"' in html
     assert 'app.mount("/resources", StaticFiles(directory=str(FRONTEND_DIR / "resources")), name="resources")' in main
     assert (resource_dir / "python-command-library.html").is_file()
     assert (resource_dir / "biomedical_api.js").is_file()
     assert (resource_dir / "sample_data.js").is_file()
     assert (resource_dir / "samples" / "anc_cohort.csv").is_file()
 
-    guide_build = "2026.11.28-setup-guide-complete"
+    guide_build = "2026.12.03-resources-ui-v1"
     simulation_path = resource_dir / "python-jupyter-windows-setup-simulation.html"
     assert simulation_path.is_file()
     simulation = simulation_path.read_text(encoding="utf-8")
@@ -1041,7 +1041,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "css" / "app.css").read_text(encoding="utf-8")
 
-    build = "2026.11.26-exams-deeplink-v3"
+    build = "2026.12.03-resources-ui-v1"
     assert f'BUILD_ID = "{build}"' in backend_config
     assert f'window.MNH_BUILD="{build}"' in index
     assert f'const BUILD = "{build}"' in worker
@@ -1051,12 +1051,8 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     # The glossary is a first-class Resources-only special view again, so a
     # learner never has to hunt for the link buried in the Python Library.
     assert 'id="open-statistical-glossary"' in index
-    assert 'class="resources-back resource-tab resource-tab--glossary" id="open-statistical-glossary"' in index
-    assert ">Statistical Tests Glossary</button>" in index
-    assert 'resource-tab--stat8100' in index
-    assert 'resource-tab--lab' in index
-    for color in ("#6d28d9", "#0f5f7d", "#8a5a00", "#17643b"):
-        assert color in css
+    assert 'Statistical Tests Glossary</span>' in index
+    assert 'id="resources-sec-1-title"' in index
     assert 'id="view-statistical-glossary"' in index
     assert 'id="statistical-glossary-back"' in index
     assert 'data-view="statistical-glossary"' not in index
@@ -1083,7 +1079,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     ]
     output_blocks = [
         html.unescape(block).strip()
-        for block in re.findall(r'<div class="output-wrap">.*?<pre id="output-\d+">(.*?)</pre>', glossary, re.S)
+        for block in re.findall(r'<div class="output-wrap">.*?<pre id="output-\d+"[^>]*>(.*?)</pre>', glossary, re.S)
     ]
     assert len(code_blocks) == len(output_blocks) == 44
     term_ids = re.findall(r'<h3 id="(term-\d+)"', glossary)
@@ -1178,7 +1174,7 @@ def test_springer_book_launcher_is_removed_and_crara_reference_remains():
         (ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json")
         .read_text(encoding="utf-8")
     )
-    assert payload["build"] == "2026.11.26-exams-deeplink-v3"
+    assert payload["build"] == "2026.12.03-resources-ui-v1"
     book = payload["books"][0]
     assert book["doi"] == "10.1007/978-1-4614-1353-0"
     assert book["url"] == url
@@ -1260,7 +1256,7 @@ def test_revised_example_outputs_stay_in_expected_ranges():
 
     def output_for(term):
         card = cards[term]
-        match = re.search(r'<div class="output-wrap">.*?<pre id="output-\d+">(.*?)</pre>', card, re.S)
+        match = re.search(r'<div class="output-wrap">.*?<pre id="output-\d+"[^>]*>(.*?)</pre>', card, re.S)
         assert match, term
         return match.group(1).strip()
 
@@ -1384,14 +1380,13 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.11.30-install-popup-v1"
+    assert build == "2026.12.03-resources-ui-v1"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert f'window.MNH_BUILD="{build}"' in root_index
 
     for index in (frontend_index, site_index, root_index):
         assert 'id="open-python-setup-guide"' in index
-        assert "resource-tab--setup" in index
         assert "Python &amp; Jupyter Setup Guide" in index
         assert 'id="view-python-setup-simulation"' in index
     for app in (frontend_app, site_app):
@@ -1513,7 +1508,7 @@ def test_hidden_resource_frames_load_only_when_opened():
         assert all(" src=" not in frame for frame in resource_frames)
         chi_frames = [
             frame for frame in resource_frames
-            if f'{prefix}chi-square-test-lab.html?v=2026.11.30-multi-csv-loader-v1' in frame
+            if f'{prefix}chi-square-test-lab.html?v=2026.12.03-resources-ui-v1' in frame
         ]
         assert len(chi_frames) == 1
         assert 'id="view-chi-square-lab"' in text
@@ -1543,7 +1538,7 @@ def test_glossary_every_code_and_output_has_copy_and_export_buttons():
 
     for article in code_articles:
         code_ids = re.findall(r'<pre id="(code-\d+)"><code>', article)
-        output_ids = re.findall(r'<pre id="(output-\d+)">', article)
+        output_ids = re.findall(r'<pre id="(output-\d+)"[^>]*>', article)
         assert len(code_ids) == len(output_ids) == 1
         code_id, output_id = code_ids[0], output_ids[0]
         number = int(code_id.split("-", 1)[1])

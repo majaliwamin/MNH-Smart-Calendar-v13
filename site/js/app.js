@@ -2898,20 +2898,63 @@ async function previewResource(r){
  else{body.appendChild(el("p","muted","Preview is not available for this file type. Download the original file to read it."));}
  }catch(e){body.textContent=e.message||"Unable to read this resource.";body.appendChild(el("p","muted","Use Download to open the original file."));}
 }
-function renderResources(){
- const list=document.getElementById("res-list"),form=document.getElementById("res-form-wrap");let back=document.getElementById("resources-back");
- if(!back){back=el("button","resources-back","← Back");back.id="resources-back";back.type="button";back.addEventListener("click",()=>showView(previousNonResourcesView||"weekly"));const heading=document.querySelector("#view-resources h2");if(heading)heading.before(back);}
- list.textContent="";["Lecture Notes","Books","Others"].forEach(category=>{
- const items=resources.filter(r=>(r.category||"Others")===category),folder=el("section","resource-folder"),toggle=el("button","resource-folder-toggle",category+" ("+items.length+")"),content=el("div","resource-folder-content");toggle.type="button";toggle.setAttribute("aria-expanded","true");
- toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!open));content.hidden=open;});folder.append(toggle,content);
- if(!items.length)content.appendChild(el("p","muted","No resources in this folder yet."));
- items.forEach(r=>{const card=el("article","card res");card.appendChild(el("strong","resource-title",r.title));if(r.note)card.appendChild(el("p","muted",r.note));const actions=el("div","resource-card-actions"),read=el("button","primary","Read / Preview");read.type="button";read.addEventListener("click",()=>previewResource(r));actions.appendChild(read);const dl=el("a","res-link","Download");dl.href=resourceUrl(r);dl.download=r.fileName||r.title;actions.appendChild(dl);if(editingUnlocked){const del=el("button","res-del","Remove");del.type="button";del.addEventListener("click",()=>removeResource(r.id));actions.appendChild(del);}card.appendChild(actions);content.appendChild(card);});list.appendChild(folder);
+function initResourcesCollapsibles(){
+ document.querySelectorAll(".resources-collapse[data-target]").forEach(btn=>{
+  if(btn.dataset.boundCollapse==="1")return;
+  btn.dataset.boundCollapse="1";
+  btn.addEventListener("click",()=>{
+    const body=document.getElementById(btn.dataset.target);
+    if(!body)return;
+    const expanded=btn.getAttribute("aria-expanded")==="true";
+    btn.setAttribute("aria-expanded",String(!expanded));
+    body.hidden=expanded;
+    const label=(btn.getAttribute("aria-label")||"Section").replace(/^(Collapse|Expand)\s+/,"");
+    btn.setAttribute("aria-label",(expanded?"Expand ":"Collapse ")+label);
+  });
  });
- form.textContent="";if(editingUnlocked){const f=el("div","res-form");f.appendChild(el("h3",null,"Add a resource"));const mk=(p,max)=>{const i=document.createElement("input");i.type="text";i.placeholder=p;i.maxLength=max;i.setAttribute("aria-label",p);return i;};
- const t=mk("Title",120),u=mk("Web address (optional when attaching a file)",300),n=mk("Short note (optional)",200),label=el("label","muted","Save in folder"),category=document.createElement("select");category.setAttribute("aria-label","Resource folder");["Lecture Notes","Books","Others"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;category.appendChild(o);});
- const fileLabel=el("label","muted","Attach PDF, Word, CSV, Excel, photo or audio files"),file=document.createElement("input");file.type="file";file.multiple=true;file.accept=".pdf,.doc,.docx,.csv,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.webm,audio/*";file.style.cssText="display:block;width:100%;margin:7px 0 4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:inherit";
- file.addEventListener("change",()=>{const chosen=Array.from(file.files||[]);if(chosen.length===1&&!t.value.trim())t.value=chosen[0].name.replace(/\.[^.]+$/,"").slice(0,120);if(chosen.length>1)t.placeholder="Title optional for multiple files";});const b=el("button","primary","Add resource");b.type="button";
- b.addEventListener("click",async()=>{
+}
+function renderResources(){
+ initResourcesCollapsibles();
+ const list=document.getElementById("res-list"),form=document.getElementById("res-form-wrap");
+ if(!list||!form)return;
+ const lectureItems=resources.filter(r=>(r.category||"Others")==="Lecture Notes");
+ const countEl=document.getElementById("lecture-notes-count");
+ if(countEl)countEl.textContent=String(lectureItems.length);
+ list.textContent="";
+ if(!lectureItems.length){
+  const empty=el("div","resources-empty-state");
+  const icon=el("div","resources-empty-icon");
+  icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  empty.append(icon, el("p","resources-empty-title","No lecture notes uploaded yet."), el("p","resources-empty-sub","Upload or access notes when available."));
+  list.appendChild(empty);
+ }else{
+  const grid=el("div","resources-notes-grid");
+  lectureItems.forEach(r=>{
+    const card=el("article","resource-note-card");
+    const meta=el("div","resource-note-meta");
+    const icon=el("span","resource-note-fileicon",resourceExt(r).toUpperCase()||"FILE");
+    meta.append(icon, el("strong","resource-title",r.title));
+    card.appendChild(meta);
+    if(r.note)card.appendChild(el("p","muted",r.note));
+    const actions=el("div","resource-card-actions");
+    const read=el("button","primary","Read / Preview");read.type="button";read.addEventListener("click",()=>previewResource(r));actions.appendChild(read);
+    const dl=el("a","res-link","Download");dl.href=resourceUrl(r);dl.download=r.fileName||r.title;actions.appendChild(dl);
+    if(editingUnlocked){const del=el("button","res-del","Remove");del.type="button";del.addEventListener("click",()=>removeResource(r.id));actions.appendChild(del);}
+    card.appendChild(actions);grid.appendChild(card);
+  });
+  list.appendChild(grid);
+ }
+ form.textContent="";
+ if(editingUnlocked){
+  const f=el("div","res-form resources-upload-form");f.appendChild(el("h3",null,"Add a resource"));
+  const mk=(ph,max)=>{const i=document.createElement("input");i.type="text";i.placeholder=ph;i.maxLength=max;i.setAttribute("aria-label",ph);return i;};
+  const t=mk("Title",120),u=mk("Web address (optional when attaching a file)",300),n=mk("Short note (optional)",200),label=el("label","muted","Save in folder"),category=document.createElement("select");category.setAttribute("aria-label","Resource folder");
+  ["Lecture Notes","Books","Others"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;category.appendChild(o);});
+  category.value="Lecture Notes";
+  const fileLabel=el("label","muted","Attach PDF, Word, CSV, Excel, photo or audio files"),file=document.createElement("input");file.type="file";file.multiple=true;file.accept=".pdf,.doc,.docx,.csv,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,.webm,audio/*";file.style.cssText="display:block;width:100%;margin:7px 0 4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:inherit";
+  file.addEventListener("change",()=>{const chosen=Array.from(file.files||[]);if(chosen.length===1&&!t.value.trim())t.value=chosen[0].name.replace(/\.[^.]+$/,"").slice(0,120);if(chosen.length>1)t.placeholder="Title optional for multiple files";});
+  const b=el("button","primary","Add resource");b.type="button";
+  b.addEventListener("click",async()=>{
     b.disabled=true;
     try{
       const files=Array.from(file.files||[]);
@@ -2923,17 +2966,20 @@ function renderResources(){
           statusEl.className="status";statusEl.textContent="Uploading "+(i+1)+" of "+files.length+": "+fItem.name;
           if(await addResource(title,u.value,n.value,fItem,category.value,{silent:true}))okCount++; else failures.push(fItem.name);
         }
-        if(okCount){t.value=u.value=n.value="";file.value="";category.value="Others";t.placeholder="Title";}
-        if(failures.length){statusEl.className="status error";statusEl.textContent="Saved "+okCount+" of "+files.length+". Failed: "+failures.slice(0,3).join(", ")+(failures.length>3?"…":"");}
+        if(okCount){t.value=u.value=n.value="";file.value="";category.value="Lecture Notes";t.placeholder="Title";}
+        if(failures.length){statusEl.className="status error";statusEl.textContent="Saved "+okCount+" of "+files.length+". Failed: "+failures.slice(0,3).join(", ")+(failures.length>3?"...":"");}
         else{statusEl.className="status ok";statusEl.textContent="Saved "+okCount+" resource"+(okCount===1?"":"s")+" for everyone.";}
       }else{
         const single=files[0]||null;
         const title=t.value||(single?single.name.replace(/\.[^.]+$/,"").slice(0,120):"");
-        if(await addResource(title,u.value,n.value,single,category.value)){t.value=u.value=n.value="";file.value="";category.value="Others";t.placeholder="Title";}
+        if(await addResource(title,u.value,n.value,single,category.value)){t.value=u.value=n.value="";file.value="";category.value="Lecture Notes";t.placeholder="Title";}
       }
     }finally{b.disabled=false;}
-  });f.append(t,u,n,label,category,fileLabel,file,b);form.appendChild(f);}
+  });
+  f.append(t,u,n,label,category,fileLabel,file,b);form.appendChild(f);
+ }
 }
+
 function subscribeExtras(db){
  db.collection("settings").onSnapshot(snap=>{snap.docs.forEach(d=>{if(d.id==="header"){const v=d.data();applyHeader({title:v.title,subtitle:v.subtitle});}});},()=>{});
  db.collection("facilitators").onSnapshot(snap=>{

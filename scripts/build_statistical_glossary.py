@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-BUILD = "2026.11.26-exams-deeplink-v3"
-EXTENSION_GUARD_QUERY = "2026.11.30-multi-csv-loader-v1"
+BUILD = "2026.12.03-resources-ui-v1"
+EXTENSION_GUARD_QUERY = "2026.12.03-resources-ui-v1"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
 CRARA_KNOWLEDGE_OUTPUT = ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json"
@@ -2297,6 +2297,161 @@ def field_question(lang: str, question: str, text: str) -> str:
     return f"""<p class="field lang {lang}"><span class="field-label">{html.escape(question)}</span>{html.escape(text)}</p>"""
 
 
+
+def _split_table_row(line: str) -> list[str] | None:
+    raw = line.rstrip("\n")
+    if not raw.strip():
+        return None
+    if "\t" in raw:
+        cells = [c.strip() for c in raw.split("\t")]
+        return cells if len(cells) >= 2 else None
+    cells = [c.strip() for c in re.split(r"\s{2,}", raw.strip())]
+    if len(cells) >= 2:
+        return cells
+    # Single token row (e.g. pandas crosstab index-name row like "row_0").
+    token = raw.strip()
+    if token and "  " not in raw.rstrip() and "=" not in token and len(token) <= 40:
+        return [token]
+    return None
+
+
+def _is_numericish(value: str) -> bool:
+    v = value.strip().replace(",", "")
+    if v == "":
+        return True
+    return bool(re.fullmatch(r"[+\-]?(?:\d+\.?\d*|\d*\.?\d+)(?:[eE][+\-]?\d+)?%?", v))
+
+
+def _looks_like_table(lines: list[str], start: int) -> int:
+    rows: list[list[str]] = []
+    i = start
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            break
+        if re.match(r"^[A-Za-z0-9_ ()./%+-]+=\s*[^=]+$", line.strip()) and "  " not in line.rstrip() and not line.startswith(" "):
+            break
+        cells = _split_table_row(line)
+        if not cells:
+            break
+        rows.append(cells)
+        i += 1
+        if i - start >= 60:
+            break
+    if len(rows) < 2:
+        return 0
+    width = max(len(r) for r in rows)
+    if width < 2:
+        return 0
+    close_width = sum(1 for r in rows if abs(len(r) - width) <= 1 or len(r) == 1)
+    if close_width < max(2, int(len(rows) * 0.6)):
+        return 0
+    numeric_rows = 0
+    for r in rows[1:]:
+        padded = ([""] * (width - len(r)) + r) if len(r) < width else r
+        if sum(1 for c in padded[1:] if _is_numericish(c)) >= max(1, width - 2):
+            numeric_rows += 1
+    has_headerish = any(not _is_numericish(c) for c in rows[0])
+    same_width = sum(1 for r in rows if len(r) == width)
+    if numeric_rows == 0 and not (has_headerish and same_width >= 2):
+        return 0
+    return i - start
+
+
+def _normalize_table_rows(lines: list[str]) -> list[list[str]]:
+    parsed = [_split_table_row(line) or [line.strip()] for line in lines]
+    width = max(len(r) for r in parsed)
+    rows: list[list[str]] = []
+    for r in parsed:
+        if len(r) == 1 and width > 1:
+            # Pandas crosstab prints index name on its own row, often aligned under index col.
+            rows.append([r[0]] + [""] * (width - 1))
+            continue
+        if len(r) < width:
+            r = [""] * (width - len(r)) + r
+        rows.append(r[:width])
+    # Drop columns that are entirely empty.
+    keep = [i for i in range(width) if any(row[i].strip() for row in rows)]
+    rows = [[row[i] for i in keep] for row in rows]
+    # If first data-ish row is just an index label (common crosstab), merge into header blank cell.
+    if len(rows) >= 3 and rows[1][0].strip() and all(not c.strip() for c in rows[1][1:]):
+        if not rows[0][0].strip():
+            rows[0][0] = rows[1][0]
+        rows.pop(1)
+    return rows
+
+
+def render_output_tables(output: str) -> str:
+    lines = output.splitlines()
+    chunks: list[str] = []
+    i = 0
+    while i < len(lines):
+        n = _looks_like_table(lines, i)
+        if n:
+            block = lines[i:i + n]
+            rows = _normalize_table_rows(block)
+            if len(rows) >= 2 and len(rows[0]) >= 2:
+                header = rows[0]
+                body = rows[1:]
+                thead = "".join(f"<th scope='col'>{html.escape(c)}</th>" for c in header)
+                trs = []
+                for r in body:
+                    first = html.escape(r[0])
+                    rest = "".join(f"<td>{html.escape(c)}</td>" for c in r[1:])
+                    trs.append(f"<tr><th scope='row'>{first}</th>{rest}</tr>")
+                table = (
+                    "<div class='pub-table-wrap'><table class='pub-table'>"
+                    f"<thead><tr>{thead}</tr></thead>"
+                    f"<tbody>{''.join(trs)}</tbody></table></div>"
+                )
+                chunks.append(table)
+                i += n
+                continue
+        # Collect consecutive non-table, non-empty lines into a publishable demarcated table.
+        plain_lines: list[str] = []
+        while i < len(lines):
+            if not lines[i].strip():
+                break
+            if _looks_like_table(lines, i):
+                break
+            plain_lines.append(lines[i])
+            i += 1
+        if plain_lines:
+            rows = []
+            for line in plain_lines:
+                # Split key=value pairs into readable columns when present.
+                kv = re.findall(r"([A-Za-z0-9_ %./()+-]+?)\s*=\s*([^\s=]+(?:\s+[^\s=]+)*?)(?=\s+[A-Za-z0-9_ %./()+-]+?\s*=|$)", line.strip())
+                if len(kv) >= 2:
+                    cells = []
+                    for k, v in kv:
+                        cells.extend([k.strip(), v.strip()])
+                    rows.append(cells)
+                else:
+                    rows.append([line.rstrip()])
+            width = max(len(r) for r in rows)
+            norm = [r + [""] * (width - len(r)) for r in rows]
+            if width == 1:
+                trs = "".join(f"<tr><td>{html.escape(r[0])}</td></tr>" for r in norm)
+                chunks.append(f"<div class='pub-table-wrap'><table class='pub-table pub-table-kv'><tbody>{trs}</tbody></table></div>")
+            else:
+                trs = []
+                for r, orig in zip(norm, rows):
+                    if len(orig) == 1:
+                        trs.append(f"<tr><th scope='row' colspan='{width}'>{html.escape(orig[0])}</th></tr>")
+                        continue
+                    tds = "".join(
+                        f"<th scope='row'>{html.escape(r[j])}</th>" if j % 2 == 0 else f"<td>{html.escape(r[j])}</td>"
+                        for j in range(width)
+                    )
+                    trs.append(f"<tr>{tds}</tr>")
+                chunks.append(f"<div class='pub-table-wrap'><table class='pub-table pub-table-kv'><tbody>{''.join(trs)}</tbody></table></div>")
+            continue
+        if i < len(lines) and lines[i].strip() == "":
+            chunks.append("<div class='output-gap'></div>")
+            i += 1
+    return "".join(chunks) if chunks else f"<div class='pub-table-wrap'><table class='pub-table pub-table-kv'><tbody><tr><td>{html.escape(output)}</td></tr></tbody></table></div>"
+
+
 def render_entry(entry: dict[str, Any], index: int) -> str:
     category_title = next(
         (title for key, title, _ in CATEGORIES if key == entry["category"]), ""
@@ -2314,15 +2469,30 @@ def render_entry(entry: dict[str, Any], index: int) -> str:
     if entry["code"] and entry["output"]:
         code_id = f"code-{index}"
         output_id = f"output-{index}"
-        code_html = f"""  <div class="code-wrap">
-    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span><button class="copy-btn" type="button" data-target="{code_id}" data-copy-target="{code_id}" aria-label="Copy example code">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="{code_id}" data-export-name="glossary_{index:02d}_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
-    <pre id="{code_id}"><code>{html.escape(entry['code'])}</code></pre>
-  </div>
-  <div class="output-wrap">
-    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span><button class="copy-btn" type="button" data-target="{output_id}" data-copy-target="{output_id}" aria-label="Copy example output">⧉ <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button><button class="export-btn" type="button" data-target="{output_id}" data-export-name="glossary_{index:02d}_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">⇩ <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>
-    <pre id="{output_id}">{html.escape(entry['output'])}</pre>
-  </div>
-"""
+        publishable = render_output_tables(entry["output"])
+        code_html = (
+            f'  <div class="code-wrap">\n'
+            f'    <div class="code-head"><span class="lang en">Python example</span><span class="lang ny">Chitsanzo cha Python</span>'
+            f'<button class="copy-btn" type="button" data-target="{code_id}" data-copy-target="{code_id}" aria-label="Copy example code">? <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button>'
+            f'<button class="export-btn" type="button" data-target="{code_id}" data-export-name="glossary_{index:02d}_example.py" data-export-mime="text/x-python;charset=utf-8" aria-label="Export example code">? <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>\n'
+            f'    <pre id="{code_id}"><code>{html.escape(entry["code"])}</code></pre>\n'
+            f'  </div>\n'
+            f'  <div class="output-wrap">\n'
+            f'    <div class="out-head"><span class="lang en">Actual output from the fixed-seed example</span><span class="lang ny">Zotsatira zenizeni za chitsanzo chokhala ndi seed yokhazikika</span>'
+            f'<button class="copy-btn" type="button" data-target="{output_id}" data-copy-target="{output_id}" aria-label="Copy example output">? <span class="lang en">Copy</span><span class="lang ny">Koperani</span></button>'
+            f'<button class="export-btn" type="button" data-target="{output_id}" data-export-name="glossary_{index:02d}_output.txt" data-export-mime="text/plain;charset=utf-8" aria-label="Export example output">? <span class="lang en">Export</span><span class="lang ny">Tumiza</span></button></div>\n'
+            f'    <div class="output-panels">\n'
+            f'      <div class="output-panel output-panel-raw">\n'
+            f'        <div class="output-panel-label"><span class="lang en">Raw output</span><span class="lang ny">Zotsatira zosaphika</span></div>\n'
+            f'        <pre id="{output_id}" class="output-raw">{html.escape(entry["output"])}</pre>\n'
+            f'      </div>\n'
+            f'      <div class="output-panel output-panel-pub">\n'
+            f'        <div class="output-panel-label"><span class="lang en">Publishable table view</span><span class="lang ny">Mawonekedwe a tebulo lofalitsidwa</span></div>\n'
+            f'        <div class="publishable-output">{publishable}</div>\n'
+            f'      </div>\n'
+            f'    </div>\n'
+            f'  </div>\n'
+        )
     return f"""<article class="entry" data-category="{html.escape(entry['category'])}" data-search="{html.escape(searchable, quote=True)}">
   <div class="entry-head">
     <div>
@@ -2338,7 +2508,6 @@ def render_entry(entry: dict[str, Any], index: int) -> str:
   {field_pair('Practical application', 'Kugwiritsa ntchito', entry['application_en'], entry['application_ny'])}
   {field_pair('Common misconception', 'Chikhulupiriro chofala cholakwika', entry['misconception_en'], entry['misconception_ny'])}
 </article>"""
-
 
 def render_page() -> str:
     glossary_entries = [normalise_entry(entry) for entry in ENTRIES]
@@ -2414,9 +2583,26 @@ body[data-lang="en"] .lang.ny,body[data-lang="ny"] .lang.en{{display:none}}
 .copy-btn:hover,.export-btn:hover{{border-color:var(--gold2)}}
 pre{{margin:0;padding:13px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.86rem;line-height:1.5}}
 .output-wrap pre{{color:#c9f7e8;background:#07120f}}
+.output-panels{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#071018}}
+.output-panel{{min-width:0;border:1px solid #223247;border-radius:10px;overflow:hidden;background:#09111b}}
+.output-panel-label{{padding:8px 10px;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold2);background:#111d2d;border-bottom:1px solid #223247}}
+.output-raw{{margin:0;min-height:100%}}
+.publishable-output{{padding:10px;overflow:auto;max-height:420px;background:#fbfdff}}
+.pub-table-wrap{{overflow:auto;margin:0 0 10px}}
+.pub-table-wrap:last-child{{margin-bottom:0}}
+.pub-table{{width:100%;border-collapse:collapse;min-width:max-content;background:#fff;color:#17212f;font-size:.84rem;line-height:1.35}}
+.pub-table th,.pub-table td{{border:1px solid #9fb0c4;padding:7px 9px;text-align:left;vertical-align:top}}
+.pub-table thead th{{background:#dfe9f5;color:#102033;font-weight:700}}
+.pub-table tbody th{{background:#f2f7fc;color:#102033;font-weight:700}}
+.pub-table tbody tr:nth-child(even) td{{background:#fbfdff}}
+.pub-table tbody tr:nth-child(even) th{{background:#edf4fb}}
+.output-line{{margin:0 0 8px;padding:8px 10px;border:1px solid #c8d6e5;border-radius:8px;background:#fff;color:#17212f;font:inherit;font-size:.84rem;white-space:pre-wrap;word-break:break-word}}
+.output-line:last-child,.output-gap:last-child{{margin-bottom:0}}
+.output-gap{{height:8px}}
 .empty{{display:none;border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}}
 .result-count{{color:var(--muted);font-size:.85rem;margin:8px 0 0;font-variant-numeric:tabular-nums}}
 footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding-top:18px;margin-top:34px}}
+@media(max-width:920px){{.output-panels{{grid-template-columns:1fr}}}}
 @media(max-width:640px){{main{{padding:18px 12px 60px}}.topbar{{padding:10px 12px}}.brand{{width:100%;margin-right:0}}input[type=search]{{width:100%}}.controls{{width:100%}}.entry{{padding:14px}}}}
 @media print{{.topbar,.categories,.copy-btn,.export-btn{{display:none}}body{{background:#fff;color:#111}}.entry,.hero{{background:#fff;color:#111;border-color:#aaa}}.field-label,.eyebrow{{color:#5b4600}}.output-wrap pre{{background:#f5f5f5;color:#111}}}}
 </style>

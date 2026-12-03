@@ -2904,3 +2904,120 @@ body.public-chat-view .pc-messages{flex:1 1 auto;min-height:0;overflow-y:auto;ov
 .alternative-python-guide__file:focus-visible{
   background:#202020;border-color:#444;outline:2px solid #777;outline-offset:2px;
 }
+
+
+/* ===== Resources redesign: Professional Academic Digital Library ===== */
+body.resources-view{
+  --res-bg:#070b22;
+  --res-bg2:#0b1230;
+  --res-surface:#17204b;
+  --res-surface2:#1a2455;
+  --res-card:#1c2758;
+  --res-card-hover:#22306a;
+  --res-accent:#7138f5;
+  --res-accent2:#873bff;
+  --res-text:#f5f4ff;
+  --res-muted:#c5c7e8;
+  --res-border:#3c438a;
+  --res-border-soft:rgba(113,56,245,.35);
+  background:var(--res-bg)!important;
+  color:var(--res-text);
+}
+body.resources-view main{background:linear-gradient(180deg,#0b1230 0%,#070b22 100%)!important}
+body.resources-view #view-resources{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.resources-page{display:flex;flex-direction:column;gap:18px}
+.resources-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 28px 24px;margin:0 -16px;border-bottom:2px solid rgba(113,56,245,.55);background:radial-gradient(120% 140% at 10% 10%,rgba(135,59,255,.22),transparent 45%),linear-gradient(135deg,#141b42 0%,#1b1240 55%,#120d2d 100%);position:relative;overflow:hidden}
+.resources-hero::after{content:"";position:absolute;right:-60px;top:-40px;width:240px;height:240px;border-radius:50%;background:rgba(113,56,245,.12);pointer-events:none}
+.resources-hero-left{display:flex;align-items:center;gap:18px;min-width:0;z-index:1}
+.resources-hero-icon{width:72px;height:72px;flex:0 0 72px;border-radius:18px;display:grid;place-items:center;color:#bfa7ff;background:rgba(113,56,245,.12);border:1px solid rgba(113,56,245,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.resources-hero-icon svg{width:42px;height:42px}
+.resources-hero-title{margin:0;color:var(--res-text);font:700 clamp(2rem,5vw,3.2rem)/1.05 "Segoe UI",Arial,sans-serif;letter-spacing:-.02em}
+.resources-hero-subtitle{margin:8px 0 0;color:var(--res-muted);font:500 clamp(.98rem,2.2vw,1.2rem)/1.45 "Segoe UI",Arial,sans-serif}
+.resources-hero-art{flex:0 1 320px;max-width:340px;z-index:1}
+.resources-hero-art svg{display:block;width:100%;height:auto}
+
+.resources-section{background:linear-gradient(180deg,rgba(26,36,85,.96),rgba(23,32,75,.96));border:1px solid var(--res-border);border-radius:18px;padding:18px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.resources-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.resources-section-title-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.resources-sec-num{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--res-accent2),var(--res-accent));color:#fff;font:700 15px/1 "Segoe UI",Arial,sans-serif;box-shadow:0 4px 14px rgba(113,56,245,.35)}
+.resources-section-title{margin:0;color:var(--res-text);font:700 clamp(1.2rem,2.8vw,1.8rem)/1.2 "Segoe UI",Arial,sans-serif}
+.resources-collapse{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(113,56,245,.45);border-radius:10px;background:rgba(113,56,245,.12);color:#d6c7ff;display:grid;place-items:center;cursor:pointer;transition:transform .2s ease,background .2s ease,border-color .2s ease}
+.resources-collapse:hover{background:rgba(113,56,245,.22);border-color:rgba(135,59,255,.75)}
+.resources-collapse:focus-visible,.resource-card:focus-visible,.resource-subfile:focus-visible{outline:2px solid #bfa7ff;outline-offset:2px}
+.resources-collapse svg{width:20px;height:20px;transition:transform .2s ease}
+.resources-collapse[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.resources-section-body[hidden]{display:none!important}
+
+.resources-grid{display:grid;gap:14px}
+.resources-grid--2col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.resources-grid--1col{grid-template-columns:1fr}
+.resource-card{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(108,116,186,.55);background:linear-gradient(180deg,rgba(34,45,92,.92),rgba(28,39,88,.92));color:var(--res-text);text-decoration:none;cursor:pointer;text-align:left;transition:transform .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;min-height:76px}
+.resource-card:hover{transform:translateY(-1px);border-color:rgba(135,59,255,.75);background:linear-gradient(180deg,rgba(40,52,104,.96),rgba(32,44,96,.96));box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.resource-card-icon{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:rgba(113,56,245,.14);color:#cbb8ff;border:1px solid rgba(113,56,245,.35)}
+.resource-card-icon svg{width:24px;height:24px}
+.resource-card-text{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.resource-card-title{color:var(--res-text);font:700 1.02rem/1.25 "Segoe UI",Arial,sans-serif}
+.resource-card-desc{color:var(--res-muted);font:500 .93rem/1.35 "Segoe UI",Arial,sans-serif}
+.resource-card-chevron{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;color:#b8a6ff}
+.resource-card-chevron svg{width:22px;height:22px}
+
+.resource-accordion{border:0}
+.resource-card--summary{list-style:none}
+.resource-card--summary::-webkit-details-marker{display:none}
+.resource-accordion[open] .resource-card--summary .resource-card-chevron{transform:rotate(90deg)}
+.resource-accordion .resource-card--summary .resource-card-chevron{transition:transform .2s ease}
+.resource-accordion-body{padding:10px 0 0 60px;display:grid;gap:8px}
+.resource-subfile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid rgba(108,116,186,.45);background:rgba(15,23,52,.55);color:var(--res-muted);text-decoration:none;font:500 .92rem/1.4 "Segoe UI",Arial,sans-serif}
+.resource-subfile:hover{color:var(--res-text);border-color:rgba(135,59,255,.6);background:rgba(113,56,245,.12)}
+
+/* Lecture Notes */
+.resources-notes .resources-section-head{margin-bottom:16px}
+.resources-notes-icon{width:32px;height:32px;color:#cbb8ff;display:grid;place-items:center}
+.resources-notes-icon svg{width:28px;height:28px}
+.resources-count-badge{min-width:28px;height:28px;padding:0 9px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(113,56,245,.2);border:1px solid rgba(113,56,245,.5);color:#efeaff;font:700 .86rem/1 "Segoe UI",Arial,sans-serif}
+.resources-empty-state{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px 12px}
+.resources-empty-icon{width:52px;height:52px;color:#8f95d8;display:grid;place-items:center}
+.resources-empty-icon svg{width:52px;height:52px}
+.resources-empty-title{margin:0;color:var(--res-text);font:600 1.02rem/1.4 "Segoe UI",Arial,sans-serif}
+.resources-empty-sub{margin:0;color:var(--res-muted);font:500 .92rem/1.4 "Segoe UI",Arial,sans-serif}
+.resources-notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.resource-note-card{padding:14px;border-radius:14px;border:1px solid rgba(108,116,186,.5);background:rgba(28,39,88,.88)}
+.resource-note-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.resource-note-fileicon{display:inline-grid;place-items:center;min-width:42px;height:28px;padding:0 8px;border-radius:7px;background:rgba(113,56,245,.2);color:#e8deff;font:700 .68rem/1 "Segoe UI",Arial,sans-serif;letter-spacing:.03em}
+body.resources-view .resource-title{color:var(--res-text)}
+body.resources-view .muted{color:var(--res-muted)}
+body.resources-view .resource-card-actions .primary,body.resources-view .resources-upload-form .primary{background:linear-gradient(180deg,var(--res-accent2),var(--res-accent));border-color:rgba(135,59,255,.7);color:#fff}
+body.resources-view .resource-card-actions .primary:hover,body.resources-view .resources-upload-form .primary:hover{filter:brightness(1.06)}
+body.resources-view .res-link,body.resources-view .res-del,body.resources-view .resources-upload-form input,body.resources-view .resources-upload-form select{background:rgba(12,19,45,.5);color:var(--res-text);border:1px solid rgba(108,116,186,.55);border-radius:8px}
+body.resources-view .resources-upload-form{margin-top:16px;padding:16px;border:1px solid rgba(108,116,186,.45);border-radius:14px;background:rgba(12,19,45,.28)}
+body.resources-view .resources-upload-form h3{margin:0 0 10px;color:var(--res-text);font:700 1rem/1.2 "Segoe UI",Arial,sans-serif}
+body.resources-view .resources-upload-form input,body.resources-view .resources-upload-form select{width:100%;padding:10px 12px;margin:0 0 10px;font:500 .94rem/1.4 "Segoe UI",Arial,sans-serif}
+body.resources-view .resources-upload-form label{display:block;margin:2px 0 6px}
+body.resources-view .resources-upload-form .primary{padding:10px 14px;border-radius:9px;font:700 .94rem/1 "Segoe UI",Arial,sans-serif;cursor:pointer}
+
+/* Resource reader alignment with theme */
+body.resources-view .resource-reader-panel{background:#121a3d;border-color:rgba(113,56,245,.55)}
+body.resources-view .resource-reader-head{background:#18214b;border-bottom-color:rgba(108,116,186,.45)}
+body.resources-view .resource-reader-download,body.resources-view .resource-reader-close{background:#1e2957;border-color:rgba(108,116,186,.55);color:var(--res-text)}
+
+@media (max-width:920px){
+ .resources-grid--2col{grid-template-columns:1fr}
+ .resources-hero{padding:24px 20px}
+ .resources-hero-art{flex-basis:260px}
+}
+@media (max-width:720px){
+ body.resources-view #view-resources{padding:0 12px 32px}
+ .resources-hero{flex-direction:column;align-items:flex-start;margin:0 -12px;padding:22px 16px 20px}
+ .resources-hero-art{width:min(320px,100%);max-width:100%;align-self:center}
+ .resources-section{padding:14px;border-radius:16px}
+ .resource-card{padding:14px}
+ .resource-accordion-body{padding-left:0}
+}
+@media (max-width:420px){
+ .resources-hero-left{gap:12px}
+ .resources-hero-icon{width:58px;height:58px;flex-basis:58px;border-radius:14px}
+ .resources-hero-icon svg{width:34px;height:34px}
+ .resources-section-title{font-size:1.15rem}
+ .resource-card-icon{width:42px;height:42px;flex-basis:42px}
+ .resource-card-title{font-size:.98rem}
+}

@@ -2026,7 +2026,7 @@
   "sources": {
     "glossary": {
       "path": "frontend/resources/python-statistical-tests-glossary.html",
-      "sha256": "35b2ab2ec77d9270e033fcbb0f7f576c2a417a9dbd4e32112f3d087151a5daac"
+      "sha256": "bbdb4180e6135fa462a84ec200ab26b588178ed5a39526052a0cd4c2c1b18602"
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
