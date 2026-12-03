@@ -2866,3 +2866,12 @@ body.public-chat-view .pc-messages{flex:1 1 auto;min-height:0;overflow-y:auto;ov
 .recurring-ui-badge.is-off{opacity:.9}
 .recurring-ui-text{white-space:nowrap}
 .future-item .recurring-ui-badge{margin-top:4px;background:rgba(0,0,0,.08)}
+
+
+/* Alternative Python Guide resource tab */
+.alternative-python-guide{margin:12px 0 0}
+.alternative-python-guide>.resource-tab--alternative{cursor:pointer;display:block;list-style:none}
+.alternative-python-guide>.resource-tab--alternative::-webkit-details-marker{display:none}
+.alternative-python-guide__files{display:grid;gap:9px;padding:12px 14px;margin-top:8px;border:1px solid var(--line,rgba(160,180,210,.28));border-radius:12px;background:var(--panel,rgba(255,255,255,.04))}
+.alternative-python-guide__file{display:block;padding:11px 13px;border-radius:9px;color:var(--text,#fff);background:rgba(110,130,170,.12);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.alternative-python-guide__file:hover,.alternative-python-guide__file:focus-visible{background:rgba(110,130,170,.24);text-decoration:underline}
