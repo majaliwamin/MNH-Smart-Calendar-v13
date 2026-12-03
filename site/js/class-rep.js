@@ -16,6 +16,11 @@
   let replyAudioQueue = [];
   let replyStreamDone = false;
   let replyAudioPlaying = false;
+  let bargeInStream = null;
+  let bargeInContext = null;
+  let bargeInFrame = 0;
+  let bargeInStartedAt = 0;
+  let bargeInStarting = false;
   function newGuestId() {
     const random = window.crypto && window.crypto.randomUUID
       ? window.crypto.randomUUID().replace(/-/g, "")
@@ -842,7 +847,78 @@
     area.remove();
     return copied;
   }
+  function stopBargeInMonitor() {
+    if (bargeInFrame) cancelAnimationFrame(bargeInFrame);
+    bargeInFrame = 0;
+    bargeInStartedAt = 0;
+    if (bargeInContext && bargeInContext.state !== "closed") bargeInContext.close().catch(() => {});
+    bargeInContext = null;
+    if (bargeInStream) {
+      bargeInStream.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+      bargeInStream = null;
+    }
+    bargeInStarting = false;
+  }
+  async function startBargeInMonitor(generation) {
+    if (!state.voiceConversation || !state.voice || !navigator.mediaDevices?.getUserMedia || bargeInStarting || bargeInStream) return;
+    bargeInStarting = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (generation !== speechGeneration || !replyAudioPlaying || !state.voiceConversation) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      bargeInStream = stream;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const context = new AudioContextClass();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.createMediaStreamSource(stream).connect(analyser);
+      if (context.state === "suspended") await context.resume();
+      if (generation !== speechGeneration || !replyAudioPlaying) {
+        context.close().catch(() => {});
+        stopBargeInMonitor();
+        return;
+      }
+      bargeInContext = context;
+      const samples = new Uint8Array(analyser.fftSize);
+      const monitor = () => {
+        if (generation !== speechGeneration || !replyAudioPlaying || !state.voiceConversation || !bargeInContext) return;
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const sample = (samples[i] - 128) / 128;
+          sum += sample * sample;
+        }
+        const rms = Math.sqrt(sum / samples.length);
+        const now = performance.now();
+        if (rms >= 0.045) {
+          if (!bargeInStartedAt) bargeInStartedAt = now;
+          if (now - bargeInStartedAt >= 260) {
+            stopBargeInMonitor();
+            if (generation === speechGeneration && replyAudioPlaying && state.voiceConversation) {
+              stopReplySpeech();
+              status("Listening to your interruption", true);
+              recordButton.click();
+            }
+            return;
+          }
+        } else {
+          bargeInStartedAt = 0;
+        }
+        bargeInFrame = requestAnimationFrame(monitor);
+      };
+      bargeInFrame = requestAnimationFrame(monitor);
+    } catch (_) {
+      stopBargeInMonitor();
+    } finally {
+      bargeInStarting = false;
+    }
+  }
+
   function stopReplySpeech() {
+    stopBargeInMonitor();
     speechGeneration += 1;
     if (replyStreamController) {
       try { replyStreamController.abort(); } catch (_) {}
@@ -899,7 +975,10 @@
     replyAudioUrl = url;
     replyAudioPlaying = true;
     audio.addEventListener("play", () => {
-      if (generation === speechGeneration && replyAudio === audio) setVoiceIndicator("speaking");
+      if (generation === speechGeneration && replyAudio === audio) {
+        setVoiceIndicator("speaking");
+        startBargeInMonitor(generation);
+      }
     });
     audio.addEventListener("ended", () => {
       if (generation !== speechGeneration || replyAudio !== audio) return;
