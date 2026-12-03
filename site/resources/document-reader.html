@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PowerPoint and Word Document Reader | MNH Resources</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#182338;background:#f2f5fa}*{box-sizing:border-box}body{margin:0;min-height:100vh}.shell{max-width:1080px;margin:auto;padding:22px 16px 56px}.back{display:inline-block;margin:0 0 16px;color:#5146a5;font-weight:700;text-decoration:none}.hero{padding:24px;border-radius:18px;background:linear-gradient(135deg,#202044,#5146a5);color:#fff}.hero h1{margin:0 0 8px;font-size:clamp(1.65rem,4vw,2.4rem)}.hero p{margin:0;color:#e9e7ff;max-width:760px}.panel{background:#fff;border:1px solid #dce3ee;border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 5px 24px #14213a0a}.pickrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pick{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:9px;background:#5146a5;color:#fff;font-weight:700;cursor:pointer}.pick input{position:absolute;width:1px;height:1px;opacity:0}.hint,.status{color:#58657a;font-size:.94rem}.status{margin-top:12px;min-height:1.4em}.status.error{color:#a32939}.status.success{color:#187044}.drop{margin-top:14px;padding:22px;border:2px dashed #b7c0d2;border-radius:12px;text-align:center;background:#fafbfe;color:#53627a}.drop.drag{border-color:#5146a5;background:#f2f0ff}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}.toolbar button{border:1px solid #cbd4e2;background:#fff;color:#26344a;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}.toolbar button:disabled{opacity:.4;cursor:not-allowed}.toolbar .spacer{flex:1}.reader{background:#fff;border:1px solid #dce3ee;border-radius:12px;min-height:260px;padding:clamp(16px,3vw,32px);overflow-wrap:anywhere}.reader:empty:before{content:"Your document will appear here after you select a file.";color:#8490a3}.reader h1,.reader h2,.reader h3{line-height:1.25;color:#202c42}.reader p{line-height:1.7}.reader table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}.reader td,.reader th{border:1px solid #cbd4e2;padding:7px 10px}.reader img{max-width:100%;height:auto}.reader pre{white-space:pre-wrap;background:#f1f3f8;padding:12px;border-radius:8px}.slide{padding:22px 0;border-bottom:1px solid #e0e5ed;min-height:140px}.slide:last-child{border-bottom:0}.slide-label{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6257ad}.slide p{margin:8px 0}.slide h2{margin:8px 0}.empty{color:#68758a}.footer{margin-top:16px;color:#68758a;font-size:.85rem}@media(max-width:600px){.shell{padding:14px 10px 36px}.hero{padding:19px}.panel{padding:13px}.reader{padding:14px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+<main class="shell">
+<a class="back" href="../index.html">← Back to Resources</a>
+<header class="hero"><h1>PowerPoint &amp; Word Document Reader</h1><p>Open a .pptx presentation or .docx document directly in this browser. Choose a file from your device or drop it into the box below.</p></header>
+<section class="panel" aria-label="Choose document">
+<div class="pickrow">
+<label class="pick">Choose a document<input id="file" type="file" accept=".pptx,.docx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+<span class="hint">Supported formats: PowerPoint (.pptx) and Word (.docx)</span>
+</div>
+<div id="drop" class="drop" tabindex="0">Drag and drop a .pptx or .docx file here</div>
+<div id="status" class="status" role="status" aria-live="polite">Select a document to begin.</div>
+</section>
+<section class="panel" aria-label="Document display">
+<div class="toolbar">
+<strong id="docname">No document open</strong><span class="spacer"></span>
+<button id="prev" type="button" disabled>Previous</button><span id="pagecount" class="hint">—</span><button id="next" type="button" disabled>Next</button>
+<button id="smaller" type="button" disabled>A−</button><button id="larger" type="button" disabled>A+</button>
+</div>
+<article id="reader" class="reader" aria-live="polite"></article>
+</section>
+<p class="footer">Reader note: Word documents are displayed as formatted HTML. PowerPoint slides are displayed in reading order with extracted text and table content; complex slide layouts, animations, and embedded media may not be reproduced exactly. Files are processed in your browser and are not uploaded to a server.</p>
+</main>
+<script>
+(function(){
+"use strict";
+const input=document.getElementById("file"),drop=document.getElementById("drop"),status=document.getElementById("status"),reader=document.getElementById("reader"),docname=document.getElementById("docname"),prev=document.getElementById("prev"),next=document.getElementById("next"),pagecount=document.getElementById("pagecount"),smaller=document.getElementById("smaller"),larger=document.getElementById("larger");
+let pages=[],page=0,fontSize=16,kind="";
+function say(message,type){status.textContent=message;status.className="status"+(type?" "+type:"");}
+function safeNode(node){const allowed=new Set(["P","H1","H2","H3","H4","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","STRONG","EM","B","I","U","BLOCKQUOTE","PRE","CODE","BR","HR","A","IMG"]);if(node.nodeType===3)return document.createTextNode(node.nodeValue||"");if(node.nodeType!==1)return document.createDocumentFragment();const tag=node.tagName.toUpperCase();if(!allowed.has(tag))return document.createTextNode(node.textContent||"");const out=document.createElement(tag.toLowerCase());if(tag==="A"){const href=node.getAttribute("href")||"";if(/^https?:\/\//i.test(href)){out.href=href;out.rel="noopener noreferrer";}}if(tag==="IMG"){const src=node.getAttribute("src")||"";if(/^data:image\//i.test(src))out.src=src;out.alt=node.getAttribute("alt")||"";}for(const child of node.childNodes)out.appendChild(safeNode(child));return out;}
+function updateNav(){const total=pages.length;pagecount.textContent=total?(kind==="pptx"?"Slide ":"Page ")+(page+1)+" of "+total:"—";prev.disabled=!total||page===0;next.disabled=!total||page>=total-1;smaller.disabled=!total;larger.disabled=!total;}
+function showPage(){reader.replaceChildren();if(!pages.length){updateNav();return;}const clone=pages[page].cloneNode(true);clone.style.fontSize=fontSize+"px";reader.appendChild(clone);updateNav();}
+function openDocx(buffer){if(!window.mammoth)throw new Error("The Word reader library could not load. Check your internet connection and reload this page.");return mammoth.convertToHtml({arrayBuffer:buffer}).then(result=>{const parsed=new DOMParser().parseFromString(result.value,"text/html");const clean=document.createElement("div");for(const child of parsed.body.childNodes)clean.appendChild(safeNode(child));pages=[clean];page=0;kind="docx";say("Word document opened. "+(result.messages.length?result.messages.length+" formatting note(s).":"Ready to read."),"success");});}
+async function openPptx(buffer){if(!window.JSZip)throw new Error("The PowerPoint reader library could not load. Check your internet connection and reload this page.");const zip=await JSZip.loadAsync(buffer);const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/)[1])-Number(b.match(/slide(\d+)/)[1]));if(!names.length)throw new Error("No PowerPoint slides were found. Please choose a valid .pptx file.");pages=[];for(let i=0;i<names.length;i++){const xml=await zip.file(names[i]).async("text");const doc=new DOMParser().parseFromString(xml,"application/xml");if(doc.querySelector("parsererror"))continue;const wrap=document.createElement("section");wrap.className="slide";const label=document.createElement("div");label.className="slide-label";label.textContent="Slide "+(i+1);wrap.appendChild(label);const paragraphs=Array.from(doc.getElementsByTagNameNS("http://schemas.openxmlformats.org/drawingml/2006/main","p"));let found=0;for(const p of paragraphs){const value=Array.from(p.getElementsByTagNameNS("http://schemas.openxmlformats.org/drawingml/2006/main","t")).map(t=>t.textContent||"").join("");if(value.trim()){const line=document.createElement("p");line.textContent=value;wrap.appendChild(line);found++;}}if(!found){const empty=document.createElement("p");empty.className="empty";empty.textContent="No extractable text on this slide.";wrap.appendChild(empty);}pages.push(wrap);}page=0;kind="pptx";say("PowerPoint opened: "+pages.length+" slide(s). Text and table content are ready to read.","success");}
+async function load(file){if(!file)return;const ext=(file.name.split(".").pop()||"").toLowerCase();if(ext!=="pptx"&&ext!=="docx"){say("Unsupported file. Please choose a .pptx or .docx document.","error");return;}say("Opening "+file.name+"…");reader.replaceChildren();pages=[];page=0;kind="";docname.textContent=file.name;updateNav();try{const buffer=await file.arrayBuffer();if(ext==="docx")await openDocx(buffer);else await openPptx(buffer);showPage();}catch(error){pages=[];reader.replaceChildren();docname.textContent="Could not open document";updateNav();say(error&&error.message?error.message:"The document could not be read. Try another file.","error");}}
+input.addEventListener("change",()=>load(input.files&&input.files[0]));drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag");});drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");load(e.dataTransfer.files&&e.dataTransfer.files[0]);});drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click();}});prev.addEventListener("click",()=>{if(page>0){page--;showPage();}});next.addEventListener("click",()=>{if(page<pages.length-1){page++;showPage();}});smaller.addEventListener("click",()=>{fontSize=Math.max(12,fontSize-1);showPage();});larger.addEventListener("click",()=>{fontSize=Math.min(26,fontSize+1);showPage();}});
+})();
+</script>
+</body></html>

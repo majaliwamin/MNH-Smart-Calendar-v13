@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STAT 8100 Biostatistics Python Workbook</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#53627a;--line:#dce3ee;--accent:#5146a5}*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:940px;margin:auto;padding:28px 18px 60px}.top{padding:30px;border-radius:18px;background:linear-gradient(135deg,#25204f,#5146a5);color:white}.top small{opacity:.8;letter-spacing:.08em;text-transform:uppercase}.top h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;margin:.35em 0}.top p{color:#e8e7ff}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.card h2{margin:0 0 8px;font-size:1.25rem}.back,a{color:var(--accent);font-weight:700;text-decoration:none}.back{display:inline-block;margin-bottom:16px}pre{overflow:auto;background:#111827;color:#e5eefb;padding:15px;border-radius:10px;font:14px/1.55 ui-monospace,Consolas,monospace}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.topic{padding:14px;border:1px solid var(--line);border-radius:10px;background:#fafbfe}.topic b{display:block;color:var(--accent)}.note{border-left:4px solid var(--accent);padding:10px 14px;background:#f3f1ff;border-radius:0 8px 8px 0}code{font-family:ui-monospace,Consolas,monospace;background:#edf0f8;padding:2px 5px;border-radius:4px}
+</style></head><body><main class="wrap"><a class="back" href="../index.html">← Back to Resources</a>
+<header class="top"><small>STAT 8100 · Worked practical</small><h1>Biostatistics and epidemiology with Python</h1><p>A browser-friendly companion to the practical workbook. It introduces the software setup, datasets, analysis sequence, and interpretation checks for the ten practical questions.</p></header>
+<section class="card"><h2>1. Set up your practice session</h2><p>Place the three CSV datasets in one working folder. Open a terminal in that folder, install the packages, and launch JupyterLab:</p><pre>python -m pip install jupyterlab pandas==2.2.3 numpy==2.3.5 scipy==1.17.0
+python -m pip install matplotlib==3.10.8 statsmodels==0.15.0 lifelines==0.30.3
+python -m jupyterlab</pre><p>Create a notebook in the same folder. Paste each Python block into its own code cell and run cells in order with <strong>Shift + Enter</strong>. If the kernel restarts, rerun the earlier setup and data-loading cells.</p></section>
+<section class="card"><h2>2. Import the analysis libraries</h2><pre>from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+
+data_dir = Path(".")
+
+def read_data(name):
+    return pd.read_csv(
+        data_dir / name,
+        keep_default_na=False,
+        na_values=["", "NA"]
+    )
+
+anc = read_data("anc_cohort(3).csv")
+bp = read_data("bp_paired(3).csv")
+post = read_data("postpartum_survival(3).csv")
+
+for frame in [anc, bp, post]:
+    print(frame.shape, "Unique IDs:", frame["id"].nunique())</pre><p>Expected data dimensions: ANC 400 × 14, paired blood pressure 60 × 3, and postpartum follow-up 500 × 6. Check that each file has unique IDs. Analyse the three datasets separately.</p></section>
+<section class="card"><h2>3. Important data-quality check</h2><p>The supplied preterm indicator and gestational-age threshold disagree for nine records. The recorded flag gives 47/400 (11.75%); applying gestational age below 37 weeks gives 56/400 (14.00%). The practical's specified analyses use the supplied flag, but the discrepancy should be checked against source records before drawing substantive conclusions.</p><pre>from_weeks = (anc["gest_age"] &lt; 37).astype(int)
+different = anc["preterm"] != from_weeks
+print(anc.loc[different, ["id", "gest_age", "preterm"]])
+print(pd.crosstab(anc["preterm"], from_weeks))</pre></section>
+<section class="card"><h2>4. The ten practical questions</h2><div class="grid">
+<div class="topic"><b>Question 1</b>Probability, event proportions, conditional probability and distributions (ANC cohort).</div>
+<div class="topic"><b>Question 2</b>Measurement scales, descriptive statistics, missing data and correlation (ANC cohort).</div>
+<div class="topic"><b>Question 3</b>Confidence intervals for means and proportions (ANC cohort).</div>
+<div class="topic"><b>Question 4</b>Independent-group comparisons and rank-based tests (ANC cohort).</div>
+<div class="topic"><b>Question 5</b>Paired blood-pressure measurements and paired versus unpaired tests (paired BP dataset).</div>
+<div class="topic"><b>Question 6</b>ANOVA, group means and multiple comparisons (ANC cohort).</div>
+<div class="topic"><b>Question 7</b>Contingency tables, chi-square tests and comparisons of proportions (ANC cohort).</div>
+<div class="topic"><b>Question 8</b>Linear regression, coefficients and individual prediction (ANC cohort).</div>
+<div class="topic"><b>Question 9</b>Logistic regression, adjusted odds ratios and predicted probabilities (ANC cohort).</div>
+<div class="topic"><b>Question 10</b>Kaplan–Meier curves, event rates, Cox regression and proportional-hazards diagnostics (postpartum cohort).</div>
+</div></section>
+<section class="card"><h2>5. How to interpret the results</h2><ul><li>Identify the population and outcome being analysed.</li><li>State the numerator and denominator for proportions.</li><li>Report the estimate with its confidence interval.</li><li>For hypothesis tests, report the test statistic, degrees of freedom where relevant, and p-value.</li><li>Interpret effect size and uncertainty; do not use the p-value alone to describe importance.</li><li>Check missing observations and model assumptions before drawing conclusions.</li></ul><div class="note">A small p-value provides evidence against the null hypothesis under the test assumptions. It does not measure the size or clinical importance of an association.</div></section>
+<section class="card"><h2>6. Selected reference results for checking your work</h2><ul><li>Recorded preterm birth: 47/400 (11.75%).</li><li>Low birthweight: 43/400 (10.75%).</li><li>Low birthweight among recorded preterm births: 14/47 (29.79%).</li><li>Low birthweight among recorded term births: 29/353 (8.22%).</li><li>Paired blood pressure mean change: +3.67 mmHg; paired t-test p = 0.00239.</li><li>Postpartum readmission event: 209/500 (41.8%).</li><li>Cox model adjusted HR for anaemia: 1.896 (95% CI 1.445–2.489).</li></ul></section>
+<section class="card"><h2>7. Functions to recognise</h2><p><code>.dropna()</code> removes missing values; <code>.loc[]</code> selects rows and columns; <code>.groupby()</code> splits data into groups; <code>.fit()</code> estimates model parameters; <code>.conf_int()</code> returns confidence intervals. Common procedures include <code>stats.ttest_rel</code>, <code>stats.chi2_contingency</code>, <code>smf.ols</code>, <code>smf.glm</code>, and lifelines' Kaplan–Meier and Cox models.</p></section>
+<footer class="card"><a href="alternative-python-guide-must-teaching-slides.html">← Return to A first Python analysis</a></footer>
+</main></body></html>

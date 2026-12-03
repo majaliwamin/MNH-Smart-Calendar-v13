@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A first Python analysis | MUST STAT 8100</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#53627a;--line:#dce3ee;--panel:#f5f7fb;--accent:#5146a5}*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:900px;margin:auto;padding:28px 18px 60px}.top{padding:30px;border-radius:18px;background:linear-gradient(135deg,#25204f,#5146a5);color:white}.top small{opacity:.8;letter-spacing:.08em;text-transform:uppercase}.top h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:.35em 0}.top p{max-width:700px;color:#e8e7ff}.tag{display:inline-block;padding:4px 10px;border:1px solid #ffffff55;border-radius:30px;font-size:13px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 4px 18px #1a28500a}.card h2{margin:0 0 8px;font-size:1.25rem}.step{color:var(--accent);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}pre{overflow:auto;background:#111827;color:#e5eefb;padding:15px;border-radius:10px;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace;background:#edf0f8;padding:2px 5px;border-radius:4px}.note{border-left:4px solid var(--accent);padding:10px 14px;background:#f3f1ff;border-radius:0 8px 8px 0}.nav a{color:var(--accent);font-weight:650}.back{display:inline-block;margin-bottom:16px;color:var(--accent);font-weight:700;text-decoration:none}
+</style></head><body><main class="wrap"><a class="back" href="../index.html">← Back to Resources</a>
+<header class="top"><small>Malawi University of Science and Technology · STAT 8100</small><h1>A first Python analysis</h1><p>A guided first notebook exercise using an antenatal care cohort. Work out what percentage of babies weighed less than 2,500 g, and be able to explain exactly who was counted.</p><span class="tag">10-step teaching guide</span></header>
+<section class="card"><h2>Before you start</h2><p>Open JupyterLab and create a Python notebook in the folder containing <code>anc_cohort.csv</code>. A notebook runs code in cells. Click a cell and press <strong>Shift + Enter</strong> to run it; the output appears underneath.</p><pre>python -m pip install jupyterlab pandas
+python -m jupyterlab</pre><p>Install commands belong in the terminal, not in a Python notebook cell.</p></section>
+<section class="card"><span class="step">01 · First cell</span><h2>Run your first Python expression</h2><pre>print(2 + 3)</pre><p>Expected output: <code>5</code>. Change <code>+</code> to <code>*</code> and run the cell again. Predict the output before executing it.</p></section>
+<section class="card"><span class="step">02 · Comparisons</span><h2>Does a birthweight meet the low-birthweight threshold?</h2><pre>weight = 2427
+print(weight &lt; 2500)</pre><p>Python returns <code>True</code> because 2,427 g is below 2,500 g. At exactly 2,500 g, the expression is <code>False</code>: the definition is strictly less than 2,500 g.</p></section>
+<section class="card"><span class="step">03 · Load the data</span><h2>Read the antenatal register into pandas</h2><pre>import pandas as pd
+
+anc = pd.read_csv(
+    "anc_cohort.csv",
+    keep_default_na=False,
+    na_values=["", "NA"]
+)
+print(anc.shape)</pre><p>The expected shape is <code>(400, 14)</code>: 400 women (rows) and 14 variables (columns). The import settings recognise blank cells and the text NA as missing values.</p></section>
+<section class="card"><span class="step">04 · Inspect records</span><h2>Look at selected columns</h2><pre>columns = ["id", "birthweight", "low_bw"]
+print(anc[columns].head(3))</pre><p>Each row represents one woman/birth record in this teaching dataset. The <code>low_bw</code> indicator is 1 when birthweight is below 2,500 g and 0 otherwise.</p></section>
+<section class="card"><span class="step">05 · Calculate prevalence</span><h2>How common is low birthweight?</h2><pre>lbw = anc["low_bw"]
+print(lbw.sum(), lbw.count())
+print(100 * lbw.mean())</pre><p>Expected result: <strong>43 of 400 (10.75%)</strong>. For a binary 0/1 variable, the sum counts events and the mean is the proportion among non-missing observations.</p></section>
+<section class="card"><span class="step">06 · Missingness</span><h2>Check who has a recorded anaemia result</h2><pre>status = anc["anaemia"]
+print(status.isna().sum())
+print(status.sum(), status.count())
+print(round(100 * status.mean(), 2))</pre><p>Always inspect the denominator. If observations are missing, the denominator for the percentage is the number with a known result, not automatically all 400 women.</p></section>
+<section class="card"><span class="step">07 · Define a subgroup</span><h2>Focus on preterm births</h2><pre>early = anc["preterm"] == 1
+group_lbw = anc.loc[early, "low_bw"]</pre><p>The condition selects records whose supplied preterm flag equals 1. The resulting series contains low-birthweight status only for that subgroup.</p></section>
+<section class="card"><span class="step">08 · Calculate within-group percentage</span><h2>Low birthweight among preterm births</h2><pre>print(group_lbw.sum(), group_lbw.count())
+print(round(100 * group_lbw.mean(), 2))</pre><p>Expected result: <strong>14 of 47 (29.79%)</strong>. The denominator is 47 preterm births, not all 400 births.</p></section>
+<section class="card"><span class="step">09 · Compare groups</span><h2>Interpret the denominator carefully</h2><p>Among term births, 29 of 353 had low birthweight (8.22%). Compare 29.79% among preterm births with 8.22% among term births. These are within-group percentages, not percentages of the entire cohort.</p></section>
+<section class="card"><span class="step">10 · Try it yourself</span><h2>Repeat the calculation for term births</h2><pre>term = anc["preterm"] == 0
+term_lbw = anc.loc[term, "low_bw"]
+print(term_lbw.sum(), term_lbw.count())
+print(round(100 * term_lbw.mean(), 2))</pre><div class="note"><strong>Check your interpretation:</strong> State the numerator, denominator, percentage, and the group to which the percentage applies. Do not report a percentage without naming its denominator.</div></section>
+<footer class="card nav"><strong>Continue learning:</strong> <a href="stat-8100-biostatistics-python-workbook.html">Open the STAT 8100 Biostatistics Python Workbook →</a></footer>
+</main></body></html>
