@@ -154,3 +154,14 @@ def test_exact_acceptance_prompt_returns_twenty_rows_and_full_comparison():
     assert "95% confidence interval" in answer
     assert (chr(96)*3+"chart") in answer
     assert "ACTIVE SIMULATED DATASET" in context
+
+
+def test_conceptual_followup_is_not_replaced_by_a_full_report():
+    store = FakeMemory()
+    simulation.handle_turn("Generate simulated data for 20 participants", user_id="u", conversation_id="c", memory_module=store)
+    answer, context = simulation.handle_turn(
+        "Why are Pearson and Spearman coefficients slightly different?",
+        user_id="u", conversation_id="c", memory_module=store,
+    )
+    assert answer is None
+    assert "verified_correlation_results" in context
