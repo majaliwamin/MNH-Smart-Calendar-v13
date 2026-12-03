@@ -171,8 +171,8 @@ def render_dataset(dataset: dict[str, Any]) -> str:
         "",
         "| Variable | Type | Measurement scale |",
         "| --- | --- | --- |",
-        f"| {xspec[0]} | {xspec[2]} | {'ordinal' if xspec[2] == 'ordinal' else 'ratio'} |",
-        f"| {yspec[0]} | {yspec[2]} | {'ordinal' if yspec[2] == 'ordinal' else 'ratio'} |",
+        *[f"| {VARIABLES[key][0]} | {VARIABLES[key][2]} | {'ordinal' if VARIABLES[key][2] == 'ordinal' else 'ratio'} |" for key in dataset["variables"]],
+        *[f"| {label} | {('binary' if key == 'hypertension' else 'categorical' if key == 'delivery_mode' else 'ordinal')} | {'nominal' if key != 'anxiety_level' else 'ordinal'} |" for key,label in dataset.get("extra_labels",{}).items()],
         f"**Generation seed:** {dataset['seed']} (retain this seed to reproduce the dataset).",
         "", "## Simulated dataset", "", _dataset_table(dataset)]
     if dataset["missing_cells"]: lines += ["", f"**Missing observations:** {len(dataset['missing_cells'])} intentionally missing cell(s); shown as —. Correlations use complete pairs only."]
