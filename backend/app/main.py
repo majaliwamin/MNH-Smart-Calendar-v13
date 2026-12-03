@@ -24,6 +24,7 @@ from app.ai_intelligence.routes import router as ai_router
 from app.livekit.routes import router as livekit_router
 from app.public_chat.routes import router as public_chat_router
 from app.exams.routes import router as exams_router
+from app.course_evaluation import router as course_evaluation_router
 from app.api.document_reader import router as document_reader_router
 from app.ai_intelligence import evaluation as ai_evaluation
 from app.services.backup_service import backup_worker, make_backup, list_backups
@@ -182,6 +183,7 @@ app.include_router(livekit_router)
 app.include_router(ai_router)
 app.include_router(public_chat_router)
 app.include_router(exams_router)
+app.include_router(course_evaluation_router)
 app.include_router(document_reader_router)
 
 

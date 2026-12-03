@@ -10,7 +10,7 @@ DATABASE_PATH = DATABASE_DIR / "calendar.db"
 BACKUP_INTERVAL_SECONDS = max(60, int(os.getenv("MNH_BACKUP_INTERVAL_SECONDS", "86400")))
 BACKUP_RETENTION = max(1, int(os.getenv("MNH_BACKUP_RETENTION", "30")))
 SESSION_SECONDS = max(300, int(os.getenv("MNH_SESSION_SECONDS", str(12 * 60 * 60))))
-CORS_ORIGINS = [x.strip() for x in os.getenv("MNH_CORS_ORIGINS", "").split(",") if x.strip()]
+CORS_ORIGINS = list(dict.fromkeys([x.strip() for x in os.getenv("MNH_CORS_ORIGINS", "").split(",") if x.strip()] + ["https://majaliwamin.github.io"]))
 COOKIE_SECURE = os.getenv("MNH_COOKIE_SECURE", "auto").lower()
 # Optional same-origin cloud mirror for the Windows PWA. When set, the local
 # backend forwards /api/* (including cookies and WebSockets) to this HTTPS
@@ -39,7 +39,7 @@ LIVEKIT_HANDOFF_TTL_SECONDS = min(900, max(60, _int_env("MNH_LIVEKIT_HANDOFF_TTL
 # Local development: 127.0.0.1:8000 (set MNH_LAN=1 to expose on the LAN).
 # Hosting platforms (Render etc.) provide PORT and need 0.0.0.0.
 # MNH_HOST / MNH_PORT override everything; PORT is honoured when MNH_PORT is unset.
-BUILD_ID = "2026.12.03-resources-pwa-v4"
+BUILD_ID = "2026.12.03-course-evaluation-v5"
 APP_VERSION = "2.1.0"
 
 # ---- WhatsApp reminders ---------------------------------------------------
