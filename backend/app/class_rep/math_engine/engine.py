@@ -37,7 +37,7 @@ _CAPABILITIES: dict[str, list[str]] = {
         "ROC/AUC", "sample size", "effect sizes", "Kaplan–Meier survival", "Cox regression",
         "Poisson and negative-binomial regression",
     ],
-    "data_support": ["pasted CSV or Markdown tables", "uploaded CSV/Excel document passages", "column-level missingness and duplicate checks"],
+    "data_support": ["pasted CSV or Markdown tables", "uploaded CSV/Excel document passages", "column-level missingness and duplicate checks", "autonomous simulated datasets with reproducible seeds and explicit synthetic-data labelling"],
     "knowledge_registry": ["context-sensitive symbol meanings", "formulas with inputs, assumptions, applications and examples"],
     "mathsdrill_complement": [
         "school sequences", "coordinate transformations", "mensuration", "circle geometry", "similarity",
