@@ -809,11 +809,25 @@ plt.show()</code></pre></div>
     });
   }
 
-  fetch("/resources/data/statistical-tables.json", { cache: "no-store" })
+  // Render the teaching topics immediately; statistical tables load independently.
+  // This prevents a slow or unavailable table request from blocking the topic cards.
+  tables = FALLBACK;
+  bind();
+  renderTopics();
+  renderTable();
+  renderDistribution();
+
+  fetch("/resources/data/statistical-tables.json")
     .then(function (response) { if (!response.ok) throw new Error("tables unavailable"); return response.json(); })
-    .then(function (data) { tables = data; })
-    .catch(function () { tables = FALLBACK; $("table-explain").textContent = "Live table file unavailable; showing a reduced verified fallback set."; })
-    .then(function () { bind(); renderTopics(); renderTable(); renderDistribution(); });
+    .then(function (data) {
+      tables = data;
+      renderTable();
+    })
+    .catch(function () {
+      tables = FALLBACK;
+      $("table-explain").textContent = "Live table file unavailable; showing a reduced verified fallback set.";
+      renderTable();
+    });
 
   window.addEventListener("DOMContentLoaded", function () {
     if (typeof window.renderMathInElement === "function") {
