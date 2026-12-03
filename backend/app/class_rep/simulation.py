@@ -299,7 +299,7 @@ def handle_turn(message: str, *, user_id: str, conversation_id: str, memory_modu
         dataset["missing_cells"]=dataset.get("missing_cells",[])+cells
         memory_module.save_simulated_dataset(user_id,conversation_id,dataset)
         return render_dataset(dataset),context
-    if re.search(r"\b(?:correlation|pearson|spearman|kendall|calculate.*association|manual calculation|show.*calculation)\b",message,re.I):
+    if re.search(r"\b(?:calculate|compute|recalculate|show|display|compare|work out)\b.*\b(?:correlation|pearson|spearman|kendall|association|calculation|coefficients?)\b|\bmanual calculation\b|\bshow.*calculations?\b",message,re.I):
         try: return render_dataset(dataset),context
         except Exception as exc: return "I could not calculate the requested correlation from the saved simulated dataset: "+str(exc),context
     return None,context
