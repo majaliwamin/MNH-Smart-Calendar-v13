@@ -58,7 +58,7 @@ async function loadCatalogue(){
  catalogue=await response.json();moduleSelect.innerHTML='<option value="">Select a course</option>';
  (catalogue.modules||[]).forEach(m=>{const o=document.createElement("option");o.value=m.code;o.textContent=m.code+" — "+m.title;o.dataset.lecturer=m.lecturer||"";moduleSelect.appendChild(o)});
  $("year").textContent="Academic year: "+catalogue.academic_year;
- questions.innerHTML=(catalogue.domains||[]).map(d=>'<section class="card"><h2>'+esc(d.title)+'</h2><p class="intro">Choose an ordinal response from 1st to 5th, or select Not applicable.</p><div class="domain">'+d.questions.map(q=>'<div class="question"><span class="qtitle">'+esc(q.text)+'</span><div class="scale">'+catalogue.scale.map(s=>'<label><input type="radio" name="'+esc(q.id)+'" value="'+s.value+'"><span>'+(['1st','2nd','3rd','4th','5th'][Number(s.value)-1])+'</span></label>').join("")+'<label><input type="radio" name="'+esc(q.id)+'" value="na"><span>Not applicable</span></label></div></div>').join("")+'</div></section>').join("");
+ questions.innerHTML=(catalogue.domains||[]).map(d=>'<section class="card"><h2>'+esc(d.title)+'</h2><p class="intro">Choose 1, 2, 3, 4, 5, or N/A.</p><div class="domain">'+d.questions.map(q=>'<div class="question"><span class="qtitle">'+esc(q.text)+'</span><div class="scale">'+catalogue.scale.map(s=>'<label><input type="radio" name="'+esc(q.id)+'" value="'+s.value+'"><span>'+String(s.value)+'</span></label>').join("")+'<label><input type="radio" name="'+esc(q.id)+'" value="na"><span>N/A</span></label></div></div>').join("")+'</div></section>').join("");
  moduleSelect.addEventListener("change",()=>{
  const mod=(catalogue.modules||[]).find(m=>m.code===moduleSelect.value);
  lecturer.innerHTML='<option value="">Select lecturer</option>';
@@ -84,7 +84,7 @@ $("evaluation").addEventListener("submit",async event=>{
  if(!lecturerValue){status.textContent="Please select or enter the lecturer being evaluated.";return}
  const ratings={};let missing=0;
  (catalogue.domains||[]).forEach(d=>d.questions.forEach(q=>{const selected=document.querySelector('input[name="'+q.id+'"]:checked');if(!selected)missing++;else ratings[q.id]=selected.value==="na"?"na":Number(selected.value)}));
- if(missing){status.textContent="Please rate every statement or choose Not applicable. "+missing+" response(s) remain.";return}
+ if(missing){status.textContent="Please rate every statement or choose N/A. "+missing+" response(s) remain.";return}
  submit.disabled=true;submit.textContent="Submitting…";
  try{
   const response=await fetch(API+"/api/course-evaluation/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({module_code:moduleSelect.value,lecturer:lecturerValue,academic_year:catalogue.academic_year,device_token:token(),ratings,comments:{worked_well:$("worked").value,improvements:$("improvements").value,additional:$("additional").value}})});
