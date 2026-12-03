@@ -93,8 +93,8 @@ def submit_course_evaluation(payload: dict = Body(...)):
     for domain, ids in QUESTION_IDS.items():
         for question_id in ids:
             value = ratings.get(question_id)
-            if type(value) is not int or value < 1 or value > 5:
-                raise HTTPException(400, "Please rate every statement before submitting.")
+            if value != "na" and (type(value) is not int or value < 1 or value > 5):
+                raise HTTPException(400, "Please rate every statement or choose Not applicable.")
             clean_ratings[question_id] = value
     clean_comments = {
         "worked_well": str(comments.get("worked_well") or "").strip()[:2000],
@@ -105,10 +105,14 @@ def submit_course_evaluation(payload: dict = Body(...)):
     module_hash = hashlib.sha256(code.casefold().encode("utf-8")).hexdigest()[:12]
     response_id = f"{year_raw}-{module_hash}-{device_hash[:32]}"
     domain_scores = {
-        domain: round(sum(clean_ratings[q] for q in ids) / len(ids), 2)
+        domain: round(sum(clean_ratings[q] for q in ids if type(clean_ratings[q]) is int) / max(1, sum(type(clean_ratings[q]) is int for q in ids)), 2)
+        if any(type(clean_ratings[q]) is int for q in ids) else None
         for domain, ids in QUESTION_IDS.items()
     }
-    overall = round(sum(clean_ratings.values()) / len(clean_ratings), 2)
+    numeric_ratings = [value for value in clean_ratings.values() if type(value) is int]
+    if not numeric_ratings:
+        raise HTTPException(400, "At least one statement must have a numeric rating.")
+    overall = round(sum(numeric_ratings) / len(numeric_ratings), 2)
     record = {
         "module_code": code, "lecturer": lecturer, "academic_year": int(year_raw),
         "ratings": clean_ratings, "domain_scores": domain_scores, "overall_score": overall,
@@ -143,7 +147,8 @@ def course_evaluation_summary(academic_year: int | None = None):
             continue
         domains = {}
         for domain in QUESTION_DOMAINS:
-            values = [float(x.get("domain_scores", {}).get(domain, 0)) for x in items]
+            values = [float(x["domain_scores"][domain]) for x in items
+                      if isinstance(x.get("domain_scores", {}).get(domain), (int, float))]
             domains[domain] = round(sum(values) / len(values), 2) if values else None
         results.append({
             "module_code": code, "responses": len(items),
