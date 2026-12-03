@@ -12,6 +12,10 @@
   let replyAudio = null;
   let replyAudioUrl = "";
   let speechGeneration = 0;
+  let replyStreamController = null;
+  let replyAudioQueue = [];
+  let replyStreamDone = false;
+  let replyAudioPlaying = false;
   function newGuestId() {
     const random = window.crypto && window.crypto.randomUUID
       ? window.crypto.randomUUID().replace(/-/g, "")
@@ -840,6 +844,13 @@
   }
   function stopReplySpeech() {
     speechGeneration += 1;
+    if (replyStreamController) {
+      try { replyStreamController.abort(); } catch (_) {}
+      replyStreamController = null;
+    }
+    replyAudioQueue = [];
+    replyStreamDone = true;
+    replyAudioPlaying = false;
     if (replyAudio) {
       try { replyAudio.pause(); } catch (_) {}
       replyAudio = null;
@@ -865,6 +876,56 @@
       .trim()
       .slice(0, 1800);
   }
+  function finishReplySpeech(generation) {
+    if (generation !== speechGeneration || replyAudioPlaying || replyAudioQueue.length) return;
+    replyStreamController = null;
+    setVoiceIndicator("idle");
+    if (state.voiceConversation && root.classList.contains("is-open")) {
+      window.setTimeout(() => {
+        if (generation === speechGeneration && state.voiceConversation && !state.recording && !state.busy && state.voice && root.classList.contains("is-open")) recordButton.click();
+      }, 220);
+    }
+  }
+  function playNextReplyAudio(generation) {
+    if (generation !== speechGeneration || replyAudioPlaying) return;
+    const segment = replyAudioQueue.shift();
+    if (!segment) {
+      if (replyStreamDone) finishReplySpeech(generation);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([segment], { type: "audio/mpeg" }));
+    const audio = new Audio(url);
+    replyAudio = audio;
+    replyAudioUrl = url;
+    replyAudioPlaying = true;
+    audio.addEventListener("play", () => {
+      if (generation === speechGeneration && replyAudio === audio) setVoiceIndicator("speaking");
+    });
+    audio.addEventListener("ended", () => {
+      if (generation !== speechGeneration || replyAudio !== audio) return;
+      replyAudio = null;
+      replyAudioUrl = "";
+      replyAudioPlaying = false;
+      try { URL.revokeObjectURL(url); } catch (_) {}
+      playNextReplyAudio(generation);
+    });
+    audio.addEventListener("error", () => {
+      if (generation !== speechGeneration || replyAudio !== audio) return;
+      replyAudio = null;
+      replyAudioUrl = "";
+      replyAudioPlaying = false;
+      try { URL.revokeObjectURL(url); } catch (_) {}
+      playNextReplyAudio(generation);
+    });
+    audio.play().catch(() => {
+      if (generation === speechGeneration) stopReplySpeech();
+    });
+  }
+  function enqueueReplyAudio(bytes, generation) {
+    if (generation !== speechGeneration || !bytes || !bytes.length) return;
+    replyAudioQueue.push(bytes);
+    playNextReplyAudio(generation);
+  }
   function speakReply(text, options) {
     const spoken = plainSpeechText(text);
     if (!spoken || !state.voice) return;
@@ -873,41 +934,59 @@
     const style = opts.style || preferredSpeechStyle();
     stopReplySpeech();
     const generation = speechGeneration;
-    fetch("/api/class-rep/speak", {
-      method: "POST", credentials: "same-origin",
+    const controller = new AbortController();
+    replyStreamController = controller;
+    replyStreamDone = false;
+    fetch("/api/class-rep/speak/stream", {
+      method: "POST", credentials: "same-origin", signal: controller.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: spoken, mode: mode, style: style, language: state.responseLanguage })
-    }).then(async function (response) {
-      if (!response.ok || generation !== speechGeneration) return;
-      const url = URL.createObjectURL(await response.blob());
-      if (generation !== speechGeneration) {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        return;
-      }
-      const audio = new Audio(url);
-      replyAudio = audio;
-      replyAudioUrl = url;
-      audio.addEventListener("play", function () {
-        if (replyAudio === audio) setVoiceIndicator("speaking");
-      });
-      audio.addEventListener("ended", function () {
-        if (replyAudio !== audio) return;
-        replyAudio = null;
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        replyAudioUrl = "";
-        setVoiceIndicator("idle");
-        // Keep a hands-free conversation going after CRARA finishes its turn.
-        if (state.voiceConversation && root.classList.contains("is-open")) {
-          window.setTimeout(() => {
-            if (state.voiceConversation && !state.recording && !state.busy && state.voice && root.classList.contains("is-open")) recordButton.click();
-          }, 220);
+    }).then(async response => {
+      if (!response.ok || generation !== speechGeneration) throw new Error("Streaming speech unavailable");
+      const reader = response.body && response.body.getReader ? response.body.getReader() : null;
+      if (!reader) throw new Error("Streaming response is not supported");
+      let buffer = new Uint8Array(0);
+      while (generation === speechGeneration) {
+        const part = await reader.read();
+        if (part.done) break;
+        const incoming = part.value || new Uint8Array(0);
+        const merged = new Uint8Array(buffer.length + incoming.length);
+        merged.set(buffer);
+        merged.set(incoming, buffer.length);
+        buffer = merged;
+        while (buffer.length >= 4) {
+          const length = new DataView(buffer.buffer, buffer.byteOffset, 4).getUint32(0, false);
+          if (!length || length > 12 * 1024 * 1024) throw new Error("Invalid speech segment");
+          if (buffer.length < length + 4) break;
+          enqueueReplyAudio(buffer.slice(4, length + 4), generation);
+          buffer = buffer.slice(length + 4);
         }
-      });
-      audio.addEventListener("error", function () {
-        if (replyAudio === audio) setVoiceIndicator("idle");
-      });
-      return audio.play().catch(function () { stopReplySpeech(); });
-    }).catch(function () {});
+      }
+      if (generation !== speechGeneration) return;
+      if (buffer.length) throw new Error("Incomplete speech segment");
+      replyStreamDone = true;
+      playNextReplyAudio(generation);
+    }).catch(async error => {
+      if (generation !== speechGeneration || (error && error.name === "AbortError")) return;
+      if (!replyAudioPlaying && !replyAudioQueue.length) {
+        try {
+          const response = await fetch("/api/class-rep/speak", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: spoken, mode: mode, style: style, language: state.responseLanguage })
+          });
+          if (!response.ok || generation !== speechGeneration) throw new Error("Speech unavailable");
+          enqueueReplyAudio(new Uint8Array(await response.arrayBuffer()), generation);
+          replyStreamDone = true;
+          playNextReplyAudio(generation);
+        } catch (_) {
+          if (generation === speechGeneration) finishReplySpeech(generation);
+        }
+      } else {
+        replyStreamDone = true;
+        playNextReplyAudio(generation);
+      }
+    });
   }
   function decorateAssistantResponse(bubble, response) {
     if (!bubble || !response || bubble.querySelector(".cr-response-actions")) return;
