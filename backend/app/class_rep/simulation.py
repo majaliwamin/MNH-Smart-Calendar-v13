@@ -222,6 +222,28 @@ def handle_turn(message: str, *, user_id: str, conversation_id: str, memory_modu
     dataset=memory_module.get_simulated_dataset(user_id,conversation_id)
     if not dataset: return None,""
     context="ACTIVE SIMULATED DATASET (reuse these exact observations unless the user asks for a new dataset): "+json.dumps(dataset,ensure_ascii=False)[:12000]
+    if re.search(r"\b(?:make|change|set)\b.*\b(?:correlation|association)\b|\b(?:negatively correlated|negative correlation|weaker correlation|weaker association)\b",message,re.I):
+        if "maternal_age" in dataset.get("columns",{}) and "birth_weight" in dataset.get("columns",{}):
+            rng=np.random.default_rng(secrets.randbits(32))
+            age=np.asarray(dataset["columns"]["maternal_age"],dtype=float)
+            z=(age-age.mean())/(age.std() or 1)
+            target=-.45 if re.search(r"negative",message,re.I) else .20
+            combined=target*z+math.sqrt(1-target**2)*rng.normal(0,1,len(z))
+            combined=(combined-combined.mean())/(combined.std() or 1)
+            dataset["columns"]["birth_weight"]=np.round(np.clip(3.15+.46*combined,1,5.2),2).tolist()
+            for index,row in enumerate(dataset["participants"]):
+                row["Birth weight"]=dataset["columns"]["birth_weight"][index]
+            dataset["seed"]=secrets.randbits(32)
+            memory_module.save_simulated_dataset(user_id,conversation_id,dataset)
+            return render_dataset(dataset),context
+    if re.search(r"\b(?:show|give|provide)\b.*\bpython\s+code\b",message,re.I):
+        result=analyse_correlation(dataset)
+        code=("import numpy as np\nfrom scipy import stats\n\n"
+              f"x = {result['x']!r}\ny = {result['y']!r}\n"
+              "pearson = stats.pearsonr(x, y)\nspearman = stats.spearmanr(x, y)\n"
+              "print(pearson)\nprint(spearman)\n")
+        ticks=chr(96)*3
+        return "The following Python code reproduces the correlation calculations for the saved complete pairs in this simulated dataset:\n\n"+ticks+"python\n"+code+ticks,context
     if re.search(r"\b(?:introduce|add|include)\b.*\bmissing\b",message,re.I):
         rng=np.random.default_rng(secrets.randbits(32))
         numeric=list(dataset.get("variables",[]))
