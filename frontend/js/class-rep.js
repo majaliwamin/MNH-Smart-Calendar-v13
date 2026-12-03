@@ -1356,11 +1356,18 @@
           status("No speech detected. Tap the microphone and try again.", false);
           return;
         }
-        const data = new FormData(); data.append("file", audio, "crara-question.webm");
+        const data = new FormData(); data.append("file", audio, "crara-question.webm"); data.append("language", state.responseLanguage || "EN");
         recordButton.disabled = true;
         setVoiceIndicator("transcribing");
         try {
-          const response = await fetch("/api/class-rep/transcribe", { method: "POST", credentials: "same-origin", body: data });
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 38000);
+          let response;
+          try {
+            response = await fetch("/api/class-rep/transcribe", { method: "POST", credentials: "same-origin", body: data, signal: controller.signal });
+          } finally {
+            window.clearTimeout(timeoutId);
+          }
           const result = await response.json();
           if (!response.ok) throw new Error(readableError(result.detail) || "Transcription failed");
           const spokenText = String(result.text || "").trim();
@@ -1371,7 +1378,7 @@
           await send(spokenText);
         } catch (error) {
           setVoiceIndicator("idle");
-          status(readableError(error) || "Transcription failed", false);
+          status(error && error.name === "AbortError" ? "Speech recognition timed out. Please try again." : (readableError(error) || "Transcription failed. Check your connection and try again."), false);
         } finally {
           recordButton.disabled = false;
         }
