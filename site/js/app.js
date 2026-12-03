@@ -2913,8 +2913,61 @@ function initResourcesCollapsibles(){
   });
  });
 }
+
+const RESOURCE_INLINE_ITEMS = {
+ "statistical-glossary":{trigger:"open-statistical-glossary",title:"Statistical Tests Glossary",src:"./resources/python-statistical-tests-glossary.html?v=2026.12.03-resources-inline-v2&glossary-labels=1&resource-tabs=1"},
+ "hypothesis-lab":{trigger:"open-hypothesis-lab",title:"Hypothesis Testing Lab",src:"./resources/hypothesis-testing-lab.html?v=2026.12.03-resources-inline-v2"},
+ "chi-square-lab":{trigger:"open-chi-square-lab",title:"Chi-square Test (χ²)",src:"./resources/chi-square-test-lab.html?v=2026.12.03-resources-inline-v2"},
+ "stat8100-practical":{trigger:"open-stat8100-practical",title:"STAT 8100 Practical Companion",src:"./resources/stat8100_practical_companion.html?v=2026.12.03-resources-inline-v2"},
+ "python-library":{trigger:"open-python-library",title:"Python Library",src:"./resources/python-command-library.html?runner=off&full=1&v=2026.12.03-resources-inline-v2"},
+ "python-setup":{trigger:"open-python-setup-guide",title:"Python & Jupyter Setup Guide",src:"./resources/python-jupyter-windows-setup-simulation.html?v=2026.12.03-resources-inline-v2"},
+ "alternative-python-guide":{trigger:"open-alternative-python-guide",title:"Alternative Python Guide",src:"./resources/alternative-python-guide-must-teaching-slides.html?v=2026.12.03-resources-inline-v2"}
+};
+function closeResourceInline(){
+ const panel=document.getElementById("resource-inline-panel");if(!panel)return;
+ panel.hidden=true;
+ document.querySelectorAll("#view-resources .resource-card[aria-expanded='true']").forEach(card=>card.setAttribute("aria-expanded","false"));
+ const page=document.querySelector("#view-resources .resources-page"),notes=page?.querySelector(".resources-notes");
+ if(page&&notes)page.insertBefore(panel,notes);
+}
+function openResourceInline(key){
+ const cfg=RESOURCE_INLINE_ITEMS[key],panel=document.getElementById("resource-inline-panel"),frame=document.getElementById("resource-inline-frame"),title=document.getElementById("resource-inline-title"),switcher=document.getElementById("resource-inline-switcher");
+ if(!cfg||!panel||!frame||!title)return;
+ const trigger=document.getElementById(cfg.trigger);if(!trigger)return;
+ if(panel.dataset.resourceKey===key&&!panel.hidden){closeResourceInline();return;}
+ document.querySelectorAll("#view-resources .resource-card[aria-expanded='true']").forEach(card=>card.setAttribute("aria-expanded","false"));
+ trigger.setAttribute("aria-expanded","true");panel.dataset.resourceKey=key;title.textContent=cfg.title;
+ if(switcher){switcher.hidden=key!=="alternative-python-guide";switcher.querySelectorAll("[data-resource-src]").forEach((b,i)=>b.classList.toggle("active",i===0));}
+ if(frame.getAttribute("src")!==cfg.src)frame.setAttribute("src",cfg.src);
+ trigger.insertAdjacentElement("afterend",panel);panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function initResourceInlineViewer(){
+ const panel=document.getElementById("resource-inline-panel"),frame=document.getElementById("resource-inline-frame");
+ if(!panel||!frame||panel.dataset.bound==="1")return;
+ panel.dataset.bound="1";
+ document.getElementById("resource-inline-close")?.addEventListener("click",closeResourceInline);
+ panel.querySelector("#resource-inline-switcher")?.addEventListener("click",event=>{
+  const target=event.target?.closest?event.target:event.target?.parentElement,button=target?.closest?.("[data-resource-src]");if(!button)return;
+  panel.querySelectorAll("[data-resource-src]").forEach(item=>item.classList.toggle("active",item===button));
+  const src=button.getAttribute("data-resource-src");if(src)frame.src=src;
+ });
+ frame.addEventListener("load",()=>{
+  try{const doc=frame.contentDocument;if(!doc)return;
+   doc.addEventListener("click",event=>{
+    const target=event.target?.closest?event.target:event.target?.parentElement,control=target?.closest?.("a,button");if(!control)return;
+    const href=link.getAttribute("href")||"";
+    const href=control.getAttribute("href")||"",label=(control.textContent||"").trim();
+    const backButton=control.tagName==="BUTTON"&&(control.id==="back"||/^back$/i.test(label));
+    const backLink=control.tagName==="A"&&/back to resources/i.test(label)&&(/index\.html|^\.\.?\/?$/.test(href));
+    if(backButton||backLink){event.preventDefault();event.stopImmediatePropagation();closeResourceInline();}
+   },true);
+  }catch(_){}
+ });
+}
+
 function renderResources(){
  initResourcesCollapsibles();
+ initResourceInlineViewer();
  const list=document.getElementById("res-list"),form=document.getElementById("res-form-wrap");
  if(!list||!form)return;
  const lectureItems=resources.filter(r=>(r.category||"Others")==="Lecture Notes");
@@ -3016,19 +3069,17 @@ function initHeader(){
  document.getElementById("menu-btn").addEventListener("click",closeBell);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!panel.hidden){closeBell();bell.focus();}hideDialog("header-dialog");}});
  document.querySelectorAll(".view-tab[data-view],.hd-tab[data-view],.menu-nav[data-view]").forEach(t=>t.addEventListener("click",e=>{e.preventDefault();closeMenu();closeBell();showView(t.dataset.view);}));
- document.getElementById("open-statistical-glossary")?.addEventListener("click",()=>showView("statistical-glossary"));
- document.getElementById("statistical-glossary-back")?.addEventListener("click",()=>showView("resources"));
- document.getElementById("open-python-library")?.addEventListener("click",()=>showView("python-library"));
- document.getElementById("python-library-back")?.addEventListener("click",()=>showView("resources"));
- document.getElementById("open-python-setup-guide")?.addEventListener("click",()=>showView("python-setup-simulation"));
- document.getElementById("python-setup-simulation-back")?.addEventListener("click",()=>showView(previousNonSimulationView||"resources"));
-  document.getElementById("open-stat8100-practical")?.addEventListener("click",()=>showView("stat8100-practical"));
-  document.getElementById("stat8100-practical-back")?.addEventListener("click",()=>showView("resources"));
-  document.getElementById("open-hypothesis-lab")?.addEventListener("click",()=>showView("hypothesis-lab"));
-  document.getElementById("hypothesis-lab-back")?.addEventListener("click",()=>showView("resources"));
-  document.getElementById("open-chi-square-lab")?.addEventListener("click",()=>showView("chi-square-lab"));
-  document.getElementById("chi-square-lab-back")?.addEventListener("click",()=>showView("resources"));
- window.addEventListener("message",event=>{if(event.origin!==location.origin||!event.data)return;if(event.source!==document.querySelector("#view-python-library iframe")?.contentWindow)return;if(event.data.type==="MNH_OPEN_SETUP_SIM")showView("python-setup-simulation");else if(event.data.type==="MNH_OPEN_STATISTICAL_GLOSSARY")showView("statistical-glossary");});
+
+ ["statistical-glossary","hypothesis-lab","chi-square-lab","stat8100-practical","python-library","python-setup","alternative-python-guide"].forEach(key=>{
+  const trigger=RESOURCE_INLINE_ITEMS[key]?.trigger;
+  document.getElementById(trigger)?.addEventListener("click",()=>openResourceInline(key));
+ });
+ window.addEventListener("message",event=>{
+  if(event.origin!==location.origin||!event.data)return;
+  const frame=document.getElementById("resource-inline-frame");if(event.source!==frame?.contentWindow)return;
+  if(event.data.type==="MNH_OPEN_SETUP_SIM")openResourceInline("python-setup");
+  else if(event.data.type==="MNH_OPEN_STATISTICAL_GLOSSARY")openResourceInline("statistical-glossary");
+ });
  // Section navigation is intentionally kept out of the URL so refresh always returns Home.
  // header editing
  document.getElementById("edit-header").addEventListener("click",()=>{
