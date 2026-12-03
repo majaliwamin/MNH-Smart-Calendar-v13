@@ -201,6 +201,9 @@ def render_dataset(dataset: dict[str, Any]) -> str:
     for row in result["rank_rows"]:
         lines.append("| {id} | {x:.2f} | {y:.2f} | {rx:.1f} | {ry:.1f} | {d:.1f} | {d2:.1f} |".format(**row))
     lines += ["", f"Σd² = {_fmt(result['sum_d2'],4)}.",
+        (f"With no ties, ρ = 1 − [6 × {_fmt(result['sum_d2'],4)}] / [{n} × ({n}² − 1)] = {_fmt(result['spearman'],6)}."
+         if not result["has_ties"] else
+         f"With ties, use Pearson correlation on average ranks: rank means = {_fmt(result['rank_mean_x'])} and {_fmt(result['rank_mean_y'])}; Σ(Rx − mean Rx)² = {_fmt(result['rank_sum_x2'],6)}, Σ(Ry − mean Ry)² = {_fmt(result['rank_sum_y2'],6)}, Σ[(Rx − mean Rx)(Ry − mean Ry)] = {_fmt(result['rank_sum_cross'],6)}; verified ρ = {_fmt(result['spearman_manual'],6)}."),
         f"Spearman ρ = {_fmt(result['spearman'],6)}; two-sided p-value = {_p(result['spearman_p'])}.",
         "", "## Comparison of results", "",
         "| Statistical method | Coefficient | P-value | Interpretation |", "| --- | ---: | ---: | --- |",
