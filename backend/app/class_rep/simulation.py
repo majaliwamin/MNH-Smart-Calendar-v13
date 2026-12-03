@@ -227,6 +227,24 @@ def render_dataset(dataset: dict[str, Any]) -> str:
                 {"x":float(min(result["x"])),"y":float(np.polyval(np.polyfit(result["x"],result["y"],1),min(result["x"])))},
                 {"x":float(max(result["x"])),"y":float(np.polyval(np.polyfit(result["x"],result["y"],1),max(result["x"])))}]}]},ensure_ascii=False),
         chr(96)*3]
+    matrix_keys=[key for key in dataset["variables"] if VARIABLES[key][2] in ("continuous","count")]
+    if len(matrix_keys) >= 2:
+        matrix_labels=[VARIABLES[key][0] for key in matrix_keys]
+        lines += ["", "## Pairwise Pearson correlation matrix (pairwise complete observations)", "",
+                  "| Variable | "+" | ".join(matrix_labels)+" |",
+                  "| --- | "+" | ".join("---:" for _ in matrix_labels)+" |"]
+        for left in matrix_keys:
+            cells=[]
+            for right in matrix_keys:
+                pairs=[(float(a),float(b)) for a,b in zip(dataset["columns"][left],dataset["columns"][right])
+                       if a is not None and b is not None]
+                if left == right and len(pairs) >= 1:
+                    cells.append(f"1.000 (n={len(pairs)})")
+                elif len(pairs) >= 3 and len({p[0] for p in pairs}) > 1 and len({p[1] for p in pairs}) > 1:
+                    cells.append(f"{stats.pearsonr([p[0] for p in pairs],[p[1] for p in pairs]).statistic:.3f} (n={len(pairs)})")
+                else:
+                    cells.append("NE")
+            lines.append("| "+VARIABLES[left][0]+" | "+" | ".join(cells)+" |")
     return "\n".join(lines)
 
 def handle_turn(message: str, *, user_id: str, conversation_id: str, memory_module) -> tuple[str | None, str]:
