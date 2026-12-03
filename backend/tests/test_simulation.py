@@ -149,6 +149,7 @@ def test_exact_acceptance_prompt_returns_twenty_rows_and_full_comparison():
     assert "Pearson correlation: formula and complete calculation" in answer
     assert "Spearman rank correlation: formula and complete calculation" in answer
     assert "Comparison of results" in answer
+    assert "correlation matrix" in answer
     assert "p-value" in answer
     assert "95% confidence interval" in answer
     assert (chr(96)*3+"chart") in answer
