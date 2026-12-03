@@ -2866,3 +2866,41 @@ body.public-chat-view .pc-messages{flex:1 1 auto;min-height:0;overflow-y:auto;ov
 .recurring-ui-badge.is-off{opacity:.9}
 .recurring-ui-text{white-space:nowrap}
 .future-item .recurring-ui-badge{margin-top:4px;background:rgba(0,0,0,.08)}
+
+
+/* Alternative Python Guide: high-contrast, bold resource controls */
+#view-resources .resource-tab,
+#view-resources .alternative-python-guide__file{
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:800!important;
+  letter-spacing:.025em;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+#view-resources .resource-tab--alternative{
+  --tab-bg:#080808;
+  --tab-border:#000;
+  --tab-shadow:#000;
+  color:#fff!important;
+}
+.alternative-python-guide{display:inline-block;vertical-align:top;margin:0 10px 14px 0}
+.alternative-python-guide>summary{list-style:none}
+.alternative-python-guide>summary::-webkit-details-marker{display:none}
+.alternative-python-guide__files{
+  display:flex;flex-direction:column;gap:8px;
+  min-width:min(360px,calc(100vw - 36px));
+  margin-top:8px;padding:12px;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--card,var(--field));
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+.alternative-python-guide__file{
+  display:flex;align-items:center;min-height:42px;
+  padding:10px 12px;border:1px solid #000;border-radius:8px;
+  background:#080808;color:#fff!important;text-decoration:none;
+  line-height:1.35;
+}
+.alternative-python-guide__file:hover,
+.alternative-python-guide__file:focus-visible{
+  background:#202020;border-color:#444;outline:2px solid #777;outline-offset:2px;
+}
