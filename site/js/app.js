@@ -2954,9 +2954,12 @@ function initResourceInlineViewer(){
  frame.addEventListener("load",()=>{
   try{const doc=frame.contentDocument;if(!doc)return;
    doc.addEventListener("click",event=>{
-    const target=event.target?.closest?event.target:event.target?.parentElement,link=target?.closest?.("a");if(!link)return;
+    const target=event.target?.closest?event.target:event.target?.parentElement,control=target?.closest?.("a,button");if(!control)return;
     const href=link.getAttribute("href")||"";
-    if(/back to resources/i.test(link.textContent||"")&&(/index\.html|^\.\.?\/?$/.test(href))){event.preventDefault();closeResourceInline();}
+    const href=control.getAttribute("href")||"",label=(control.textContent||"").trim();
+    const backButton=control.tagName==="BUTTON"&&(control.id==="back"||/^back$/i.test(label));
+    const backLink=control.tagName==="A"&&/back to resources/i.test(label)&&(/index\.html|^\.\.?\/?$/.test(href));
+    if(backButton||backLink){event.preventDefault();event.stopImmediatePropagation();closeResourceInline();}
    },true);
   }catch(_){}
  });
