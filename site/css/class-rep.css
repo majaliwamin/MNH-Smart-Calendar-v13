@@ -353,3 +353,39 @@ html.crara-classroom-open .view-tabs .cara-launcher,html.crara-classroom-open .v
 @keyframes cr-listening-pulse{0%,100%{transform:translate(-50%,-50%) scale(.78);opacity:.55}50%{transform:translate(-50%,-50%) scale(1.18);opacity:1}}
 @keyframes cr-transcribing-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.cr-voice-indicator[data-state="speaking"] .cr-doppler-wave,.cr-voice-indicator[data-state="listening"] .cr-doppler-wave,.cr-voice-indicator[data-state="transcribing"] .cr-doppler-wave{animation:none;opacity:.75}}
+
+
+/* CRARA academic colour system: make structure and key ideas easy to scan. */
+.cara-widget .cr-assistant h1,
+.cara-widget .cr-assistant h2,
+.cara-widget .cr-assistant h3,
+.cara-widget .cr-assistant h4,
+.cara-widget .cr-assistant h5,
+.cara-widget .cr-assistant h6 {
+  margin: 16px 0 8px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .01em;
+  color: #8b7cff;
+  text-wrap: pretty;
+}
+.cara-widget .cr-assistant h1 { color: #a78bfa; font-size: 1.32em; border-bottom: 1px solid rgba(167,139,250,.32); padding-bottom: 6px; }
+.cara-widget .cr-assistant h2 { color: #67c9f5; font-size: 1.2em; }
+.cara-widget .cr-assistant h3 { color: #5ee0c0; font-size: 1.1em; }
+.cara-widget .cr-assistant h4 { color: #f0b86b; font-size: 1.04em; }
+.cara-widget .cr-assistant h5,
+.cara-widget .cr-assistant h6 { color: #e89ac5; font-size: 1em; }
+.cara-widget .cr-assistant strong,
+.cara-widget .cr-assistant b { color: #f2c879; font-weight: 750; }
+.cara-widget .cr-assistant em,
+.cara-widget .cr-assistant i { color: #9bd6ff; }
+.cara-widget .cr-assistant mark { padding: 1px 4px; border-radius: 4px; background: rgba(240,184,107,.2); color: #ffd995; }
+.cara-widget .cr-assistant ul li::marker,
+.cara-widget .cr-assistant ol li::marker { color: #5ee0c0; font-weight: 800; }
+.cara-widget .cr-assistant blockquote { border-left-color: #67c9f5; color: #c8d8ee; }
+.cara-widget .cr-assistant hr { border: 0; border-top: 1px solid rgba(139,124,255,.38); margin: 14px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cara-widget .cr-assistant h1,
+  .cara-widget .cr-assistant h2,
+  .cara-widget .cr-assistant h3 { transition: color .16s ease; }
+}
