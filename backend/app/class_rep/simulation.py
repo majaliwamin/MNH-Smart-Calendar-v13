@@ -237,8 +237,12 @@ def handle_turn(message: str, *, user_id: str, conversation_id: str, memory_modu
         return render_dataset(dataset),"ACTIVE SIMULATED DATASET (synthetic only): "+json.dumps(dataset,ensure_ascii=False)[:12000]
     dataset=memory_module.get_simulated_dataset(user_id,conversation_id)
     if not dataset: return None,""
-    context="ACTIVE SIMULATED DATASET (reuse these exact observations unless the user asks for a new dataset): "+json.dumps(dataset,ensure_ascii=False)[:12000]
-    if re.search(r"\b(?:make|change|set)\b.*\b(?:correlation|association)\b|\b(?:negatively correlated|negative correlation|weaker correlation|weaker association)\b",message,re.I):
+    try:
+        context_payload={"dataset":dataset,"verified_correlation_results":analyse_correlation(dataset)}
+    except Exception as exc:
+        context_payload={"dataset":dataset,"analysis_limitation":str(exc)}
+    context="ACTIVE SIMULATED DATASET AND COMPUTED RESULTS (reuse these exact observations unless the user asks for a new dataset): "+json.dumps(context_payload,ensure_ascii=False)[:12000]
+    if re.search(r"\b(?:make|change|set)\b.*\b(?:correlat\w*|association)\b",message,re.I):
         if "maternal_age" in dataset.get("columns",{}) and "birth_weight" in dataset.get("columns",{}):
             rng=np.random.default_rng(secrets.randbits(32))
             age=np.asarray(dataset["columns"]["maternal_age"],dtype=float)
