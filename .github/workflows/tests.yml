@@ -32,4 +32,5 @@ jobs:
       - name: Test Class Rep Assistant modules
         run: python -m pytest -q backend/tests/test_class_rep_assistant.py tests/test_class_rep_ui.py
       - name: Run full regression suite
+        if: always()
         run: python -m pytest -q
