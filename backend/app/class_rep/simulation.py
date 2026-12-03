@@ -57,7 +57,21 @@ def generate_dataset(message: str, *, user_id: str, conversation_id: str) -> dic
     rng = np.random.default_rng(seed)
     variables = _variables(message)
     columns = {key: _column(key, n, rng) for key in variables}
-    if "gestational_age" in columns and "birth_weight" in columns:
+    if "maternal_age" in columns and "birth_weight" in columns and re.search(r"\b(?:negative(?:ly)? correlated|inverse association)\b", message, re.I):
+        age = np.asarray(columns["maternal_age"], dtype=float)
+        z = (age - age.mean()) / (age.std() or 1)
+        target = -0.45
+        noise = rng.normal(0, 1, n)
+        combined = target*z + math.sqrt(1-target**2)*noise
+        combined = (combined - combined.mean()) / (combined.std() or 1)
+        columns["birth_weight"] = np.round(np.clip(3.15 + .46*combined, 1, 5.2), 2).tolist()
+    elif "maternal_age" in columns and "birth_weight" in columns and re.search(r"\b(?:weak(?:er)? correlation|weakly correlated)\b", message, re.I):
+        age = np.asarray(columns["maternal_age"], dtype=float)
+        z = (age - age.mean()) / (age.std() or 1)
+        combined = .20*z + math.sqrt(1-.20**2)*rng.normal(0, 1, n)
+        combined = (combined-combined.mean())/(combined.std() or 1)
+        columns["birth_weight"] = np.round(np.clip(3.15 + .46*combined, 1, 5.2), 2).tolist()
+    elif "gestational_age" in columns and "birth_weight" in columns:
         ga = np.asarray(columns["gestational_age"], dtype=float)
         columns["birth_weight"] = np.round(np.clip(3.15 + .095*(ga-38) + rng.normal(0, .34, n), 1, 5.2), 2).tolist()
     extra_labels = {}
@@ -106,9 +120,9 @@ def analyse_correlation(dataset: dict[str, Any]) -> dict[str, Any]:
     keys = dataset.get("variables", [])
     if len(keys) < 2: raise ValueError("At least two numeric variables are required.")
     x0, y0 = dataset["columns"][keys[0]], dataset["columns"][keys[1]]
-    pairs = [(float(x), float(y)) for x,y in zip(x0,y0) if x is not None and y is not None and math.isfinite(float(x)) and math.isfinite(float(y))]
+    pairs = [(i, float(x), float(y)) for i,(x,y) in enumerate(zip(x0,y0), start=1) if x is not None and y is not None and math.isfinite(float(x)) and math.isfinite(float(y))]
     if len(pairs) < 3: raise ValueError("At least three complete paired observations are required after excluding missing pairs.")
-    x, y = np.asarray([p[0] for p in pairs]), np.asarray([p[1] for p in pairs])
+    x, y = np.asarray([p[1] for p in pairs]), np.asarray([p[2] for p in pairs])
     n = len(x)
     if np.ptp(x) == 0 or np.ptp(y) == 0: raise ValueError("Correlation is undefined when either variable has zero variance.")
     pr, sr, kr = stats.pearsonr(x,y), stats.spearmanr(x,y), stats.kendalltau(x,y)
@@ -128,7 +142,7 @@ def analyse_correlation(dataset: dict[str, Any]) -> dict[str, Any]:
         "spearman":float(sr.statistic),"spearman_p":float(sr.pvalue),"kendall":float(kr.statistic),"kendall_p":float(kr.pvalue),
         "rank_x":rx.tolist(),"rank_y":ry.tolist(),"d":d.tolist(),"d2":(d**2).tolist(),"sum_d2":float((d**2).sum()),
         "tied_x":tied_x,"tied_y":tied_y,"has_ties":tied_x or tied_y,
-        "pearson_rows":[{"id":f"P{i+1:02d}","x":float(x[i]),"y":float(y[i]),"dx":float(dx[i]),"dy":float(dy[i]),
+        "pearson_rows":[{"id":f"P{pairs[i][0]:02d}","x":float(x[i]),"y":float(y[i]),"dx":float(dx[i]),"dy":float(dy[i]),
             "dx2":float(dx2[i]),"dy2":float(dy2[i]),"cross":float(cross[i])} for i in range(n)],
         "rank_rows":[{"id":f"P{i+1:02d}","x":float(x[i]),"y":float(y[i]),"rx":float(rx[i]),"ry":float(ry[i]),
             "d":float(d[i]),"d2":float(d[i]**2)} for i in range(n)]}
@@ -198,7 +212,7 @@ def render_dataset(dataset: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 def handle_turn(message: str, *, user_id: str, conversation_id: str, memory_module) -> tuple[str | None, str]:
-    generate=bool(re.search(r"\b(?:generate|create|simulate|produce)\b.*\b(?:simulated\s+)?(?:data|dataset|cohort)\b|\bsimulated\s+(?:data|dataset)\b",message,re.I))
+    generate=bool(re.search(r"\b(?:generate|create|simulate|produce)\b.*\b(?:simulated\s+)?(?:data|dataset|cohort|participants?|women|patients?)\b|\bsimulated\s+(?:data|dataset)\b",message,re.I))
     if generate:
         dataset=generate_dataset(message,user_id=user_id,conversation_id=conversation_id)
         memory_module.save_simulated_dataset(user_id,conversation_id,dataset)
@@ -206,6 +220,21 @@ def handle_turn(message: str, *, user_id: str, conversation_id: str, memory_modu
     dataset=memory_module.get_simulated_dataset(user_id,conversation_id)
     if not dataset: return None,""
     context="ACTIVE SIMULATED DATASET (reuse these exact observations unless the user asks for a new dataset): "+json.dumps(dataset,ensure_ascii=False)[:12000]
+    if re.search(r"\b(?:introduce|add|include)\b.*\bmissing\b",message,re.I):
+        rng=np.random.default_rng(secrets.randbits(32))
+        numeric=list(dataset.get("variables",[]))
+        count_match=re.search(r"\b(\d{1,3})\s+missing\b",message,re.I)
+        pct_match=re.search(r"\b(\d{1,3})\s*%\s+missing\b",message,re.I)
+        count=int(count_match.group(1)) if count_match else (round(dataset["n_requested"]*min(100,int(pct_match.group(1)))/100) if pct_match else max(1,round(dataset["n_requested"]*.05)))
+        count=min(count,dataset["n_requested"]*len(numeric))
+        cells=[]
+        for pos in rng.choice(dataset["n_requested"]*len(numeric),size=count,replace=False):
+            row,col=divmod(int(pos),len(numeric)); key=numeric[col]
+            dataset["columns"][key][row]=None
+            cells.append({"participant_id":f"P{row+1:02d}","variable":key})
+        dataset["missing_cells"]=dataset.get("missing_cells",[])+cells
+        memory_module.save_simulated_dataset(user_id,conversation_id,dataset)
+        return render_dataset(dataset),context
     if re.search(r"\b(?:correlation|pearson|spearman|kendall|calculate.*association|manual calculation|show.*calculation)\b",message,re.I):
         try: return render_dataset(dataset),context
         except Exception as exc: return "I could not calculate the requested correlation from the saved simulated dataset: "+str(exc),context
