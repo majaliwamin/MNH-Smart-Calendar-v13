@@ -111,6 +111,8 @@ def _fmt(value: float | None, digits: int = 4) -> str:
     return "Not estimable" if value is None or not math.isfinite(float(value)) else f"{float(value):.{digits}f}"
 
 def _p(value: float) -> str:
+    if value <= 0:
+        return "<1e-300 (numerical underflow)"
     return f"{value:.3e}" if value < .0001 else f"{value:.4f}"
 
 def _strength(value: float) -> str:
