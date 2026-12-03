@@ -120,7 +120,7 @@ def _run_audio(model: str, payload: dict, timeout: int = 60) -> tuple[bytes, str
     return body, media_type
 
 
-def transcribe(audio: bytes, content_type: str) -> str:
+def transcribe(audio: bytes, content_type: str, language: str = "EN") -> str:
     if not audio or len(audio) > 5 * 1024 * 1024:
         raise VoiceError("Audio must be present and no larger than 5 MB.")
     if not content_type.startswith("audio/"):
@@ -128,11 +128,18 @@ def transcribe(audio: bytes, content_type: str) -> str:
     model = (os.getenv("MNH_CLASSREP_CLOUDFLARE_STT_MODEL") or STT_MODEL_DEFAULT).strip()
     if not model:
         raise VoiceError("Speech-to-text is not configured for CRARA.")
-    result = _run(model, {"audio": base64.b64encode(audio).decode("ascii"),
-                          "task": "transcribe", "language": "en"})
+    payload = {
+        "audio": base64.b64encode(audio).decode("ascii"),
+        "task": "transcribe",
+    }
+    # Whisper's English hint can suppress or distort Chichewa. Let Whisper
+    # identify Chichewa and mixed-language speech automatically.
+    if str(language or "EN").upper() != "CH":
+        payload["language"] = "en"
+    result = _run(model, payload, timeout=30)
     text = result.get("text", "")
     if not isinstance(text, str) or not text.strip():
-        raise VoiceError("No speech could be transcribed from that recording.")
+        raise VoiceError("No speech could be transcribed. Check the microphone and try speaking again.")
     return text.strip()[:4000]
 
 
