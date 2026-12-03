@@ -135,3 +135,21 @@ def test_fisher_exact_and_shapiro_wilk_are_available_through_engine():
     assert invalid.status == "blocked"
     too_small = inference.normality_test([1, 2])
     assert too_small.status == "blocked"
+
+
+def test_exact_acceptance_prompt_returns_twenty_rows_and_full_comparison():
+    store = FakeMemory()
+    prompt = "Generate simulated data of 20 participants and let us calculate the correlation using both Spearman and Pearson."
+    answer, context = simulation.handle_turn(prompt, user_id="student-1", conversation_id="acceptance-1", memory_module=store)
+    saved = store.get_simulated_dataset("student-1", "acceptance-1")
+    assert saved["n_requested"] == 20
+    assert len(saved["participants"]) == 20
+    assert "SIMULATED DATA — NOT REAL PATIENT RECORDS" in answer
+    assert "| P20 |" in answer
+    assert "Pearson correlation: formula and complete calculation" in answer
+    assert "Spearman rank correlation: formula and complete calculation" in answer
+    assert "Comparison of results" in answer
+    assert "p-value" in answer
+    assert "95% confidence interval" in answer
+    assert (chr(96)*3+"chart") in answer
+    assert "ACTIVE SIMULATED DATASET" in context
