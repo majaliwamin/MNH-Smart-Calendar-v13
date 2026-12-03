@@ -109,7 +109,7 @@ def reply(message: str, history: list[dict], management_analytics: dict | None =
             message, user_id=owner_id, conversation_id=conversation_id, memory_module=class_rep_memory
         )
         if simulated_context:
-            memory_context = (memory_context or "\\n\\n") + simulated_context
+            memory_context = (memory_context or "\n\n") + simulated_context
         if simulated_answer is not None:
             return simulated_answer, "deterministic-simulation", "numpy-scipy-simulation-v1", None
     detected_language = detect_language(message)
