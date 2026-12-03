@@ -53,7 +53,7 @@ def evaluation_catalogue():
                 "code": code,
                 "title": str(data.get("title") or code),
                 "lecturer": str(data.get("facilitator") or data.get("lecturer") or ""),
-                "lecturers": [name.strip() for name in re.split(r"\\s*(?:&|;|\\band\\b)\\s*", str(data.get("facilitator") or data.get("lecturer") or "")) if name.strip()],
+                "lecturers": [name.strip() for name in re.split(r"\s*(?:&|;|\band\b)\s*", str(data.get("facilitator") or data.get("lecturer") or "")) if name.strip()],
             })
     for item in modules:
         if not item["lecturer"]:
