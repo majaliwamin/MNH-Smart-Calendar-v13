@@ -100,3 +100,20 @@ def test_categorical_and_count_variables_are_supported():
     assert "hypertension" in dataset["columns"]
     assert "delivery_mode" in dataset["columns"]
     assert set(dataset["columns"]["hypertension"]) <= {"Yes", "No"}
+
+
+def test_assistant_orchestration_routes_generation_to_simulation(monkeypatch):
+    from app.class_rep import assistant
+    seen = {}
+    def fake_handle(message, *, user_id, conversation_id, memory_module):
+        seen.update(message=message, user_id=user_id, conversation_id=conversation_id)
+        return "# SIMULATED DATA — NOT REAL PATIENT RECORDS", "saved dataset context"
+    monkeypatch.setattr(assistant.simulation, "handle_turn", fake_handle)
+    answer, provider, model, updated = assistant.reply(
+        "Generate simulated data for 20 participants", [], owner_id="account-1", conversation_id="conversation-1"
+    )
+    assert "SIMULATED DATA" in answer
+    assert provider == "deterministic-simulation"
+    assert model == "numpy-scipy-simulation-v1"
+    assert updated is None
+    assert seen == {"message": "Generate simulated data for 20 participants", "user_id": "account-1", "conversation_id": "conversation-1"}
