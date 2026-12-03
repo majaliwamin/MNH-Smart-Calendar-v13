@@ -77,7 +77,7 @@ def evaluation_catalogue():
 @router.post("/submit")
 def submit_course_evaluation(payload: dict = Body(...)):
     code = str(payload.get("module_code") or "").strip()
-    lecturer = str(payload.get("lecturer") or "").strip()[:120]
+    lecturer = str(payload.get("lecturer") or "Module-level evaluation").strip()[:120]
     token = str(payload.get("device_token") or "").strip()
     year_raw = str(payload.get("academic_year") or date.today().year)
     ratings = payload.get("ratings")
@@ -85,7 +85,7 @@ def submit_course_evaluation(payload: dict = Body(...)):
     if not CODE_RE.fullmatch(code):
         raise HTTPException(400, "Select a valid course.")
     if not lecturer:
-        raise HTTPException(400, "Select or enter the lecturer being evaluated.")
+        raise HTTPException(400, "Select a valid course.")
     if not re.fullmatch(r"[A-Fa-f0-9-]{32,80}", token):
         raise HTTPException(400, "The anonymous submission token is invalid. Reload the form and try again.")
     if not re.fullmatch(r"20\d{2}", year_raw):
