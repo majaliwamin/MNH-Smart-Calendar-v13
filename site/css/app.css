@@ -2900,14 +2900,14 @@ body.resources-view{
 body.resources-view main{background:linear-gradient(180deg,#0b1230 0%,#070b22 100%)!important}
 body.resources-view #view-resources{max-width:1180px;margin:0 auto;padding:0 16px 40px}
 .resources-page{display:flex;flex-direction:column;gap:18px}
-.resources-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 28px 24px;margin:0 -16px;border-bottom:2px solid rgba(113,56,245,.55);background:radial-gradient(120% 140% at 10% 10%,rgba(135,59,255,.22),transparent 45%),linear-gradient(135deg,#141b42 0%,#1b1240 55%,#120d2d 100%);position:relative;overflow:hidden}
+.resources-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:228px;padding:26px 28px 24px;margin:0 -16px 18px;border:1px solid rgba(154,105,255,.72);border-bottom:2px solid rgba(139,75,255,.9);border-radius:16px;background:radial-gradient(90% 130% at 100% 0%,rgba(111,39,255,.45),transparent 55%),radial-gradient(80% 120% at 8% 10%,rgba(112,54,255,.32),transparent 55%),linear-gradient(120deg,#10134a 0%,#1a0d50 58%,#271078 100%);position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(13,7,49,.24)}
 .resources-hero::after{content:"";position:absolute;right:-60px;top:-40px;width:240px;height:240px;border-radius:50%;background:rgba(113,56,245,.12);pointer-events:none}
 .resources-hero-left{display:flex;align-items:center;gap:18px;min-width:0;z-index:1}
 .resources-hero-icon{width:72px;height:72px;flex:0 0 72px;border-radius:18px;display:grid;place-items:center;color:#bfa7ff;background:rgba(113,56,245,.12);border:1px solid rgba(113,56,245,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
 .resources-hero-icon svg{width:42px;height:42px}
 .resources-hero-title{margin:0;color:var(--res-text);font:700 clamp(2rem,5vw,3.2rem)/1.05 "Segoe UI",Arial,sans-serif;letter-spacing:-.02em}
 .resources-hero-subtitle{margin:8px 0 0;color:var(--res-muted);font:500 clamp(.98rem,2.2vw,1.2rem)/1.45 "Segoe UI",Arial,sans-serif}
-.resources-hero-art{flex:0 1 320px;max-width:340px;z-index:1}
+.resources-hero-art{flex:0 1 420px;max-width:420px;z-index:1;filter:drop-shadow(0 8px 18px rgba(5,4,35,.22))}
 .resources-hero-art svg{display:block;width:100%;height:auto}
 
 .resources-section{background:linear-gradient(180deg,rgba(26,36,85,.96),rgba(23,32,75,.96));border:1px solid var(--res-border);border-radius:18px;padding:18px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
