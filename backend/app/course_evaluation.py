@@ -58,6 +58,8 @@ def evaluation_catalogue():
     for item in modules:
         if not item["lecturer"]:
             item["lecturer"] = str(facilitators.get(item["code"], {}).get("name") or "")
+        if not item["lecturers"] and item["lecturer"]:
+            item["lecturers"] = [name.strip() for name in re.split(r"\s*(?:&|;|\band\b)\s*", item["lecturer"]) if name.strip()]
     return {
         "modules": modules,
         "academic_year": date.today().year,
