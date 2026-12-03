@@ -117,3 +117,20 @@ def test_assistant_orchestration_routes_generation_to_simulation(monkeypatch):
     assert model == "numpy-scipy-simulation-v1"
     assert updated is None
     assert seen == {"message": "Generate simulated data for 20 participants", "user_id": "account-1", "conversation_id": "conversation-1"}
+
+
+def test_fisher_exact_and_shapiro_wilk_are_available_through_engine():
+    fisher = solve("Run Fisher's exact test for [[1,9],[11,3]].")
+    assert fisher is not None and fisher.operation == "fisher_exact"
+    expected = stats.fisher_exact([[1, 9], [11, 3]])
+    assert fisher.values["odds_ratio"] == pytest.approx(expected.statistic)
+    assert fisher.values["p_value"] == pytest.approx(expected.pvalue)
+    normal = solve("Perform a Shapiro-Wilk normality test on [2, 3, 4, 5, 6, 7, 8, 9].")
+    assert normal is not None and normal.operation == "normality_test"
+    shapiro = stats.shapiro([2, 3, 4, 5, 6, 7, 8, 9])
+    assert normal.values["w_statistic"] == pytest.approx(shapiro.statistic)
+    assert normal.values["p_value"] == pytest.approx(shapiro.pvalue)
+    invalid = inference.fisher_exact([[1, 2, 3], [4, 5, 6]])
+    assert invalid.status == "blocked"
+    too_small = inference.normality_test([1, 2])
+    assert too_small.status == "blocked"
