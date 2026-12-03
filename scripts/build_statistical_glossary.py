@@ -2651,16 +2651,16 @@ footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;pad
   var countEn=count.querySelector('.lang.en');
   var countNy=count.querySelector('.lang.ny');
   var entries=Array.prototype.slice.call(document.querySelectorAll('.entry'));
-  entries.forEach(function(card){
+  entries.forEach(function(card){{
     var tables=card.querySelectorAll('.pub-table-wrap');
-    tables.forEach(function(table,index){
+    tables.forEach(function(table,index){{
       var caption=document.createElement('div');
       caption.className='table-caption';
       caption.textContent='Table '+(index+1);
       table.parentNode.insertBefore(caption,table);
-    });
-    card.querySelectorAll('.output-panel-pub .output-panel-label').forEach(function(label){label.style.display='none';});
-  });
+    }});
+    card.querySelectorAll('.output-panel-pub .output-panel-label').forEach(function(label){{label.style.display='none';}});
+  }});
   function apply(){{
     var q=(search.value||'').trim().toLowerCase();
     var terms=q? q.split(/\\s+/):[];
