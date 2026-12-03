@@ -168,6 +168,11 @@ def render_dataset(dataset: dict[str, Any]) -> str:
     lines=["# SIMULATED DATA — NOT REAL PATIENT RECORDS", "", dataset["description"],
         "", f"**Research context:** Illustrative maternal-health teaching cohort; {dataset['n_requested']} simulated participants.",
         f"**Variables:** {xspec[0]} ({xspec[1]}) and {yspec[0]} ({yspec[1]}).",
+        "",
+        "| Variable | Type | Measurement scale |",
+        "| --- | --- | --- |",
+        f"| {xspec[0]} | {xspec[2]} | {'ordinal' if xspec[2] == 'ordinal' else 'ratio'} |",
+        f"| {yspec[0]} | {yspec[2]} | {'ordinal' if yspec[2] == 'ordinal' else 'ratio'} |",
         f"**Generation seed:** {dataset['seed']} (retain this seed to reproduce the dataset).",
         "", "## Simulated dataset", "", _dataset_table(dataset)]
     if dataset["missing_cells"]: lines += ["", f"**Missing observations:** {len(dataset['missing_cells'])} intentionally missing cell(s); shown as —. Correlations use complete pairs only."]
@@ -217,7 +222,10 @@ def render_dataset(dataset: dict[str, Any]) -> str:
         "**Limitations:** Synthetic observations are not collected data; p-values are conditional on this simulated sample; confounding, temporal order and causation are not established.",
         "", "## Verified scatter plot", "", chr(96)*3+"chart",
         json.dumps({"type":"scatter","title":f"Simulated {xspec[0]} and {yspec[0]}",
-            "datasets":[{"label":"Simulated participants","data":[{"x":float(a),"y":float(b)} for a,b in zip(result["x"],result["y"])]}]},ensure_ascii=False),
+            "datasets":[{"label":"Simulated participants","data":[{"x":float(a),"y":float(b)} for a,b in zip(result["x"],result["y"])]},
+            {"label":"Pearson least-squares regression line","data":[
+                {"x":float(min(result["x"])),"y":float(np.polyval(np.polyfit(result["x"],result["y"],1),min(result["x"])))},
+                {"x":float(max(result["x"])),"y":float(np.polyval(np.polyfit(result["x"],result["y"],1),max(result["x"])))}]}]},ensure_ascii=False),
         chr(96)*3]
     return "\n".join(lines)
 
