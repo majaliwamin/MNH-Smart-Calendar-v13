@@ -1,6 +1,8 @@
 """Server-side AI adapters with Cloudflare -> Gemini -> Groq fallback."""
 import json
 import logging
+import os
+import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -262,9 +264,17 @@ def complete(messages: list[dict]) -> tuple[str, str, str]:
             category="not_configured",
         )
     failures = []
+    total_budget = max(5, min(90, int(os.getenv("MNH_CLASSREP_AI_TOTAL_TIMEOUT", "30"))))
+    deadline = time.monotonic() + total_budget
     for cfg in configured:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            logger.warning("CRARA provider fallback budget exhausted after %s", ",".join(failures) or "no attempts")
+            break
+        attempt_cfg = dict(cfg)
+        attempt_cfg["timeout"] = max(1, min(int(cfg.get("timeout", 35)), int(remaining)))
         try:
-            answer = _complete_one(cfg, messages)
+            answer = _complete_one(attempt_cfg, messages)
             return answer, cfg["provider"], cfg["model"]
         except ProviderError as exc:
             # Safe diagnostics only: never log tokens, endpoints, prompts or response bodies.

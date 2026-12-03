@@ -297,13 +297,15 @@ def test_voice_transcription_uses_default_model_when_not_pinned(monkeypatch):
     monkeypatch.delenv("MNH_CLASSREP_CLOUDFLARE_STT_MODEL", raising=False)
     seen = {}
 
-    def fake_run(model, payload):
+    def fake_run(model, payload, timeout=60):
         seen["model"] = model
+        seen["timeout"] = timeout
         return {"text": "Recorded lecture"}
 
     monkeypatch.setattr(voice, "_run", fake_run)
     assert voice.transcribe(b"audio-bytes", "audio/mpeg") == "Recorded lecture"
     assert seen["model"] == voice.STT_MODEL_DEFAULT
+    assert seen["timeout"] == 30
 
 
 def test_cara_analytics_intent_rejects_unauthorised_request(monkeypatch):

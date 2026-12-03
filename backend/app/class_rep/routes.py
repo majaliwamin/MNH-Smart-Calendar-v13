@@ -1,11 +1,11 @@
 """CRARA API: guest chat, optional accounts, private memory, tasks and reminders."""
-import logging, os, re, secrets, threading, time, uuid
+import asyncio, logging, os, re, secrets, threading, time, uuid
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from collections import deque
 from hmac import compare_digest
 from io import BytesIO
-from fastapi import APIRouter, File, Header, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from app.class_rep.config import provider_config, provider_configs
 from app.class_rep.schemas import ChatRequest, ChatResponse
@@ -623,16 +623,22 @@ async def slides_render(request: Request, file: UploadFile = File(...)):
 
 
 @router.post("/transcribe")
-async def transcribe_audio(request: Request, file: UploadFile = File(...)):
-    _user(request)
-    _rate("voice:" + (_user(request)["id"]), 10)
+async def transcribe_audio(request: Request, file: UploadFile = File(...),
+                           language: str = Form(default="EN")):
+    user = _user(request)
+    _rate("voice:" + user["id"], 10)
     content = await file.read(5 * 1024 * 1024 + 1)
     content_type = file.content_type or ""
     await file.close()
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(413, "The recording is too large. Please speak in a shorter turn.")
     try:
-        return {"text": transcribe(content, content_type)}
+        text = await asyncio.wait_for(asyncio.to_thread(transcribe, content, content_type, language), timeout=35)
+        return {"text": text}
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(504, "Speech recognition timed out. Please try again.") from exc
     except VoiceError as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise HTTPException(503, str(exc)) from exc
 
 
 @router.get("/voice/status")
