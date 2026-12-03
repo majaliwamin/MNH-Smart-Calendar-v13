@@ -18,6 +18,7 @@ import math
 import os
 import re
 import sys
+import types
 import warnings
 from pathlib import Path
 
@@ -459,7 +460,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     assert 'id="open-stat8100-practical"' in index
     assert 'id="stat8100-practical-back"' in index
     assert 'data-view="stat8100-practical"' not in index
-    assert 'src="/resources/stat8100_practical_companion.html?v=2026.11.22-stat8100-practical-v2"' in index
+    assert 'src="/resources/stat8100_practical_companion.html?v=2026.12.03-stat8100-file-picker-v1"' in index
     assert 'title="STAT 8100 Biostatistics and Epidemiology Practical Companion"' in index
 
     assert '"stat8100-practical"' in app
@@ -575,6 +576,81 @@ def test_canonical_code_cells_parse_and_html_shows_exact_source(monkeypatch):
     ]
     assert decoded == expected
     assert all(block.endswith("\n") for block in decoded)
+
+
+def test_setup_has_file_picker_fallback_in_every_generated_copy(monkeypatch):
+    module = _code_cells_module(monkeypatch)
+    setup = module.CODE["setup"]
+    ast.parse(setup)
+    for marker in (
+        "def resolve_data_paths",
+        "filedialog.askopenfilenames",
+        "title=\"Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv\"",
+        "DATA_PATHS = resolve_data_paths()",
+        "path = DATA_PATHS[key]",
+    ):
+        assert marker in setup, marker
+    assert "path = DATA_PATHS.get(key, DATA_DIR / name)" in module.CODE["audit"]
+    assert "Set MNH_DATA_DIR to their folder." not in setup
+
+    for base in ("frontend", "site"):
+        notebook = (ROOT / base / "resources" /
+                    "stat8100_biostatistics_epidemiology_practical.ipynb").read_text(
+            encoding="utf-8", newline=""
+        )
+        companion = (ROOT / base / "resources" /
+                     "stat8100_practical_companion.html").read_text(
+            encoding="utf-8", newline=""
+        )
+        for artifact in (notebook, companion):
+            assert "filedialog.askopenfilenames" in artifact
+            assert "DATA_PATHS = resolve_data_paths()" in artifact
+            assert "select all three CSV files in the file picker" in artifact
+
+
+def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
+    module = _code_cells_module(monkeypatch)
+
+    class FakeRoot:
+        def withdraw(self):
+            pass
+
+        def attributes(self, *_args, **_kwargs):
+            pass
+
+        def update(self):
+            pass
+
+        def destroy(self):
+            pass
+
+    fake_tk = types.ModuleType("tkinter")
+    fake_tk.__path__ = []
+    fake_tk.Tk = FakeRoot
+    fake_filedialog = types.ModuleType("tkinter.filedialog")
+    fake_filedialog.askopenfilenames = lambda **_kwargs: tuple(
+        str(SAMPLES / name) for name in (
+            "anc_cohort.csv", "bp_paired.csv", "postpartum_survival.csv"
+        )
+    )
+    fake_tk.filedialog = fake_filedialog
+    monkeypatch.setitem(sys.modules, "tkinter", fake_tk)
+    monkeypatch.setitem(sys.modules, "tkinter.filedialog", fake_filedialog)
+    monkeypatch.delenv("MNH_DATA_DIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    namespace = {"__name__": "__main__"}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        exec(compile(module.CODE["setup"], "cell:setup", "exec"), namespace)
+
+    assert namespace["DATA_PATHS"] == {
+        key: (SAMPLES / name).resolve()
+        for key, name in namespace["DATA_FILES"].items()
+    }
+    assert namespace["anc"].shape == (400, 14)
+    assert namespace["bp"].shape == (60, 3)
+    assert namespace["surv"].shape == (500, 6)
 
 
 def test_copy_buttons_use_real_newlines_and_prerequisite_chain():

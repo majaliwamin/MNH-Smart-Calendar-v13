@@ -583,10 +583,11 @@ NUMERIC_COLUMNS = {
 QUESTION_IDS = [f&quot;Q{i}&quot; for i in range(1, 11)]
 
 
-def find_data_dir():
-    &quot;&quot;&quot;Find the uploaded CSVs from a notebook opened in several locations.&quot;&quot;&quot;
-    candidates = []
+def resolve_data_paths():
+    &quot;&quot;&quot;Find required CSVs, then fall back to a local file picker if needed.&quot;&quot;&quot;
+    required = DATA_FILES
     env_dir = os.environ.get(&quot;MNH_DATA_DIR&quot;)
+    candidates = []
     if env_dir:
         candidates.append(Path(env_dir).expanduser().resolve())
     here = Path.cwd().resolve()
@@ -600,17 +601,47 @@ def find_data_dir():
         here = here.parent
     for candidate in candidates:
         if candidate.is_dir() and all((candidate / name).is_file()
-                                      for name in DATA_FILES.values()):
-            return candidate
+                                      for name in required.values()):
+            return {k: (candidate / name).resolve() for k, name in required.items()}
+
+    # Interactive fallback for local Jupyter sessions: select the three CSVs.
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes(&quot;-topmost&quot;, True)
+        root.update()
+        selected = filedialog.askopenfilenames(
+            parent=root,
+            title=&quot;Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv&quot;,
+            filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;), (&quot;All files&quot;, &quot;*.*&quot;)],
+        )
+        root.attributes(&quot;-topmost&quot;, False)
+        root.destroy()
+    except Exception:
+        selected = ()
+
+    if selected:
+        by_name = {Path(p).name.lower(): Path(p).resolve() for p in selected}
+        paths = {}
+        for key, name in required.items():
+            path = by_name.get(name.lower())
+            if path and path.is_file():
+                paths[key] = path
+        if len(paths) == len(required):
+            return paths
+
     raise FileNotFoundError(
-        &quot;Could not find anc_cohort.csv, bp_paired.csv and &quot;
-        &quot;postpartum_survival.csv. Set MNH_DATA_DIR to their folder.&quot;
+        &quot;Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. &quot;
+        &quot;Run this setup cell from the project folder, set MNH_DATA_DIR to their folder, &quot;
+        &quot;or rerun this setup cell and select all three CSV files in the file picker.&quot;
     )
 
 
 def load_csv(key):
     &quot;&quot;&quot;Read a CSV while preserving the literal education level &#x27;None&#x27;.&quot;&quot;&quot;
-    path = DATA_DIR / DATA_FILES[key]
+    path = DATA_PATHS[key]
     frame = pd.read_csv(
         path,
         keep_default_na=False,
@@ -623,7 +654,8 @@ def load_csv(key):
     return frame
 
 
-DATA_DIR = find_data_dir()
+DATA_PATHS = resolve_data_paths()
+DATA_DIR = DATA_PATHS[&quot;anc&quot;].parent
 anc = load_csv(&quot;anc&quot;)
 bp = load_csv(&quot;bp&quot;)
 surv = load_csv(&quot;survival&quot;)
@@ -679,6 +711,8 @@ def mark_done(question_id):
 
 
 print(&quot;DATA_DIR:&quot;, DATA_DIR)
+for key, name in DATA_FILES.items():
+    print(f&quot;  {name}: {DATA_PATHS[key]}&quot;)
 print(&quot;Simulated teaching datasets loaded:&quot;,
       f&quot;anc={anc.shape}, bp={bp.shape}, survival={surv.shape}&quot;)
 show_progress()
