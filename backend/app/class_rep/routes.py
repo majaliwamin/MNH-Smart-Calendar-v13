@@ -431,7 +431,7 @@ def chat(payload: ChatRequest, request: Request, x_cara_analytics_password: str 
         answer, provider, model, updated = reply(payload.message.strip(),
             history,
             management_analytics=analytics_context, memory_context=retrieved, owner_id=user['id'],
-            response_language=selected_language)
+            response_language=selected_language, conversation_id=conversation_id)
         provider_pipeline_ms = round((time.monotonic() - stage_started) * 1000)
         stage_started = time.monotonic()
         memory.save_turn(user["id"], conversation_id, payload.message.strip(), answer)
