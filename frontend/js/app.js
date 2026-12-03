@@ -1041,6 +1041,9 @@ function ensureHomeReturnButton(name){
  }else if(name==="silver-dashboard"){
   view=document.getElementById("view-silver-dashboard");
   before=view?.querySelector(".silver-dashboard-intro");
+ }else if(name==="resources"){
+  view=document.getElementById("view-resources");
+  before=view?.querySelector(".resources-page");
  }else if(["modules","monthly","public-chat","examinations","recurring","communications","history","export"].includes(name)){
   view=document.getElementById("view-workspace");
   before=document.getElementById("workspace-title");
