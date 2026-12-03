@@ -642,6 +642,87 @@ def voice_status(request: Request):
     return tts_status(probe_remote=True)
 
 
+def _speech_chunks(value: str, max_chars: int = 260) -> list[str]:
+    """Split a reply into natural, independently playable speech segments."""
+    sentences = re.split(r"(?<=[.!?])\s+", str(value or "").strip())
+    chunks: list[str] = []
+    current = ""
+    for sentence in sentences:
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+        while len(sentence) > max_chars:
+            cut = sentence.rfind(" ", 0, max_chars + 1)
+            if cut < 1:
+                cut = max_chars
+            piece, sentence = sentence[:cut].strip(), sentence[cut:].strip()
+            if piece:
+                if current:
+                    chunks.append(current)
+                    current = ""
+                chunks.append(piece)
+        if not sentence:
+            continue
+        candidate = (current + " " + sentence).strip()
+        if len(candidate) > max_chars and current:
+            chunks.append(current)
+            current = sentence
+        else:
+            current = candidate
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+@router.post("/speak/stream")
+def speak_text_stream(payload: dict, request: Request):
+    """Generate short TTS segments and stream each as a length-prefixed MP3 frame."""
+    user = _user(request)
+    _rate("voice:" + user["id"], 10)
+    mode = normalize_speech_mode(payload.get("mode"), default="chat")
+    style = normalize_speech_style(payload.get("style"), default="natural")
+    language = str(payload.get("language") or "EN").upper()
+    voice = str(payload.get("voice") or "").strip() or None
+    text = str(payload.get("text", ""))[:1800]
+    chunks = _speech_chunks(text)
+    if not chunks:
+        raise HTTPException(400, "There is no text to speak.")
+    try:
+        first_audio, first_type, first_meta = speak(
+            chunks[0], mode=mode, style=style, language=language, voice=voice
+        )
+        if "mpeg" not in first_type and "mp3" not in first_type:
+            raise VoiceError("The configured voice provider did not return MP3 audio.")
+    except VoiceError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+    def frames():
+        yield len(first_audio).to_bytes(4, "big") + first_audio
+        for segment in chunks[1:]:
+            try:
+                audio, media_type, _meta = speak(
+                    segment, mode=mode, style=style, language=language, voice=voice
+                )
+                if "mpeg" not in media_type and "mp3" not in media_type:
+                    logger.warning("CRARA streaming TTS segment returned unsupported media type: %s", media_type)
+                    break
+                yield len(audio).to_bytes(4, "big") + audio
+            except VoiceError as exc:
+                logger.warning("CRARA streaming TTS stopped after a segment failed: %s", exc)
+                break
+
+    headers = {
+        "Cache-Control": "no-store",
+        "X-CRARA-Speech-Mode": mode,
+        "X-CRARA-Speech-Style": style,
+        "X-CRARA-Speech-Language": language,
+        "X-CRARA-TTS-Provider": str(first_meta.get("provider") or ""),
+        "X-CRARA-TTS-Model": str(first_meta.get("model") or ""),
+        "X-CRARA-TTS-Format": "length-prefixed-mp3",
+    }
+    return StreamingResponse(frames(), media_type="application/octet-stream", headers=headers)
+
+
 @router.post("/speak")
 def speak_text(payload: dict, request: Request):
     user = _user(request)

@@ -7,11 +7,15 @@
   const LANGUAGE_TOGGLE_OWNER_EMAIL = "majaliwamin@gmail.com";
   const GUEST_STORAGE_KEY = "crara_guest_id";
   const GUEST_COOKIE_NAME = "cara_guest";
-  const state = { history: [], busy: false, ready: false, voice: false, uploads: false, audioUploads: true, recording: false, voiceConversation: false, recorder: null, audioParts: [], documentToken: "", analyticsPassword: "", previousBodyOverflow: "", user: null, guest: true, conversationId: null, responseLanguage: "EN", speechMode: localStorage.getItem("crara_speech_mode") || "chat", speechStyle: localStorage.getItem("crara_speech_style") || "natural", lastLessonTopic: "", classroom: { open: false, topic: "", busy: false, generation: 0, fullscreen: false, joinCode: "", room: "", cohostAuthority: "", cohostRoom: "" } };
+  const state = { history: [], busy: false, ready: false, voice: false, uploads: false, audioUploads: true, recording: false, voiceConversation: false, recorder: null, speechRecognition: null, recognitionSilenceTimer: 0, audioParts: [], documentToken: "", analyticsPassword: "", previousBodyOverflow: "", user: null, guest: true, conversationId: null, responseLanguage: "EN", speechMode: localStorage.getItem("crara_speech_mode") || "chat", speechStyle: localStorage.getItem("crara_speech_style") || "natural", lastLessonTopic: "", classroom: { open: false, topic: "", busy: false, generation: 0, fullscreen: false, joinCode: "", room: "", cohostAuthority: "", cohostRoom: "" } };
   let classroomCodeRequest = null;
   let replyAudio = null;
   let replyAudioUrl = "";
   let speechGeneration = 0;
+  let replyStreamController = null;
+  let replyAudioQueue = [];
+  let replyStreamDone = false;
+  let replyAudioPlaying = false;
   function newGuestId() {
     const random = window.crypto && window.crypto.randomUUID
       ? window.crypto.randomUUID().replace(/-/g, "")
@@ -839,6 +843,13 @@
   }
   function stopReplySpeech() {
     speechGeneration += 1;
+    if (replyStreamController) {
+      try { replyStreamController.abort(); } catch (_) {}
+      replyStreamController = null;
+    }
+    replyAudioQueue = [];
+    replyStreamDone = true;
+    replyAudioPlaying = false;
     if (replyAudio) {
       try { replyAudio.pause(); } catch (_) {}
       replyAudio = null;
@@ -864,6 +875,56 @@
       .trim()
       .slice(0, 1800);
   }
+  function finishReplySpeech(generation) {
+    if (generation !== speechGeneration || replyAudioPlaying || replyAudioQueue.length) return;
+    replyStreamController = null;
+    setVoiceIndicator("idle");
+    if (state.voiceConversation && root.classList.contains("is-open")) {
+      window.setTimeout(() => {
+        if (generation === speechGeneration && state.voiceConversation && !state.recording && !state.busy && state.voice && root.classList.contains("is-open")) recordButton.click();
+      }, 220);
+    }
+  }
+  function playNextReplyAudio(generation) {
+    if (generation !== speechGeneration || replyAudioPlaying) return;
+    const segment = replyAudioQueue.shift();
+    if (!segment) {
+      if (replyStreamDone) finishReplySpeech(generation);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([segment], { type: "audio/mpeg" }));
+    const audio = new Audio(url);
+    replyAudio = audio;
+    replyAudioUrl = url;
+    replyAudioPlaying = true;
+    audio.addEventListener("play", () => {
+      if (generation === speechGeneration && replyAudio === audio) setVoiceIndicator("speaking");
+    });
+    audio.addEventListener("ended", () => {
+      if (generation !== speechGeneration || replyAudio !== audio) return;
+      replyAudio = null;
+      replyAudioUrl = "";
+      replyAudioPlaying = false;
+      try { URL.revokeObjectURL(url); } catch (_) {}
+      playNextReplyAudio(generation);
+    });
+    audio.addEventListener("error", () => {
+      if (generation !== speechGeneration || replyAudio !== audio) return;
+      replyAudio = null;
+      replyAudioUrl = "";
+      replyAudioPlaying = false;
+      try { URL.revokeObjectURL(url); } catch (_) {}
+      playNextReplyAudio(generation);
+    });
+    audio.play().catch(() => {
+      if (generation === speechGeneration) stopReplySpeech();
+    });
+  }
+  function enqueueReplyAudio(bytes, generation) {
+    if (generation !== speechGeneration || !bytes || !bytes.length) return;
+    replyAudioQueue.push(bytes);
+    playNextReplyAudio(generation);
+  }
   function speakReply(text, options) {
     const spoken = plainSpeechText(text);
     if (!spoken || !state.voice) return;
@@ -872,41 +933,59 @@
     const style = opts.style || preferredSpeechStyle();
     stopReplySpeech();
     const generation = speechGeneration;
-    fetch("/api/class-rep/speak", {
-      method: "POST", credentials: "same-origin",
+    const controller = new AbortController();
+    replyStreamController = controller;
+    replyStreamDone = false;
+    fetch("/api/class-rep/speak/stream", {
+      method: "POST", credentials: "same-origin", signal: controller.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: spoken, mode: mode, style: style, language: state.responseLanguage })
-    }).then(async function (response) {
-      if (!response.ok || generation !== speechGeneration) return;
-      const url = URL.createObjectURL(await response.blob());
-      if (generation !== speechGeneration) {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        return;
-      }
-      const audio = new Audio(url);
-      replyAudio = audio;
-      replyAudioUrl = url;
-      audio.addEventListener("play", function () {
-        if (replyAudio === audio) setVoiceIndicator("speaking");
-      });
-      audio.addEventListener("ended", function () {
-        if (replyAudio !== audio) return;
-        replyAudio = null;
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        replyAudioUrl = "";
-        setVoiceIndicator("idle");
-        // Keep a hands-free conversation going after CRARA finishes its turn.
-        if (state.voiceConversation && root.classList.contains("is-open")) {
-          window.setTimeout(() => {
-            if (state.voiceConversation && !state.recording && !state.busy && state.voice && root.classList.contains("is-open")) recordButton.click();
-          }, 220);
+    }).then(async response => {
+      if (!response.ok || generation !== speechGeneration) throw new Error("Streaming speech unavailable");
+      const reader = response.body && response.body.getReader ? response.body.getReader() : null;
+      if (!reader) throw new Error("Streaming response is not supported");
+      let buffer = new Uint8Array(0);
+      while (generation === speechGeneration) {
+        const part = await reader.read();
+        if (part.done) break;
+        const incoming = part.value || new Uint8Array(0);
+        const merged = new Uint8Array(buffer.length + incoming.length);
+        merged.set(buffer);
+        merged.set(incoming, buffer.length);
+        buffer = merged;
+        while (buffer.length >= 4) {
+          const length = new DataView(buffer.buffer, buffer.byteOffset, 4).getUint32(0, false);
+          if (!length || length > 12 * 1024 * 1024) throw new Error("Invalid speech segment");
+          if (buffer.length < length + 4) break;
+          enqueueReplyAudio(buffer.slice(4, length + 4), generation);
+          buffer = buffer.slice(length + 4);
         }
-      });
-      audio.addEventListener("error", function () {
-        if (replyAudio === audio) setVoiceIndicator("idle");
-      });
-      return audio.play().catch(function () { stopReplySpeech(); });
-    }).catch(function () {});
+      }
+      if (generation !== speechGeneration) return;
+      if (buffer.length) throw new Error("Incomplete speech segment");
+      replyStreamDone = true;
+      playNextReplyAudio(generation);
+    }).catch(async error => {
+      if (generation !== speechGeneration || (error && error.name === "AbortError")) return;
+      if (!replyAudioPlaying && !replyAudioQueue.length) {
+        try {
+          const response = await fetch("/api/class-rep/speak", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: spoken, mode: mode, style: style, language: state.responseLanguage })
+          });
+          if (!response.ok || generation !== speechGeneration) throw new Error("Speech unavailable");
+          enqueueReplyAudio(new Uint8Array(await response.arrayBuffer()), generation);
+          replyStreamDone = true;
+          playNextReplyAudio(generation);
+        } catch (_) {
+          if (generation === speechGeneration) finishReplySpeech(generation);
+        }
+      } else {
+        replyStreamDone = true;
+        playNextReplyAudio(generation);
+      }
+    });
   }
   function decorateAssistantResponse(bubble, response) {
     if (!bubble || !response || bubble.querySelector(".cr-response-actions")) return;
@@ -1307,17 +1386,109 @@
     finally { attachButton.disabled = false; }
   });
   recordButton.addEventListener("click", async () => {
+    if (state.recording && state.speechRecognition) {
+      state.voiceConversation = false;
+      window.clearTimeout(state.recognitionSilenceTimer);
+      state.recognitionSilenceTimer = 0;
+      try { state.speechRecognition.stop(); } catch (_) {}
+      return;
+    }
     if (state.recording && state.recorder) {
       // A second tap ends the hands-free conversation after submitting this turn.
       state.voiceConversation = false;
       if (state.recorder.state !== "inactive") state.recorder.stop();
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      status("Audio recording is not supported in this browser", false); return;
-    }
     state.voiceConversation = true;
     stopReplySpeech();
+
+    // Browser-native live recognition provides interim captions where supported.
+    // Whisper/MediaRecorder remains the compatibility fallback.
+    const NativeRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (NativeRecognition && state.responseLanguage !== "CH") {
+      const recognition = new NativeRecognition();
+      state.speechRecognition = recognition;
+      recognition.lang = "en-US";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      let finalTranscript = "";
+      let interimTranscript = "";
+      let submitted = false;
+      const resetSilenceTimer = () => {
+        window.clearTimeout(state.recognitionSilenceTimer);
+        state.recognitionSilenceTimer = window.setTimeout(() => {
+          state.recognitionSilenceTimer = 0;
+          if (state.speechRecognition === recognition) {
+            try { recognition.stop(); } catch (_) {}
+          }
+        }, 1800);
+      };
+      recognition.onstart = () => {
+        state.recording = true;
+        recordButton.textContent = "■";
+        recordButton.setAttribute("aria-label", "Stop listening and send");
+        recordButton.title = "Stop listening and send";
+        setVoiceIndicator("listening");
+        status("Listening", true);
+      };
+      recognition.onresult = event => {
+        interimTranscript = "";
+        for (let index = event.resultIndex; index < event.results.length; index++) {
+          const transcript = String(event.results[index][0]?.transcript || "").trim();
+          if (!transcript) continue;
+          if (event.results[index].isFinal) finalTranscript += (finalTranscript ? " " : "") + transcript;
+          else interimTranscript += (interimTranscript ? " " : "") + transcript;
+        }
+        const liveText = (finalTranscript + " " + interimTranscript).trim();
+        if (liveText) {
+          input.value = liveText;
+          updateComposerAction();
+          setVoiceIndicator("listening");
+          resetSilenceTimer();
+        }
+      };
+      recognition.onerror = event => {
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          status("Live speech recognition was interrupted. Please try the microphone again.", false);
+        }
+      };
+      recognition.onend = async () => {
+        window.clearTimeout(state.recognitionSilenceTimer);
+        state.recognitionSilenceTimer = 0;
+        if (state.speechRecognition !== recognition || submitted) return;
+        submitted = true;
+        state.speechRecognition = null;
+        state.recording = false;
+        recordButton.replaceChildren(micIcon);
+        recordButton.setAttribute("aria-label", "Record a voice question");
+        recordButton.title = "Voice input";
+        const spokenText = (finalTranscript + " " + interimTranscript).trim();
+        if (!spokenText) {
+          setVoiceIndicator("idle");
+          if (state.voiceConversation) status("No speech detected. Please try again.", false);
+          state.voiceConversation = false;
+          return;
+        }
+        input.value = spokenText;
+        updateComposerAction();
+        setVoiceIndicator("idle");
+        await send(spokenText);
+      };
+      try {
+        state.recording = true;
+        recognition.start();
+        return;
+      } catch (_) {
+        state.speechRecognition = null;
+        state.recording = false;
+      }
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      state.voiceConversation = false;
+      status("Audio recording is not supported in this browser", false); return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(type => MediaRecorder.isTypeSupported(type));
@@ -1464,6 +1635,12 @@
   function setOpen(open) {
     if (!open) {
       state.voiceConversation = false;
+      window.clearTimeout(state.recognitionSilenceTimer);
+      state.recognitionSilenceTimer = 0;
+      if (state.speechRecognition) {
+        try { state.speechRecognition.abort(); } catch (_) {}
+        state.speechRecognition = null;
+      }
       if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
       closeClassroom(); stopReplySpeech();
     }
