@@ -53,6 +53,7 @@ def evaluation_catalogue():
                 "code": code,
                 "title": str(data.get("title") or code),
                 "lecturer": str(data.get("facilitator") or data.get("lecturer") or ""),
+                "lecturers": [name.strip() for name in re.split(r"\\s*(?:&|;|\\band\\b)\\s*", str(data.get("facilitator") or data.get("lecturer") or "")) if name.strip()],
             })
     for item in modules:
         if not item["lecturer"]:
@@ -103,7 +104,8 @@ def submit_course_evaluation(payload: dict = Body(...)):
     }
     device_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     module_hash = hashlib.sha256(code.casefold().encode("utf-8")).hexdigest()[:12]
-    response_id = f"{year_raw}-{module_hash}-{device_hash[:32]}"
+    lecturer_hash = hashlib.sha256(lecturer.casefold().encode("utf-8")).hexdigest()[:10]
+    response_id = f"{year_raw}-{module_hash}-{lecturer_hash}-{device_hash[:32]}"
     domain_scores = {
         domain: round(sum(clean_ratings[q] for q in ids if type(clean_ratings[q]) is int) / max(1, sum(type(clean_ratings[q]) is int for q in ids)), 2)
         if any(type(clean_ratings[q]) is int for q in ids) else None
@@ -139,9 +141,9 @@ def course_evaluation_summary(academic_year: int | None = None):
     for row in rows:
         item = _json_object(row["data"])
         if item.get("academic_year") == year:
-            groups[str(item.get("module_code") or "")].append(item)
+            groups[(str(item.get("module_code") or ""), str(item.get("lecturer") or ""))].append(item)
     results = []
-    for code, items in sorted(groups.items()):
+    for (code, lecturer), items in sorted(groups.items()):
         # Do not reveal course/lecturer scores until at least five responses exist.
         if len(items) < 5:
             continue
@@ -151,7 +153,7 @@ def course_evaluation_summary(academic_year: int | None = None):
                       if isinstance(x.get("domain_scores", {}).get(domain), (int, float))]
             domains[domain] = round(sum(values) / len(values), 2) if values else None
         results.append({
-            "module_code": code, "responses": len(items),
+            "module_code": code, "lecturer": lecturer, "responses": len(items),
             "average_score": round(sum(float(x.get("overall_score", 0)) for x in items) / len(items), 2),
             "domain_scores": domains,
         })
