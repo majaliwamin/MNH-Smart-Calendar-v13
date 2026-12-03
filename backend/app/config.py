@@ -10,7 +10,7 @@ DATABASE_PATH = DATABASE_DIR / "calendar.db"
 BACKUP_INTERVAL_SECONDS = max(60, int(os.getenv("MNH_BACKUP_INTERVAL_SECONDS", "86400")))
 BACKUP_RETENTION = max(1, int(os.getenv("MNH_BACKUP_RETENTION", "30")))
 SESSION_SECONDS = max(300, int(os.getenv("MNH_SESSION_SECONDS", str(12 * 60 * 60))))
-CORS_ORIGINS = [x.strip() for x in os.getenv("MNH_CORS_ORIGINS", "").split(",") if x.strip()]
+CORS_ORIGINS = list(dict.fromkeys([x.strip() for x in os.getenv("MNH_CORS_ORIGINS", "").split(",") if x.strip()] + ["https://majaliwamin.github.io"]))
 COOKIE_SECURE = os.getenv("MNH_COOKIE_SECURE", "auto").lower()
 # Optional same-origin cloud mirror for the Windows PWA. When set, the local
 # backend forwards /api/* (including cookies and WebSockets) to this HTTPS
