@@ -35,6 +35,8 @@ def _n(message: str) -> int:
 def _variables(message: str) -> list[str]:
     found = [key for key, (_, _, _, aliases) in VARIABLES.items()
              if any(re.search(r"\b" + re.escape(alias) + r"\b", message, re.I) for alias in aliases)]
+    if "gestational age" in message.casefold() and "maternal age" not in message.casefold():
+        found = [key for key in found if key != "maternal_age"]
     return found if len(found) >= 2 else ["maternal_age", "birth_weight"]
 
 def _column(key: str, n: int, rng: np.random.Generator) -> list[Any]:
@@ -144,7 +146,7 @@ def analyse_correlation(dataset: dict[str, Any]) -> dict[str, Any]:
         "tied_x":tied_x,"tied_y":tied_y,"has_ties":tied_x or tied_y,
         "pearson_rows":[{"id":f"P{pairs[i][0]:02d}","x":float(x[i]),"y":float(y[i]),"dx":float(dx[i]),"dy":float(dy[i]),
             "dx2":float(dx2[i]),"dy2":float(dy2[i]),"cross":float(cross[i])} for i in range(n)],
-        "rank_rows":[{"id":f"P{i+1:02d}","x":float(x[i]),"y":float(y[i]),"rx":float(rx[i]),"ry":float(ry[i]),
+        "rank_rows":[{"id":f"P{pairs[i][0]:02d}","x":float(x[i]),"y":float(y[i]),"rx":float(rx[i]),"ry":float(ry[i]),
             "d":float(d[i]),"d2":float(d[i]**2)} for i in range(n)]}
 
 def _dataset_table(dataset: dict[str, Any]) -> str:
