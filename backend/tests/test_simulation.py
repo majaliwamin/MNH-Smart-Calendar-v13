@@ -1,0 +1,102 @@
+"""Tests for CRARA's autonomous synthetic research data and correlation service."""
+import math
+import pytest
+from scipy import stats
+
+from app.class_rep import simulation
+
+
+class FakeMemory:
+    def __init__(self):
+        self.saved = {}
+    def save_simulated_dataset(self, user_id, conversation_id, dataset):
+        self.saved[(user_id, conversation_id)] = dataset
+    def get_simulated_dataset(self, user_id, conversation_id):
+        return self.saved.get((user_id, conversation_id))
+
+
+def test_generation_creates_unique_labeled_participants_and_requested_size():
+    dataset = simulation.generate_dataset(
+        "Generate simulated data for 20 pregnant women and calculate correlation",
+        user_id="u1", conversation_id="c1",
+    )
+    assert dataset["simulated"] is True
+    assert dataset["n_requested"] == 20
+    assert len(dataset["participants"]) == 20
+    assert [row["Participant"] for row in dataset["participants"]] == [f"P{i:02d}" for i in range(1, 21)]
+    assert dataset["variables"] == ["maternal_age", "birth_weight"]
+    assert "not collected from real people" in dataset["description"]
+
+
+def test_seed_reproduces_same_synthetic_values():
+    prompt = "Generate simulated data for 20 participants, seed=1234"
+    a = simulation.generate_dataset(prompt, user_id="u", conversation_id="c")
+    b = simulation.generate_dataset(prompt, user_id="u", conversation_id="c")
+    assert a["participants"] == b["participants"]
+
+
+def test_pearson_and_spearman_are_scipy_verified_and_manual_pearson_agrees():
+    dataset = simulation.generate_dataset("Generate simulated data for 20 participants, seed=42", user_id="u", conversation_id="c")
+    result = simulation.analyse_correlation(dataset)
+    assert result["n"] == 20
+    assert result["df"] == 18
+    assert result["pearson"] == pytest.approx(stats.pearsonr(result["x"], result["y"]).statistic)
+    assert result["pearson_p"] == pytest.approx(stats.pearsonr(result["x"], result["y"]).pvalue)
+    assert result["spearman"] == pytest.approx(stats.spearmanr(result["x"], result["y"]).statistic)
+    assert result["spearman_p"] == pytest.approx(stats.spearmanr(result["x"], result["y"]).pvalue)
+    assert result["pearson_manual"] == pytest.approx(result["pearson"], abs=1e-12)
+
+
+def test_spearman_uses_average_ranks_when_ties_are_present():
+    dataset = {
+        "variables": ["maternal_age", "birth_weight"],
+        "columns": {"maternal_age": [20, 20, 22, 24, 24], "birth_weight": [2.1, 2.1, 3.0, 3.0, 3.8]},
+    }
+    result = simulation.analyse_correlation(dataset)
+    assert result["has_ties"] is True
+    assert result["rank_x"] if "rank_x" in result else result["rank_rows"]
+    assert result["spearman"] == pytest.approx(stats.pearsonr(
+        stats.rankdata(dataset["columns"]["maternal_age"], method="average"),
+        stats.rankdata(dataset["columns"]["birth_weight"], method="average"),
+    ).statistic)
+
+
+def test_missing_pairs_are_excluded_and_original_participant_ids_are_retained():
+    dataset = simulation.generate_dataset("Generate simulated data for 20 participants, seed=5, 10% missing", user_id="u", conversation_id="c")
+    result = simulation.analyse_correlation(dataset)
+    assert result["n"] < 20
+    assert len(result["pearson_rows"]) == result["n"]
+    assert all(row["id"].startswith("P") for row in result["pearson_rows"])
+
+
+def test_zero_variance_and_insufficient_complete_pairs_fail_clearly():
+    with pytest.raises(ValueError, match="zero variance"):
+        simulation.analyse_correlation({"variables":["maternal_age","birth_weight"],
+            "columns":{"maternal_age":[20,20,20],"birth_weight":[2,3,4]}})
+    with pytest.raises(ValueError, match="three complete"):
+        simulation.analyse_correlation({"variables":["maternal_age","birth_weight"],
+            "columns":{"maternal_age":[20,None,22],"birth_weight":[2,None,3]}})
+
+
+def test_conversation_dataset_is_reused_for_correlation_followup():
+    store = FakeMemory()
+    first, _ = simulation.handle_turn("Generate simulated data for 20 participants", user_id="u", conversation_id="c", memory_module=store)
+    assert first and "SIMULATED DATA" in first
+    dataset_before = store.get_simulated_dataset("u", "c")
+    second, context = simulation.handle_turn("Calculate Pearson and Spearman correlation", user_id="u", conversation_id="c", memory_module=store)
+    assert second and "Comparison of results" in second
+    assert store.get_simulated_dataset("u", "c") == dataset_before
+    assert "ACTIVE SIMULATED DATASET" in context
+    assert store.get_simulated_dataset("other-user", "c") is None
+
+
+def test_categorical_and_count_variables_are_supported():
+    dataset = simulation.generate_dataset(
+        "Generate simulated data for 25 pregnant women with maternal age, birth weight, parity, hypertension and mode of delivery",
+        user_id="u", conversation_id="c",
+    )
+    assert len(dataset["participants"]) == 25
+    assert "parity" in dataset["columns"]
+    assert "hypertension" in dataset["columns"]
+    assert "delivery_mode" in dataset["columns"]
+    assert set(dataset["columns"]["hypertension"]) <= {"Yes", "No"}
