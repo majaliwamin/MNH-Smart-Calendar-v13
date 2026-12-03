@@ -159,6 +159,11 @@ def test_crara_auto_speaks_chat_replies():
     assert "chat-speech=1" in html
     assert "new Audio(url)" in js
     assert "audio.play()" in js
+    assert "startBargeInMonitor(generation)" in js
+    assert "echoCancellation: true, noiseSuppression: true, autoGainControl: true" in js
+    assert "rms >= 0.045" in js
+    assert "now - bargeInStartedAt >= 260" in js
+    assert "Listening to your interruption" in js
 
 
 def test_resource_upload_reports_when_crara_cannot_index_the_file():
@@ -356,7 +361,7 @@ def test_crara_mobile_header_and_composer_classroom_icon():
     assert ".cr-header-menu-panel{" in css
     assert ".cr-home-back span{display:none;}" in css
     assert ".cr-classroom-launch svg{" in css
-    assert "class-rep.css?v=2026.12.04-crara-streaming-tts-v1&amp;crara-header=1" in html
+    assert "class-rep.css?v=2026.12.04-crara-voice-barge-in-v1&amp;crara-header=1" in html
     assert "class-rep.js?v=2026.12.04-crara-streaming-tts-v1&amp;crara-header=1&amp;chat-speech=1" in html
 
 
