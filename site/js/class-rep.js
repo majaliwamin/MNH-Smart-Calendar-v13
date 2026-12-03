@@ -7,7 +7,7 @@
   const LANGUAGE_TOGGLE_OWNER_EMAIL = "majaliwamin@gmail.com";
   const GUEST_STORAGE_KEY = "crara_guest_id";
   const GUEST_COOKIE_NAME = "cara_guest";
-  const state = { history: [], busy: false, ready: false, voice: false, uploads: false, audioUploads: true, recording: false, recorder: null, audioParts: [], documentToken: "", analyticsPassword: "", previousBodyOverflow: "", user: null, guest: true, conversationId: null, responseLanguage: "EN", speechMode: localStorage.getItem("crara_speech_mode") || "chat", speechStyle: localStorage.getItem("crara_speech_style") || "natural", lastLessonTopic: "", classroom: { open: false, topic: "", busy: false, generation: 0, fullscreen: false, joinCode: "", room: "", cohostAuthority: "", cohostRoom: "" } };
+  const state = { history: [], busy: false, ready: false, voice: false, uploads: false, audioUploads: true, recording: false, voiceConversation: false, recorder: null, audioParts: [], documentToken: "", analyticsPassword: "", previousBodyOverflow: "", user: null, guest: true, conversationId: null, responseLanguage: "EN", speechMode: localStorage.getItem("crara_speech_mode") || "chat", speechStyle: localStorage.getItem("crara_speech_style") || "natural", lastLessonTopic: "", classroom: { open: false, topic: "", busy: false, generation: 0, fullscreen: false, joinCode: "", room: "", cohostAuthority: "", cohostRoom: "" } };
   let classroomCodeRequest = null;
   let replyAudio = null;
   let replyAudioUrl = "";
@@ -896,6 +896,12 @@
         try { URL.revokeObjectURL(url); } catch (_) {}
         replyAudioUrl = "";
         setVoiceIndicator("idle");
+        // Keep a hands-free conversation going after CRARA finishes its turn.
+        if (state.voiceConversation && root.classList.contains("is-open")) {
+          window.setTimeout(() => {
+            if (state.voiceConversation && !state.recording && !state.busy && state.voice && root.classList.contains("is-open")) recordButton.click();
+          }, 220);
+        }
       });
       audio.addEventListener("error", function () {
         if (replyAudio === audio) setVoiceIndicator("idle");
@@ -1302,10 +1308,16 @@
     finally { attachButton.disabled = false; }
   });
   recordButton.addEventListener("click", async () => {
-    if (state.recording && state.recorder) { state.recorder.stop(); return; }
+    if (state.recording && state.recorder) {
+      // A second tap ends the hands-free conversation after submitting this turn.
+      state.voiceConversation = false;
+      if (state.recorder.state !== "inactive") state.recorder.stop();
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       status("Audio recording is not supported in this browser", false); return;
     }
+    state.voiceConversation = true;
     stopReplySpeech();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -1341,6 +1353,7 @@
         setVoiceIndicator("idle");
         const audio = new Blob(state.audioParts, { type: state.recorder.mimeType || "audio/webm" });
         if (!speechStartedAt || audio.size < 500) {
+          state.voiceConversation = false;
           status("No speech detected. Tap the microphone and try again.", false);
           return;
         }
@@ -1407,6 +1420,7 @@
       };
       if (analyser) vadFrame = requestAnimationFrame(monitorSilence);
     } catch (_) {
+      state.voiceConversation = false;
       setVoiceIndicator("idle");
       status("Microphone permission was not granted", false);
     }
@@ -1449,7 +1463,11 @@
     }
   };
   function setOpen(open) {
-    if (!open) { closeClassroom(); stopReplySpeech(); }
+    if (!open) {
+      state.voiceConversation = false;
+      if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
+      closeClassroom(); stopReplySpeech();
+    }
     if (open && !root.classList.contains("is-open")) {
       window.history.pushState({ ...(window.history.state || {}), caraAssistantOpen: true }, "", window.location.href);
       caraBackStateActive = true;
