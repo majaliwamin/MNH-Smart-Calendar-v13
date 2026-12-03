@@ -2869,9 +2869,12 @@ body.public-chat-view .pc-messages{flex:1 1 auto;min-height:0;overflow-y:auto;ov
 
 
 /* Alternative Python Guide resource tab */
-.alternative-python-guide{margin:12px 0 0}
-.alternative-python-guide>.resource-tab--alternative{cursor:pointer;display:block;list-style:none}
-.alternative-python-guide>.resource-tab--alternative::-webkit-details-marker{display:none}
-.alternative-python-guide__files{display:grid;gap:9px;padding:12px 14px;margin-top:8px;border:1px solid var(--line,rgba(160,180,210,.28));border-radius:12px;background:var(--panel,rgba(255,255,255,.04))}
-.alternative-python-guide__file{display:block;padding:11px 13px;border-radius:9px;color:var(--text,#fff);background:rgba(110,130,170,.12);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
-.alternative-python-guide__file:hover,.alternative-python-guide__file:focus-visible{background:rgba(110,130,170,.24);text-decoration:underline}
+.alternative-python-guide{margin:12px 0 0;border:1px solid var(--line,rgba(160,180,210,.28));border-radius:12px;overflow:hidden}
+.alternative-python-guide>summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;padding:12px 14px;font-weight:750;color:var(--text,#fff);background:var(--panel,rgba(255,255,255,.05))}
+.alternative-python-guide>summary::-webkit-details-marker{display:none}
+.alternative-python-guide>summary::before{content:"＋";font-size:15px;opacity:.8}
+.alternative-python-guide[open]>summary::before{content:"−"}
+.alternative-python-guide>summary:hover,.alternative-python-guide>summary:focus-visible{background:rgba(110,130,170,.16);outline-offset:-3px}
+.alternative-python-guide-links{display:grid;gap:9px;padding:12px 14px;border-top:1px solid var(--line,rgba(160,180,210,.28));background:var(--panel,rgba(255,255,255,.025))}
+.alternative-python-guide-links a{display:block;padding:11px 13px;border:1px solid var(--line,rgba(160,180,210,.2));border-radius:9px;color:var(--text,#fff);background:rgba(110,130,170,.12);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.alternative-python-guide-links a:hover,.alternative-python-guide-links a:focus-visible{background:rgba(110,130,170,.24);text-decoration:underline}
