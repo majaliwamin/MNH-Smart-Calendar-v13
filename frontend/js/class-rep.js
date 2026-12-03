@@ -1356,13 +1356,21 @@
           status("No speech detected. Tap the microphone and try again.", false);
           return;
         }
-        const data = new FormData(); data.append("file", audio, "crara-question.webm");
+        const data = new FormData();
+        data.append("file", audio, "crara-question.webm");
+        data.append("language", state.responseLanguage || "EN");
         recordButton.disabled = true;
         setVoiceIndicator("transcribing");
+        status("Transcribing your voice…", true);
+        const transcriptionController = new AbortController();
+        const transcriptionTimer = window.setTimeout(() => transcriptionController.abort(), 38000);
         try {
-          const response = await fetch("/api/class-rep/transcribe", { method: "POST", credentials: "same-origin", body: data });
-          const result = await response.json();
-          if (!response.ok) throw new Error(readableError(result.detail) || "Transcription failed");
+          const response = await fetch("/api/class-rep/transcribe", {
+            method: "POST", credentials: "same-origin", body: data,
+            signal: transcriptionController.signal, cache: "no-store"
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(readableError(result.detail) || ("Speech recognition failed (HTTP " + response.status + ")."));
           const spokenText = String(result.text || "").trim();
           if (!spokenText) throw new Error("No speech could be transcribed. Please try again.");
           input.value = spokenText;
@@ -1371,8 +1379,13 @@
           await send(spokenText);
         } catch (error) {
           setVoiceIndicator("idle");
-          status(readableError(error) || "Transcription failed", false);
+          if (error && error.name === "AbortError") {
+            status("Speech recognition timed out. Please check your connection and try again.", false);
+          } else {
+            status(readableError(error) || "Speech recognition failed. Please try again.", false);
+          }
         } finally {
+          window.clearTimeout(transcriptionTimer);
           recordButton.disabled = false;
         }
       };
