@@ -336,3 +336,20 @@ html.crara-classroom-open,body.crara-classroom-open{overflow:hidden!important;ov
 html.crara-classroom-open .view-tabs .cara-launcher,html.crara-classroom-open .view-tabs,html.crara-classroom-open .bottom-nav{display:none!important}
 .crara-classroom-open .cr-head,.crara-classroom-open .cr-body,.crara-classroom-open .cr-auth-panel{display:none!important}
 @media(max-width:760px){.cr-classroom-head{min-height:58px;padding:8px 10px;gap:8px}.cr-classroom-title{font-size:13px}.cr-classroom-subtitle{font-size:10px}.cr-classroom-control{padding:6px 8px;font-size:10px}.cr-classroom-code-input{width:92px;padding:6px 7px;font-size:10px}.cr-classroom-code-display{font-size:10px;padding:6px 7px}.cr-classroom-notice{padding:16px;font-size:12px}}
+
+/* CRARA hands-free voice turn-taking and Doppler-style speaking indicator. */
+.cr-voice-indicator{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;margin:0 auto 8px;padding:5px 15px;box-sizing:border-box;border:1px solid rgba(var(--cara-silver-rgb),.42);border-radius:999px;background:rgba(203,213,225,.08);color:var(--cara-silver-light);font:700 12px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.02em}
+.cr-voice-indicator[hidden]{display:none!important}
+.cr-voice-label{white-space:nowrap}
+.cr-doppler{position:relative;display:inline-block;width:28px;height:28px;flex:0 0 28px}
+.cr-doppler-wave{position:absolute;left:50%;top:50%;width:10px;height:10px;border:1.5px solid currentColor;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.35)}
+.cr-voice-indicator[data-state="speaking"] .cr-doppler-wave{animation:cr-doppler-wave 1.25s cubic-bezier(.16,.7,.3,1) infinite}
+.cr-voice-indicator[data-state="speaking"] .cr-doppler-wave:nth-child(2){animation-delay:.28s}
+.cr-voice-indicator[data-state="speaking"] .cr-doppler-wave:nth-child(3){animation-delay:.56s}
+.cr-voice-indicator[data-state="listening"] .cr-doppler-wave:first-child{width:9px;height:9px;background:currentColor;opacity:.9;animation:cr-listening-pulse 1s ease-in-out infinite}
+.cr-voice-indicator[data-state="transcribing"] .cr-doppler-wave:first-child{width:9px;height:9px;border-width:2px;border-top-color:transparent;opacity:.9;animation:cr-transcribing-spin .8s linear infinite}
+.cr-record.is-listening{border-color:var(--cara-silver)!important;color:var(--cara-silver-light)!important;box-shadow:0 0 0 3px rgba(var(--cara-silver-rgb),.14)}
+@keyframes cr-doppler-wave{0%{opacity:.9;transform:translate(-50%,-50%) scale(.35) translateX(8px)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55) translateX(-8px)}}
+@keyframes cr-listening-pulse{0%,100%{transform:translate(-50%,-50%) scale(.78);opacity:.55}50%{transform:translate(-50%,-50%) scale(1.18);opacity:1}}
+@keyframes cr-transcribing-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cr-voice-indicator[data-state="speaking"] .cr-doppler-wave,.cr-voice-indicator[data-state="listening"] .cr-doppler-wave,.cr-voice-indicator[data-state="transcribing"] .cr-doppler-wave{animation:none;opacity:.75}}
