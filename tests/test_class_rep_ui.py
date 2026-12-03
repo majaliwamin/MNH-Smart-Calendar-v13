@@ -144,6 +144,21 @@ def test_crara_reads_audio_uploads_and_adds_copy_and_disclaimer_to_replies():
     assert ".cr-upload-status{" in css
 
 
+def test_crara_voice_transcription_is_bounded_and_chichewa_aware():
+    voice = (ROOT / "backend" / "app" / "class_rep" / "voice.py").read_text(encoding="utf-8")
+    routes = (ROOT / "backend" / "app" / "class_rep" / "routes.py").read_text(encoding="utf-8")
+    js = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
+    assert 'def transcribe(audio: bytes, content_type: str, language: str = "EN")' in voice
+    assert 'if str(language or "EN").upper() != "CH":' in voice
+    assert '_run(model, payload, timeout=30)' in voice
+    assert 'asyncio.wait_for(' in routes
+    assert 'timeout=35' in routes
+    assert 'language: str = Form(default="EN")' in routes
+    assert 'data.append("language", state.responseLanguage || "EN")' in js
+    assert '38000' in js
+    assert 'Speech recognition timed out.' in js
+
+
 def test_crara_auto_speaks_chat_replies():
     js = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
