@@ -30,6 +30,7 @@ from app.class_rep.lexical_reference import (
     direct_chichewa_conversation_answer,
 )
 from app.class_rep.math_engine import solve as solve_math
+from app.class_rep import simulation
 from app.class_rep.math_engine.presentation import (
     blocked_math_answer,
     deterministic_math_answer,
@@ -88,7 +89,7 @@ You may draft announcements, WhatsApp messages, meeting agendas, minutes templat
 When answering questions about recent changes, use recent_activity_history and identify the recorded action and date when available. Be concise, useful and respectful. When preparing a message, provide a ready-to-copy draft and identify missing facts with placeholders rather than fabricating them."""
 
 
-def reply(message: str, history: list[dict], management_analytics: dict | None = None, memory_context: str | None = None, owner_id: str = 'shared', response_language: str = 'EN') -> tuple[str, str, str, str | None]:
+def reply(message: str, history: list[dict], management_analytics: dict | None = None, memory_context: str | None = None, owner_id: str = 'shared', response_language: str = 'EN', conversation_id: str = '') -> tuple[str, str, str, str | None]:
     """Build a language-grounded answer for one CRARA turn.
 
     Deterministic answers are limited to narrow, curated facts. Everything else
@@ -102,6 +103,15 @@ def reply(message: str, history: list[dict], management_analytics: dict | None =
     history = clean_history(history)
     memory_context = clean_transient_error_text(memory_context) if memory_context else memory_context
     mode = detect_mode(message, history)
+    if mode not in ("translate_into_chichewa", "translate_into_english"):
+        from app.class_rep import memory as class_rep_memory
+        simulated_answer, simulated_context = simulation.handle_turn(
+            message, user_id=owner_id, conversation_id=conversation_id, memory_module=class_rep_memory
+        )
+        if simulated_context:
+            memory_context = (memory_context or "\n\n") + simulated_context
+        if simulated_answer is not None:
+            return simulated_answer, "deterministic-simulation", "numpy-scipy-simulation-v1", None
     detected_language = detect_language(message)
     tone = detect_tone(message, history)
     # An explicit subscribed-book chapter reading must win over both the

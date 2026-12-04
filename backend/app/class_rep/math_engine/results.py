@@ -40,6 +40,8 @@ _PRIMARY_BY_OPERATION: dict[str, tuple[str, ...]] = {
     "multiple_comparisons": ("adjusted_p_values",),
     "statistical_power": ("cohens_h", "power"),
     "correlation": ("coefficient", "p_value"),
+    "fisher_exact": ("odds_ratio", "p_value"),
+    "normality_test": ("w_statistic", "p_value"),
     "linear_regression": ("r_squared", "adj_r_squared", "f_statistic"),
     "logistic_regression": ("log_likelihood", "aic"),
     "count_regression": ("aic", "deviance"),

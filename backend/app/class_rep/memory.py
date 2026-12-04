@@ -517,3 +517,26 @@ def set_response_language(user_id: str, language: str) -> str:
     item.update({"response_language": value, "updated_at": _now()})
     _write(COL_PREFERENCES, user_id, item)
     return value
+
+
+COL_SIMULATED_DATASETS = "cara_simulated_datasets"
+
+
+def save_simulated_dataset(user_id: str, conversation_id: str, dataset: dict) -> dict:
+    """Persist one synthetic dataset within the authenticated conversation."""
+    conversation_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(conversation_id or ""))[:80]
+    if not conversation_id or dataset.get("simulated") is not True:
+        raise MemoryError("Only an explicitly simulated dataset can be retained.")
+    payload = {"conversation_id": conversation_id, "dataset": dataset, "updated_at": _now()}
+    _write(COL_SIMULATED_DATASETS, _doc_id(user_id, conversation_id), payload)
+    return payload
+
+
+def get_simulated_dataset(user_id: str, conversation_id: str) -> dict | None:
+    """Retrieve only this account's dataset for this exact conversation."""
+    conversation_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(conversation_id or ""))[:80]
+    if not conversation_id:
+        return None
+    item = _read(COL_SIMULATED_DATASETS, _doc_id(user_id, conversation_id))
+    dataset = item.get("dataset") if isinstance(item, dict) else None
+    return dataset if isinstance(dataset, dict) and dataset.get("simulated") is True else None

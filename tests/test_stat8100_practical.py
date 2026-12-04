@@ -60,7 +60,7 @@ DATA_HASHES = {
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
     "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
 }
-BUILD = "2026.11.26-exams-deeplink-v3"
+BUILD = "2026.12.04-crara-conversation-v2"
 
 
 def _sha256(path: Path) -> str:
@@ -596,11 +596,11 @@ def test_setup_has_file_picker_fallback_in_every_generated_copy(monkeypatch):
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" /
                     "stat8100_biostatistics_epidemiology_practical.ipynb").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         companion = (ROOT / base / "resources" /
                      "stat8100_practical_companion.html").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         for artifact in (notebook, companion):
             assert "filedialog.askopenfilenames" in artifact

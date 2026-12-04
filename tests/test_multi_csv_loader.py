@@ -55,7 +55,7 @@ def test_loader_is_duplicated_in_every_data_loading_resource_and_static_mirror()
         code_id = "cmd-csv-selector" if name.startswith("python-jupyter") else "multi-csv-loader"
         for base in ("frontend", "site"):
             path = ROOT / base / "resources" / name
-            markup = path.read_text(encoding="utf-8", newline="")
+            markup = path.read_text(encoding="utf-8")
             assert _embedded_code(markup, code_id) == code.strip("\n"), path
             assert "filedialog.askopenfilename(" not in markup, path
             assert "Select one or more CSV files" in markup, path
@@ -65,9 +65,9 @@ def test_loader_is_duplicated_in_every_data_loading_resource_and_static_mirror()
 def test_data_loading_tabs_explain_multiple_selection():
     for name in RESOURCE_NAMES:
         frontend = (ROOT / "frontend" / "resources" / name).read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
-        site = (ROOT / "site" / "resources" / name).read_text(encoding="utf-8", newline="")
+        site = (ROOT / "site" / "resources" / name).read_text(encoding="utf-8")
         for markup in (frontend, site):
             assert "Ctrl-click" in markup
             assert "Shift-click" in markup
@@ -79,7 +79,7 @@ def test_setup_illustration_reports_the_loaded_files_only_once():
     for base in ("frontend", "site"):
         markup = (ROOT / base / "resources" /
                   "python-jupyter-windows-setup-simulation.html").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         assert markup.count(marker) == 1, base
 
@@ -87,7 +87,7 @@ def test_setup_illustration_reports_the_loaded_files_only_once():
 def test_static_loader_mirrors_keep_relative_asset_paths():
     for name in RESOURCE_NAMES:
         markup = (ROOT / "site" / "resources" / name).read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         assert not re.search(r'(?:src|href)="/', markup), name
         assert 'fetch("/resources/' not in markup, name
@@ -97,7 +97,7 @@ def test_stat8100_notebook_includes_the_multiple_file_loader():
     name = "stat8100_biostatistics_epidemiology_practical.ipynb"
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" / name).read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         assert "filedialog.askopenfilenames(" in notebook, base
         assert "Load your own CSV files — multiple selection" in notebook, base

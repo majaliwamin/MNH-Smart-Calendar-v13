@@ -151,11 +151,11 @@ def test_crara_auto_speaks_chat_replies():
     assert "let speechGeneration = 0;" in js
     assert "function stopReplySpeech()" in js
     assert "function plainSpeechText(value)" in js
-    assert "function speakReply(text)" in js
+    assert "function speakReply(text, options)" in js
     assert 'fetch("/api/class-rep/speak"' in js
-    assert "speakReply(reply);" in js
-    assert "speakReply(finalReply);" in js
-    assert "if (!open) { closeClassroom(); stopReplySpeech(); }" in js
+    assert 'speakReply(reply, { mode: state.classroom.open ? "presentation" : preferredSpeechMode() });' in js
+    assert 'speakReply(finalReply, { mode: state.classroom.open ? "presentation" : preferredSpeechMode() });' in js
+    assert "closeClassroom(); stopReplySpeech();" in js
     assert "chat-speech=1" in html
     assert "new Audio(url)" in js
     assert "audio.play()" in js
@@ -334,7 +334,7 @@ def test_crara_language_toggle_is_only_rendered_for_designated_signed_in_email()
     assert 'String(user && user.email || "").trim().toLowerCase() === LANGUAGE_TOGGLE_OWNER_EMAIL' in js
     assert 'languageSwitch.hidden = !available' in js
     assert 'headerMenuButton.hidden = !available' in js
-    assert 'headerMenuPanel.append(el("span", "cr-header-menu-label", "Response language"), languageSwitch)' in js
+    assert 'headerMenuPanel.append(el("span", "cr-header-menu-label", "Response language"), languageSwitch, el("span", "cr-header-menu-label", "Speech mode"), speechSwitch)' in js
     assert 'if (state.user && canUseLanguageToggle())' in js
     assert '.cr-language-switch[hidden]{display:none!important}' in css
     assert '.cr-header-menu-panel[hidden]{display:none!important}' in css
@@ -356,8 +356,8 @@ def test_crara_mobile_header_and_composer_classroom_icon():
     assert ".cr-header-menu-panel{" in css
     assert ".cr-home-back span{display:none;}" in css
     assert ".cr-classroom-launch svg{" in css
-    assert "class-rep.css?v=2026.11.26-exams-deeplink-v3&amp;crara-header=1" in html
-    assert "class-rep.js?v=2026.11.26-exams-deeplink-v3&amp;crara-header=1&amp;chat-speech=1" in html
+    assert "class-rep.css?v=2026.12.04-crara-conversation-v2&amp;crara-header=1" in html
+    assert "class-rep.js?v=2026.12.04-crara-conversation-v2&amp;crara-header=1&amp;chat-speech=1" in html
 
 
 def test_crara_math_packages_are_served_locally_for_mobile_reliability():
@@ -399,8 +399,8 @@ def test_no_third_party_browser_storage_sources_are_loaded():
         assert font in sw, font
     assert 'app.mount("/fonts"' in main
     assert 'url.pathname.startsWith("/fonts/")' in sw
-    assert "css/app.css?v=2026.11.26-exams-deeplink-v3&amp;local-fonts=1&amp;resource-tabs=1&amp;book-resource=1" in html
-    assert "js/app.js?v=2026.11.26-exams-deeplink-v3&amp;local-resources=1" in html
+    assert "css/app.css?v=2026.12.04-crara-conversation-v2&amp;local-fonts=1&amp;resource-tabs=1&amp;book-resource=1" in html
+    assert "js/app.js?v=2026.12.04-crara-conversation-v2&amp;local-resources=1" in html
 
 
 def test_first_party_scripts_do_not_register_deprecated_unload_handlers():

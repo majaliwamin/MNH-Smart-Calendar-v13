@@ -250,3 +250,65 @@ def power_two_proportions(p1: float, p2: float, n_per_group: int, alpha: float =
         values={"cohens_h": effect, "power": power},
         interpretation=f"Approximate power = {power:.4f}. Low power means a true effect may be missed.",
     )
+
+
+
+def fisher_exact(table: list[list[int]], alternative: str = "two-sided") -> MathResult:
+    """Fisher's exact test for a 2x2 table of independent categorical counts."""
+    stats, error = _stats()
+    if stats is None:
+        return blocked_result("fisher_exact", f"Fisher's exact test needs SciPy: {error}", domain="inference")
+    try:
+        if len(table) != 2 or any(len(row) != 2 for row in table):
+            raise ValueError("Fisher's exact test requires exactly a 2x2 table.")
+        clean = [[int(value) for value in row] for row in table]
+        if any(value < 0 for row in clean for value in row):
+            raise ValueError("Contingency counts cannot be negative.")
+        if alternative not in ("two-sided", "less", "greater"):
+            raise ValueError("Alternative must be two-sided, less or greater.")
+        result = stats.fisher_exact(clean, alternative=alternative)
+    except Exception as exc:
+        return blocked_result("fisher_exact", f"Fisher's exact test failed: {exc}", domain="inference")
+    total = sum(sum(row) for row in clean)
+    return MathResult(
+        operation="fisher_exact", domain="inference", method="Fisher's exact test",
+        inputs={"table": clean, "alternative": alternative, "n": total},
+        assumptions=_ASSUMPTIONS["fisher"],
+        steps=["Condition on the observed row and column margins.", "Calculate the exact probability of the observed table and tables at least as extreme under the null hypothesis."],
+        values={"odds_ratio": float(result.statistic), "p_value": float(result.pvalue),
+                "n": total, "alternative": alternative},
+        code=f"from scipy.stats import fisher_exact\nfisher_exact({clean!r}, alternative={alternative!r})",
+        interpretation=("Fisher's exact test evaluates evidence of association in a 2x2 categorical table. "
+                        "The odds ratio describes the sample association; it is not a risk ratio."),
+    )
+
+
+def normality_test(values: list[float]) -> MathResult:
+    """Shapiro-Wilk test with explicit sample-size and interpretation limits."""
+    stats, error = _stats()
+    if stats is None:
+        return blocked_result("normality_test", f"Normality testing needs SciPy: {error}", domain="inference")
+    try:
+        data = [float(value) for value in values if math.isfinite(float(value))]
+        if len(data) < 3:
+            raise ValueError("Shapiro-Wilk normality testing requires at least three finite observations.")
+        result = stats.shapiro(data)
+    except Exception as exc:
+        return blocked_result("normality_test", f"Normality test failed: {exc}", domain="inference")
+    p = float(result.pvalue)
+    warnings = []
+    if len(data) > 5000:
+        warnings.append("For n > 5,000, SciPy notes that the Shapiro-Wilk W statistic is usable but the p-value may not be accurate.")
+    return MathResult(
+        operation="normality_test", domain="inference", method="Shapiro-Wilk test",
+        inputs={"n": len(data), "values": data},
+        assumptions=["Independent observations", "The test assesses compatibility with a normal distribution; it does not prove normality."],
+        steps=["State H₀: the sample is drawn from a normally distributed population.", "Calculate the Shapiro-Wilk W statistic.", "Compare the p-value with the prespecified significance level (commonly 0.05)."],
+        values={"w_statistic": float(result.statistic), "p_value": p, "n": len(data),
+                "significant_at_0_05": p < 0.05},
+        warnings=warnings,
+        code=f"from scipy.stats import shapiro\nshapiro({data!r})",
+        interpretation=("Reject the normality null hypothesis at α = 0.05; the data show evidence of departure from normality."
+                        if p < 0.05 else
+                        "Do not reject the normality null hypothesis at α = 0.05; this is not proof that the data are normally distributed."),
+    )
