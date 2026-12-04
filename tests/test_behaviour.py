@@ -245,7 +245,7 @@ def test_fillable_pdf_is_a3_landscape_and_contains_selected_module_lecturer():
     assert re.search(rb"/MediaBox\s*\[\s*0\s+0\s+595\.\d+\s+841\.\d+\s*\]", payload)
 
 
-def test_database_keeps_only_the_two_canonical_recurring_records_and_removes_legacy_seed_cells():
+def test_database_preserves_legacy_cells_and_flags_non_weekday_records_for_review():
     from app.database import connection as conn_module
     original = (conn_module.DATABASE_PATH, conn_module.ensure_directories)
     with tempfile.TemporaryDirectory() as tmp:
@@ -261,12 +261,12 @@ def test_database_keeps_only_the_two_canonical_recurring_records_and_removes_leg
             first.close()
             second = conn_module.connect()
             recurring_ids = {row["id"] for row in second.execute("SELECT id FROM docs WHERE col='recurring'")}
-            obsolete_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_0'").fetchone()
+            obsolete_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_0'").fetchone()\n        flagged = second.execute("SELECT value FROM app_meta WHERE key='flagged_non_weekday_records'").fetchone()
             second.close()
         finally:
             conn_module.DATABASE_PATH, conn_module.ensure_directories = original
     assert recurring_ids == {"journal-club", "seminar-mnh", "extra-club"}  # user-created activities survive database opens
-    assert obsolete_cell is None
+    assert obsolete_cell is not None  # Existing user data is preserved, not deleted on connect.\n    assert flagged is not None and '1_0' in flagged['value']
 
 
 def test_excel_module_selection_filters_sessions_and_keeps_lecturer_options():
