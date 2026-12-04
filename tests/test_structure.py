@@ -1174,7 +1174,7 @@ def test_springer_book_launcher_is_removed_and_crara_reference_remains():
         (ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json")
         .read_text(encoding="utf-8")
     )
-    assert payload["build"] == "2026.12.04-crara-conversation-v2"
+    assert payload["build"] == "2026.12.03-resources-ui-v1"
     book = payload["books"][0]
     assert book["doi"] == "10.1007/978-1-4614-1353-0"
     assert book["url"] == url
