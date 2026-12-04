@@ -261,7 +261,8 @@ def test_database_preserves_legacy_cells_and_flags_non_weekday_records_for_revie
             first.close()
             second = conn_module.connect()
             recurring_ids = {row["id"] for row in second.execute("SELECT id FROM docs WHERE col='recurring'")}
-            obsolete_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_0'").fetchone()\n        flagged = second.execute("SELECT value FROM app_meta WHERE key='flagged_non_weekday_records'").fetchone()
+            obsolete_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_0'").fetchone()
+        flagged = second.execute("SELECT value FROM app_meta WHERE key='flagged_non_weekday_records'").fetchone()
             second.close()
         finally:
             conn_module.DATABASE_PATH, conn_module.ensure_directories = original
