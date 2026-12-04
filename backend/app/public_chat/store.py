@@ -712,6 +712,8 @@ def delete_message(user: dict, message_id: str, mode: str = "me") -> dict:
         _write(COL_MESSAGES, str(doc.get("id") or message_id), doc)
         return {"action": "deleted_for_all", "message": _serialize_message(doc, viewer)}
 
+    if not permissions.can_delete_message(user, doc):
+        raise HTTPException(403, "You can only delete your own messages.")
     uid = str(viewer.get("user_id") or "")
     if not uid:
         raise HTTPException(403, "You cannot delete this message.")
@@ -722,7 +724,7 @@ def delete_message(user: dict, message_id: str, mode: str = "me") -> dict:
         doc["updated_at"] = _now()
         doc["updated_at_s"] = _now_s()
         _write(COL_MESSAGES, str(doc.get("id") or message_id), doc)
-    return {"action": "deleted_for_me", "message_id": str(doc.get("id") or message_id)}
+    return {"action": "deleted_for_me", "message": _serialize_message(doc, viewer)}
 
 
 def _extension_for_upload(upload: UploadFile, allowed: dict[str, str]) -> tuple[str, str]:
