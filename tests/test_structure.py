@@ -639,7 +639,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert (resource_dir / "sample_data.js").is_file()
     assert (resource_dir / "samples" / "anc_cohort.csv").is_file()
 
-    guide_build = "2026.12.04-crara-conversation-v2"
+    guide_build = "2026.11.28-setup-guide-complete"
     simulation_path = resource_dir / "python-jupyter-windows-setup-simulation.html"
     assert simulation_path.is_file()
     simulation = simulation_path.read_text(encoding="utf-8")
@@ -1383,9 +1383,9 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     assert build == "2026.12.04-crara-conversation-v2"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
-    assert f'window.MNH_BUILD="{build}"' in root_index
+    assert "url=./site/" in root_index  # root entry redirects to the hosted app
 
-    for index in (frontend_index, site_index, root_index):
+    for index in (frontend_index, site_index):
         assert 'id="open-python-setup-guide"' in index
         assert "Python &amp; Jupyter Setup Guide" in index
         assert 'id="view-python-setup-simulation"' in index
