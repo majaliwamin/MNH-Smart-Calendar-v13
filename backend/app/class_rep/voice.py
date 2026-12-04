@@ -37,7 +37,9 @@ _REMOTE_HEALTH_CACHE: dict[str, tuple[float, dict]] = {}
 
 
 class VoiceError(RuntimeError):
-    pass
+    def __init__(self, message: str, status_code: int = 400):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 # Cloudflare Workers AI speech-to-text default. A deployment can still pin a
@@ -57,7 +59,7 @@ def _run(model: str, payload: dict, timeout: int = 60) -> dict:
     account = os.getenv("MNH_CLASSREP_CLOUDFLARE_ACCOUNT_ID", "").strip()
     key = os.getenv("MNH_CLASSREP_CLOUDFLARE_API_KEY", "").strip()
     if not account or not key:
-        raise VoiceError("Cloudflare Workers AI is not configured for CRARA voice.")
+        raise VoiceError("Cloudflare Workers AI is not configured for CRARA voice.", 503)
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
     request = Request(url, data=json.dumps(payload).encode(),
                       headers={"Authorization": "Bearer " + key,
@@ -66,11 +68,12 @@ def _run(model: str, payload: dict, timeout: int = 60) -> dict:
         with urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read().decode())
     except HTTPError as exc:
-        raise VoiceError(f"Cloudflare voice service returned HTTP {exc.code}.") from exc
+        status = 429 if exc.code == 429 else (503 if exc.code >= 500 else 502)
+        raise VoiceError(f"Cloudflare voice service returned HTTP {exc.code}.", status) from exc
     except (URLError, TimeoutError, OSError, ValueError) as exc:
-        raise VoiceError("Cloudflare voice service is unavailable.") from exc
+        raise VoiceError("Cloudflare voice service is unavailable.", 503) from exc
     if result.get("success") is False:
-        raise VoiceError("Cloudflare voice service rejected the request.")
+        raise VoiceError("Cloudflare voice service rejected the request.", 502)
     return result.get("result") or result
 
 
@@ -83,7 +86,7 @@ def _run_audio(model: str, payload: dict, timeout: int = 60) -> tuple[bytes, str
     account = os.getenv("MNH_CLASSREP_CLOUDFLARE_ACCOUNT_ID", "").strip()
     key = os.getenv("MNH_CLASSREP_CLOUDFLARE_API_KEY", "").strip()
     if not account or not key:
-        raise VoiceError("Cloudflare Workers AI is not configured for CRARA voice.")
+        raise VoiceError("Cloudflare Workers AI is not configured for CRARA voice.", 503)
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
     request = Request(url, data=json.dumps(payload).encode(),
                       headers={"Authorization": "Bearer " + key,
@@ -93,28 +96,29 @@ def _run_audio(model: str, payload: dict, timeout: int = 60) -> tuple[bytes, str
             body = response.read()
             media_type = response.headers.get_content_type()
     except HTTPError as exc:
-        raise VoiceError(f"Cloudflare voice service returned HTTP {exc.code}.") from exc
+        status = 429 if exc.code == 429 else (503 if exc.code >= 500 else 502)
+        raise VoiceError(f"Cloudflare voice service returned HTTP {exc.code}.", status) from exc
     except (URLError, TimeoutError, OSError) as exc:
-        raise VoiceError("Cloudflare voice service is unavailable.") from exc
+        raise VoiceError("Cloudflare voice service is unavailable.", 503) from exc
 
     if "json" in media_type:
         try:
             result = json.loads(body.decode("utf-8"))
         except (UnicodeDecodeError, ValueError) as exc:
-            raise VoiceError("The speech service returned invalid audio.") from exc
+            raise VoiceError("The speech service returned invalid audio.", 502) from exc
         if result.get("success") is False:
-            raise VoiceError("Cloudflare voice service rejected the request.")
+            raise VoiceError("Cloudflare voice service rejected the request.", 502)
         nested = result.get("result") if isinstance(result.get("result"), dict) else result
         audio = nested.get("audio") if isinstance(nested, dict) else None
         if not isinstance(audio, str) or not audio:
-            raise VoiceError("The speech service returned no audio.")
+            raise VoiceError("The speech service returned no audio.", 502)
         try:
             return base64.b64decode(audio), "audio/mpeg"
         except (ValueError, TypeError) as exc:
-            raise VoiceError("The speech service returned invalid audio.") from exc
+            raise VoiceError("The speech service returned invalid audio.", 502) from exc
 
     if not body:
-        raise VoiceError("The speech service returned no audio.")
+        raise VoiceError("The speech service returned no audio.", 502)
     if "mpeg" in media_type or "mp3" in media_type:
         media_type = "audio/mpeg"
     return body, media_type

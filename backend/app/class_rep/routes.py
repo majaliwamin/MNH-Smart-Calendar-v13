@@ -633,7 +633,7 @@ async def transcribe_audio(request: Request, file: UploadFile = File(...)):
     try:
         return {"text": transcribe(content, content_type, filename)}
     except VoiceError as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise HTTPException(getattr(exc, "status_code", 400), str(exc)) from exc
 
 
 @router.get("/voice/status")
