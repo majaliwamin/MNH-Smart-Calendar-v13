@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class JoinRequest(BaseModel):
     display_name: str = Field(default="", max_length=80)
     code: str = Field(default="", max_length=20)
-    request_new: bool = False
+    request_new: bool = True
 
 
 class MessageCreateRequest(BaseModel):
