@@ -596,11 +596,11 @@ def test_setup_has_file_picker_fallback_in_every_generated_copy(monkeypatch):
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" /
                     "stat8100_biostatistics_epidemiology_practical.ipynb").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         companion = (ROOT / base / "resources" /
                      "stat8100_practical_companion.html").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         for artifact in (notebook, companion):
             assert "filedialog.askopenfilenames" in artifact
