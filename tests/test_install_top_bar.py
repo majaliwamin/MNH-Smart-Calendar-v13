@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _read(*parts: str) -> str:
-    return (ROOT.joinpath(*parts)).read_text(encoding="utf-8", newline="")
+    return (ROOT.joinpath(*parts)).read_text(encoding="utf-8")
 
 
 def test_install_trigger_is_in_every_top_bar():
