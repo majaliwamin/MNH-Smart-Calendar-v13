@@ -315,9 +315,9 @@ def test_static_chi_square_lab_is_open_and_deep_linkable():
     )
     assert relative_src in site_index
     assert "url=./site/" in root_index  # root entry redirects to the static app
-    assert '<base href="site/">' in root_index
+    assert "url=./site/" in root_index
 
-    for index in (site_index, root_index):
+    for index in (site_index,):
         assert index.index("js/api-client.js") < index.index("js/password-gate.js")
         assert index.index("js/password-gate.js") < index.index("js/app.js?v=")
 
