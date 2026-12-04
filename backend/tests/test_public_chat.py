@@ -197,7 +197,7 @@ def test_reactions_edit_delete_and_search(app_ctx):
     found = c2.get("/api/public-chat/search", params={"q": "updated"}).json()["messages"]
     assert any(m["id"] == mid for m in found)
     assert c2.delete(f"/api/public-chat/messages/{mid}").status_code == 403
-    assert c1.delete(f"/api/public-chat/messages/{mid}").status_code == 200
+    assert c1.delete(f"/api/public-chat/messages/{mid}", params={"mode": "all"}).status_code == 200
     assert not c2.get("/api/public-chat/search", params={"q": "updated"}).json()["messages"]
 
 
