@@ -257,17 +257,22 @@ def test_database_preserves_legacy_cells_and_flags_non_weekday_records_for_revie
                           (json.dumps({"title": "Extra Club", "day": "Wednesday", "time": "12:00–13:00"}),))
             first.execute("INSERT INTO docs(col,id,data,updated_at) VALUES('cells','1_0',?,0)",
                           (json.dumps({"code": "Biostatistics", "title": "Biostatistics", "timeLabel": "11:00–13:30"}),))
+            first.execute("INSERT INTO docs(col,id,data,updated_at) VALUES('cells','1_7',?,0)",
+                          (json.dumps({"code": "Legacy", "title": "Out-of-range legacy cell", "timeLabel": "11:00–13:30"}),))
             first.commit()
             first.close()
             second = conn_module.connect()
             recurring_ids = {row["id"] for row in second.execute("SELECT id FROM docs WHERE col='recurring'")}
-            obsolete_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_0'").fetchone()
-        flagged = second.execute("SELECT value FROM app_meta WHERE key='flagged_non_weekday_records'").fetchone()
+            valid_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_0'").fetchone()
+            invalid_cell = second.execute("SELECT 1 FROM docs WHERE col='cells' AND id='1_7'").fetchone()
+            flagged = second.execute("SELECT value FROM app_meta WHERE key='flagged_non_weekday_records'").fetchone()
             second.close()
         finally:
             conn_module.DATABASE_PATH, conn_module.ensure_directories = original
-    assert recurring_ids == {"journal-club", "seminar-mnh", "extra-club"}  # user-created activities survive database opens
-    assert obsolete_cell is not None  # Existing user data is preserved, not deleted on connect.\n    assert flagged is not None and '1_0' in flagged['value']
+    assert recurring_ids == {"journal-club", "seminar-mnh", "extra-club"}
+    assert valid_cell is not None  # Existing valid Monday data is preserved.
+    assert invalid_cell is not None  # Out-of-range data is retained for review.
+    assert flagged is not None and "1_7" in flagged["value"]
 
 
 def test_excel_module_selection_filters_sessions_and_keeps_lecturer_options():
