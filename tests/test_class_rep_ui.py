@@ -153,8 +153,8 @@ def test_crara_auto_speaks_chat_replies():
     assert "function plainSpeechText(value)" in js
     assert "function speakReply(text, options)" in js
     assert 'fetch("/api/class-rep/speak"' in js
-    assert "speakReply(reply);" in js
-    assert "speakReply(finalReply);" in js
+    assert 'speakReply(reply, { mode: state.classroom.open ? "presentation" : preferredSpeechMode() });' in js
+    assert 'speakReply(finalReply, { mode: state.classroom.open ? "presentation" : preferredSpeechMode() });' in js
     assert "if (!open) { closeClassroom(); stopReplySpeech(); }" in js
     assert "chat-speech=1" in html
     assert "new Audio(url)" in js
