@@ -628,9 +628,10 @@ async def transcribe_audio(request: Request, file: UploadFile = File(...)):
     _rate("voice:" + (_user(request)["id"]), 10)
     content = await file.read(5 * 1024 * 1024 + 1)
     content_type = file.content_type or ""
+    filename = file.filename or ""
     await file.close()
     try:
-        return {"text": transcribe(content, content_type)}
+        return {"text": transcribe(content, content_type, filename)}
     except VoiceError as exc:
         raise HTTPException(400, str(exc)) from exc
 

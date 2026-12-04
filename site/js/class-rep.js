@@ -1351,20 +1351,24 @@
         recordButton.setAttribute("aria-label", "Record a voice question");
         recordButton.title = "Voice input";
         setVoiceIndicator("idle");
-        const audio = new Blob(state.audioParts, { type: state.recorder.mimeType || "audio/webm" });
+        const audioType = state.recorder.mimeType || (state.audioParts[0] && state.audioParts[0].type) || "audio/webm";
+        const audio = new Blob(state.audioParts, { type: audioType });
         if (!speechStartedAt || audio.size < 500) {
           state.voiceConversation = false;
           status("No speech detected. Tap the microphone and try again.", false);
           return;
         }
-        const data = new FormData(); data.append("file", audio, "crara-question.webm");
+        const ext = audioType.includes("ogg") ? "ogg" : (audioType.includes("mp4") || audioType.includes("m4a") ? "m4a" : "webm");
+        const data = new FormData(); data.append("file", audio, "crara-question." + ext);
         recordButton.disabled = true;
         setVoiceIndicator("transcribing");
         try {
           const response = await fetch("/api/class-rep/transcribe", { method: "POST", credentials: "same-origin", body: data });
-          const result = await response.json();
-          if (!response.ok) throw new Error(readableError(result.detail) || "Transcription failed");
-          const spokenText = String(result.text || "").trim();
+          const raw = await response.text();
+          let result = {};
+          try { result = raw ? JSON.parse(raw) : {}; } catch (_) {}
+          if (!response.ok) throw new Error(readableError(result.detail || result.error || result.message) || "Transcription failed");
+          const spokenText = typeof result.text === "string" ? result.text.trim() : "";
           if (!spokenText) throw new Error("No speech could be transcribed. Please try again.");
           input.value = spokenText;
           updateComposerAction();

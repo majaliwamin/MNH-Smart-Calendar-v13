@@ -120,11 +120,29 @@ def _run_audio(model: str, payload: dict, timeout: int = 60) -> tuple[bytes, str
     return body, media_type
 
 
-def transcribe(audio: bytes, content_type: str) -> str:
+_AUDIO_CONTENT_TYPES = {
+    "audio/webm", "video/webm", "audio/ogg", "audio/mpeg", "audio/mp3", "audio/mp4",
+    "audio/wav", "audio/x-wav", "audio/wave", "audio/flac", "audio/aac", "audio/m4a",
+    "audio/x-m4a", "audio/mpga", "application/ogg", "application/octet-stream",
+}
+
+
+def _normalize_transcribe_content_type(content_type: str, filename: str = "") -> str:
+    raw = str(content_type or "").split(";", 1)[0].strip().lower()
+    name = str(filename or "").lower()
+    if raw in _AUDIO_CONTENT_TYPES or raw.startswith("audio/"):
+        return "audio/webm" if raw in {"video/webm", "application/octet-stream", ""} else raw
+    if name.endswith((".webm", ".ogg", ".opus", ".mp3", ".wav", ".m4a", ".aac", ".flac", ".mp4", ".mpeg", ".mpga")):
+        return "audio/webm"
+    if not raw:
+        return "audio/webm"
+    raise VoiceError("Please record or upload a supported audio format.")
+
+
+def transcribe(audio: bytes, content_type: str, filename: str = "") -> str:
     if not audio or len(audio) > 5 * 1024 * 1024:
         raise VoiceError("Audio must be present and no larger than 5 MB.")
-    if not content_type.startswith("audio/"):
-        raise VoiceError("Please record or upload a supported audio format.")
+    normalized_type = _normalize_transcribe_content_type(content_type, filename)
     model = (os.getenv("MNH_CLASSREP_CLOUDFLARE_STT_MODEL") or STT_MODEL_DEFAULT).strip()
     if not model:
         raise VoiceError("Speech-to-text is not configured for CRARA.")
@@ -132,7 +150,7 @@ def transcribe(audio: bytes, content_type: str) -> str:
                           "task": "transcribe", "language": "en"})
     text = result.get("text", "")
     if not isinstance(text, str) or not text.strip():
-        raise VoiceError("No speech could be transcribed from that recording.")
+        raise VoiceError("No speech could be transcribed from that recording. Please try again speaking clearly.")
     return text.strip()[:4000]
 
 
