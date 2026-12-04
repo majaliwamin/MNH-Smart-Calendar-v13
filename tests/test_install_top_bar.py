@@ -11,8 +11,9 @@ def _read(*parts: str) -> str:
     return (ROOT.joinpath(*parts)).read_text(encoding="utf-8")
 
 
-def test_install_trigger_is_in_every_top_bar():
-    for base in ("frontend", "site", ""):
+def test_install_trigger_is_in_every_app_top_bar():
+    assert 'url=./site/' in _read('index.html')  # root redirects to the GitHub Pages app
+    for base in ("frontend", "site"):
         parts = ("index.html",) if not base else (base, "index.html")
         html = _read(*parts)
         assert 'id="mnh-install-trigger"' in html
