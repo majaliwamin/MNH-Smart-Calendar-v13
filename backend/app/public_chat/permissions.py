@@ -15,7 +15,7 @@ def can_edit_message(user: dict[str, Any], message: dict[str, Any]) -> bool:
 
 
 def can_delete_message(user: dict[str, Any], message: dict[str, Any]) -> bool:
-    return can_edit_message(user, message) or is_moderator(user)
+    return can_edit_message(user, message) or can_moderate(user)
 
 
 def can_access_private_message(user: dict[str, Any], message: dict[str, Any]) -> bool:
