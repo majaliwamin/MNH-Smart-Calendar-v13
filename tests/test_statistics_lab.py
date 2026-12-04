@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.11.26-exams-deeplink-v3"
+BUILD = "2026.12.04-crara-conversation-v2"
 
 
 def test_generated_tables_use_validated_distribution_values():
@@ -160,7 +160,7 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.11.30-multi-csv-loader-v1"' in index
+    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.04-crara-conversation-v2"' in index
     assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app
@@ -177,7 +177,7 @@ def test_lab_is_integrated_into_existing_app_shell():
 
 
 def test_build_string_is_unchanged():
-    assert '"2026.11.26-exams-deeplink-v3"' in (
+    assert '"2026.12.04-crara-conversation-v2"' in (
         ROOT / "backend" / "app" / "config.py"
     ).read_text(encoding="utf-8")
     assert f'window.MNH_BUILD="{BUILD}"' in (
