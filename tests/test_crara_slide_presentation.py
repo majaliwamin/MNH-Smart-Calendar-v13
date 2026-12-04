@@ -27,8 +27,8 @@ def test_native_slide_navigation_assets_are_wired():
     css = (CLASSROOM / "crara-classroom.css").read_text(encoding="utf-8")
     worker = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
 
-    assert "crara-slides.js?v=crara-classroom-v10" in html
-    assert 'data-crara-classroom-build="crara-classroom-v10"' in html
+    assert "crara-slides.js?v=crara-classroom-v12" in html
+    assert 'data-crara-classroom-build="crara-classroom-v12"' in html
     assert "application/pdf,.pdf" in bundle
     assert "presentationml.presentation,.pptx" in bundle
     assert 'className:"stagefile"' in bundle
