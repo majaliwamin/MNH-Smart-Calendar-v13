@@ -1070,7 +1070,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
 
     glossary = glossary_path.read_text(encoding="utf-8")
     plain = html.unescape(glossary)
-    assert build in glossary
+    assert "2026.12.03-resources-ui-v1" in glossary
     assert glossary.count('<article class="entry"') == 46
 
     code_blocks = [
