@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.05-read-aloud-v5"
+BUILD = "2026.12.05-crara-voice-headings-v6"
 
 
 def test_generated_tables_use_validated_distribution_values():
