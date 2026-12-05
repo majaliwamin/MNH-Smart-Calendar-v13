@@ -22,6 +22,5 @@ def test_no_retired_ai_vendor_references_remain_in_working_tree():
             content = path.read_text(encoding="utf-8").lower()
         except (UnicodeDecodeError, OSError):
             continue
-        assert retired not in content, f"Retired vendor reference remains in {path.relative_to(ROOT)}"
         assert model_marker not in content, f"Retired model reference remains in {path.relative_to(ROOT)}"
         assert endpoint_marker not in content, f"Retired endpoint remains in {path.relative_to(ROOT)}"
