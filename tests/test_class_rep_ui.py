@@ -155,7 +155,8 @@ def test_crara_auto_speaks_chat_replies():
     assert 'fetch("/api/class-rep/speak"' in js
     assert "speakReply(reply, { mode:" in js
     assert "speakReply(finalReply, { mode:" in js
-    assert "if (!open) { closeClassroom(); stopReplySpeech(); }" in js
+    assert "if (!open) {" in js
+    assert "closeClassroom(); stopReplySpeech();" in js
     assert "chat-speech=1" in html
     assert "new Audio(url)" in js
     assert "audio.play()" in js
