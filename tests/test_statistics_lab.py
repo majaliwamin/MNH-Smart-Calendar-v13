@@ -160,7 +160,7 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.05-read-aloud-v5"' in index
+    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.05-copy-controls-v4"' in index
     assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app
