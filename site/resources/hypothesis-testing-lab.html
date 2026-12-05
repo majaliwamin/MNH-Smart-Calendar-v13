@@ -419,7 +419,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <!-- MNH_MULTI_CSV_LOADER_START -->
     <h3>Load your own CSV file</h3>
     <p class="muted">Use this same cell in any hypothesis-testing notebook that needs your own data. Run it once per file so only the file you choose is loaded into <code>df</code>.</p>
-    <div class="code-wrap"><div class="code-head">JupyterLab cell · a CSV file · tkinter + pandas</div><pre><code id="multi-csv-loader">import os
+    <div class="code-wrap"><div class="code-head">JupyterLab cell · a CSV file · tkinter + pandas</div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range. Each selected file is shown by its green clickable name and loaded into <code>dataframes</code>.</p><code id="multi-csv-loader">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -432,7 +432,7 @@ root.update()
 
 files = filedialog.askopenfilenames(
     parent=root,
-    title="Select a CSV file",
+    title="Select one or more CSV files",
     filetypes=[("CSV files", "*.csv")]
 )
 
@@ -461,8 +461,7 @@ if files:
 else:
     dataframes = {}
     df = None
-    print("No file selected.")
-</code></pre></div>
+    print("No file selected.")</code></pre></div>
     <!-- MNH_MULTI_CSV_LOADER_END --><h3>Same research example, computational reproduction</h3>
     <div class="code-wrap"><div class="code-head">JupyterLab cell · Python 3 · NumPy + SciPy + Matplotlib</div><pre><code>import numpy as np
 from scipy import stats
