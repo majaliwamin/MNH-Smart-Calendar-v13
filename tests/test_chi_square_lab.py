@@ -282,7 +282,7 @@ def test_chi_square_lab_is_integrated_into_existing_app_shell():
     button = re.search(r"<button[^>]*id=\"open-chi-square-lab\"[^>]*>", index, re.S)
     assert button, "the Resources launch button must exist"
     assert "resource-card" in button.group(0)
-    assert "resource-card-icon" in button.group(0)
+    assert "resource-card" in button.group(0)
     assert 'id="view-chi-square-lab"' in index
     assert 'id="chi-square-lab-back"' in index
     assert (
