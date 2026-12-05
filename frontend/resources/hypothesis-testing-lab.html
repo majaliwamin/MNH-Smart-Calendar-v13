@@ -105,6 +105,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 .understanding-option.correct{border-color:var(--accept-line);background:var(--accept)}
 .understanding-option.incorrect{border-color:var(--reject-line);background:var(--reject)}
 .option-feedback{display:block;font-size:.88rem;margin:5px 0 0 24px;color:var(--muted)}
+.option-feedback[hidden]{display:none}
 .understanding-result{font-weight:700;margin:10px 0 0}
 .copy-code-btn{float:right;border:1px solid #ffffff70;border-radius:6px;background:#ffffff18;color:#fff;padding:4px 9px;font-size:.78rem;font-weight:700;cursor:pointer}
 .copy-inline-btn{border:1px solid var(--line);border-radius:5px;background:var(--subtle);color:var(--ink);padding:2px 6px;margin-left:5px;font-size:.72rem;cursor:pointer;vertical-align:middle}
@@ -559,7 +560,7 @@ plt.show()</code></pre></div>
     <h3>Question 4 · Interpreting ANOVA</h3>
     <p>A one-way ANOVA comparing mean birth weight across three facility types gives p = 0.02. What can you conclude at α = 0.05?</p>
     <label class="understanding-option"><input type="radio" name="q4" value="a"> A. All three facility means are different.<span class="option-feedback" hidden>Incorrect. A significant omnibus ANOVA does not show that every pair of means differs.</span></label>
-    <label class="understanding-option"><input type="radio" name="q4" value="b"> B. There is evidence that at least one population mean differs; suitable post-hoc comparisons are needed to identify where.<span class="option-feedback" hidden>Correct. The p-value is below 0.05, so the equal-means null hypothesis is rejected. Follow-up comparisons with appropriate multiplicity control identify which groups differ.</span></span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="b"> B. There is evidence that at least one population mean differs; suitable post-hoc comparisons are needed to identify where.<span class="option-feedback" hidden>Correct. The p-value is below 0.05, so the equal-means null hypothesis is rejected. Follow-up comparisons with appropriate multiplicity control identify which groups differ.</span></label>
     <label class="understanding-option"><input type="radio" name="q4" value="c"> C. The probability that the null hypothesis is true is 2%.<span class="option-feedback" hidden>Incorrect. A p-value is calculated assuming the null hypothesis is true; it is not the probability that the null hypothesis itself is true.</span></label>
     <label class="understanding-option"><input type="radio" name="q4" value="d"> D. Facility type causes the difference in birth weight.<span class="option-feedback" hidden>Incorrect. Statistical association or mean differences do not by themselves establish causation. Study design and potential confounding must be considered.</span></label>
     <button type="button" class="act" data-check-understanding="q4">Check answer</button>
