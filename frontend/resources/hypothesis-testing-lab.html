@@ -105,7 +105,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <a href="#concept"><span>01</span> Concept and research problem</a>
     <a href="#worked"><span>02</span> Manual worked example</a>
     <a href="#decision-routes"><span>02A</span> Two decision routes</a>
-    <a href="#must-program-means"><span>02A·1</span> MUST program means example</a>
+    <a href="#must-program-means"><span>02A·1</span> Program means example</a>
     <a href="#advanced"><span>02B</span> Advanced paired examples</a>
     <a href="#errors"><span>02C</span> Errors and consequences</a>
     <a href="#tables"><span>03</span> Interactive statistical tables</a>
@@ -225,7 +225,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   </table></div>
   <div class="callout"><strong>Why the routes agree:</strong> for a two-tailed Z-test, \(p\le\alpha\) is exactly the same condition as \(\lvert z\rvert\ge z_{1-\alpha/2}\). At \(\alpha=0.05\), \(z_{0.975}=1.96\). Use whichever route your course or report requires, but report the same evidence and the same contextual interpretation. Say <strong>“do not reject \(H_0\)”</strong>, not “accept \(H_0\)”, when the evidence is insufficient.</div>
 
-  <h3 id="must-program-means">MUST example — mean scores across programs in one module</h3>
+  <h3 id="must-program-means">Program example — mean scores across programs in one module</h3>
   <p class="muted">Teaching illustration only: the program names and scores are not observed MUST results.</p>
   <p>Suppose the same Physics module is taken by students specialising in Medical Microbiology, Immunology, Sports Science, Computer Science, and Disaster and Risk Management at Malawi University of Science and Technology (MUST). Let \(\mu_{MM}\), \(\mu_{IM}\), \(\mu_{SS}\), \(\mu_{CS}\), and \(\mu_{DRM}\) be the population mean scores for those five programs.</p>
   <div class="route-grid">
@@ -583,7 +583,7 @@ plt.show()</code></pre></div>
   </div>
   <p><strong>Important limitation:</strong> if a relationship rises and then falls (a U-shaped or inverted-U pattern), it is non-monotonic. Pearson and Spearman may both be close to zero even when a strong curved relationship exists. Always inspect a scatterplot.</p>
 
-  <h3>9.4 Maternal and Neonatal Health example — maternal BMI and systolic blood pressure</h3>
+  <h3>9.4 Example — maternal BMI and systolic blood pressure</h3>
   <p><strong>Research question:</strong> Is maternal BMI at booking associated with systolic blood pressure at booking?</p>
   <p>Both variables are numerical. Consider these five illustrative observations:</p>
   <div class="table-scroll"><table><thead><tr><th>Woman</th><th>BMI (kg/m²)</th><th>Systolic BP (mmHg)</th></tr></thead><tbody>
@@ -592,7 +592,7 @@ plt.show()</code></pre></div>
   <p>As BMI increases, systolic BP also increases in this small teaching dataset. If the scatterplot is approximately straight and there are no influential outliers, Pearson is a reasonable measure of linear association. Spearman can also describe the ordering.</p>
   <p><strong>How to report:</strong> “There was a positive association between booking BMI and systolic blood pressure.” Add the actual coefficient, confidence interval if available, p-value and sample size from your own analysis. Do not interpret this association as proof that BMI caused higher blood pressure; age, gestational age, chronic hypertension and other factors may matter.</p>
 
-  <h3>9.5 Nursing example — pain severity and nursing interventions</h3>
+  <h3>9.5 Example — pain severity and nursing interventions</h3>
   <p><strong>Research question:</strong> Do patients reporting more severe pain tend to receive a greater number of nursing interventions?</p>
   <div class="table-scroll"><table><thead><tr><th>Patient</th><th>Pain score (0–10)</th><th>Number of interventions</th></tr></thead><tbody>
     <tr><td>A</td><td>2</td><td>1</td></tr><tr><td>B</td><td>4</td><td>2</td></tr><tr><td>C</td><td>5</td><td>4</td></tr><tr><td>D</td><td>8</td><td>6</td></tr><tr><td>E</td><td>10</td><td>9</td></tr>
@@ -600,7 +600,7 @@ plt.show()</code></pre></div>
   <p>Pain scores are often treated as ordinal or approximately numerical, depending on the scale and analysis plan. If the question is whether higher pain scores generally correspond to more interventions, Spearman is a defensible choice, particularly if the pattern is monotonic but not linear. Pearson may be considered if the numerical measurements and linearity assumptions are suitable.</p>
   <p><strong>Interpretation example:</strong> a positive Spearman coefficient would mean patients with higher pain rankings tended also to have higher intervention-count rankings. It would not show that pain alone caused nurses to provide more interventions. Protocols, diagnosis, patient condition and staffing may also influence care.</p>
 
-  <h3>9.6 Medical Microbiology example — antibiotic concentration and bacterial growth</h3>
+  <h3>9.6 Example — antibiotic concentration and bacterial growth</h3>
   <p><strong>Research question:</strong> Is increasing antibiotic concentration associated with decreasing bacterial growth?</p>
   <div class="table-scroll"><table><thead><tr><th>Antibiotic concentration (µg/mL)</th><th>Bacterial growth (OD)</th></tr></thead><tbody>
     <tr><td>0.5</td><td>1.20</td></tr><tr><td>1</td><td>1.05</td></tr><tr><td>2</td><td>0.80</td></tr><tr><td>4</td><td>0.50</td></tr><tr><td>8</td><td>0.20</td></tr>
@@ -609,7 +609,7 @@ plt.show()</code></pre></div>
   <p>The pattern is negative: higher antibiotic concentration is associated with lower bacterial growth. If the relationship is approximately straight, Pearson can measure the linear association. If growth falls steeply at first and then levels off, the relationship may be decreasing but curved; Spearman can describe the monotonic ordering.</p>
   <p><strong>Interpretation:</strong> a negative coefficient indicates that higher concentrations tend to occur with lower growth measurements. This table alone does not establish a clinical susceptibility breakpoint, MIC, bactericidal effect or causal mechanism. Laboratory replication, controls and the correct microbiological assay remain essential.</p>
 
-  <h3>9.7 Maternal health research example — seminar attendance and quality of research work</h3>
+  <h3>9.7 Example — seminar attendance and quality of research work</h3>
   <p><strong>Research question:</strong> Is the number of maternal health research seminars attended associated with the quality of postgraduate research work?</p>
   <p>First, define both variables clearly:</p>
   <ul>
