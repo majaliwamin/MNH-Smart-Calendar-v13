@@ -263,15 +263,37 @@
     var queue=[], playing=false, token=0;
     function loadVoices() {
       var selected=voiceSelect.value, voices=synth.getVoices();
-      voiceSelect.innerHTML='<option value="">System default</option>';
-      voices.forEach(function(voice,index){
+      var preferred=[
+        {label:"British English",pattern:/^en-(GB|UK)(-|$)/i},
+        {label:"US English",pattern:/^en-US(-|$)/i},
+        {label:"Indian English",pattern:/^en-IN(-|$)/i}
+      ];
+      voiceSelect.innerHTML="";
+      preferred.forEach(function(region){
+        var matches=voices.map(function(voice,index){return {voice:voice,index:index};})
+          .filter(function(item){return region.pattern.test(item.voice.lang||"");})
+          .sort(function(a,b){return Number(b.voice.default)-Number(a.voice.default);});
         var option=document.createElement("option");
-        option.value=String(index);
-        option.textContent=voice.name+" ("+voice.lang+")"+(voice.default?" — default":"");
+        if(matches.length){
+          option.value=String(matches[0].index);
+          option.textContent=region.label+" — "+matches[0].voice.name;
+        }else{
+          option.value="";
+          option.textContent=region.label+" (not installed)";
+          option.disabled=true;
+        }
         voiceSelect.appendChild(option);
       });
-      if(selected && Number(selected)<voices.length)voiceSelect.value=selected;
-      if(!voices.length)status.textContent="Using the browser's default voice";
+      if(selected && Array.prototype.some.call(voiceSelect.options,function(option){return option.value===selected&&!option.disabled;})){
+        voiceSelect.value=selected;
+      }else{
+        var firstAvailable=Array.prototype.find.call(voiceSelect.options,function(option){return !option.disabled;});
+        if(firstAvailable)voiceSelect.value=firstAvailable.value;
+      }
+      var unavailable=Array.prototype.filter.call(voiceSelect.options,function(option){return option.disabled;}).map(function(option){return option.textContent.replace(" (not installed)","");});
+      if(!voices.length)status.textContent="Waiting for voices provided by your browser or operating system.";
+      else if(unavailable.length)status.textContent="Some accents are unavailable. Install the matching English voice in your device's speech settings.";
+      else status.textContent="Three English accents available.";
     }
     loadVoices();
     if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",loadVoices);
