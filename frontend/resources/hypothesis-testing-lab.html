@@ -590,7 +590,7 @@ plt.show()</code></pre></div>
   </div>
   <p><strong>Important limitation:</strong> if a relationship rises and then falls (a U-shaped or inverted-U pattern), it is non-monotonic. Pearson and Spearman may both be close to zero even when a strong curved relationship exists. Always inspect a scatterplot.</p>
 
-  <h3>9.4 Example — maternal BMI and systolic blood pressure</h3>
+  <h3>9.4 Example</h3>
   <p><strong>Research question:</strong> Is maternal BMI at booking associated with systolic blood pressure at booking?</p>
   <p>Both variables are numerical. Consider these five illustrative observations:</p>
   <div class="table-scroll"><table><thead><tr><th>Woman</th><th>BMI (kg/m²)</th><th>Systolic BP (mmHg)</th></tr></thead><tbody>
@@ -599,7 +599,7 @@ plt.show()</code></pre></div>
   <p>As BMI increases, systolic BP also increases in this small teaching dataset. If the scatterplot is approximately straight and there are no influential outliers, Pearson is a reasonable measure of linear association. Spearman can also describe the ordering.</p>
   <p><strong>How to report:</strong> “There was a positive association between booking BMI and systolic blood pressure.” Add the actual coefficient, confidence interval if available, p-value and sample size from your own analysis. Do not interpret this association as proof that BMI caused higher blood pressure; age, gestational age, chronic hypertension and other factors may matter.</p>
 
-  <h3>9.5 Example — pain severity and interventions</h3>
+  <h3>9.5 Example</h3>
   <p><strong>Research question:</strong> Do patients reporting more severe pain tend to receive a greater number of nursing interventions?</p>
   <div class="table-scroll"><table><thead><tr><th>Patient</th><th>Pain score (0–10)</th><th>Number of interventions</th></tr></thead><tbody>
     <tr><td>A</td><td>2</td><td>1</td></tr><tr><td>B</td><td>4</td><td>2</td></tr><tr><td>C</td><td>5</td><td>4</td></tr><tr><td>D</td><td>8</td><td>6</td></tr><tr><td>E</td><td>10</td><td>9</td></tr>
@@ -607,7 +607,7 @@ plt.show()</code></pre></div>
   <p>Pain scores are often treated as ordinal or approximately numerical, depending on the scale and analysis plan. If the question is whether higher pain scores generally correspond to more interventions, Spearman is a defensible choice, particularly if the pattern is monotonic but not linear. Pearson may be considered if the numerical measurements and linearity assumptions are suitable.</p>
   <p><strong>Interpretation example:</strong> a positive Spearman coefficient would mean patients with higher pain rankings tended also to have higher intervention-count rankings. It would not show that pain alone caused nurses to provide more interventions. Protocols, diagnosis, patient condition and staffing may also influence care.</p>
 
-  <h3>9.6 Example — antibiotic concentration and bacterial growth</h3>
+  <h3>9.6 Example</h3>
   <p><strong>Research question:</strong> Is increasing antibiotic concentration associated with decreasing bacterial growth?</p>
   <div class="table-scroll"><table><thead><tr><th>Antibiotic concentration (µg/mL)</th><th>Bacterial growth (OD)</th></tr></thead><tbody>
     <tr><td>0.5</td><td>1.20</td></tr><tr><td>1</td><td>1.05</td></tr><tr><td>2</td><td>0.80</td></tr><tr><td>4</td><td>0.50</td></tr><tr><td>8</td><td>0.20</td></tr>
@@ -616,7 +616,7 @@ plt.show()</code></pre></div>
   <p>The pattern is negative: higher antibiotic concentration is associated with lower bacterial growth. If the relationship is approximately straight, Pearson can measure the linear association. If growth falls steeply at first and then levels off, the relationship may be decreasing but curved; Spearman can describe the monotonic ordering.</p>
   <p><strong>Interpretation:</strong> a negative coefficient indicates that higher concentrations tend to occur with lower growth measurements. This table alone does not establish a clinical susceptibility breakpoint, MIC, bactericidal effect or causal mechanism. Laboratory replication, controls and the correct microbiological assay remain essential.</p>
 
-  <h3>9.7 Example — seminar attendance and quality of research work</h3>
+  <h3>9.7 Example</h3>
   <p><strong>Research question:</strong> Is the number of maternal health research seminars attended associated with the quality of postgraduate research work?</p>
   <p>First, define both variables clearly:</p>
   <ul>
