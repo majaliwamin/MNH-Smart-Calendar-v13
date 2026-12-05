@@ -2026,11 +2026,11 @@
   "sources": {
     "glossary": {
       "path": "frontend/resources/python-statistical-tests-glossary.html",
-      "sha256": "4adbe9c27f0c945ebda2b3887ffa513b837fafa37eb67d621ec0642a482ffe81"
+      "sha256": "71784d67f4f22042eacd7e4c272da12f23bc20d1107ce5b71a8d89e7c67509bf"
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
-      "sha256": "620b5eed25238fdd9b8f6d2a117a7c91c4c602cb42f9269a5477ae373ea09f47"
+      "sha256": "8544b67b0843a9c2bf3ed87b4293ed8aca9497c11d6e9f412e57f8ddcd8cdf5d"
     }
   },
   "visual_recipes": [
