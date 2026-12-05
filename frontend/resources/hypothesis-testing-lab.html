@@ -96,6 +96,20 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 #selector-result,#interpretation-output{margin-top:14px}
 .dataset-download{margin-top:8px;white-space:normal}
 @media(max-width:620px){#test-selector .controls,#interpretation-studio .controls{display:grid;grid-template-columns:1fr}#test-selector .controls label,#interpretation-studio .controls label{width:100%}#test-selector select,#interpretation-studio input,#interpretation-studio select{width:100%;min-width:0}}
+
+/* Understanding checks and copy controls */
+.understanding-question{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--subtle)}
+.understanding-question h3{margin-top:0}
+.understanding-option{display:flex;gap:9px;align-items:flex-start;padding:10px;margin:7px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.understanding-option input{margin-top:5px;flex:0 0 auto}
+.understanding-option.correct{border-color:var(--accept-line);background:var(--accept)}
+.understanding-option.incorrect{border-color:var(--reject-line);background:var(--reject)}
+.option-feedback{display:block;font-size:.88rem;margin:5px 0 0 24px;color:var(--muted)}
+.understanding-result{font-weight:700;margin:10px 0 0}
+.copy-code-btn{float:right;border:1px solid #ffffff70;border-radius:6px;background:#ffffff18;color:#fff;padding:4px 9px;font-size:.78rem;font-weight:700;cursor:pointer}
+.copy-inline-btn{border:1px solid var(--line);border-radius:5px;background:var(--subtle);color:var(--ink);padding:2px 6px;margin-left:5px;font-size:.72rem;cursor:pointer;vertical-align:middle}
+.copy-code-btn:focus-visible,.copy-inline-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:620px){.understanding-question{padding:10px}.understanding-option{font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -505,37 +519,52 @@ plt.show()</code></pre></div>
 </section>
 
 <section class="panel" id="practice">
-  <h2>07 · Guided practice — solutions stay hidden</h2>
-  <div class="callout">Try each question before expanding a hint. Reveal the worked solution only after you have committed to an answer.</div>
+  <h2>07 · Checking your understanding</h2>
+  <div class="callout">Choose one answer for each question, then select <strong>Check answer</strong>. The correct answer and explanations for every option remain hidden until you submit your choice.</div>
 
-  <details><summary>Exercise 1 · Z-table interpretation</summary><div>
-    <p>A two-tailed test gives \(z=1.75\) at \(\alpha=0.05\). Locate the value in the Z-table, find the two-tailed p-value and make the decision.</p>
-    <details><summary>Hint 1 — which row and column?</summary><div>Use row 1.7 and column 0.05.</div></details>
-    <details><summary>Hint 2 — what does the cell mean?</summary><div>The cumulative probability is about 0.9599. Double the right tail.</div></details>
-    <button type="button" class="act" data-solution="sol1">Show worked solution</button>
-    <div class="solution" id="sol1">\(\Phi(1.75)\approx0.9599\). Right tail \(=0.0401\), two-tailed p \(=0.0802\). Since 0.0802 &gt; 0.05, fail to reject \(H_0\). Equivalently, 1.75 &lt; 1.96.</div>
-  </div></details>
+  <article class="understanding-question" data-question="q1">
+    <h3>Question 1 · Z-table interpretation</h3>
+    <p>A two-tailed test gives \(z=1.75\) at \(\alpha=0.05\). What is the correct decision?</p>
+    <label class="understanding-option"><input type="radio" name="q1" value="a"> A. Reject \(H_0\), because 1.75 is greater than 1.00.<span class="option-feedback" hidden>Incorrect. The relevant two-tailed critical values at α = 0.05 are approximately −1.96 and +1.96; 1.75 does not exceed the upper critical value.</span></label>
+    <label class="understanding-option"><input type="radio" name="q1" value="b"> B. Do not reject \(H_0\), because the two-tailed p-value is about 0.0802.<span class="option-feedback" hidden>Correct. Φ(1.75) ≈ 0.9599, so the two-tailed p-value is 2 × (1 − 0.9599) ≈ 0.0802, which is greater than 0.05.</span></label>
+    <label class="understanding-option"><input type="radio" name="q1" value="c"> C. Reject \(H_0\), because the p-value is 0.0401.<span class="option-feedback" hidden>Incorrect. 0.0401 is the one-sided upper-tail probability. The question specifies a two-tailed test, so both tails must be included: p ≈ 0.0802.</span></label>
+    <label class="understanding-option"><input type="radio" name="q1" value="d"> D. Accept \(H_0\), because z is positive.<span class="option-feedback" hidden>Incorrect. The sign of z alone does not determine significance. Also, when evidence is insufficient, use “do not reject H₀,” not “accept H₀.”</span></label>
+    <button type="button" class="act" data-check-understanding="q1">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 
-  <details><summary>Exercise 2 · t-table decision</summary><div>
-    <p>For a two-tailed one-sample t-test with \(df=15\), \(t=2.10\) and \(\alpha=0.05\), find the critical value and decide.</p>
-    <details><summary>Hint 1 — which table column?</summary><div>Use the two-tailed \(\alpha=0.05\) column, not the one-tailed column.</div></details>
-    <button type="button" class="act" data-solution="sol2">Show worked solution</button>
-    <div class="solution" id="sol2">The t-table row 15, two-tailed 0.05 column gives 2.131. Since \(|2.10|&lt;2.131\), fail to reject \(H_0\).</div>
-  </div></details>
+  <article class="understanding-question" data-question="q2">
+    <h3>Question 2 · Paired measurements</h3>
+    <p>You measure systolic blood pressure at booking and at 36 weeks in the same women. Which test is generally appropriate when the outcome is continuous and the within-person differences meet the test assumptions?</p>
+    <label class="understanding-option"><input type="radio" name="q2" value="a"> A. Independent-samples t-test<span class="option-feedback" hidden>Incorrect. This test treats the two groups as independent. The two measurements here belong to the same women and are paired.</span></label>
+    <label class="understanding-option"><input type="radio" name="q2" value="b"> B. Pearson chi-square test<span class="option-feedback" hidden>Incorrect. Chi-square is used for categorical frequency data, not for comparing paired continuous measurements.</span></label>
+    <label class="understanding-option"><input type="radio" name="q2" value="c"> C. Paired t-test<span class="option-feedback" hidden>Correct. Calculate one difference per woman (for example, 36-week BP minus booking BP), then test whether the population mean difference is zero.</span></label>
+    <label class="understanding-option"><input type="radio" name="q2" value="d"> D. One-way ANOVA for independent groups<span class="option-feedback" hidden>Incorrect. Ordinary one-way ANOVA compares means across independent groups. Repeated measurements require a paired/repeated-measures method.</span></label>
+    <button type="button" class="act" data-check-understanding="q2">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 
-  <details><summary>Exercise 3 · chi-square critical value</summary><div>
-    <p>A chi-square goodness-of-fit statistic is 10.5 with \(df=4\) at \(\alpha=0.05\). Locate the right-tail critical value and decide.</p>
-    <details><summary>Hint 1 — tail direction</summary><div>Chi-square tables give right-tail critical values.</div></details>
-    <button type="button" class="act" data-solution="sol3">Show worked solution</button>
-    <div class="solution" id="sol3">For \(df=4\), right-tail \(\alpha=0.05\), the critical value is 9.488. Since 10.5 &gt; 9.488, reject \(H_0\).</div>
-  </div></details>
+  <article class="understanding-question" data-question="q3">
+    <h3>Question 3 · Chi-square assumptions</h3>
+    <p>In a 2 × 2 table, one expected cell count is 2. Which statement is most appropriate?</p>
+    <label class="understanding-option"><input type="radio" name="q3" value="a"> A. The Pearson chi-square approximation should be checked; Fisher’s exact test may be more appropriate.<span class="option-feedback" hidden>Correct. A small expected count can make the chi-square approximation unreliable. For a sparse 2 × 2 table, consider Fisher’s exact test.</span></label>
+    <label class="understanding-option"><input type="radio" name="q3" value="b"> B. Replace the expected count with 5 and continue.<span class="option-feedback" hidden>Incorrect. Expected counts are calculated from the observed margins; they must not be arbitrarily replaced.</span></label>
+    <label class="understanding-option"><input type="radio" name="q3" value="c"> C. Use a paired t-test instead.<span class="option-feedback" hidden>Incorrect. A paired t-test analyses continuous within-pair differences. It does not test association between categorical variables.</span></label>
+    <label class="understanding-option"><input type="radio" name="q3" value="d"> D. Ignore expected counts if the total sample is above 30.<span class="option-feedback" hidden>Incorrect. The adequacy of the chi-square approximation depends on expected cell frequencies, not only on whether the total sample exceeds 30.</span></label>
+    <button type="button" class="act" data-check-understanding="q3">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 
-  <details><summary>Exercise 4 · Python programming</summary><div>
-    <p>Change the worked example to a one-tailed right test at \(\alpha=0.01\). Which two lines change, and what is the new critical value?</p>
-    <details><summary>Hint 1 — critical line</summary><div>Use <code>stats.norm.ppf(1 - alpha)</code> instead of dividing \(\alpha\) by two.</div></details>
-    <button type="button" class="act" data-solution="sol4">Show worked solution</button>
-    <div class="solution" id="sol4">Set <code>alpha = 0.01</code> and <code>z_critical = stats.norm.ppf(1 - alpha)</code>. The critical value is 2.326; \(z=2.00\) is below it, so fail to reject \(H_0\).</div>
-  </div></details>
+  <article class="understanding-question" data-question="q4">
+    <h3>Question 4 · Interpreting ANOVA</h3>
+    <p>A one-way ANOVA comparing mean birth weight across three facility types gives p = 0.02. What can you conclude at α = 0.05?</p>
+    <label class="understanding-option"><input type="radio" name="q4" value="a"> A. All three facility means are different.<span class="option-feedback" hidden>Incorrect. A significant omnibus ANOVA does not show that every pair of means differs.</span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="b"> B. There is evidence that at least one population mean differs; suitable post-hoc comparisons are needed to identify where.<span class="option-feedback" hidden>Correct. The p-value is below 0.05, so the equal-means null hypothesis is rejected. Follow-up comparisons with appropriate multiplicity control identify which groups differ.</span></span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="c"> C. The probability that the null hypothesis is true is 2%.<span class="option-feedback" hidden>Incorrect. A p-value is calculated assuming the null hypothesis is true; it is not the probability that the null hypothesis itself is true.</span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="d"> D. Facility type causes the difference in birth weight.<span class="option-feedback" hidden>Incorrect. Statistical association or mean differences do not by themselves establish causation. Study design and potential confounding must be considered.</span></label>
+    <button type="button" class="act" data-check-understanding="q4">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 </section>
 
 <section class="panel" id="topics">
@@ -1102,7 +1131,7 @@ print("p-value:", lr.p_value)</code></pre></div>
 </div>
 <footer>
   <p>All examples use fixed, simulated teaching values. They are not real patient records and must not be used for clinical or programme decisions. Statistical significance is not the same as clinical importance.</p>
-  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-interactive-workbench-v2.</p>
+  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-interactive-workbench-v3.</p>
 </footer>
 <script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
 <script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
