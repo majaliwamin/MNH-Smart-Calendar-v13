@@ -168,6 +168,63 @@
       " Statistical significance does not by itself establish causation or clinical importance. Confirm that the estimate, confidence interval and p-value come from the same model and that the test assumptions are reasonable.";
   }
 
+
+  function bindUnderstandingChecks() {
+    document.querySelectorAll("[data-check-understanding]").forEach(function(button){
+      button.addEventListener("click",function(){
+        var id=button.getAttribute("data-check-understanding");
+        var card=document.querySelector('[data-question="'+id+'"]');
+        if(!card)return;
+        var selected=card.querySelector('input[type="radio"]:checked');
+        var result=card.querySelector(".understanding-result");
+        if(!selected){result.textContent="Please select one option before checking your answer.";result.hidden=false;return;}
+        var correct={q1:"b",q2:"c",q3:"a",q4:"b"}[id];
+        card.querySelectorAll(".understanding-option").forEach(function(label){
+          var input=label.querySelector('input[type="radio"]');
+          var feedback=label.querySelector(".option-feedback");
+          label.classList.toggle("correct",input.value===correct);
+          label.classList.toggle("incorrect",input.checked&&input.value!==correct);
+          if(feedback)feedback.hidden=false;
+        });
+        result.textContent=selected.value===correct?"Correct. Review the explanation shown for each option.":"Not quite. The correct option is highlighted; review the explanation for each option.";
+        result.hidden=false;
+        card.querySelectorAll('input[type="radio"]').forEach(function(input){input.disabled=true;});
+        button.disabled=true;button.textContent="Answer checked";
+      });
+    });
+  }
+
+  function copyText(text,button) {
+    var original=button.textContent;
+    function done(){button.textContent="Copied";setTimeout(function(){button.textContent=original;},1400);}
+    function fallback(){
+      var field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");
+      field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+      try{if(document.execCommand("copy"))done();else button.textContent="Copy failed";}
+      catch(e){button.textContent="Copy failed";}
+      document.body.removeChild(field);
+    }
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done).catch(fallback);}else fallback();
+  }
+
+  function addCopyControls() {
+    document.querySelectorAll("pre").forEach(function(pre){
+      if(pre.dataset.copyReady==="1")return;
+      pre.dataset.copyReady="1";
+      var button=document.createElement("button");button.type="button";button.className="copy-code-btn";button.textContent="Copy code";
+      button.setAttribute("aria-label","Copy this code block");
+      var head=pre.closest(".code-wrap")&&pre.closest(".code-wrap").querySelector(".code-head");
+      if(head)head.appendChild(button);else pre.parentNode.insertBefore(button,pre);
+      button.addEventListener("click",function(){copyText(pre.innerText||pre.textContent,button);});
+    });
+    document.querySelectorAll("code:not(pre code)").forEach(function(code){
+      if(code.dataset.copyReady==="1")return;
+      code.dataset.copyReady="1";var button=document.createElement("button");button.type="button";button.className="copy-inline-btn";button.textContent="Copy";
+      button.setAttribute("aria-label","Copy snippet: "+code.textContent.slice(0,80));
+      code.insertAdjacentElement("afterend",button);
+      button.addEventListener("click",function(){copyText(code.textContent,button);});
+    });
+  }
   function bind() {
     ["selector-aim","selector-outcome","selector-design"].forEach(function (id) {
       $(id).addEventListener("change", updateSelector);
