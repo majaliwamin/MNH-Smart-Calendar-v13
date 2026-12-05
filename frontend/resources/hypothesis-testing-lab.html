@@ -114,6 +114,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <a href="#comparison"><span>06</span> Manual vs Python</a>
     <a href="#practice"><span>07</span> Practice with hints</a>
     <a href="#topics"><span>08</span> Other hypothesis tests</a>
+    <a href="#correlation"><span>09</span> Pearson &amp; Spearman correlation</a>
   </nav>
 </aside>
 <main>
@@ -533,6 +534,170 @@ plt.show()</code></pre></div>
   <p class="muted">Each topic below follows the same order: research question → hypotheses → assumptions → hand calculation → table → critical value → decision → interpretation → only then Python.</p>
   <div class="cards" id="topic-cards"></div>
 </section>
+
+<section class="panel" id="correlation">
+  <h2>09 · Correlation analysis — Pearson and Spearman</h2>
+  <p>Correlation measures the <strong>direction and strength of association</strong> between two variables. It answers whether higher values of one variable tend to occur with higher or lower values of another. Correlation alone does not prove that one variable causes the other.</p>
+  <div class="cards">
+    <article class="card"><span class="tag">Positive</span><h3>Move in the same direction</h3><p>As X increases, Y generally increases. Example: more seminar attendance is associated with higher research-quality scores.</p></article>
+    <article class="card"><span class="tag">Negative</span><h3>Move in opposite directions</h3><p>As X increases, Y generally decreases. Example: higher antibiotic concentration is associated with lower bacterial growth.</p></article>
+    <article class="card"><span class="tag">No clear association</span><h3>No consistent pattern</h3><p>Knowing one variable does not help you predict the other in a consistent way.</p></article>
+  </div>
+  <div class="callout"><strong>Two questions to keep separate:</strong> the correlation coefficient tells you the direction and strength of the observed association. The p-value tells you how compatible the data are with a zero population correlation under the test assumptions. Neither one establishes causation.</div>
+
+  <h3>9.1 What is Pearson correlation?</h3>
+  <p><strong>Pearson's correlation coefficient</strong>, written as \(r\), measures the strength and direction of a <strong>linear</strong> relationship between two numerical variables. Linear means the pattern is reasonably represented by a straight line.</p>
+  <p>The coefficient ranges from \(-1\) to \(+1\): \(+1\) is a perfect positive linear relationship, \(-1\) is a perfect negative linear relationship, and \(0\) means no linear correlation. A value close to zero does not rule out a curved or other non-linear relationship.</p>
+  <div class="callout">A useful memory aid: <strong>Pearson asks, “How closely do the points follow a straight-line pattern?”</strong></div>
+  <p>Common practical descriptions such as weak, moderate and strong are only guides. Interpret the size of a correlation in the context of the subject, measurement quality, sample size and prior evidence; there is no universal set of cut-offs.</p>
+
+  <h3>9.2 What is Spearman rank correlation?</h3>
+  <p><strong>Spearman's rank correlation</strong>, written as \(r_s\) or \(\rho\), measures whether two variables have a <strong>monotonic</strong> relationship. Monotonic means that as one variable increases, the other generally keeps increasing, or generally keeps decreasing. The pattern does not have to be a straight line.</p>
+  <p>Spearman converts the observations into ranks (1st, 2nd, 3rd, and so on) and measures how consistently those ranks move together. It is useful for ordinal measurements, ranked outcomes, and numerical data where a monotonic relationship is present but Pearson's linear pattern is unsuitable. Tied values receive average ranks.</p>
+  <div class="callout">A useful memory aid: <strong>Spearman asks, “When one person or observation ranks higher on X, do they generally rank higher or lower on Y?”</strong></div>
+
+  <h3>9.3 Linear versus monotonic — the key distinction</h3>
+  <div class="pair-grid">
+    <article class="pair">
+      <h3>Pearson: approximately straight-line pattern</h3>
+      <svg viewBox="0 0 320 150" role="img" aria-label="Scatterplot showing a positive linear relationship" style="width:100%;height:auto">
+        <path d="M30 12 V120 H305" stroke="currentColor" fill="none" stroke-width="1.5"/>
+        <path d="M42 108 L286 22" stroke="#168653" stroke-width="2" fill="none"/>
+        <g fill="#168653"><circle cx="45" cy="105" r="4"/><circle cx="75" cy="91" r="4"/><circle cx="105" cy="88" r="4"/><circle cx="137" cy="72" r="4"/><circle cx="166" cy="66" r="4"/><circle cx="197" cy="53" r="4"/><circle cx="231" cy="43" r="4"/><circle cx="277" cy="26" r="4"/></g>
+        <text x="165" y="143" text-anchor="middle" fill="currentColor" font-size="11">Variable X increases →</text>
+        <text x="9" y="17" fill="currentColor" font-size="10">Y</text>
+      </svg>
+      <p class="muted">The points cluster around a straight line. Pearson is designed to measure this pattern.</p>
+    </article>
+    <article class="pair">
+      <h3>Spearman: increasing but curved pattern</h3>
+      <svg viewBox="0 0 320 150" role="img" aria-label="Scatterplot showing an increasing curved monotonic relationship" style="width:100%;height:auto">
+        <path d="M30 12 V120 H305" stroke="currentColor" fill="none" stroke-width="1.5"/>
+        <path d="M42 111 Q75 27 286 20" stroke="#2563eb" stroke-width="2" fill="none"/>
+        <g fill="#2563eb"><circle cx="45" cy="106" r="4"/><circle cx="70" cy="67" r="4"/><circle cx="101" cy="44" r="4"/><circle cx="137" cy="31" r="4"/><circle cx="171" cy="25" r="4"/><circle cx="216" cy="22" r="4"/><circle cx="278" cy="19" r="4"/></g>
+        <text x="165" y="143" text-anchor="middle" fill="currentColor" font-size="11">Variable X increases →</text>
+        <text x="9" y="17" fill="currentColor" font-size="10">Y</text>
+      </svg>
+      <p class="muted">The points keep increasing but follow a curve. Spearman can capture this monotonic pattern.</p>
+    </article>
+  </div>
+  <p><strong>Important limitation:</strong> if a relationship rises and then falls (a U-shaped or inverted-U pattern), it is non-monotonic. Pearson and Spearman may both be close to zero even when a strong curved relationship exists. Always inspect a scatterplot.</p>
+
+  <h3>9.4 Maternal and Neonatal Health example — maternal BMI and systolic blood pressure</h3>
+  <p><strong>Research question:</strong> Is maternal BMI at booking associated with systolic blood pressure at booking?</p>
+  <p>Both variables are numerical. Consider these five illustrative observations:</p>
+  <div class="table-scroll"><table><thead><tr><th>Woman</th><th>BMI (kg/m²)</th><th>Systolic BP (mmHg)</th></tr></thead><tbody>
+    <tr><td>A</td><td>19</td><td>105</td></tr><tr><td>B</td><td>22</td><td>110</td></tr><tr><td>C</td><td>25</td><td>118</td></tr><tr><td>D</td><td>29</td><td>125</td></tr><tr><td>E</td><td>33</td><td>135</td></tr>
+  </tbody></table></div>
+  <p>As BMI increases, systolic BP also increases in this small teaching dataset. If the scatterplot is approximately straight and there are no influential outliers, Pearson is a reasonable measure of linear association. Spearman can also describe the ordering.</p>
+  <p><strong>How to report:</strong> “There was a positive association between booking BMI and systolic blood pressure.” Add the actual coefficient, confidence interval if available, p-value and sample size from your own analysis. Do not interpret this association as proof that BMI caused higher blood pressure; age, gestational age, chronic hypertension and other factors may matter.</p>
+
+  <h3>9.5 Nursing example — pain severity and nursing interventions</h3>
+  <p><strong>Research question:</strong> Do patients reporting more severe pain tend to receive a greater number of nursing interventions?</p>
+  <div class="table-scroll"><table><thead><tr><th>Patient</th><th>Pain score (0–10)</th><th>Number of interventions</th></tr></thead><tbody>
+    <tr><td>A</td><td>2</td><td>1</td></tr><tr><td>B</td><td>4</td><td>2</td></tr><tr><td>C</td><td>5</td><td>4</td></tr><tr><td>D</td><td>8</td><td>6</td></tr><tr><td>E</td><td>10</td><td>9</td></tr>
+  </tbody></table></div>
+  <p>Pain scores are often treated as ordinal or approximately numerical, depending on the scale and analysis plan. If the question is whether higher pain scores generally correspond to more interventions, Spearman is a defensible choice, particularly if the pattern is monotonic but not linear. Pearson may be considered if the numerical measurements and linearity assumptions are suitable.</p>
+  <p><strong>Interpretation example:</strong> a positive Spearman coefficient would mean patients with higher pain rankings tended also to have higher intervention-count rankings. It would not show that pain alone caused nurses to provide more interventions. Protocols, diagnosis, patient condition and staffing may also influence care.</p>
+
+  <h3>9.6 Medical Microbiology example — antibiotic concentration and bacterial growth</h3>
+  <p><strong>Research question:</strong> Is increasing antibiotic concentration associated with decreasing bacterial growth?</p>
+  <div class="table-scroll"><table><thead><tr><th>Antibiotic concentration (µg/mL)</th><th>Bacterial growth (OD)</th></tr></thead><tbody>
+    <tr><td>0.5</td><td>1.20</td></tr><tr><td>1</td><td>1.05</td></tr><tr><td>2</td><td>0.80</td></tr><tr><td>4</td><td>0.50</td></tr><tr><td>8</td><td>0.20</td></tr>
+  </tbody></table></div>
+  <p>OD means optical density; in an appropriate assay it can be used as an indicator of bacterial growth. The values above are simulated teaching values.</p>
+  <p>The pattern is negative: higher antibiotic concentration is associated with lower bacterial growth. If the relationship is approximately straight, Pearson can measure the linear association. If growth falls steeply at first and then levels off, the relationship may be decreasing but curved; Spearman can describe the monotonic ordering.</p>
+  <p><strong>Interpretation:</strong> a negative coefficient indicates that higher concentrations tend to occur with lower growth measurements. This table alone does not establish a clinical susceptibility breakpoint, MIC, bactericidal effect or causal mechanism. Laboratory replication, controls and the correct microbiological assay remain essential.</p>
+
+  <h3>9.7 Maternal health research example — seminar attendance and quality of research work</h3>
+  <p><strong>Research question:</strong> Is the number of maternal health research seminars attended associated with the quality of postgraduate research work?</p>
+  <p>First, define both variables clearly:</p>
+  <ul>
+    <li><strong>Seminar attendance:</strong> count the number of relevant seminars attended by each student during a defined period, such as the previous 12 months.</li>
+    <li><strong>Research quality:</strong> assess a proposal or dissertation using a standardised rubric. For example, score the research problem and justification (20), literature review (20), methodology (25), data analysis plan (20), and academic writing/referencing (15). Total = 100.</li>
+  </ul>
+  <div class="table-scroll"><table><thead><tr><th>Student</th><th>Seminars attended</th><th>Research quality score (%)</th></tr></thead><tbody>
+    <tr><td>A</td><td>1</td><td>42</td></tr><tr><td>B</td><td>2</td><td>48</td></tr><tr><td>C</td><td>2</td><td>55</td></tr><tr><td>D</td><td>3</td><td>57</td></tr><tr><td>E</td><td>4</td><td>65</td></tr><tr><td>F</td><td>5</td><td>68</td></tr><tr><td>G</td><td>5</td><td>74</td></tr><tr><td>H</td><td>6</td><td>78</td></tr><tr><td>I</td><td>8</td><td>85</td></tr><tr><td>J</td><td>10</td><td>92</td></tr>
+  </tbody></table></div>
+  <p>Students with more seminar attendance generally have higher scores in this illustrative dataset. Pearson is appropriate if the relationship is approximately linear; Spearman is appropriate if the main interest is whether students with higher attendance ranks also tend to have higher research-quality ranks.</p>
+  <div class="callout"><strong>Do not claim “seminars improved research quality” from a correlation alone.</strong> Students who attend more seminars may also have more research experience, stronger supervision, better access to resources or greater motivation. These are potential confounders.</div>
+  <p>To investigate improvement, assess the same students' research quality before and after a structured seminar programme. A paired t-test may be suitable for approximately normally distributed change scores; the Wilcoxon signed-rank test is an alternative when its assumptions are more appropriate. A comparison group and an adjusted regression or other suitable longitudinal analysis can strengthen an impact evaluation.</p>
+
+  <h3>9.8 Pearson versus Spearman — quick comparison</h3>
+  <div class="table-scroll"><table><thead><tr><th>Feature</th><th>Pearson</th><th>Spearman</th></tr></thead><tbody>
+    <tr><td>Measures</td><td>Linear association</td><td>Monotonic rank association</td></tr>
+    <tr><td>Symbol</td><td>\(r\)</td><td>\(r_s\) or \(\rho\)</td></tr>
+    <tr><td>Uses</td><td>Actual numerical values</td><td>Ranks of values</td></tr>
+    <tr><td>Useful for</td><td>Suitable continuous numerical variables with a linear pattern</td><td>Ordinal data or numerical data with a monotonic pattern</td></tr>
+    <tr><td>Outliers</td><td>Can be strongly affected</td><td>Less sensitive to the size of extreme values, but not immune to influential observations</td></tr>
+    <tr><td>Normality</td><td>Not required to calculate \(r\); distributional assumptions matter for conventional inference and confidence intervals</td><td>Does not require normally distributed variables for the usual rank-based inference</td></tr>
+    <tr><td>Example</td><td>Approximately linear BMI–BP relationship</td><td>Curved but consistently decreasing antibiotic concentration–growth relationship</td></tr>
+  </tbody></table></div>
+
+  <h3>9.9 Understanding the coefficient and p-value</h3>
+  <p>The coefficient and p-value answer different questions:</p>
+  <ul>
+    <li><strong>Coefficient:</strong> direction and strength of the observed relationship. Positive means same direction; negative means opposite directions. The magnitude indicates how strong the measured association is.</li>
+    <li><strong>p-value:</strong> evidence against the null hypothesis of zero population correlation, under the assumptions of the chosen test.</li>
+  </ul>
+  <p>For example, \(r=0.75,\ p=0.002\) indicates a strong positive linear association with statistical evidence against a zero population correlation. By contrast, \(r=0.15,\ p=0.001\) is a weak association that is statistically significant. A small p-value does not automatically mean a clinically important effect.</p>
+  <p>At a conventional \(\alpha=0.05\), \(p&lt;0.05\) is often called statistically significant. A result with \(p&gt;0.05\) does not prove there is no relationship; it means the data do not provide sufficient evidence to reject the zero-correlation null hypothesis at that threshold. Consider sample size and confidence intervals.</p>
+
+  <h3>9.10 How to choose the test</h3>
+  <div class="route-grid">
+    <article class="route"><h3>Consider Pearson when…</h3><ol><li>Both variables are numerical measurements.</li><li>The scatterplot shows an approximately linear pattern.</li><li>There are no influential outliers dominating the result.</li><li>The assumptions for the intended confidence interval or significance test are reasonable.</li></ol></article>
+    <article class="route"><h3>Consider Spearman when…</h3><ol><li>At least one variable is ordinal, or ranks are meaningful.</li><li>The relationship is consistently increasing or decreasing but may be curved.</li><li>Outliers or skewness make a rank-based summary more appropriate.</li><li>You have checked that the pattern is monotonic rather than U-shaped.</li></ol></article>
+  </div>
+  <p><strong>Before deciding:</strong> identify the variable types, plot the data, inspect outliers, consider ties and missing values, and state your analysis plan. Do not select a test solely because a normality test is significant or non-significant.</p>
+
+  <h3>9.11 Practical Python in JupyterLab</h3>
+  <p>This example calculates both coefficients for the seminar dataset. The printed values are calculated from the illustrative data shown above; they are not study findings.</p>
+  <div class="code-wrap"><div class="code-head">Python · SciPy correlation analysis</div><pre><code>import pandas as pd
+from scipy.stats import pearsonr, spearmanr
+
+data = pd.DataFrame({
+    "seminars_attended": [1, 2, 2, 3, 4, 5, 5, 6, 8, 10],
+    "research_quality": [42, 48, 55, 57, 65, 68, 74, 78, 85, 92]
+})
+
+# Pearson: linear association
+r, p_pearson = pearsonr(
+    data["seminars_attended"],
+    data["research_quality"]
+)
+
+# Spearman: rank-based monotonic association
+rho, p_spearman = spearmanr(
+    data["seminars_attended"],
+    data["research_quality"]
+)
+
+print(f"Pearson r = {r:.3f}; p = {p_pearson:.6g}")
+print(f"Spearman rho = {rho:.3f}; p = {p_spearman:.6g}")</code></pre></div>
+  <p>For these ten illustrative observations, Pearson is approximately \(r=0.976\), and Spearman is approximately \(\rho=0.994\). Both are positive and strong in this constructed dataset. The tiny illustrative sample and deliberately ordered values make these numbers unsuitable as evidence about real students.</p>
+  <div class="code-wrap"><div class="code-head">Python · Inspect the pattern before choosing</div><pre><code>import matplotlib.pyplot as plt
+
+plt.scatter(data["seminars_attended"], data["research_quality"])
+plt.xlabel("Number of maternal health seminars attended")
+plt.ylabel("Research quality score (%)")
+plt.title("Seminar attendance and research quality")
+plt.grid(alpha=0.25)
+plt.show()</code></pre></div>
+  <p>For another example, replace the two columns with the appropriate variables from your own dataset. Check that the observations are paired correctly and decide how missing values will be handled before running the test.</p>
+
+  <h3>9.12 Do not confuse correlation with comparing measurements</h3>
+  <div class="callout"><strong>Example:</strong> comparing systolic blood pressure at booking with systolic blood pressure at 36 weeks in the <em>same women</em> is a paired-measurement question, not a correlation question. Use a paired t-test when the change scores meet its assumptions, or consider the Wilcoxon signed-rank test. Correlation asks whether two measurements vary together; it does not test whether their means differ.</div>
+  <p>Similarly, if you want to estimate how research quality changes with each additional seminar while adjusting for supervision, prior research experience and motivation, consider an appropriate regression model. Correlation alone does not adjust for these factors.</p>
+
+  <h3>9.13 Check your understanding</h3>
+  <details><summary>Question 1 — Maternal health</summary><div><p>You are studying booking BMI and systolic BP. Both are numerical, and the scatterplot is approximately straight. Which correlation is suitable?</p><p><strong>Answer: Pearson.</strong> It measures the linear association between suitable numerical variables.</p></div></details>
+  <details><summary>Question 2 — Nursing</summary><div><p>You are studying pain severity and nursing interventions. The pattern increases consistently but is curved. Which correlation is suitable?</p><p><strong>Answer: Spearman.</strong> It measures a monotonic relationship and does not require a straight-line pattern.</p></div></details>
+  <details><summary>Question 3 — Microbiology</summary><div><p>Bacterial growth consistently falls as antibiotic concentration increases, but the curve levels off. What direction would the Spearman coefficient have?</p><p><strong>Answer: Negative.</strong> Higher concentrations generally correspond to lower growth rankings.</p></div></details>
+  <details><summary>Question 4 — Seminar attendance</summary><div><p>Students who attend more seminars have higher research scores. Can a cross-sectional correlation prove that seminars caused better research?</p><p><strong>Answer: No.</strong> Other factors such as supervision, experience and motivation may explain some of the association. A before-and-after design with a comparison group can provide stronger evidence about impact.</p></div></details>
+  <details><summary>Question 5 — Booking and 36-week BP</summary><div><p>You want to know whether the mean BP changed between booking and 36 weeks in the same women. Is Pearson correlation the right test?</p><p><strong>Answer: No.</strong> This is a paired comparison. Consider a paired t-test or Wilcoxon signed-rank test, depending on the data and assumptions.</p></div></details>
+  <div class="callout"><strong>Take-home rule:</strong> Pearson = linear relationship. Spearman = monotonic rank relationship. Both describe association, not causation. Always inspect the data and interpret the result in the context of the research question.</div>
+</section>
+
 </main>
 </div>
 <footer>
