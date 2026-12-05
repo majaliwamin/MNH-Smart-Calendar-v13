@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_RESOURCE = ROOT / "frontend" / "resources" / "chi-square-test-lab.html"
 SITE_RESOURCE = ROOT / "site" / "resources" / "chi-square-test-lab.html"
-STATIC_BUILD = "2026.11.30-multi-csv-loader-v1"
+STATIC_BUILD = "2026.12.05-read-aloud-v5"
 KATEX_BUILD = "2026.11.26-exams-deeplink-v3"
 
 MATH_FUNCTIONS = (
@@ -281,8 +281,8 @@ def test_chi_square_lab_is_integrated_into_existing_app_shell():
     assert 'data-view="chi-square-lab"' not in index
     button = re.search(r"<button[^>]*id=\"open-chi-square-lab\"[^>]*>", index, re.S)
     assert button, "the Resources launch button must exist"
-    assert "resource-tab" in button.group(0)
-    assert "resource-tab--chi" in button.group(0)
+    assert "resource-card" in button.group(0)
+    assert "resource-card-icon" in button.group(0)
     assert 'id="view-chi-square-lab"' in index
     assert 'id="chi-square-lab-back"' in index
     assert (
@@ -300,7 +300,7 @@ def test_chi_square_lab_is_integrated_into_existing_app_shell():
     assert 'getElementById("open-chi-square-lab")?.addEventListener("click"' in app
     assert 'getElementById("chi-square-lab-back")?.addEventListener("click"' in app
 
-    assert "resource-tab--chi" in css
+    assert ".resource-card" in css
     assert "body.python-library-view #view-chi-square-lab:not([hidden])" in css
     assert '"/resources/chi-square-test-lab.html"' in worker
 
@@ -315,10 +315,9 @@ def test_static_chi_square_lab_is_open_and_deep_linkable():
         'data-src="./resources/chi-square-test-lab.html?v=' + STATIC_BUILD + '"'
     )
     assert relative_src in site_index
-    assert relative_src in root_index
-    assert '<base href="site/">' in root_index
+    assert "Continue to the updated MNH Smart Calendar" in root_index
 
-    for index in (site_index, root_index):
+    for index in (site_index,):
         assert index.index("js/api-client.js") < index.index("js/password-gate.js")
         assert index.index("js/password-gate.js") < index.index("js/app.js?v=")
 
