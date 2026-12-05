@@ -595,7 +595,7 @@ def test_crara_preserves_latex_delimiters_through_markdown_and_bumps_assets():
     assert "window.renderMathInElement(bubble" in renderer
     import re
     build = re.search(r'BUILD_ID = "([^"]+)"', backend_config).group(1)
-    assert build == "2026.12.05-crara-voice-headings-v6"
+    assert build == "2026.12.05-stat-symbol-reader-v7"
     assert f'window.MNH_BUILD="{build}"' in html
     assert f'const BUILD = "{build}"' in worker
     assert f'?v={build}' in html
@@ -606,7 +606,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     main = (ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
     resource_dir = ROOT / "frontend" / "resources"
 
-    assert 'data-src="/resources/python-command-library.html?runner=off&full=1&v=2026.12.05-crara-voice-headings-v6"' in html
+    assert 'data-src="/resources/python-command-library.html?runner=off&full=1&v=2026.12.05-stat-symbol-reader-v7"' in html
     assert 'id="view-python-library"' in html
     assert 'id="python-library-back"' in html
     # All four reference views are launched from Resources only; they have no
@@ -639,7 +639,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert (resource_dir / "sample_data.js").is_file()
     assert (resource_dir / "samples" / "anc_cohort.csv").is_file()
 
-    guide_build = "2026.12.05-crara-voice-headings-v6"
+    guide_build = "2026.12.05-stat-symbol-reader-v7"
     simulation_path = resource_dir / "python-jupyter-windows-setup-simulation.html"
     assert simulation_path.is_file()
     simulation = simulation_path.read_text(encoding="utf-8")
@@ -1041,7 +1041,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "css" / "app.css").read_text(encoding="utf-8")
 
-    build = "2026.12.05-crara-voice-headings-v6"
+    build = "2026.12.05-stat-symbol-reader-v7"
     assert f'BUILD_ID = "{build}"' in backend_config
     assert f'window.MNH_BUILD="{build}"' in index
     assert f'const BUILD = "{build}"' in worker
@@ -1380,7 +1380,7 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
 
-    assert build == "2026.12.05-crara-voice-headings-v6"
+    assert build == "2026.12.05-stat-symbol-reader-v7"
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert "Continue to the updated MNH Smart Calendar" in root_index
@@ -1506,7 +1506,7 @@ def test_hidden_resource_frames_load_only_when_opened():
         assert all(" src=" not in frame for frame in resource_frames)
         chi_frames = [
             frame for frame in resource_frames
-            if f'{prefix}chi-square-test-lab.html?v=2026.12.05-crara-voice-headings-v6' in frame
+            if f'{prefix}chi-square-test-lab.html?v=2026.12.05-stat-symbol-reader-v7' in frame
         ]
         assert len(chi_frames) == 1
         assert 'id="view-chi-square-lab"' in text

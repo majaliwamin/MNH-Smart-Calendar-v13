@@ -388,7 +388,7 @@ def _code_block(key, requires_setup=True, code_id=None, source=None):
 def _verified_output(qid, results):
     value = results.get(qid)
     if value is None:
-        return '<pre class="verified-output">No code output required — use the conceptual guidance above.</pre>'
+        return ""
     text = _strict_json(value, indent=2, sort_keys=True)
     return '<pre class="verified-output">' + html.escape(text) + '</pre>'
 
@@ -423,6 +423,13 @@ def _guide_html(qid, results):
             'objects shared by the question cells. “Copy setup + cell” includes the setup '
             'and any earlier question cell this cell reuses.</p>' + codes
         )
+    verified_output = _verified_output(qid, results)
+    verified_output_section = (
+        '<section class="card-section">'
+        '<h4>Verified output from the executed notebook</h4>'
+        + verified_output + '</section>'
+        if verified_output else ""
+    )
     badge_class = {
         "Code": "tag-code", "Interpretation": "tag-interp",
         "Conceptual": "tag-concept", "Calculation": "tag-calc",
@@ -452,10 +459,7 @@ def _guide_html(qid, results):
           <h4>Code</h4>
           {codes}
         </section>
-        <section class="card-section">
-          <h4>Verified output from the executed notebook</h4>
-          {_verified_output(qid, results)}
-        </section>
+        {verified_output_section}
         <section class="card-section two-col">
           <div>
             <h4>Interpretation guidance</h4>

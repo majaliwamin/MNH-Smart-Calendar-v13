@@ -10,7 +10,7 @@ from app.main import app
 from app.services import backup_service, mail_service
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.05-crara-voice-headings-v6"
+BUILD = "2026.12.05-stat-symbol-reader-v7"
 
 
 def _test_storage(monkeypatch, tmp_path):

@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-BUILD = "2026.12.05-crara-voice-headings-v6"
-EXTENSION_GUARD_QUERY = "2026.12.05-crara-voice-headings-v6"
+BUILD = "2026.12.05-stat-symbol-reader-v7"
+EXTENSION_GUARD_QUERY = "2026.12.05-stat-symbol-reader-v7"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
 CRARA_KNOWLEDGE_OUTPUT = ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json"

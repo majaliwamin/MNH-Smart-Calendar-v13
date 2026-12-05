@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from app.class_rep.symbol_verbalization import verbalize_math_for_speech
+
 _SPEECH_MODES = {"chat", "presentation"}
 _SPEECH_STYLES = {"natural", "clear", "expressive"}
 
@@ -59,9 +61,11 @@ def normalize_speech_style(value: str | None, *, default: str = "natural") -> st
 
 
 def plain_speech_text(value: str) -> str:
+    """Create speech text, verbalizing statistical notation without altering display text."""
     text = str(value or "")
-    text = re.sub(r"```[\s\S]*?```", " ", text)
-    text = re.sub(r"`([^`]+)`", r"\1", text)
+    text = re.sub(r"\x60{3}[\s\S]*?\x60{3}", " ", text)
+    text = verbalize_math_for_speech(text)
+    text = re.sub(r"\x60([^\x60]+)\x60", r"\1", text)
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]*)\)", r"\1", text)
     text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.M)
@@ -69,8 +73,6 @@ def plain_speech_text(value: str) -> str:
     text = re.sub(r"^\s*[-*+]\s+", "", text, flags=re.M)
     text = re.sub(r"^\s*\d+\.\s+", "", text, flags=re.M)
     text = re.sub(r"\*\*|__|~~|\*", "", text)
-    text = re.sub(r"\\\(|\\\)|\\\[|\\\]", " ", text)
-    text = re.sub(r"\$\$?[^$]+\$\$?", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:1800]
 

@@ -65,7 +65,7 @@ DATA_HASHES = {
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
     "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
 }
-BUILD = "2026.12.05-crara-voice-headings-v6"
+BUILD = "2026.12.05-stat-symbol-reader-v7"
 
 
 def _sha256(path: Path) -> str:
@@ -420,6 +420,17 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     for marker in ("st.binomtest(", "schoenfeld_residuals", "SurvfuncRight("):
         assert marker in sources
         assert marker in "\n".join(decoded)
+
+
+
+def test_no_code_questions_do_not_render_an_empty_verified_output_notice():
+    companion = COMPANION.read_text(encoding="utf-8")
+    forbidden_notice = "No code output required" + " — use the conceptual guidance above."
+    assert forbidden_notice not in companion
+    for qid in ("Q2a", "Q3c", "Q4a", "Q5a", "Q6e", "Q9b"):
+        card = _card(companion, qid)
+        assert "Verified output from the executed notebook" not in card
+        assert forbidden_notice not in card
 
 
 def test_question_cells_explain_the_setup_prerequisite():
