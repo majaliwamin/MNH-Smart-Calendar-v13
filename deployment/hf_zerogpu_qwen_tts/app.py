@@ -50,7 +50,7 @@ with gr.Blocks(title="MNH Qwen3-TTS ZeroGPU", analytics_enabled=False) as demo:
         """
 # MNH Qwen3-TTS Experimental Endpoint
 
-This Hugging Face ZeroGPU Space exposes a small OpenAI-compatible speech API for MNH Calendar-v13.
+This Hugging Face ZeroGPU Space exposes a small standard /v1/audio/speech-compatible API for MNH Calendar-v13.
 
 - **Experimental:** not always-on production.
 - **Quota:** ZeroGPU GPU time is limited and shared by quota rules; 5 GPU-min/day means GPU processing time.
