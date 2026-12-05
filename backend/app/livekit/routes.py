@@ -381,11 +381,7 @@ def classroom_status() -> dict:
 def create_join_code(payload: ClassroomJoinCodeRequest, request: Request) -> dict:
     """Issue a short-lived code for students to join the host's lesson room."""
     lesson = payload.lesson or "general"
-    try:
-        user = _require_code_issuer(request, lesson, payload.authority)
-    except HTTPException:
-        # Allow classroom/code generation without external LiveKit/AI setup.
-        user = _resolve_user(request)
+    user = _require_code_issuer(request, lesson, payload.authority)
     result = _issue_join_code(user, lesson)
     return dict(result, configured=True, mode=_classroom_mode())
 
