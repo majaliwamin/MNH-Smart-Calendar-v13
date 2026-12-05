@@ -238,6 +238,7 @@
     $("run-workbench").addEventListener("click", wbRun);
     $("load-workbench-example").addEventListener("click", wbLoadExample);
     $("clear-workbench").addEventListener("click", wbClear);
+    addCopyControls();
     wbSetInputs();
     updateSelector();
     updateEstimateLabel();
