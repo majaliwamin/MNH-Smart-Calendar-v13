@@ -271,8 +271,8 @@
         {code:"IN",pattern:/^en-IN(-|$)/i}
       ];
       var genders=[
-        {code:"F",names:/\\b(sonia|libby|hazel|susan|kate|serena|amy|emma|martha|charlotte|aria|jenny|michelle|ava|ana|sarah|samantha|victoria|zira|allison|joanna|kendra|kimberly|salli|ivy|neerja|aditi|raveena|veena|heera|swara|kavya|ananya|aarohi|pooja|priya|google uk english female|google us english( female)?)\\b/i},
-        {code:"M",names:/\\b(ryan|guy|davis|tony|andrew|brian|christopher|eric|roger|thomas|george|arthur|oliver|liam|daniel|james|prabhat|rishi|madhur|hemant|rahul|arjun|kabir|amit|rohan|aditya|google uk english male|google us english male)\\b/i}
+        {code:"F",names:/\b(sonia|libby|hazel|susan|kate|serena|amy|emma|martha|charlotte|aria|jenny|michelle|ava|ana|sarah|samantha|victoria|zira|allison|joanna|kendra|kimberly|salli|ivy|neerja|aditi|raveena|veena|heera|swara|kavya|ananya|aarohi|pooja|priya|google uk english female|google us english( female)?)\b/i},
+        {code:"M",names:/\b(ryan|guy|davis|tony|andrew|brian|christopher|eric|roger|thomas|george|arthur|oliver|liam|daniel|james|prabhat|rishi|madhur|hemant|rahul|arjun|kabir|amit|rohan|aditya|google uk english male|google us english male)\b/i}
       ];
       voiceSelect.innerHTML="";
       var available=0, defaultValue="";
