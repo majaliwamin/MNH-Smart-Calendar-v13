@@ -1056,7 +1056,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     assert 'id="view-statistical-glossary"' in index
     assert 'id="statistical-glossary-back"' in index
     assert 'data-view="statistical-glossary"' not in index
-    assert f'src="/resources/python-statistical-tests-glossary.html?v={build}&amp;glossary-labels=1&amp;resource-tabs=1"' in index
+    assert f'data-src="/resources/python-statistical-tests-glossary.html?v={build}&amp;glossary-labels=1&amp;resource-tabs=1"' in index
     assert '"statistical-glossary"' in app
     assert 'glossary.hidden=name!=="statistical-glossary"' in app
     assert 'getElementById("open-statistical-glossary")?.addEventListener("click",()=>showView("statistical-glossary"))' in app
