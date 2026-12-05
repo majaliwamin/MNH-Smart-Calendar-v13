@@ -263,46 +263,49 @@
     var queue=[], playing=false, token=0;
     function loadVoices() {
       var selected=voiceSelect.value, voices=synth.getVoices();
-      // SpeechSynthesisVoice has no standard gender field. Only offer known
-      // female voice names when those exact voices are installed on this device.
-      var preferred=[
-        {label:"British",pattern:/^en-(GB|UK)(-|$)/i,names:/\b(sonia|libby|hazel|susan|kate|serena|amy|emma|martha|charlotte|google uk english female)\b/i},
-        {label:"American",pattern:/^en-US(-|$)/i,names:/\b(aria|jenny|michelle|ava|ana|sarah|samantha|victoria|zira|allison|joanna|kendra|kimberly|salli|ivy|google us english)\b/i},
-        {label:"Indian",pattern:/^en-IN(-|$)/i,names:/\b(neerja|aditi|raveena|veena|heera|swara|kavya|ananya|aarohi|pooja|priya)\b/i}
+      // The Web Speech API does not expose voice gender. These name lists are
+      // best-effort matches; Google-provided voices are preferred when present.
+      var regions=[
+        {code:"BR",pattern:/^en-(GB|UK)(-|$)/i},
+        {code:"US",pattern:/^en-US(-|$)/i},
+        {code:"IN",pattern:/^en-IN(-|$)/i}
+      ];
+      var genders=[
+        {code:"F",names:/\\b(sonia|libby|hazel|susan|kate|serena|amy|emma|martha|charlotte|aria|jenny|michelle|ava|ana|sarah|samantha|victoria|zira|allison|joanna|kendra|kimberly|salli|ivy|neerja|aditi|raveena|veena|heera|swara|kavya|ananya|aarohi|pooja|priya|google uk english female|google us english( female)?)\\b/i},
+        {code:"M",names:/\\b(ryan|guy|davis|tony|andrew|brian|christopher|eric|roger|thomas|george|arthur|oliver|liam|daniel|james|prabhat|rishi|madhur|hemant|rahul|arjun|kabir|amit|rohan|aditya|google uk english male|google us english male)\\b/i}
       ];
       voiceSelect.innerHTML="";
-      var available=0;
-      preferred.forEach(function(region){
-        var matches=voices.map(function(voice,index){return {voice:voice,index:index};})
-          .filter(function(item){
-            return region.pattern.test(item.voice.lang||"") && region.names.test(item.voice.name||"");
-          })
-          .sort(function(a,b){return Number(b.voice.default)-Number(a.voice.default);})
-          .slice(0,2);
-        if(matches.length){
-          matches.forEach(function(item,number){
-            var option=document.createElement("option");
+      var available=0, defaultValue="";
+      regions.forEach(function(region){
+        genders.forEach(function(gender){
+          var matches=voices.map(function(voice,index){return {voice:voice,index:index};})
+            .filter(function(item){
+              return region.pattern.test(item.voice.lang||"") && gender.names.test(item.voice.name||"");
+            })
+            .sort(function(a,b){
+              var aGoogle=/google/i.test(a.voice.name||"")?1:0;
+              var bGoogle=/google/i.test(b.voice.name||"")?1:0;
+              return bGoogle-aGoogle || Number(b.voice.default)-Number(a.voice.default);
+            });
+          if(matches.length){
+            var item=matches[0], option=document.createElement("option");
             option.value=String(item.index);
-            option.textContent=region.label+" — "+item.voice.name;
+            option.textContent=region.code+" ("+gender.code+")";
             voiceSelect.appendChild(option);
             available++;
-          });
-        }else{
-          var option=document.createElement("option");
-          option.value="";
-          option.disabled=true;
-          option.textContent=region.label+" — no recognised female voice installed";
-          voiceSelect.appendChild(option);
-        }
+            if(region.code==="US"&&gender.code==="F")defaultValue=option.value;
+          }
+        });
       });
-      if(selected && Array.prototype.some.call(voiceSelect.options,function(option){return option.value===selected&&!option.disabled;})){
+      if(selected && Array.prototype.some.call(voiceSelect.options,function(option){return option.value===selected;})){
         voiceSelect.value=selected;
-      }else{
-        var firstAvailable=Array.prototype.find.call(voiceSelect.options,function(option){return !option.disabled;});
-        if(firstAvailable)voiceSelect.value=firstAvailable.value;
+      }else if(defaultValue!==""){
+        voiceSelect.value=defaultValue;
+      }else if(voiceSelect.options.length){
+        voiceSelect.selectedIndex=0;
       }
       if(!voices.length)status.textContent="Waiting for voices provided by your browser or operating system.";
-      else status.textContent=available+" of 6 recognised female voices found on this device. Install missing English voices in your system settings.";
+      else status.textContent=available+" matching voices available. US (F) is the default when available; voice availability depends on your browser and device.";
     }
     loadVoices();
     if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",loadVoices);
