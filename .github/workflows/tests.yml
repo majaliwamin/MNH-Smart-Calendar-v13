@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r backend/requirements.txt pytest httpx2 matplotlib
+          python -m pip install -r backend/requirements.txt pytest httpx2 matplotlib seaborn
       - name: Check Class Rep JavaScript syntax
         run: node --check frontend/js/class-rep.js
       - name: Test Class Rep Assistant modules
