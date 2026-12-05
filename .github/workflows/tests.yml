@@ -18,13 +18,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r backend/requirements.txt pytest httpx2
+          python -m pip install -r backend/requirements.txt pytest httpx2 matplotlib
       - name: Check Class Rep JavaScript syntax
         run: node --check frontend/js/class-rep.js
       - name: Test Class Rep Assistant modules
