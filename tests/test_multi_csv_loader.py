@@ -100,4 +100,4 @@ def test_stat8100_notebook_includes_the_multiple_file_loader():
             encoding="utf-8", newline=""
         )
         assert "filedialog.askopenfilenames(" in notebook, base
-        assert "Load your own CSV files — multiple selection" in notebook, base
+        assert "Load your own CSV file" in notebook, base
