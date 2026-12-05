@@ -123,6 +123,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <a href="#topics"><span>08</span> Other hypothesis tests</a>
     <a href="#correlation"><span>09</span> Pearson &amp; Spearman correlation</a>
     <a href="#worked-test-tutorials"><span>14</span> Worked statistical test tutorials</a>
+    <a href="#interactive-calculator"><span>15</span> Interactive analysis workbench</a>
   </nav>
 </aside>
 <main>
@@ -1043,11 +1044,65 @@ print("p-value:", lr.p_value)</code></pre></div>
   <p class="muted">The listed methods are common starting points, not universal rules. Repeated measures, clustering, survey weights, competing risks, missing data and complex sampling may require specialised methods.</p>
 </section>
 
+
+<section class="panel" id="interactive-calculator">
+  <h2>15 · Interactive analysis workbench</h2>
+  <p>Paste or enter your own observations and calculate selected statistics directly in this lesson. Calculations run in your browser; your entries are not uploaded to the calendar server.</p>
+  <div class="callout"><strong>For learning and preliminary checks:</strong> use independent observations, correctly paired values and mutually exclusive categories. This workbench covers common introductory analyses; it is not a substitute for a full statistical package when you need adjusted models, clustered designs, complex missing-data methods or survey analysis.</div>
+  <div class="controls">
+    <label for="workbench-method">Choose an analysis
+      <select id="workbench-method">
+        <option value="paired">Paired t-test (same participants twice)</option>
+        <option value="pearson">Pearson correlation (two numerical variables)</option>
+        <option value="spearman">Spearman rank correlation (two ranked/monotonic variables)</option>
+        <option value="chi">Chi-square test (2 × 2 categorical table)</option>
+        <option value="anova">One-way ANOVA (three or more independent groups)</option>
+      </select>
+    </label>
+  </div>
+  <div id="workbench-paired" class="workbench-input">
+    <p>Enter the two measurements in the same order. Each position must refer to the same participant. The difference is calculated as second measurement minus first.</p>
+    <div class="controls">
+      <label>First measurement (comma-separated)<textarea id="wb-paired-a" rows="3" placeholder="118, 124, 130, 116, 128, 122"></textarea></label>
+      <label>Second measurement (comma-separated)<textarea id="wb-paired-b" rows="3" placeholder="120, 126, 132, 119, 130, 124"></textarea></label>
+    </div>
+  </div>
+  <div id="workbench-correlation" class="workbench-input" hidden>
+    <p>Enter paired numerical observations in matching order. For Spearman, the workbench converts values to ranks (using average ranks for ties).</p>
+    <div class="controls">
+      <label>Variable X (comma-separated)<textarea id="wb-corr-x" rows="3" placeholder="1, 2, 3, 4, 5, 6"></textarea></label>
+      <label>Variable Y (comma-separated)<textarea id="wb-corr-y" rows="3" placeholder="42, 48, 55, 57, 65, 68"></textarea></label>
+    </div>
+  </div>
+  <div id="workbench-chi" class="workbench-input" hidden>
+    <p>Enter observed frequencies in a 2 × 2 table. Use counts, not percentages. Rows and columns should represent mutually exclusive categories.</p>
+    <div class="table-scroll"><table><thead><tr><th></th><th>Outcome 1</th><th>Outcome 2</th></tr></thead><tbody>
+      <tr><th>Group 1</th><td><input id="wb-chi-a" type="number" min="0" step="1" value="18"></td><td><input id="wb-chi-b" type="number" min="0" step="1" value="42"></td></tr>
+      <tr><th>Group 2</th><td><input id="wb-chi-c" type="number" min="0" step="1" value="12"></td><td><input id="wb-chi-d" type="number" min="0" step="1" value="78"></td></tr>
+    </tbody></table></div>
+  </div>
+  <div id="workbench-anova" class="workbench-input" hidden>
+    <p>Enter at least three independent groups. Separate observations within a group with commas; separate groups with semicolons. Example: <code>2,3,4,5; 4,5,6,7; 6,7,8,9</code>.</p>
+    <label for="wb-anova-groups">Group data<textarea id="wb-anova-groups" rows="4" placeholder="2800, 2950, 2700, 3100; 3000, 3150, 2900, 3250; 3200, 3350, 3100, 3450"></textarea></label>
+  </div>
+  <div class="controls">
+    <button class="act" type="button" id="run-workbench">Run analysis</button>
+    <button class="tab" type="button" id="load-workbench-example">Load teaching example</button>
+    <button class="tab" type="button" id="clear-workbench">Clear values</button>
+  </div>
+  <div id="workbench-error" class="error-note" role="alert" hidden></div>
+  <div id="workbench-output" aria-live="polite">
+    <p class="muted">Your statistical results will appear here after you run an analysis.</p>
+  </div>
+  <div id="workbench-plot" class="callout" hidden></div>
+  <p class="muted">The workbench uses a two-sided 5% significance level for the displayed tests. Change the analysis plan when your protocol specifies another alpha level. Confidence intervals are provided for the paired mean difference and Pearson correlation. Spearman intervals are not generated by this introductory implementation.</p>
+</section>
+
 </main>
 </div>
 <footer>
   <p>All examples use fixed, simulated teaching values. They are not real patient records and must not be used for clinical or programme decisions. Statistical significance is not the same as clinical importance.</p>
-  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-worked-tutorials-v1.</p>
+  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-interactive-workbench-v1.</p>
 </footer>
 <script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
 <script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
@@ -1349,6 +1404,6 @@ print("p-value:", lr.p_value)</code></pre></div>
   });
 }());
 </script>
-<script src="/resources/js/hypothesis-learning-centre.js?v=2026.12.05-v1" defer></script>
+<script src="/resources/js/hypothesis-learning-centre.js?v=2026.12.05-interactive-workbench-v1" defer></script>
 </body>
 </html>
