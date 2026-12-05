@@ -151,10 +151,10 @@ def test_crara_auto_speaks_chat_replies():
     assert "let speechGeneration = 0;" in js
     assert "function stopReplySpeech()" in js
     assert "function plainSpeechText(value)" in js
-    assert "function speakReply(text)" in js
+    assert "function speakReply(text, options)" in js
     assert 'fetch("/api/class-rep/speak"' in js
-    assert "speakReply(reply);" in js
-    assert "speakReply(finalReply);" in js
+    assert "speakReply(reply, { mode:" in js
+    assert "speakReply(finalReply, { mode:" in js
     assert "if (!open) { closeClassroom(); stopReplySpeech(); }" in js
     assert "chat-speech=1" in html
     assert "new Audio(url)" in js
@@ -334,7 +334,9 @@ def test_crara_language_toggle_is_only_rendered_for_designated_signed_in_email()
     assert 'String(user && user.email || "").trim().toLowerCase() === LANGUAGE_TOGGLE_OWNER_EMAIL' in js
     assert 'languageSwitch.hidden = !available' in js
     assert 'headerMenuButton.hidden = !available' in js
-    assert 'headerMenuPanel.append(el("span", "cr-header-menu-label", "Response language"), languageSwitch)' in js
+    assert 'headerMenuPanel.append(el("span", "cr-header-menu-label", "Response language"), languageSwitch, el("span", "cr-header-menu-label", "Speech mode"), speechSwitch)' in js
+    assert 'speechChat.dataset.speechMode = "chat"' in js
+    assert 'speechPresentation.dataset.speechMode = "presentation"' in js
     assert 'if (state.user && canUseLanguageToggle())' in js
     assert '.cr-language-switch[hidden]{display:none!important}' in css
     assert '.cr-header-menu-panel[hidden]{display:none!important}' in css
