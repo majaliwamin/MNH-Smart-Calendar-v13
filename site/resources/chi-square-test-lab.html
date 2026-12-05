@@ -336,7 +336,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 22px 36px;color:var(--muted);fon
   <!-- MNH_MULTI_CSV_LOADER_START -->
    <h3>Load your own CSV file</h3>
    <p class="muted">Use this same cell in any chi-square notebook that needs your own data. Run it once per file so only the file you choose is loaded into <code>df</code>.</p>
-   <div class="code-wrap"><div class="code-head"><span>JupyterLab cell · a CSV file · tkinter + pandas</span><span class="tools"><button type="button" data-copy-target="multi-csv-loader">Copy</button><button type="button" data-export-target="multi-csv-loader" data-export-name="multi_csv_loader.py">Export</button></span></div><pre><code id="multi-csv-loader">import os
+   <div class="code-wrap"><div class="code-head"><span>JupyterLab cell · a CSV file · tkinter + pandas</span><span class="tools"><button type="button" data-copy-target="multi-csv-loader">Copy</button><button type="button" data-export-target="multi-csv-loader" data-export-name="multi_csv_loader.py">Export</button></span></div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range. Each selected file is shown by its green clickable name and loaded into <code>dataframes</code>.</p><code id="multi-csv-loader">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -349,7 +349,7 @@ root.update()
 
 files = filedialog.askopenfilenames(
     parent=root,
-    title="Select a CSV file",
+    title="Select one or more CSV files",
     filetypes=[("CSV files", "*.csv")]
 )
 
@@ -378,8 +378,7 @@ if files:
 else:
     dataframes = {}
     df = None
-    print("No file selected.")
-</code></pre></div>
+    print("No file selected.")</code></pre></div>
    <!-- MNH_MULTI_CSV_LOADER_END --><h3>Independence test with SciPy</h3>
   <div class="code-wrap"><div class="code-head"><span>Q1 · Pearson χ², expected counts and Cramér's V</span><span class="tools"><button type="button" data-copy-target="code-1">Copy</button><button type="button" data-export-target="code-1" data-export-name="chi2_independence.py">Export</button></span></div><pre><code id="code-1">import numpy as np
 from scipy import stats
