@@ -514,3 +514,33 @@ def test_mobile_pwa_recovers_from_a_stale_cached_page():
     assert 'event.data.type === "MNH_CLEAR_CACHE"' in sw
     assert 'response.headers["X-MNH-Build"] = BUILD_ID' in main
     assert "RequestValidationError" in main
+
+
+
+def test_crara_voice_transcription_is_bounded_and_language_aware():
+    js = (ROOT / "frontend" / "js" / "class-rep.js").read_text(encoding="utf-8")
+    routes = (ROOT / "backend" / "app" / "class_rep" / "routes.py").read_text(encoding="utf-8")
+    voice = (ROOT / "backend" / "app" / "class_rep" / "voice.py").read_text(encoding="utf-8")
+    assert 'data.append("language", state.responseLanguage || "EN")' in js
+    assert 'new AbortController()' in js
+    assert 'transcriptionController.abort(), 38000' in js
+    assert 'window.clearTimeout(transcriptionTimer)' in js
+    assert 'setVoiceIndicator("error", message)' in js
+    assert 'asyncio.wait_for(' in routes
+    assert 'asyncio.to_thread(transcribe' in routes
+    assert 'timeout=35' in routes
+    assert 'timeout=30' in voice
+    assert 'if str(language or "EN").upper() != "CH":' in voice
+
+
+def test_crara_academic_headings_and_emphasis_use_distinct_colours():
+    css = (ROOT / "frontend" / "css" / "class-rep.css").read_text(encoding="utf-8")
+    for selector in (
+        ".cara-widget .cr-assistant h1",
+        ".cara-widget .cr-assistant h2",
+        ".cara-widget .cr-assistant h3",
+        ".cara-widget .cr-assistant strong",
+        ".cara-widget .cr-assistant em",
+        ".cara-widget .cr-assistant ul li::marker",
+    ):
+        assert selector in css

@@ -415,11 +415,12 @@
     node.textContent = text;
     node.dataset.state = ready ? "ready" : "unavailable";
   }
-  function setVoiceIndicator(mode) {
+  function setVoiceIndicator(mode, message) {
     const labels = {
       listening: "Listening",
       transcribing: "Transcribing your voice…",
-      speaking: "CRARA is speaking"
+      speaking: "CRARA is speaking",
+      error: message || "Speech recognition failed. Please try again."
     };
     const active = Boolean(labels[mode]);
     voiceIndicator.hidden = !active;
@@ -1359,25 +1360,35 @@
           return;
         }
         const ext = audioType.includes("ogg") ? "ogg" : (audioType.includes("mp4") || audioType.includes("m4a") ? "m4a" : "webm");
-        const data = new FormData(); data.append("file", audio, "crara-question." + ext);
+        const data = new FormData();
+        data.append("file", audio, "crara-question." + ext);
+        data.append("language", state.responseLanguage || "EN");
         recordButton.disabled = true;
         setVoiceIndicator("transcribing");
+        status("Transcribing your voice…", true);
+        const transcriptionController = new AbortController();
+        const transcriptionTimer = window.setTimeout(() => transcriptionController.abort(), 38000);
         try {
-          const response = await fetch("/api/class-rep/transcribe", { method: "POST", credentials: "same-origin", body: data });
-          const raw = await response.text();
-          let result = {};
-          try { result = raw ? JSON.parse(raw) : {}; } catch (_) {}
-          if (!response.ok) throw new Error(readableError(result.detail || result.error || result.message) || "Transcription failed");
-          const spokenText = typeof result.text === "string" ? result.text.trim() : "";
+          const response = await fetch("/api/class-rep/transcribe", {
+            method: "POST", credentials: "same-origin", body: data,
+            signal: transcriptionController.signal, cache: "no-store"
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(readableError(result.detail) || ("Speech recognition failed (HTTP " + response.status + ")."));
+          const spokenText = String(result.text || "").trim();
           if (!spokenText) throw new Error("No speech could be transcribed. Please try again.");
           input.value = spokenText;
           updateComposerAction();
           setVoiceIndicator("idle");
           await send(spokenText);
         } catch (error) {
-          setVoiceIndicator("idle");
-          status(readableError(error) || "Transcription failed", false);
+          const message = error && error.name === "AbortError"
+            ? "Speech recognition timed out. Please check your connection and try again."
+            : (readableError(error) || "Speech recognition failed. Please try again.");
+          setVoiceIndicator("error", message);
+          status(message, false);
         } finally {
+          window.clearTimeout(transcriptionTimer);
           recordButton.disabled = false;
         }
       };

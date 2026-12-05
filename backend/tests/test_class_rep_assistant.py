@@ -224,7 +224,7 @@ def test_voice_adapters_validate_and_return_audio(monkeypatch, tmp_path):
     from app.class_rep import voice
     monkeypatch.setenv("MNH_CLASSREP_CLOUDFLARE_STT_MODEL", "@cf/test/speech-to-text")
     monkeypatch.setenv("MNH_DATA_DIR", str(tmp_path))
-    monkeypatch.setattr(voice, "_run", lambda model, payload: {"text": "Hello class"})
+    monkeypatch.setattr(voice, "_run", lambda model, payload, timeout=60: {"text": "Hello class"})
     assert voice.transcribe(b"audio-bytes", "audio/webm") == "Hello class"
     try:
         voice.transcribe(b"not-audio", "text/plain")
@@ -297,13 +297,20 @@ def test_voice_transcription_uses_default_model_when_not_pinned(monkeypatch):
     monkeypatch.delenv("MNH_CLASSREP_CLOUDFLARE_STT_MODEL", raising=False)
     seen = {}
 
-    def fake_run(model, payload):
+    def fake_run(model, payload, timeout=60):
         seen["model"] = model
+        seen["payload"] = payload
+        seen["timeout"] = timeout
         return {"text": "Recorded lecture"}
 
     monkeypatch.setattr(voice, "_run", fake_run)
     assert voice.transcribe(b"audio-bytes", "audio/mpeg") == "Recorded lecture"
     assert seen["model"] == voice.STT_MODEL_DEFAULT
+    assert seen["timeout"] == 30
+    assert seen["payload"]["language"] == "en"
+    assert voice.transcribe(b"audio-bytes", "audio/webm", language="CH") == "Recorded lecture"
+    assert "language" not in seen["payload"]
+
 
 
 def test_cara_analytics_intent_rejects_unauthorised_request(monkeypatch):
