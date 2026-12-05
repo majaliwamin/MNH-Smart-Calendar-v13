@@ -225,7 +225,141 @@
       button.addEventListener("click",function(){copyText(code.textContent,button);});
     });
   }
+
+  // Read Aloud uses the browser's built-in speech engine; no audio is sent to a server.
+  function initReadAloud() {
+    if (window.__mnhReadAloudReady) return;
+    window.__mnhReadAloudReady = true;
+    var synth = window.speechSynthesis;
+    var header = document.querySelector("header.top");
+    var main = document.querySelector("main");
+    if (!header || !main) return;
+    var toolbar = document.createElement("div");
+    toolbar.className = "read-aloud-toolbar";
+    toolbar.setAttribute("role", "region");
+    toolbar.setAttribute("aria-label", "Read aloud controls");
+    toolbar.innerHTML =
+      '<div class="read-aloud-actions">' +
+      '<button type="button" class="act" data-tts="read">▶ Read page</button>' +
+      '<button type="button" class="tts-secondary" data-tts="pause">Pause</button>' +
+      '<button type="button" class="tts-secondary" data-tts="resume">Resume</button>' +
+      '<button type="button" class="tts-secondary" data-tts="stop">Stop</button>' +
+      '</div><label class="tts-setting">Voice <select data-tts="voice" aria-label="Speech voice"><option value="">System default</option></select></label>' +
+      '<label class="tts-setting">Speed <select data-tts="rate" aria-label="Reading speed">' +
+      '<option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.3">1.3×</option></select></label>' +
+      '<span class="tts-status" data-tts="status" role="status" aria-live="polite">Ready to read</span>';
+    var heading = header.querySelector("h1");
+    if (heading) heading.insertAdjacentElement("afterend", toolbar);
+    else header.appendChild(toolbar);
+
+    if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
+      toolbar.querySelector('[data-tts="status"]').textContent = "Read aloud is not supported by this browser.";
+      toolbar.querySelectorAll("button,select").forEach(function(el){el.disabled=true;});
+      return;
+    }
+    var voiceSelect=toolbar.querySelector('[data-tts="voice"]');
+    var rateSelect=toolbar.querySelector('[data-tts="rate"]');
+    var status=toolbar.querySelector('[data-tts="status"]');
+    var queue=[], playing=false, token=0;
+    function loadVoices() {
+      var selected=voiceSelect.value, voices=synth.getVoices();
+      voiceSelect.innerHTML='<option value="">System default</option>';
+      voices.forEach(function(voice,index){
+        var option=document.createElement("option");
+        option.value=String(index);
+        option.textContent=voice.name+" ("+voice.lang+")"+(voice.default?" — default":"");
+        voiceSelect.appendChild(option);
+      });
+      if(selected && Number(selected)<voices.length)voiceSelect.value=selected;
+      if(!voices.length)status.textContent="Using the browser's default voice";
+    }
+    loadVoices();
+    if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",loadVoices);
+    else synth.onvoiceschanged=loadVoices;
+
+    function cleanText(root) {
+      var clone=root.cloneNode(true);
+      clone.querySelectorAll("button,select,input,textarea,script,style,.read-aloud-toolbar,.read-section-btn,.copy-code-btn,.copy-inline-btn,[aria-hidden='true']").forEach(function(el){el.remove();});
+      var textValue=(clone.innerText||clone.textContent||"").replace(/\s+/g," ").trim();
+      var replacements=[
+        [/χ²/g,"chi squared"],[/χ/g,"chi"],[/²/g," squared"],[/³/g," cubed"],
+        [/α/g," alpha "],[/β/g," beta "],[/μ/g," mu "],[/σ/g," sigma "],[/ρ/g," rho "],
+        [/Φ/g," phi "],[/π/g," pi "],[/≤/g," less than or equal to "],[/≥/g," greater than or equal to "],
+        [/≠/g," not equal to "],[/≈/g," approximately "],[/±/g," plus or minus "],[/→/g," leads to "],
+        [/∑/g," sum "],[/√/g," square root of "],[/∞/g," infinity "],[/H₀/g," H zero "],[/H₁/g," H one "]
+      ];
+      replacements.forEach(function(pair){textValue=textValue.replace(pair[0],pair[1]);});
+      return textValue.replace(/\s+/g," ").trim();
+    }
+    function makeChunks(textValue) {
+      var sentences=textValue.match(/[^.!?;]+[.!?;]?/g)||[textValue], chunks=[], current="";
+      sentences.forEach(function(sentence){
+        sentence=sentence.trim(); if(!sentence)return;
+        while(sentence.length>220){
+          var cut=sentence.lastIndexOf(" ",220);if(cut<80)cut=220;
+          var part=sentence.slice(0,cut).trim();if(part)chunks.push(part);
+          sentence=sentence.slice(cut).trim();
+        }
+        if((current+" "+sentence).trim().length>220){if(current)chunks.push(current);current=sentence;}
+        else current=(current+" "+sentence).trim();
+      });
+      if(current)chunks.push(current);
+      return chunks;
+    }
+    function speakNext(runToken) {
+      if(runToken!==token)return;
+      if(!queue.length){playing=false;status.textContent="Finished reading";return;}
+      var phrase=queue.shift(),utterance=new SpeechSynthesisUtterance(phrase);
+      utterance.rate=Number(rateSelect.value)||1;
+      var voices=synth.getVoices(),voiceIndex=voiceSelect.value;
+      if(voiceIndex!==""&&voices[Number(voiceIndex)])utterance.voice=voices[Number(voiceIndex)];
+      utterance.onend=function(){speakNext(runToken);};
+      utterance.onerror=function(event){
+        if(runToken!==token)return;
+        playing=false;queue=[];status.textContent=event.error==="canceled"?"Reading stopped":"Unable to read this text. Try another voice.";
+      };
+      synth.speak(utterance);
+    }
+    function startReading(textValue) {
+      if(!textValue){status.textContent="There is no readable text in this selection.";return;}
+      token++;var thisToken=token;
+      synth.cancel();queue=makeChunks(textValue);playing=true;
+      status.textContent="Reading…";speakNext(thisToken);
+    }
+    function selectedText() {
+      var selection=window.getSelection();
+      if(!selection||selection.isCollapsed||!selection.toString().trim())return "";
+      var node=selection.anchorNode;
+      if(node&&main.contains(node.nodeType===1?node:node.parentNode))return selection.toString().trim();
+      return "";
+    }
+    toolbar.querySelector('[data-tts="read"]').addEventListener("click",function(){
+      var selected=selectedText();
+      if(selected)startReading(selected);
+      else startReading(cleanText(main));
+    });
+    toolbar.querySelector('[data-tts="pause"]').addEventListener("click",function(){
+      if(synth.speaking&&!synth.paused){synth.pause();status.textContent="Paused";}
+    });
+    toolbar.querySelector('[data-tts="resume"]').addEventListener("click",function(){
+      if(synth.paused){synth.resume();status.textContent="Reading…";}
+    });
+    toolbar.querySelector('[data-tts="stop"]').addEventListener("click",function(){
+      token++;queue=[];playing=false;synth.cancel();status.textContent="Stopped";
+    });
+    main.querySelectorAll("section.panel").forEach(function(section){
+      var title=section.querySelector(":scope > h2");
+      if(!title||title.querySelector(".read-section-btn"))return;
+      var button=document.createElement("button");
+      button.type="button";button.className="read-section-btn tts-secondary";
+      button.textContent="▶ Read section";button.setAttribute("aria-label","Read "+title.textContent.trim());
+      button.addEventListener("click",function(){startReading(cleanText(section));});
+      title.appendChild(button);
+    });
+  }
+
   function bind() {
+    initReadAloud();
     bindUnderstandingChecks();
     ["selector-aim","selector-outcome","selector-design"].forEach(function (id) {
       $(id).addEventListener("change", updateSelector);
