@@ -635,7 +635,7 @@ def resolve_data_paths():
     raise FileNotFoundError(
         &quot;Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. &quot;
         &quot;Run this setup cell from the project folder, set MNH_DATA_DIR to their folder, &quot;
-        &quot;or rerun this setup cell and select all three CSV files in the file picker.&quot;
+        &quot;or rerun this setup cell and select each required CSV file one at a time when prompted.&quot;
     )
 
 
@@ -720,8 +720,8 @@ show_progress()
     </section>
 
     <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV files — multiple selection</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Ctrl-click or Shift-click to select several CSV files at once. Every file is stored in <code>dataframes</code>; <code>df</code> remains the first selected table for the verified question cells. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
+      <h2>Load your own CSV file</h2>
+      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Run the cell once per file so only the file you choose is loaded into <code>df</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
       <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
 import pandas as pd
 import tkinter as tk
@@ -735,7 +735,7 @@ root.update()
 
 files = filedialog.askopenfilenames(
     parent=root,
-    title=&quot;Select one or more CSV files&quot;,
+    title=&quot;Select a CSV file&quot;,
     filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;)]
 )
 

@@ -90,63 +90,63 @@ def _patch_setup_simulation(text: str) -> str:
     replacements = (
         (
             '<h2>Read a CSV file using the graphical file selector</h2><p class="phase-lead">You will browse to your file with a Windows dialog. You do not need to know or type the file path.</p>',
-            '<h2>Read one or more CSV files using the graphical file selector</h2><p class="phase-lead">You can browse to several CSV files at once with a Windows dialog. You do not need to know or type the file paths.</p>',
+            '<h2>Read a CSV file using the graphical file selector</h2><p class="phase-lead">You will browse to your file with a Windows dialog. You do not need to know or type the file path.</p>',
         ),
         (
             '<div class="illus" aria-label="Expected notebook output showing the selected CSV file name in green">',
-            '<div class="illus" aria-label="Expected notebook output showing each selected CSV file name in green">',
+            '<div class="illus" aria-label="Expected notebook output showing the selected CSV file name in green">',
         ),
         (
             '<div class="illus-title">Expected output — green, clickable file name under this cell</div>',
-            '<div class="illus-title">Expected output — green, clickable file names and first rows for every selected file</div>',
+            '<div class="illus-title">Expected output - green, clickable file name under this cell</div>',
         ),
         (
             '<div class="nb-out">[first five rows of bp_paired.csv appear here]</div>',
-            '<div class="nb-out">[first five rows of bp_paired.csv appear here]</div><div class="nb-out">Loaded 2 CSV file(s). df is bp_paired.csv; use dataframes[name] for every selected table.</div>',
+            '<div class="nb-out">[first five rows of bp_paired.csv appear here]</div>',
         ),
         (
             '<li>The cell shows <span class="file">File selected in this cell: </span> with the file name in green and clickable, without an underline, for example <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>, then the first five rows.</li>',
-            '<li>The cell repeats <span class="file">File selected in this cell: </span> with each file name in green and clickable, without an underline, for example <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>, then the first five rows of that file. The final line reports how many files loaded.</li>',
+            '<li>The cell shows <span class="file">File selected in this cell: </span> with the file name in green and clickable, without an underline, for example <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>, then the first five rows.</li>',
         ),
         (
             '<li><strong>selected_file_name</strong> stores the name of the CSV file chosen in this cell.</li>',
-            '<li><strong>selected_file_name</strong> stores the name of each CSV file chosen in this cell.</li>',
+            '<li><strong>selected_file_name</strong> stores the name of the CSV file chosen in this cell.</li>',
         ),
         (
             '<li><strong>askopenfilename()</strong> lets you browse and select a file; no typing is needed.</li>',
-            '<li><strong>askopenfilenames()</strong> lets you browse and select one or several files; no typing is needed.</li>',
+            '<li><strong>askopenfilename()</strong> lets you browse and select a file; no typing is needed.</li>',
         ),
         (
             '<li><strong>pd.read_csv()</strong> reads the selected CSV dataset.</li>',
-            '<li><strong>pd.read_csv()</strong> reads every selected CSV file inside the loop.</li>',
+            '<li><strong>pd.read_csv()</strong> reads the selected CSV file.</li>',
         ),
         (
             '<li><strong>df</strong> is the DataFrame that now holds your data.</li>',
-            '<li><strong>dataframes</strong> holds every selected table by file name; <strong>df</strong> is the first selected table so earlier examples continue to work.</li>',
+            '<li><strong>df</strong> is the DataFrame that now holds your selected data.</li>',
         ),
         (
             '<li><strong>display(df.head())</strong> shows the first five rows.</li>',
-            '<li><strong>display(dataframes[key].head())</strong> shows the first five rows of each selected file.</li>',
+            '<li><strong>display(df.head())</strong> shows the first five rows.</li>',
         ),
         (
             '<div class="illus" aria-label="Illustration of Windows Select your CSV file dialog">',
-            '<div class="illus" aria-label="Illustration of Windows Select one or more CSV files dialog">',
+            '<div class="illus" aria-label="Illustration of Windows Select your CSV file dialog">',
         ),
         (
             'or click <strong>Select your CSV file</strong> on the Windows taskbar',
-            'or click <strong>Select one or more CSV files</strong> on the Windows taskbar',
+            'or click <strong>Select a CSV file</strong> on the Windows taskbar',
         ),
         (
             '<strong>Select your CSV file</strong>',
-            '<strong>Select one or more CSV files</strong>',
+            '<strong>Select a CSV file</strong>',
         ),
         (
             '<main><div class="file-row">bp_paired.csv</div></main>',
-            '<main><div class="file-row">bp_paired.csv</div><div class="file-row">anc_cohort.csv</div><div class="file-row">postpartum_survival.csv</div></main>',
+            '<main><div class="file-row">bp_paired.csv</div></main>',
         ),
         (
             'If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing the CSV file.',
-            'If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing one or more CSV files.',
+            'If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing the CSV file.',
         ),
     )
     text = _replace_from_any(
@@ -155,7 +155,7 @@ def _patch_setup_simulation(text: str) -> str:
             '<li>Click the CSV file, then click <strong>Open</strong>.</li>',
             '<li>Select one CSV file, or hold Ctrl (Windows) or Shift (Mac) and click several CSV files, then click <strong>Open</strong>.</li>',
         ),
-        '<li>Ctrl-click (Windows), Command-click (Mac) or Shift-click to select several CSV files, or choose one file, then click <strong>Open</strong>.</li>',
+        '<li>Click the CSV file, then click <strong>Open</strong>.</li>',
         "setup simulation multi-select instructions",
     )
     for old, new in replacements:
@@ -165,22 +165,22 @@ def _patch_setup_simulation(text: str) -> str:
 
 def _library_block() -> str:
     return f"""<!-- MNH_MULTI_CSV_LOADER_START -->
-<div class="c" data-exec-type="notebook" data-py="1" id="multi-csv-card"><div class="t"><span>Select one or more CSV files with the graphical file selector</span><button aria-label="Copy code: Select one or more CSV files with the graphical file selector" onclick="cp(this)" title="Copy code" type="button">📋 Copy</button><span aria-label="Execution location: NOTEBOOK CELL" class="exec-badge exec-notebook">NOTEBOOK CELL</span></div><div class="m">Use this cell wherever a notebook needs to load your own CSV files. Ctrl-click or Shift-click to select several files; <code>dataframes</code> holds every selected table and <code>df</code> is the first selected table for earlier examples.</div><pre><code id="multi-csv-loader">{html_code()}</code></pre></div>
+<div class="c" data-exec-type="notebook" data-py="1" id="multi-csv-card"><div class="t"><span>Select a CSV file with the graphical file selector</span><button aria-label="Copy code: Select a CSV file with the graphical file selector" onclick="cp(this)" title="Copy code" type="button">📋 Copy</button><span aria-label="Execution location: NOTEBOOK CELL" class="exec-badge exec-notebook">NOTEBOOK CELL</span></div><div class="m">Use this cell wherever a notebook needs to load a CSV file. Run it once per file so only the file you choose is loaded into <code>df</code>.</div><pre><code id="multi-csv-loader">{html_code()}</code></pre></div>
 <!-- MNH_MULTI_CSV_LOADER_END -->"""
 
 
 def _hypothesis_block() -> str:
     return f"""<!-- MNH_MULTI_CSV_LOADER_START -->
-    <h3>Load your own CSV files — multiple selection</h3>
-    <p class="muted">Use this same cell in any hypothesis-testing notebook that needs your own data. Ctrl-click or Shift-click to select several files; <code>dataframes</code> holds every table and <code>df</code> is the first selected table.</p>
+    <h3>Load your own CSV file</h3>
+    <p class="muted">Use this same cell in any hypothesis-testing notebook that needs your own data. Run it once per file so only the file you choose is loaded into <code>df</code>.</p>
     <div class="code-wrap"><div class="code-head">JupyterLab cell · one or more CSV files · tkinter + pandas</div><pre><code id="multi-csv-loader">{html_code()}</code></pre></div>
     <!-- MNH_MULTI_CSV_LOADER_END -->"""
 
 
 def _chi_square_block() -> str:
     return f"""<!-- MNH_MULTI_CSV_LOADER_START -->
-   <h3>Load your own CSV files — multiple selection</h3>
-   <p class="muted">Use this same cell in any chi-square notebook that needs your own data. Ctrl-click or Shift-click to select several files; <code>dataframes</code> holds every table and <code>df</code> is the first selected table.</p>
+   <h3>Load your own CSV file</h3>
+   <p class="muted">Use this same cell in any chi-square notebook that needs your own data. Run it once per file so only the file you choose is loaded into <code>df</code>.</p>
    <div class="code-wrap"><div class="code-head"><span>JupyterLab cell · one or more CSV files · tkinter + pandas</span><span class="tools"><button type="button" data-copy-target="multi-csv-loader">Copy</button><button type="button" data-export-target="multi-csv-loader" data-export-name="multi_csv_loader.py">Export</button></span></div><pre><code id="multi-csv-loader">{html_code()}</code></pre></div>
    <!-- MNH_MULTI_CSV_LOADER_END -->"""
 

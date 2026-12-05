@@ -19,39 +19,27 @@ root.withdraw()
 root.attributes("-topmost", True)
 root.update()
 
-files = filedialog.askopenfilenames(
+file = filedialog.askopenfilename(
     parent=root,
-    title="Select one or more CSV files",
+    title="Select a CSV file",
     filetypes=[("CSV files", "*.csv")]
 )
 
 root.attributes("-topmost", False)
 root.destroy()
 
-if files:
-    dataframes = {}
-    for file in files:
-        selected_file_name = os.path.basename(file)
-        link = os.path.relpath(file).replace("\\", "/")
-        key = selected_file_name
-        duplicate_number = 2
-        while key in dataframes:
-            key = f"{selected_file_name} ({duplicate_number})"
-            duplicate_number += 1
-        display(HTML(
-            f'File selected in this cell: '
-            f'<a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;">{selected_file_name}</a>'
-        ))
-        dataframes[key] = pd.read_csv(file)
-        display(dataframes[key].head())
-    first_file = next(iter(dataframes))
-    df = dataframes[first_file]
-    print(f"Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.")
+if file:
+    selected_file_name = os.path.basename(file)
+    link = os.path.relpath(file).replace("\\", "/")
+    display(HTML(
+        f'File selected in this cell: '
+        f'<a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;">{selected_file_name}</a>'
+    ))
+    df = pd.read_csv(file)
+    display(df.head())
+    print(f"Loaded 1 CSV file: {selected_file_name}. df now holds this table.")
 else:
-    dataframes = {}
-    df = None
-    print("No file selected.")
-'''
+    print("No file selected.")'''
 
 
 def html_code() -> str:

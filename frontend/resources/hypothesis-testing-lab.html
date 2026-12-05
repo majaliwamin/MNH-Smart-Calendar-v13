@@ -380,9 +380,9 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   </div>
   <div id="python-content" hidden>
     <!-- MNH_MULTI_CSV_LOADER_START -->
-    <h3>Load your own CSV files — multiple selection</h3>
-    <p class="muted">Use this same cell in any hypothesis-testing notebook that needs your own data. Ctrl-click or Shift-click to select several files; <code>dataframes</code> holds every table and <code>df</code> is the first selected table.</p>
-    <div class="code-wrap"><div class="code-head">JupyterLab cell · one or more CSV files · tkinter + pandas</div><pre><code id="multi-csv-loader">import os
+    <h3>Load your own CSV file</h3>
+    <p class="muted">Use this same cell in any hypothesis-testing notebook that needs your own data. Run it once per file so only the file you choose is loaded into <code>df</code>.</p>
+    <div class="code-wrap"><div class="code-head">JupyterLab cell · a CSV file · tkinter + pandas</div><pre><code id="multi-csv-loader">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -395,7 +395,7 @@ root.update()
 
 files = filedialog.askopenfilenames(
     parent=root,
-    title="Select one or more CSV files",
+    title="Select a CSV file",
     filetypes=[("CSV files", "*.csv")]
 )
 

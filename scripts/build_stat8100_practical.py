@@ -313,13 +313,13 @@ def build_notebook():
 
     # Appended last so the executed question cells keep their established indices.
     cells.append(nbf.v4.new_markdown_cell("\n".join([
-        "## Load your own CSV files — multiple selection",
+        "## Load your own CSV file",
         "",
         "Copy the cell below into a new Jupyter cell when you want to choose your "
         "own CSV files. It is deliberately not executed during the verified build "
         "because a Windows file dialog needs a person at the keyboard.",
         "",
-        "- Ctrl-click or Shift-click to select several CSV files in one dialog.",
+        "- Run the cell once per file so only the file you choose is loaded.",
         "- Every selected file gets a green clickable name, its first five rows "
         "and an entry in `dataframes`.",
         "- `df` stays as the first selected table so the verified question cells "
@@ -778,8 +778,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     </section>
 
     <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV files — multiple selection</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Ctrl-click or Shift-click to select several CSV files at once. Every file is stored in <code>dataframes</code>; <code>df</code> remains the first selected table for the verified question cells. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
+      <h2>Load your own CSV file</h2>
+      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Run the cell once per file so only the file you choose is loaded into <code>df</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
       {_code_block('csv_picker', requires_setup=False, code_id='multi-csv-loader', source=MULTI_CSV_CODE)}
     </section>
 

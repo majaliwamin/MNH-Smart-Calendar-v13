@@ -434,7 +434,7 @@ CODE["setup"] = dedent(r'''
                                           for name in required.values()):
                 return {k: (candidate / name).resolve() for k, name in required.items()}
 
-        # Interactive fallback for local Jupyter sessions: select the three CSVs.
+        # Interactive fallback for local Jupyter sessions: pick one required file at a time.
         try:
             import tkinter as tk
             from tkinter import filedialog
@@ -442,30 +442,33 @@ CODE["setup"] = dedent(r'''
             root.withdraw()
             root.attributes("-topmost", True)
             root.update()
-            selected = filedialog.askopenfilenames(
-                parent=root,
-                title="Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv",
-                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
-            )
+            picked = {}
+            for key, name in required.items():
+                selected = filedialog.askopenfilename(
+                    parent=root,
+                    title=f"Select {name}",
+                    filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
+                )
+                if not selected:
+                    break
+                path = Path(selected).resolve()
+                if path.name.lower() != name.lower():
+                    # Allow a correctly named file only to avoid loading an unused/wrong file.
+                    print(f"Skipped {path.name}: expected {name}.")
+                    break
+                picked[key] = path
             root.attributes("-topmost", False)
             root.destroy()
         except Exception:
-            selected = ()
+            picked = {}
 
-        if selected:
-            by_name = {Path(p).name.lower(): Path(p).resolve() for p in selected}
-            paths = {}
-            for key, name in required.items():
-                path = by_name.get(name.lower())
-                if path and path.is_file():
-                    paths[key] = path
-            if len(paths) == len(required):
-                return paths
+        if len(picked) == len(required):
+            return picked
 
         raise FileNotFoundError(
             "Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. "
             "Run this setup cell from the project folder, set MNH_DATA_DIR to their folder, "
-            "or rerun this setup cell and select all three CSV files in the file picker."
+            "or rerun this setup cell and select each required CSV file one at a time when prompted."
         )
 
 
