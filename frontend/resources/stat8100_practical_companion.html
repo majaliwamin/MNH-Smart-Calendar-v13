@@ -604,7 +604,7 @@ def resolve_data_paths():
                                       for name in required.values()):
             return {k: (candidate / name).resolve() for k, name in required.items()}
 
-    # Interactive fallback: select all three CSV files in one dialog.
+    # Interactive fallback for local Jupyter sessions: select all three CSV files in one dialog.
     try:
         import tkinter as tk
         from tkinter import filedialog
