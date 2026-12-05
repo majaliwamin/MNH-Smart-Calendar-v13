@@ -274,13 +274,13 @@
           .filter(function(item){return region.pattern.test(item.voice.lang||"");})
           .sort(function(a,b){return Number(b.voice.default)-Number(a.voice.default);});
         var option=document.createElement("option");
+        option.textContent=region.label;
         if(matches.length){
           option.value=String(matches[0].index);
-          option.textContent=region.label+" — "+matches[0].voice.name;
         }else{
           option.value="";
-          option.textContent=region.label+" (not installed)";
           option.disabled=true;
+          option.textContent=region.label+" (not installed)";
         }
         voiceSelect.appendChild(option);
       });
@@ -290,10 +290,9 @@
         var firstAvailable=Array.prototype.find.call(voiceSelect.options,function(option){return !option.disabled;});
         if(firstAvailable)voiceSelect.value=firstAvailable.value;
       }
-      var unavailable=Array.prototype.filter.call(voiceSelect.options,function(option){return option.disabled;}).map(function(option){return option.textContent.replace(" (not installed)","");});
+      var available=Array.prototype.filter.call(voiceSelect.options,function(option){return !option.disabled;}).length;
       if(!voices.length)status.textContent="Waiting for voices provided by your browser or operating system.";
-      else if(unavailable.length)status.textContent="Some accents are unavailable. Install the matching English voice in your device's speech settings.";
-      else status.textContent="Three English accents available.";
+      else status.textContent=available+" of 3 English accents available.";
     }
     loadVoices();
     if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",loadVoices);
