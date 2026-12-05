@@ -754,7 +754,7 @@ study = pd.DataFrame({
 study["low_birth_weight"] = study["birth_weight_g"] &lt; 2500
 print(study.groupby("malaria")["birth_weight_g"].agg(["count", "mean", "median"]))
 print(study["malaria"].value_counts())</pre><details><summary>Expected output / interpretation</summary><pre class="o">Produces group counts and birth-weight summaries by malaria status, plus malaria category frequencies. All observations are simulated.</pre></details><div class="run-after"><strong>Run after: </strong>Run this complete cell independently unless the instructions say otherwise.</div><div class="card-errors"><strong>If it fails: </strong>KeyError: check exact column/index labels. NameError: run the complete cell including imports. Unexpected missing values after alignment: compare index labels before arithmetic or assignment.</div></div></div><div class="book-note">Next in McKinney: Chapter 6 — Data Loading, Storage, and File Formats. This follows the current chapter on pandas Series, DataFrames and core functionality.</div></section><!-- MNH_MULTI_CSV_LOADER_START -->
-<div class="c" data-exec-type="notebook" data-py="1" id="multi-csv-card"><div class="t"><span>Select a CSV file with the graphical file selector</span><button aria-label="Copy code: Select a CSV file with the graphical file selector" onclick="cp(this)" title="Copy code" type="button">📋 Copy</button><span aria-label="Execution location: NOTEBOOK CELL" class="exec-badge exec-notebook">NOTEBOOK CELL</span></div><div class="m">Use this cell wherever a notebook needs to load your own CSV files. Run it once per file so only the file you choose is loaded into <code>df</code>.</div><pre><code id="multi-csv-loader">import os
+<div class="c" data-exec-type="notebook" data-py="1" id="multi-csv-card"><div class="t"><span>Select a CSV file with the graphical file selector</span><button aria-label="Copy code: Select a CSV file with the graphical file selector" onclick="cp(this)" title="Copy code" type="button">📋 Copy</button><span aria-label="Execution location: NOTEBOOK CELL" class="exec-badge exec-notebook">NOTEBOOK CELL</span></div><div class="m">Use this cell wherever a notebook needs to load your own CSV files. Run it once per file so only the file you choose is loaded into <code>df</code>.</div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range. Each selected file is shown by its green clickable name and loaded into <code>dataframes</code>.</p><code id="multi-csv-loader">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -767,7 +767,7 @@ root.update()
 
 files = filedialog.askopenfilenames(
     parent=root,
-    title="Select a CSV file",
+    title="Select one or more CSV files",
     filetypes=[("CSV files", "*.csv")]
 )
 
@@ -796,8 +796,7 @@ if files:
 else:
     dataframes = {}
     df = None
-    print("No file selected.")
-</code></pre></div>
+    print("No file selected.")</code></pre></div>
 <!-- MNH_MULTI_CSV_LOADER_END --><section class="s" id="book6" data-chapter-title="6. Files &amp; formats" data-topic-track="Data handling" data-topic-label="6. Files &amp; formats"><h2>Chapter 6: Data loading, storage and file formats</h2><div class="chapter-intro-simple">Research information arrives in many formats, including CSV, Excel, JSON and databases. This chapter shows how to load these files into Python, control how columns are interpreted, and save cleaned or summarised outputs. Choosing the correct file format and data types helps prevent errors during analysis.</div><p class="chapter-intro">Read CSV and Excel files, inspect file paths, select sheets, control data types and dates, and export analysis-ready data. Edit the example paths and sheet names to match your computer.</p><p class="book-note">Book alignment: Wes McKinney, Python for Data Analysis, 3rd edition (2022). Biomedical examples are adapted teaching scenarios with simulated data; they are not copied from the book.</p><div class="c" data-exec-type="notebook" data-py="1"><div class="t"><span>Read a CSV using an explicit path</span><button aria-label="Copy code: Read a CSV using an explicit path" onclick="cp(this)" title="Copy code" type="button">📋 Copy</button><span aria-label="Execution location: NOTEBOOK CELL" class="exec-badge exec-notebook">NOTEBOOK CELL</span></div><div class="m">Reads a small local CSV. Replace file_path with your approved data path when using your own file; the example uses source_df so it does not overwrite the main Biomedical training dataset.</div><pre>import pandas as pd
 from pathlib import Path
 
