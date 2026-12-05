@@ -122,6 +122,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <a href="#practice"><span>07</span> Practice with hints</a>
     <a href="#topics"><span>08</span> Other hypothesis tests</a>
     <a href="#correlation"><span>09</span> Pearson &amp; Spearman correlation</a>
+    <a href="#worked-test-tutorials"><span>14</span> Worked statistical test tutorials</a>
   </nav>
 </aside>
 <main>
@@ -837,11 +838,216 @@ print(data.describe())</code></pre></div>
   <p class="muted">For a chi-square result, the statistic is not a correlation coefficient and has no positive or negative direction. For regression, state the outcome and predictor and report the coefficient in its original units. The confidence interval should match the estimate entered.</p>
 </section>
 
+
+<section class="panel" id="worked-test-tutorials">
+  <h2>14 · Worked statistical test tutorials</h2>
+  <p>These tutorials move from a real research question to test selection, hypotheses, assumptions, interpretation and reproducible Python. All values are simulated for teaching. A test should be selected from the research design and outcome—not simply because a dataset is available.</p>
+  <div class="callout"><strong>How to use each tutorial:</strong> read the research question, identify the outcome and comparison, check the assumptions, then run the code. The code output—not an invented example p-value—must be used when writing your results.</div>
+
+  <details open>
+    <summary>14.1 t-tests — comparing means</summary>
+    <div>
+      <h3>What question does a t-test answer?</h3>
+      <p>A t-test evaluates whether a mean or mean difference is compatible with a specified null value. It is used for continuous outcomes when the research question concerns means.</p>
+      <div class="cards">
+        <article class="card"><h4>One-sample t-test</h4><p>Compares a sample mean with a reference value. Example: is the mean haemoglobin level in a sample different from a clinically or scientifically specified reference value? The reference must be justified for the population and context.</p></article>
+        <article class="card"><h4>Independent-samples t-test</h4><p>Compares the means of two separate groups. Example: is mean birth weight different between babies born in two independently sampled facility groups? Welch's t-test is a useful default when equal variances cannot be assumed.</p></article>
+        <article class="card"><h4>Paired-samples t-test</h4><p>Compares two measurements from the same participant or matched pair. Example: compare maternal systolic BP at booking and at 36 weeks in the same women. Analyse each woman's within-person difference.</p></article>
+      </div>
+      <h3>Worked example: maternal blood pressure at booking and 36 weeks</h3>
+      <p>Suppose the same six women have the following illustrative systolic BP readings (mmHg): booking = 118, 124, 130, 116, 128, 122; 36 weeks = 120, 126, 132, 119, 130, 124.</p>
+      <p>Define the difference as 36-week BP minus booking BP. The paired test asks whether the <strong>mean within-woman difference</strong> is zero.</p>
+      <p><strong>Hypotheses:</strong> H₀: mean difference = 0 mmHg; H₁: mean difference ≠ 0 mmHg (two-sided, unless a directional hypothesis was justified before analysis).</p>
+      <p><strong>Assumptions:</strong> measurements are correctly paired; different women are independent; the distribution of within-woman differences is reasonably free of severe outliers and approximately normal for a small sample. Normality applies to the differences, not separately to each time point.</p>
+      <div class="code-wrap"><div class="code-head">Python · Paired t-test</div><pre><code>import numpy as np
+from scipy.stats import ttest_rel
+
+booking = np.array([118, 124, 130, 116, 128, 122])
+week36  = np.array([120, 126, 132, 119, 130, 124])
+
+difference = week36 - booking
+print("Individual differences:", difference)
+print("Mean difference:", difference.mean())
+
+result = ttest_rel(week36, booking)
+print("t statistic:", result.statistic)
+print("p-value:", result.pvalue)</code></pre></div>
+      <p><strong>Interpretation template:</strong> “Mean systolic BP changed by [mean difference] mmHg between booking and 36 weeks (paired t-test, t(df) = [statistic], p = [p-value]). The 95% confidence interval for the mean change was [lower, upper] mmHg.” Explain the clinical meaning and do not interpret a non-significant result as proof of no change.</p>
+      <h3>Independent groups: an example</h3>
+      <p>To compare birth weight between two independent groups, use Welch's independent-samples t-test when the outcome is continuous and the question concerns mean difference. Do not use a paired test just because the two groups have the same sample size.</p>
+      <div class="code-wrap"><div class="code-head">Python · Welch independent t-test</div><pre><code>from scipy.stats import ttest_ind
+
+group_a = [2900, 3100, 2750, 3200, 3050]
+group_b = [2700, 2850, 2600, 2950, 2800]
+
+result = ttest_ind(group_a, group_b, equal_var=False)
+print("Mean A:", sum(group_a) / len(group_a))
+print("Mean B:", sum(group_b) / len(group_b))
+print("t statistic:", result.statistic)
+print("p-value:", result.pvalue)</code></pre></div>
+      <p class="muted">For small samples, inspect the data and difference scores. If assumptions or the estimand are unsuitable, consider a robust or rank-based alternative and explain what that alternative compares.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.2 ANOVA — comparing three or more means</summary>
+    <div>
+      <h3>What question does ANOVA answer?</h3>
+      <p>Analysis of variance (ANOVA) tests whether the data provide evidence that not all group means are equal. It is commonly used when a continuous outcome is compared across three or more independent groups.</p>
+      <h3>Worked example: mean birth weight across three facility types</h3>
+      <p>A researcher compares birth weight (grams) across three independently sampled facility groups: health centre, district hospital and central hospital.</p>
+      <p><strong>H₀:</strong> all three population means are equal. <strong>H₁:</strong> at least one population mean differs. A significant ANOVA does not tell you which groups differ; post-hoc comparisons are needed.</p>
+      <p><strong>How it works:</strong> ANOVA compares variation between group means with variation among individuals within groups. The F statistic is the ratio of mean square between groups to mean square within groups.</p>
+      <p><strong>Assumptions:</strong> independent observations; a continuous outcome; approximately normal residuals within groups; and equal variances for classical one-way ANOVA. If variances differ, consider Welch ANOVA. Account for clustering by facility where relevant—ordinary ANOVA assumes independent observations.</p>
+      <div class="code-wrap"><div class="code-head">Python · One-way ANOVA and variance check</div><pre><code>from scipy.stats import f_oneway, levene
+
+health_centre = [2800, 2950, 2700, 3100, 2850]
+district      = [3000, 3150, 2900, 3250, 3050]
+central       = [3200, 3350, 3100, 3450, 3300]
+
+print("Levene test:", levene(health_centre, district, central))
+result = f_oneway(health_centre, district, central)
+print("F statistic:", result.statistic)
+print("p-value:", result.pvalue)</code></pre></div>
+      <p><strong>Interpretation:</strong> if p is below the prespecified alpha, conclude that there is evidence that at least one group mean differs. Report group means and standard deviations, F statistic, degrees of freedom, p-value and an effect size (for example, eta-squared). Then use suitable adjusted post-hoc comparisons to identify where differences lie.</p>
+      <div class="callout"><strong>Important:</strong> repeated measurements on the same participants require a repeated-measures approach or mixed-effects model, not ordinary independent-groups ANOVA.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.3 Chi-square — association between categorical variables</summary>
+    <div>
+      <h3>What question does chi-square answer?</h3>
+      <p>The Pearson chi-square test of independence assesses whether two categorical variables are associated in the population represented by the sample.</p>
+      <h3>Worked example: anaemia status and preterm birth</h3>
+      <p>Imagine a study classifies participants by anaemia status (anaemia / no anaemia) and birth outcome (preterm / term). The following are simulated counts:</p>
+      <div class="table-scroll"><table><thead><tr><th></th><th>Preterm</th><th>Term</th><th>Total</th></tr></thead><tbody><tr><th>Anaemia</th><td>18</td><td>42</td><td>60</td></tr><tr><th>No anaemia</th><td>12</td><td>78</td><td>90</td></tr><tr><th>Total</th><td>30</td><td>120</td><td>150</td></tr></tbody></table></div>
+      <p><strong>H₀:</strong> anaemia status and preterm birth are independent (no association). <strong>H₁:</strong> they are associated.</p>
+      <h3>Understand the calculation</h3>
+      <p>For each cell, expected count = (row total × column total) ÷ grand total. For anaemia and preterm birth, expected = (60 × 30) ÷ 150 = 12. The chi-square statistic sums (observed − expected)² ÷ expected across all cells. Degrees of freedom = (rows − 1) × (columns − 1); here df = 1.</p>
+      <p><strong>Assumptions:</strong> each participant contributes to one cell only; observations are independent; categories are mutually exclusive; expected cell counts are sufficiently large for the chi-square approximation. For sparse 2×2 tables, consider Fisher's exact test. For clustered samples, use methods accounting for clustering.</p>
+      <div class="code-wrap"><div class="code-head">Python · Chi-square test of independence</div><pre><code>import numpy as np
+from scipy.stats import chi2_contingency, fisher_exact
+
+table = np.array([[18, 42],
+                  [12, 78]])
+
+chi2, p, dof, expected = chi2_contingency(table, correction=False)
+print("Chi-square:", chi2)
+print("Degrees of freedom:", dof)
+print("p-value:", p)
+print("Expected counts:\n", expected)
+
+# Optional exact test for a 2 x 2 table
+odds_ratio, fisher_p = fisher_exact(table)
+print("Odds ratio:", odds_ratio)
+print("Fisher exact p-value:", fisher_p)</code></pre></div>
+      <p><strong>Interpretation:</strong> report χ²(df, N) = [statistic], p = [value]. If significant, state that the variables are associated in this sample. Then describe the observed proportions and an appropriate effect measure, such as an odds ratio or risk ratio when justified by the sampling design. Chi-square alone does not measure the strength or direction of the association.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.4 Logistic regression — modelling a binary outcome</summary>
+    <div>
+      <h3>What question does logistic regression answer?</h3>
+      <p>Logistic regression models the probability of a binary outcome (for example, preterm birth: yes/no) using one or more predictors. It can estimate crude or adjusted associations.</p>
+      <h3>Worked example: factors associated with preterm birth</h3>
+      <p>Outcome: preterm birth (1 = yes, 0 = no). Potential predictors: maternal age, booking BMI and anaemia status. The research question might be: “Are maternal age, booking BMI and anaemia associated with the odds of preterm birth after adjustment for the other variables in the model?”</p>
+      <p><strong>H₀ for a predictor:</strong> its regression coefficient is zero (equivalently, adjusted odds ratio = 1). <strong>H₁:</strong> its coefficient differs from zero (adjusted odds ratio differs from 1).</p>
+      <p>The model is: logit(p) = β₀ + β₁X₁ + β₂X₂ + … . Exponentiating a coefficient gives an odds ratio: OR = exp(β). An OR above 1 indicates higher odds per unit increase or relative to the reference category; below 1 indicates lower odds. The interpretation depends on how the predictor is coded.</p>
+      <p><strong>Assumptions and checks:</strong> binary outcome; independent observations (or an appropriate clustered model); correct functional form for continuous predictors on the log-odds scale; no severe multicollinearity; adequate information/events for the number of parameters; no complete or quasi-complete separation; and assessment of influential observations and model fit.</p>
+      <div class="code-wrap"><div class="code-head">Python · Logistic regression with statsmodels</div><pre><code>import pandas as pd
+import statsmodels.formula.api as smf
+
+# Replace this illustrative structure with your analysed dataset.
+# preterm: 1 = preterm, 0 = term
+# anaemia: 1 = anaemia, 0 = no anaemia
+df = pd.DataFrame({
+    "preterm": [0,1,0,0,1,0,1,0,0,1,0,0],
+    "maternal_age": [22,19,28,31,24,27,20,34,26,18,30,25],
+    "booking_bmi": [23,21,27,25,22,29,20,26,24,19,28,23],
+    "anaemia": [0,1,0,0,1,0,1,0,0,1,0,0]
+})
+
+model = smf.logit(
+    "preterm ~ maternal_age + booking_bmi + anaemia",
+    data=df
+).fit()
+
+print(model.summary())
+print("Adjusted odds ratios:")
+print(model.params.apply(lambda b: __import__("math").exp(b)))
+print("95% CI for odds ratios:")
+print(model.conf_int().applymap(lambda b: __import__("math").exp(b)))</code></pre></div>
+      <p><strong>Interpretation:</strong> report adjusted odds ratios with 95% confidence intervals and p-values. For example, “After adjustment for maternal age and booking BMI, anaemia was associated with [higher/lower] odds of preterm birth (aOR [value], 95% CI [lower, upper], p = [value]).” Fill in values from the fitted model. Do not describe an odds ratio as a risk ratio, especially when the outcome is common.</p>
+      <div class="callout"><strong>Study design matters:</strong> a case-control study generally estimates odds ratios, not risks. For cohort studies with common outcomes, consider whether a log-binomial or modified Poisson model is more directly interpretable for risk ratios.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.5 Survival analysis — time until an event</summary>
+    <div>
+      <h3>What makes survival data different?</h3>
+      <p>Survival analysis studies the time from a defined starting point to an event. Examples include time from birth to death, time from treatment initiation to relapse, or time from enrolment to delivery. Some participants will not experience the event before follow-up ends; their time is <strong>censored</strong>, not missing or event-free forever.</p>
+      <h3>Worked example: time to discharge after admission</h3>
+      <p>Imagine following newborns from admission until discharge. The event is discharge; participants still admitted at the end of follow-up are right-censored. If the event of interest is neonatal death instead, define that event explicitly and handle discharge alive as a competing event where appropriate.</p>
+      <p><strong>Kaplan–Meier:</strong> estimates the probability of remaining event-free (or, if discharge is the event, not yet discharged) over time. <strong>Log-rank test:</strong> compares survival curves between groups without covariate adjustment. <strong>Cox regression:</strong> estimates adjusted hazard ratios, subject to the proportional-hazards assumption.</p>
+      <p><strong>Assumptions:</strong> a clearly defined time origin and event; independent participants (or suitable methods for clustering); censoring is non-informative conditional on included information; correct event coding; and, for standard Cox regression, proportional hazards. Competing events require special consideration.</p>
+      <div class="code-wrap"><div class="code-head">Python · Kaplan–Meier and log-rank test (lifelines)</div><pre><code># Install once in your Jupyter environment if needed:
+# %pip install lifelines
+
+import pandas as pd
+from lifelines import KaplanMeierFitter
+from lifelines.statistics import logrank_test
+
+# duration_days = follow-up time
+# discharged = 1 if discharge occurred, 0 if right-censored
+df = pd.DataFrame({
+    "duration_days": [2,3,4,5,6,7,3,4,6,8],
+    "discharged":    [1,1,1,0,1,0,1,0,1,1],
+    "group":         ["A","A","A","A","A","B","B","B","B","B"]
+})
+
+kmf = KaplanMeierFitter()
+for group in ["A", "B"]:
+    subset = df[df["group"] == group]
+    kmf.fit(subset["duration_days"],
+            event_observed=subset["discharged"],
+            label=f"Group {group}")
+    kmf.plot_survival_function()
+
+group_a = df[df.group == "A"]
+group_b = df[df.group == "B"]
+lr = logrank_test(
+    group_a.duration_days, group_b.duration_days,
+    event_observed_A=group_a.discharged,
+    event_observed_B=group_b.discharged
+)
+print("Log-rank statistic:", lr.test_statistic)
+print("p-value:", lr.p_value)</code></pre></div>
+      <p><strong>Interpretation:</strong> describe the event, time origin, follow-up and censoring. Report median time and confidence interval if estimable, survival probabilities at clinically relevant times, and log-rank results for unadjusted comparisons. For Cox regression, report hazard ratios with 95% confidence intervals and assess proportional hazards.</p>
+      <div class="callout"><strong>Do not confuse:</strong> a hazard ratio compares instantaneous event rates among those still at risk; it is not a risk ratio and not a ratio of median survival times.</div>
+    </div>
+  </details>
+
+  <h3>14.6 Quick comparison: which method answers which question?</h3>
+  <div class="table-scroll"><table><thead><tr><th>Research question</th><th>Common method</th><th>Outcome / design</th></tr></thead><tbody>
+    <tr><td>Mean change in the same women over two visits?</td><td>Paired t-test</td><td>Continuous; paired</td></tr>
+    <tr><td>Mean differs between two independent groups?</td><td>Welch t-test</td><td>Continuous; independent groups</td></tr>
+    <tr><td>Means differ across 3+ independent groups?</td><td>One-way ANOVA / Welch ANOVA</td><td>Continuous; independent groups</td></tr>
+    <tr><td>Two categorical variables associated?</td><td>Chi-square / Fisher exact</td><td>Categorical counts</td></tr>
+    <tr><td>Predict a yes/no outcome with covariate adjustment?</td><td>Logistic regression</td><td>Binary outcome</td></tr>
+    <tr><td>Compare time-to-event distributions?</td><td>Kaplan–Meier / log-rank</td><td>Time-to-event with censoring</td></tr>
+    <tr><td>Estimate adjusted association with time-to-event?</td><td>Cox regression</td><td>Time-to-event with censoring</td></tr>
+  </tbody></table></div>
+  <p class="muted">The listed methods are common starting points, not universal rules. Repeated measures, clustering, survey weights, competing risks, missing data and complex sampling may require specialised methods.</p>
+</section>
+
 </main>
 </div>
 <footer>
   <p>All examples use fixed, simulated teaching values. They are not real patient records and must not be used for clinical or programme decisions. Statistical significance is not the same as clinical importance.</p>
-  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-learning-centre-v1.</p>
+  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-worked-tutorials-v1.</p>
 </footer>
 <script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
 <script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
