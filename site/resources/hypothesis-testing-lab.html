@@ -89,6 +89,28 @@ pre code{padding:13px;display:block;font:13px/1.55 "Cascadia Code",Consolas,mono
 footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.84rem}
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}header.top{padding:18px}.theme-btn{float:none;margin-top:8px}}
 @media(forced-colors:active){.lookup,.critical{outline:3px solid Highlight!important}}
+
+/* Learning-centre additions */
+#test-selector .controls,#interpretation-studio .controls{align-items:flex-end}
+#test-selector select,#interpretation-studio input,#interpretation-studio select{min-width:210px;max-width:100%}
+#selector-result,#interpretation-output{margin-top:14px}
+.dataset-download{margin-top:8px;white-space:normal}
+@media(max-width:620px){#test-selector .controls,#interpretation-studio .controls{display:grid;grid-template-columns:1fr}#test-selector .controls label,#interpretation-studio .controls label{width:100%}#test-selector select,#interpretation-studio input,#interpretation-studio select{width:100%;min-width:0}}
+
+/* Understanding checks and copy controls */
+.understanding-question{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--subtle)}
+.understanding-question h3{margin-top:0}
+.understanding-option{display:flex;gap:9px;align-items:flex-start;padding:10px;margin:7px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.understanding-option input{margin-top:5px;flex:0 0 auto}
+.understanding-option.correct{border-color:var(--accept-line);background:var(--accept)}
+.understanding-option.incorrect{border-color:var(--reject-line);background:var(--reject)}
+.option-feedback{display:block;font-size:.88rem;margin:5px 0 0 24px;color:var(--muted)}
+.option-feedback[hidden]{display:none}
+.understanding-result{font-weight:700;margin:10px 0 0}
+.copy-code-btn{float:right;border:1px solid #ffffff70;border-radius:6px;background:#ffffff18;color:#fff;padding:4px 9px;font-size:.78rem;font-weight:700;cursor:pointer}
+.copy-inline-btn{border:1px solid var(--line);border-radius:5px;background:var(--subtle);color:var(--ink);padding:2px 6px;margin-left:5px;font-size:.72rem;cursor:pointer;vertical-align:middle}
+.copy-code-btn:focus-visible,.copy-inline-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:620px){.understanding-question{padding:10px}.understanding-option{font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -105,7 +127,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <a href="#concept"><span>01</span> Concept and research problem</a>
     <a href="#worked"><span>02</span> Manual worked example</a>
     <a href="#decision-routes"><span>02A</span> Two decision routes</a>
-    <a href="#must-program-means"><span>02A·1</span> MUST program means example</a>
+    <a href="#must-program-means"><span>02A·1</span> Program means example</a>
     <a href="#advanced"><span>02B</span> Advanced paired examples</a>
     <a href="#errors"><span>02C</span> Errors and consequences</a>
     <a href="#tables"><span>03</span> Interactive statistical tables</a>
@@ -114,6 +136,9 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
     <a href="#comparison"><span>06</span> Manual vs Python</a>
     <a href="#practice"><span>07</span> Practice with hints</a>
     <a href="#topics"><span>08</span> Other hypothesis tests</a>
+    <a href="#correlation"><span>09</span> Pearson &amp; Spearman correlation</a>
+    <a href="#worked-test-tutorials"><span>14</span> Worked statistical test tutorials</a>
+    <a href="#interactive-calculator"><span>15</span> Interactive analysis workbench</a>
   </nav>
 </aside>
 <main>
@@ -224,7 +249,7 @@ footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
   </table></div>
   <div class="callout"><strong>Why the routes agree:</strong> for a two-tailed Z-test, \(p\le\alpha\) is exactly the same condition as \(\lvert z\rvert\ge z_{1-\alpha/2}\). At \(\alpha=0.05\), \(z_{0.975}=1.96\). Use whichever route your course or report requires, but report the same evidence and the same contextual interpretation. Say <strong>“do not reject \(H_0\)”</strong>, not “accept \(H_0\)”, when the evidence is insufficient.</div>
 
-  <h3 id="must-program-means">MUST example — mean scores across programs in one module</h3>
+  <h3 id="must-program-means">Program example — mean scores across programs in one module</h3>
   <p class="muted">Teaching illustration only: the program names and scores are not observed MUST results.</p>
   <p>Suppose the same Physics module is taken by students specialising in Medical Microbiology, Immunology, Sports Science, Computer Science, and Disaster and Risk Management at Malawi University of Science and Technology (MUST). Let \(\mu_{MM}\), \(\mu_{IM}\), \(\mu_{SS}\), \(\mu_{CS}\), and \(\mu_{DRM}\) be the population mean scores for those five programs.</p>
   <div class="route-grid">
@@ -495,37 +520,52 @@ plt.show()</code></pre></div>
 </section>
 
 <section class="panel" id="practice">
-  <h2>07 · Guided practice — solutions stay hidden</h2>
-  <div class="callout">Try each question before expanding a hint. Reveal the worked solution only after you have committed to an answer.</div>
+  <h2>07 · Checking your understanding</h2>
+  <div class="callout">Choose one answer for each question, then select <strong>Check answer</strong>. The correct answer and explanations for every option remain hidden until you submit your choice.</div>
 
-  <details><summary>Exercise 1 · Z-table interpretation</summary><div>
-    <p>A two-tailed test gives \(z=1.75\) at \(\alpha=0.05\). Locate the value in the Z-table, find the two-tailed p-value and make the decision.</p>
-    <details><summary>Hint 1 — which row and column?</summary><div>Use row 1.7 and column 0.05.</div></details>
-    <details><summary>Hint 2 — what does the cell mean?</summary><div>The cumulative probability is about 0.9599. Double the right tail.</div></details>
-    <button type="button" class="act" data-solution="sol1">Show worked solution</button>
-    <div class="solution" id="sol1">\(\Phi(1.75)\approx0.9599\). Right tail \(=0.0401\), two-tailed p \(=0.0802\). Since 0.0802 &gt; 0.05, fail to reject \(H_0\). Equivalently, 1.75 &lt; 1.96.</div>
-  </div></details>
+  <article class="understanding-question" data-question="q1">
+    <h3>Question 1 · Z-table interpretation</h3>
+    <p>A two-tailed test gives \(z=1.75\) at \(\alpha=0.05\). What is the correct decision?</p>
+    <label class="understanding-option"><input type="radio" name="q1" value="a"> A. Reject \(H_0\), because 1.75 is greater than 1.00.<span class="option-feedback" hidden>Incorrect. The relevant two-tailed critical values at α = 0.05 are approximately −1.96 and +1.96; 1.75 does not exceed the upper critical value.</span></label>
+    <label class="understanding-option"><input type="radio" name="q1" value="b"> B. Do not reject \(H_0\), because the two-tailed p-value is about 0.0802.<span class="option-feedback" hidden>Correct. Φ(1.75) ≈ 0.9599, so the two-tailed p-value is 2 × (1 − 0.9599) ≈ 0.0802, which is greater than 0.05.</span></label>
+    <label class="understanding-option"><input type="radio" name="q1" value="c"> C. Reject \(H_0\), because the p-value is 0.0401.<span class="option-feedback" hidden>Incorrect. 0.0401 is the one-sided upper-tail probability. The question specifies a two-tailed test, so both tails must be included: p ≈ 0.0802.</span></label>
+    <label class="understanding-option"><input type="radio" name="q1" value="d"> D. Accept \(H_0\), because z is positive.<span class="option-feedback" hidden>Incorrect. The sign of z alone does not determine significance. Also, when evidence is insufficient, use “do not reject H₀,” not “accept H₀.”</span></label>
+    <button type="button" class="act" data-check-understanding="q1">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 
-  <details><summary>Exercise 2 · t-table decision</summary><div>
-    <p>For a two-tailed one-sample t-test with \(df=15\), \(t=2.10\) and \(\alpha=0.05\), find the critical value and decide.</p>
-    <details><summary>Hint 1 — which table column?</summary><div>Use the two-tailed \(\alpha=0.05\) column, not the one-tailed column.</div></details>
-    <button type="button" class="act" data-solution="sol2">Show worked solution</button>
-    <div class="solution" id="sol2">The t-table row 15, two-tailed 0.05 column gives 2.131. Since \(|2.10|&lt;2.131\), fail to reject \(H_0\).</div>
-  </div></details>
+  <article class="understanding-question" data-question="q2">
+    <h3>Question 2 · Paired measurements</h3>
+    <p>You measure systolic blood pressure at booking and at 36 weeks in the same women. Which test is generally appropriate when the outcome is continuous and the within-person differences meet the test assumptions?</p>
+    <label class="understanding-option"><input type="radio" name="q2" value="a"> A. Independent-samples t-test<span class="option-feedback" hidden>Incorrect. This test treats the two groups as independent. The two measurements here belong to the same women and are paired.</span></label>
+    <label class="understanding-option"><input type="radio" name="q2" value="b"> B. Pearson chi-square test<span class="option-feedback" hidden>Incorrect. Chi-square is used for categorical frequency data, not for comparing paired continuous measurements.</span></label>
+    <label class="understanding-option"><input type="radio" name="q2" value="c"> C. Paired t-test<span class="option-feedback" hidden>Correct. Calculate one difference per woman (for example, 36-week BP minus booking BP), then test whether the population mean difference is zero.</span></label>
+    <label class="understanding-option"><input type="radio" name="q2" value="d"> D. One-way ANOVA for independent groups<span class="option-feedback" hidden>Incorrect. Ordinary one-way ANOVA compares means across independent groups. Repeated measurements require a paired/repeated-measures method.</span></label>
+    <button type="button" class="act" data-check-understanding="q2">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 
-  <details><summary>Exercise 3 · chi-square critical value</summary><div>
-    <p>A chi-square goodness-of-fit statistic is 10.5 with \(df=4\) at \(\alpha=0.05\). Locate the right-tail critical value and decide.</p>
-    <details><summary>Hint 1 — tail direction</summary><div>Chi-square tables give right-tail critical values.</div></details>
-    <button type="button" class="act" data-solution="sol3">Show worked solution</button>
-    <div class="solution" id="sol3">For \(df=4\), right-tail \(\alpha=0.05\), the critical value is 9.488. Since 10.5 &gt; 9.488, reject \(H_0\).</div>
-  </div></details>
+  <article class="understanding-question" data-question="q3">
+    <h3>Question 3 · Chi-square assumptions</h3>
+    <p>In a 2 × 2 table, one expected cell count is 2. Which statement is most appropriate?</p>
+    <label class="understanding-option"><input type="radio" name="q3" value="a"> A. The Pearson chi-square approximation should be checked; Fisher’s exact test may be more appropriate.<span class="option-feedback" hidden>Correct. A small expected count can make the chi-square approximation unreliable. For a sparse 2 × 2 table, consider Fisher’s exact test.</span></label>
+    <label class="understanding-option"><input type="radio" name="q3" value="b"> B. Replace the expected count with 5 and continue.<span class="option-feedback" hidden>Incorrect. Expected counts are calculated from the observed margins; they must not be arbitrarily replaced.</span></label>
+    <label class="understanding-option"><input type="radio" name="q3" value="c"> C. Use a paired t-test instead.<span class="option-feedback" hidden>Incorrect. A paired t-test analyses continuous within-pair differences. It does not test association between categorical variables.</span></label>
+    <label class="understanding-option"><input type="radio" name="q3" value="d"> D. Ignore expected counts if the total sample is above 30.<span class="option-feedback" hidden>Incorrect. The adequacy of the chi-square approximation depends on expected cell frequencies, not only on whether the total sample exceeds 30.</span></label>
+    <button type="button" class="act" data-check-understanding="q3">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 
-  <details><summary>Exercise 4 · Python programming</summary><div>
-    <p>Change the worked example to a one-tailed right test at \(\alpha=0.01\). Which two lines change, and what is the new critical value?</p>
-    <details><summary>Hint 1 — critical line</summary><div>Use <code>stats.norm.ppf(1 - alpha)</code> instead of dividing \(\alpha\) by two.</div></details>
-    <button type="button" class="act" data-solution="sol4">Show worked solution</button>
-    <div class="solution" id="sol4">Set <code>alpha = 0.01</code> and <code>z_critical = stats.norm.ppf(1 - alpha)</code>. The critical value is 2.326; \(z=2.00\) is below it, so fail to reject \(H_0\).</div>
-  </div></details>
+  <article class="understanding-question" data-question="q4">
+    <h3>Question 4 · Interpreting ANOVA</h3>
+    <p>A one-way ANOVA comparing mean birth weight across three facility types gives p = 0.02. What can you conclude at α = 0.05?</p>
+    <label class="understanding-option"><input type="radio" name="q4" value="a"> A. All three facility means are different.<span class="option-feedback" hidden>Incorrect. A significant omnibus ANOVA does not show that every pair of means differs.</span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="b"> B. There is evidence that at least one population mean differs; suitable post-hoc comparisons are needed to identify where.<span class="option-feedback" hidden>Correct. The p-value is below 0.05, so the equal-means null hypothesis is rejected. Follow-up comparisons with appropriate multiplicity control identify which groups differ.</span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="c"> C. The probability that the null hypothesis is true is 2%.<span class="option-feedback" hidden>Incorrect. A p-value is calculated assuming the null hypothesis is true; it is not the probability that the null hypothesis itself is true.</span></label>
+    <label class="understanding-option"><input type="radio" name="q4" value="d"> D. Facility type causes the difference in birth weight.<span class="option-feedback" hidden>Incorrect. Statistical association or mean differences do not by themselves establish causation. Study design and potential confounding must be considered.</span></label>
+    <button type="button" class="act" data-check-understanding="q4">Check answer</button>
+    <p class="understanding-result" role="status" aria-live="polite" hidden></p>
+  </article>
 </section>
 
 <section class="panel" id="topics">
@@ -533,11 +573,566 @@ plt.show()</code></pre></div>
   <p class="muted">Each topic below follows the same order: research question → hypotheses → assumptions → hand calculation → table → critical value → decision → interpretation → only then Python.</p>
   <div class="cards" id="topic-cards"></div>
 </section>
+
+<section class="panel" id="correlation">
+  <h2>09 · Correlation analysis — Pearson and Spearman</h2>
+  <p>Correlation measures the <strong>direction and strength of association</strong> between two variables. It answers whether higher values of one variable tend to occur with higher or lower values of another. Correlation alone does not prove that one variable causes the other.</p>
+  <div class="cards">
+    <article class="card"><span class="tag">Positive</span><h3>Move in the same direction</h3><p>As X increases, Y generally increases. Example: more seminar attendance is associated with higher research-quality scores.</p></article>
+    <article class="card"><span class="tag">Negative</span><h3>Move in opposite directions</h3><p>As X increases, Y generally decreases. Example: higher antibiotic concentration is associated with lower bacterial growth.</p></article>
+    <article class="card"><span class="tag">No clear association</span><h3>No consistent pattern</h3><p>Knowing one variable does not help you predict the other in a consistent way.</p></article>
+  </div>
+  <div class="callout"><strong>Two questions to keep separate:</strong> the correlation coefficient tells you the direction and strength of the observed association. The p-value tells you how compatible the data are with a zero population correlation under the test assumptions. Neither one establishes causation.</div>
+
+  <h3>9.1 What is Pearson correlation?</h3>
+  <p><strong>Pearson's correlation coefficient</strong>, written as \(r\), measures the strength and direction of a <strong>linear</strong> relationship between two numerical variables. Linear means the pattern is reasonably represented by a straight line.</p>
+  <p>The coefficient ranges from \(-1\) to \(+1\): \(+1\) is a perfect positive linear relationship, \(-1\) is a perfect negative linear relationship, and \(0\) means no linear correlation. A value close to zero does not rule out a curved or other non-linear relationship.</p>
+  <div class="callout">A useful memory aid: <strong>Pearson asks, “How closely do the points follow a straight-line pattern?”</strong></div>
+  <p>Common practical descriptions such as weak, moderate and strong are only guides. Interpret the size of a correlation in the context of the subject, measurement quality, sample size and prior evidence; there is no universal set of cut-offs.</p>
+
+  <h3>9.2 What is Spearman rank correlation?</h3>
+  <p><strong>Spearman's rank correlation</strong>, written as \(r_s\) or \(\rho\), measures whether two variables have a <strong>monotonic</strong> relationship. Monotonic means that as one variable increases, the other generally keeps increasing, or generally keeps decreasing. The pattern does not have to be a straight line.</p>
+  <p>Spearman converts the observations into ranks (1st, 2nd, 3rd, and so on) and measures how consistently those ranks move together. It is useful for ordinal measurements, ranked outcomes, and numerical data where a monotonic relationship is present but Pearson's linear pattern is unsuitable. Tied values receive average ranks.</p>
+  <div class="callout">A useful memory aid: <strong>Spearman asks, “When one person or observation ranks higher on X, do they generally rank higher or lower on Y?”</strong></div>
+
+  <h3>9.3 Linear versus monotonic — the key distinction</h3>
+  <div class="pair-grid">
+    <article class="pair">
+      <h3>Pearson: approximately straight-line pattern</h3>
+      <svg viewBox="0 0 320 150" role="img" aria-label="Scatterplot showing a positive linear relationship" style="width:100%;height:auto">
+        <path d="M30 12 V120 H305" stroke="currentColor" fill="none" stroke-width="1.5"/>
+        <path d="M42 108 L286 22" stroke="#168653" stroke-width="2" fill="none"/>
+        <g fill="#168653"><circle cx="45" cy="105" r="4"/><circle cx="75" cy="91" r="4"/><circle cx="105" cy="88" r="4"/><circle cx="137" cy="72" r="4"/><circle cx="166" cy="66" r="4"/><circle cx="197" cy="53" r="4"/><circle cx="231" cy="43" r="4"/><circle cx="277" cy="26" r="4"/></g>
+        <text x="165" y="143" text-anchor="middle" fill="currentColor" font-size="11">Variable X increases →</text>
+        <text x="9" y="17" fill="currentColor" font-size="10">Y</text>
+      </svg>
+      <p class="muted">The points cluster around a straight line. Pearson is designed to measure this pattern.</p>
+    </article>
+    <article class="pair">
+      <h3>Spearman: increasing but curved pattern</h3>
+      <svg viewBox="0 0 320 150" role="img" aria-label="Scatterplot showing an increasing curved monotonic relationship" style="width:100%;height:auto">
+        <path d="M30 12 V120 H305" stroke="currentColor" fill="none" stroke-width="1.5"/>
+        <path d="M42 111 Q75 27 286 20" stroke="#2563eb" stroke-width="2" fill="none"/>
+        <g fill="#2563eb"><circle cx="45" cy="106" r="4"/><circle cx="70" cy="67" r="4"/><circle cx="101" cy="44" r="4"/><circle cx="137" cy="31" r="4"/><circle cx="171" cy="25" r="4"/><circle cx="216" cy="22" r="4"/><circle cx="278" cy="19" r="4"/></g>
+        <text x="165" y="143" text-anchor="middle" fill="currentColor" font-size="11">Variable X increases →</text>
+        <text x="9" y="17" fill="currentColor" font-size="10">Y</text>
+      </svg>
+      <p class="muted">The points keep increasing but follow a curve. Spearman can capture this monotonic pattern.</p>
+    </article>
+  </div>
+  <p><strong>Important limitation:</strong> if a relationship rises and then falls (a U-shaped or inverted-U pattern), it is non-monotonic. Pearson and Spearman may both be close to zero even when a strong curved relationship exists. Always inspect a scatterplot.</p>
+
+  <h3>9.4 Example</h3>
+  <p><strong>Research question:</strong> Is maternal BMI at booking associated with systolic blood pressure at booking?</p>
+  <p>Both variables are numerical. Consider these five illustrative observations:</p>
+  <div class="table-scroll"><table><thead><tr><th>Woman</th><th>BMI (kg/m²)</th><th>Systolic BP (mmHg)</th></tr></thead><tbody>
+    <tr><td>A</td><td>19</td><td>105</td></tr><tr><td>B</td><td>22</td><td>110</td></tr><tr><td>C</td><td>25</td><td>118</td></tr><tr><td>D</td><td>29</td><td>125</td></tr><tr><td>E</td><td>33</td><td>135</td></tr>
+  </tbody></table></div>
+  <p>As BMI increases, systolic BP also increases in this small teaching dataset. If the scatterplot is approximately straight and there are no influential outliers, Pearson is a reasonable measure of linear association. Spearman can also describe the ordering.</p>
+  <p><strong>How to report:</strong> “There was a positive association between booking BMI and systolic blood pressure.” Add the actual coefficient, confidence interval if available, p-value and sample size from your own analysis. Do not interpret this association as proof that BMI caused higher blood pressure; age, gestational age, chronic hypertension and other factors may matter.</p>
+
+  <h3>9.5 Example</h3>
+  <p><strong>Research question:</strong> Do patients reporting more severe pain tend to receive a greater number of nursing interventions?</p>
+  <div class="table-scroll"><table><thead><tr><th>Patient</th><th>Pain score (0–10)</th><th>Number of interventions</th></tr></thead><tbody>
+    <tr><td>A</td><td>2</td><td>1</td></tr><tr><td>B</td><td>4</td><td>2</td></tr><tr><td>C</td><td>5</td><td>4</td></tr><tr><td>D</td><td>8</td><td>6</td></tr><tr><td>E</td><td>10</td><td>9</td></tr>
+  </tbody></table></div>
+  <p>Pain scores are often treated as ordinal or approximately numerical, depending on the scale and analysis plan. If the question is whether higher pain scores generally correspond to more interventions, Spearman is a defensible choice, particularly if the pattern is monotonic but not linear. Pearson may be considered if the numerical measurements and linearity assumptions are suitable.</p>
+  <p><strong>Interpretation example:</strong> a positive Spearman coefficient would mean patients with higher pain rankings tended also to have higher intervention-count rankings. It would not show that pain alone caused nurses to provide more interventions. Protocols, diagnosis, patient condition and staffing may also influence care.</p>
+
+  <h3>9.6 Example</h3>
+  <p><strong>Research question:</strong> Is increasing antibiotic concentration associated with decreasing bacterial growth?</p>
+  <div class="table-scroll"><table><thead><tr><th>Antibiotic concentration (µg/mL)</th><th>Bacterial growth (OD)</th></tr></thead><tbody>
+    <tr><td>0.5</td><td>1.20</td></tr><tr><td>1</td><td>1.05</td></tr><tr><td>2</td><td>0.80</td></tr><tr><td>4</td><td>0.50</td></tr><tr><td>8</td><td>0.20</td></tr>
+  </tbody></table></div>
+  <p>OD means optical density; in an appropriate assay it can be used as an indicator of bacterial growth. The values above are simulated teaching values.</p>
+  <p>The pattern is negative: higher antibiotic concentration is associated with lower bacterial growth. If the relationship is approximately straight, Pearson can measure the linear association. If growth falls steeply at first and then levels off, the relationship may be decreasing but curved; Spearman can describe the monotonic ordering.</p>
+  <p><strong>Interpretation:</strong> a negative coefficient indicates that higher concentrations tend to occur with lower growth measurements. This table alone does not establish a clinical susceptibility breakpoint, MIC, bactericidal effect or causal mechanism. Laboratory replication, controls and the correct microbiological assay remain essential.</p>
+
+  <h3>9.7 Example</h3>
+  <p><strong>Research question:</strong> Is the number of maternal health research seminars attended associated with the quality of postgraduate research work?</p>
+  <p>First, define both variables clearly:</p>
+  <ul>
+    <li><strong>Seminar attendance:</strong> count the number of relevant seminars attended by each student during a defined period, such as the previous 12 months.</li>
+    <li><strong>Research quality:</strong> assess a proposal or dissertation using a standardised rubric. For example, score the research problem and justification (20), literature review (20), methodology (25), data analysis plan (20), and academic writing/referencing (15). Total = 100.</li>
+  </ul>
+  <div class="table-scroll"><table><thead><tr><th>Student</th><th>Seminars attended</th><th>Research quality score (%)</th></tr></thead><tbody>
+    <tr><td>A</td><td>1</td><td>42</td></tr><tr><td>B</td><td>2</td><td>48</td></tr><tr><td>C</td><td>2</td><td>55</td></tr><tr><td>D</td><td>3</td><td>57</td></tr><tr><td>E</td><td>4</td><td>65</td></tr><tr><td>F</td><td>5</td><td>68</td></tr><tr><td>G</td><td>5</td><td>74</td></tr><tr><td>H</td><td>6</td><td>78</td></tr><tr><td>I</td><td>8</td><td>85</td></tr><tr><td>J</td><td>10</td><td>92</td></tr>
+  </tbody></table></div>
+  <p>Students with more seminar attendance generally have higher scores in this illustrative dataset. Pearson is appropriate if the relationship is approximately linear; Spearman is appropriate if the main interest is whether students with higher attendance ranks also tend to have higher research-quality ranks.</p>
+  <div class="callout"><strong>Do not claim “seminars improved research quality” from a correlation alone.</strong> Students who attend more seminars may also have more research experience, stronger supervision, better access to resources or greater motivation. These are potential confounders.</div>
+  <p>To investigate improvement, assess the same students' research quality before and after a structured seminar programme. A paired t-test may be suitable for approximately normally distributed change scores; the Wilcoxon signed-rank test is an alternative when its assumptions are more appropriate. A comparison group and an adjusted regression or other suitable longitudinal analysis can strengthen an impact evaluation.</p>
+
+  <h3>9.8 Pearson versus Spearman — quick comparison</h3>
+  <div class="table-scroll"><table><thead><tr><th>Feature</th><th>Pearson</th><th>Spearman</th></tr></thead><tbody>
+    <tr><td>Measures</td><td>Linear association</td><td>Monotonic rank association</td></tr>
+    <tr><td>Symbol</td><td>\(r\)</td><td>\(r_s\) or \(\rho\)</td></tr>
+    <tr><td>Uses</td><td>Actual numerical values</td><td>Ranks of values</td></tr>
+    <tr><td>Useful for</td><td>Suitable continuous numerical variables with a linear pattern</td><td>Ordinal data or numerical data with a monotonic pattern</td></tr>
+    <tr><td>Outliers</td><td>Can be strongly affected</td><td>Less sensitive to the size of extreme values, but not immune to influential observations</td></tr>
+    <tr><td>Normality</td><td>Not required to calculate \(r\); distributional assumptions matter for conventional inference and confidence intervals</td><td>Does not require normally distributed variables for the usual rank-based inference</td></tr>
+    <tr><td>Example</td><td>Approximately linear BMI–BP relationship</td><td>Curved but consistently decreasing antibiotic concentration–growth relationship</td></tr>
+  </tbody></table></div>
+
+  <h3>9.9 Understanding the coefficient and p-value</h3>
+  <p>The coefficient and p-value answer different questions:</p>
+  <ul>
+    <li><strong>Coefficient:</strong> direction and strength of the observed relationship. Positive means same direction; negative means opposite directions. The magnitude indicates how strong the measured association is.</li>
+    <li><strong>p-value:</strong> evidence against the null hypothesis of zero population correlation, under the assumptions of the chosen test.</li>
+  </ul>
+  <p>For example, \(r=0.75,\ p=0.002\) indicates a strong positive linear association with statistical evidence against a zero population correlation. By contrast, \(r=0.15,\ p=0.001\) is a weak association that is statistically significant. A small p-value does not automatically mean a clinically important effect.</p>
+  <p>At a conventional \(\alpha=0.05\), \(p&lt;0.05\) is often called statistically significant. A result with \(p&gt;0.05\) does not prove there is no relationship; it means the data do not provide sufficient evidence to reject the zero-correlation null hypothesis at that threshold. Consider sample size and confidence intervals.</p>
+
+  <h3>9.10 How to choose the test</h3>
+  <div class="route-grid">
+    <article class="route"><h3>Consider Pearson when…</h3><ol><li>Both variables are numerical measurements.</li><li>The scatterplot shows an approximately linear pattern.</li><li>There are no influential outliers dominating the result.</li><li>The assumptions for the intended confidence interval or significance test are reasonable.</li></ol></article>
+    <article class="route"><h3>Consider Spearman when…</h3><ol><li>At least one variable is ordinal, or ranks are meaningful.</li><li>The relationship is consistently increasing or decreasing but may be curved.</li><li>Outliers or skewness make a rank-based summary more appropriate.</li><li>You have checked that the pattern is monotonic rather than U-shaped.</li></ol></article>
+  </div>
+  <p><strong>Before deciding:</strong> identify the variable types, plot the data, inspect outliers, consider ties and missing values, and state your analysis plan. Do not select a test solely because a normality test is significant or non-significant.</p>
+
+  <h3>9.11 Practical Python in JupyterLab</h3>
+  <p>This example calculates both coefficients for the seminar dataset. The printed values are calculated from the illustrative data shown above; they are not study findings.</p>
+  <div class="code-wrap"><div class="code-head">Python · SciPy correlation analysis</div><pre><code>import pandas as pd
+from scipy.stats import pearsonr, spearmanr
+
+data = pd.DataFrame({
+    "seminars_attended": [1, 2, 2, 3, 4, 5, 5, 6, 8, 10],
+    "research_quality": [42, 48, 55, 57, 65, 68, 74, 78, 85, 92]
+})
+
+# Pearson: linear association
+r, p_pearson = pearsonr(
+    data["seminars_attended"],
+    data["research_quality"]
+)
+
+# Spearman: rank-based monotonic association
+rho, p_spearman = spearmanr(
+    data["seminars_attended"],
+    data["research_quality"]
+)
+
+print(f"Pearson r = {r:.3f}; p = {p_pearson:.6g}")
+print(f"Spearman rho = {rho:.3f}; p = {p_spearman:.6g}")</code></pre></div>
+  <p>For these ten illustrative observations, Pearson is approximately \(r=0.976\), and Spearman is approximately \(\rho=0.994\). Both are positive and strong in this constructed dataset. The tiny illustrative sample and deliberately ordered values make these numbers unsuitable as evidence about real students.</p>
+  <div class="code-wrap"><div class="code-head">Python · Inspect the pattern before choosing</div><pre><code>import matplotlib.pyplot as plt
+
+plt.scatter(data["seminars_attended"], data["research_quality"])
+plt.xlabel("Number of maternal health seminars attended")
+plt.ylabel("Research quality score (%)")
+plt.title("Seminar attendance and research quality")
+plt.grid(alpha=0.25)
+plt.show()</code></pre></div>
+  <p>For another example, replace the two columns with the appropriate variables from your own dataset. Check that the observations are paired correctly and decide how missing values will be handled before running the test.</p>
+
+  <h3>9.12 Do not confuse correlation with comparing measurements</h3>
+  <div class="callout"><strong>Example:</strong> comparing systolic blood pressure at booking with systolic blood pressure at 36 weeks in the <em>same women</em> is a paired-measurement question, not a correlation question. Use a paired t-test when the change scores meet its assumptions, or consider the Wilcoxon signed-rank test. Correlation asks whether two measurements vary together; it does not test whether their means differ.</div>
+  <p>Similarly, if you want to estimate how research quality changes with each additional seminar while adjusting for supervision, prior research experience and motivation, consider an appropriate regression model. Correlation alone does not adjust for these factors.</p>
+
+  <h3>9.13 Check your understanding</h3>
+  <details><summary>Question 1 — Maternal health</summary><div><p>You are studying booking BMI and systolic BP. Both are numerical, and the scatterplot is approximately straight. Which correlation is suitable?</p><p><strong>Answer: Pearson.</strong> It measures the linear association between suitable numerical variables.</p></div></details>
+  <details><summary>Question 2 — Nursing</summary><div><p>You are studying pain severity and nursing interventions. The pattern increases consistently but is curved. Which correlation is suitable?</p><p><strong>Answer: Spearman.</strong> It measures a monotonic relationship and does not require a straight-line pattern.</p></div></details>
+  <details><summary>Question 3 — Microbiology</summary><div><p>Bacterial growth consistently falls as antibiotic concentration increases, but the curve levels off. What direction would the Spearman coefficient have?</p><p><strong>Answer: Negative.</strong> Higher concentrations generally correspond to lower growth rankings.</p></div></details>
+  <details><summary>Question 4 — Seminar attendance</summary><div><p>Students who attend more seminars have higher research scores. Can a cross-sectional correlation prove that seminars caused better research?</p><p><strong>Answer: No.</strong> Other factors such as supervision, experience and motivation may explain some of the association. A before-and-after design with a comparison group can provide stronger evidence about impact.</p></div></details>
+  <details><summary>Question 5 — Booking and 36-week BP</summary><div><p>You want to know whether the mean BP changed between booking and 36 weeks in the same women. Is Pearson correlation the right test?</p><p><strong>Answer: No.</strong> This is a paired comparison. Consider a paired t-test or Wilcoxon signed-rank test, depending on the data and assumptions.</p></div></details>
+  <div class="callout"><strong>Take-home rule:</strong> Pearson = linear relationship. Spearman = monotonic rank relationship. Both describe association, not causation. Always inspect the data and interpret the result in the context of the research question.</div>
+</section>
+
+
+<section class="panel" id="hypothesis-foundations">
+  <h2>10 · Essential concepts for interpreting hypothesis tests</h2>
+  <p>Choosing a test is only one part of statistical reasoning. A sound analysis also considers uncertainty, effect size, errors, power and whether the assumptions are reasonable.</p>
+  <div class="cards">
+    <article class="card"><h4>Type I error (α)</h4><p>Concluding that an association or difference exists when the null hypothesis is actually true. The significance level is the long-run Type I error rate under the test procedure.</p></article>
+    <article class="card"><h4>Type II error (β)</h4><p>Failing to detect an association or difference that truly exists. A non-significant result does not prove that there is no effect.</p></article>
+    <article class="card"><h4>Statistical power</h4><p>Power is the probability of detecting a specified effect when that effect truly exists. It is commonly expressed as 1 − β and depends on sample size, variability, effect size and α.</p></article>
+    <article class="card"><h4>Confidence interval</h4><p>A confidence interval gives a range of values compatible with the data and model. A 95% confidence procedure captures the true parameter in 95% of repeated samples under its assumptions.</p></article>
+    <article class="card"><h4>Effect size</h4><p>Effect size describes the magnitude of a difference or association. It helps distinguish a statistically detectable result from one that may matter clinically or practically.</p></article>
+    <article class="card"><h4>Multiple testing</h4><p>Testing many hypotheses increases the chance of at least one false-positive result. Plan primary outcomes in advance and consider methods such as Holm or Bonferroni adjustment when appropriate.</p></article>
+  </div>
+  <div class="callout"><strong>Reporting rule:</strong> report the estimate (effect size), confidence interval, exact p-value where possible, sample size and a contextual interpretation. Do not report only “significant” or “not significant”.</div>
+  <h3>Assumptions: check the design and data, not just a normality p-value</h3>
+  <ul>
+    <li><strong>Independence:</strong> are observations independent, or are they clustered/repeated within the same person, facility or household?</li>
+    <li><strong>Measurement:</strong> are variables continuous, ordinal, binary, categorical, counts or time-to-event?</li>
+    <li><strong>Distribution and shape:</strong> inspect histograms, boxplots and scatterplots; assess residuals for regression models.</li>
+    <li><strong>Outliers and missing data:</strong> investigate their cause and influence; do not delete observations automatically.</li>
+    <li><strong>Model fit:</strong> check the assumptions specific to the selected test, including equal variance, linearity, proportional hazards or expected cell counts where relevant.</li>
+  </ul>
+  <p class="muted">A normality test alone should not determine the analysis. The study design, estimand, plots, sample size and robustness of the method all matter.</p>
+</section>
+
+<section class="panel" id="test-selector">
+  <h2>11 · Statistical test selection assistant</h2>
+  <p>Start with the research question and outcome type. The suggestions below are a learning guide, not an automatic substitute for checking the study design and test assumptions.</p>
+  <div class="controls">
+    <label for="selector-aim">What do you want to do?
+      <select id="selector-aim">
+        <option value="compare">Compare groups or measurements</option>
+        <option value="associate">Assess an association</option>
+        <option value="predict">Predict or explain an outcome</option>
+        <option value="survival">Analyse time until an event</option>
+      </select>
+    </label>
+    <label for="selector-outcome">What is the outcome type?
+      <select id="selector-outcome">
+        <option value="continuous">Continuous numerical measurement</option>
+        <option value="binary">Binary (yes/no) outcome</option>
+        <option value="categorical">Categorical outcome with 3+ categories</option>
+        <option value="ordinal">Ordinal or ranked outcome</option>
+        <option value="count">Count (0, 1, 2, …)</option>
+        <option value="time">Time-to-event outcome</option>
+      </select>
+    </label>
+    <label for="selector-design">How are observations structured?
+      <select id="selector-design">
+        <option value="independent2">Two independent groups</option>
+        <option value="paired">Same participants measured twice / matched pairs</option>
+        <option value="independent3">Three or more independent groups</option>
+        <option value="twonumeric">Two numerical variables measured per participant</option>
+        <option value="twoordinal">Two ordinal or ranked variables</option>
+        <option value="twocategorical">Two categorical variables</option>
+        <option value="multivariable">Several predictors or covariates</option>
+        <option value="followup">Follow-up time with censoring</option>
+      </select>
+    </label>
+  </div>
+  <div class="callout" id="selector-result" aria-live="polite"><strong>Suggested approach:</strong> Choose the research question and data structure to see guidance.</div>
+  <p class="muted">Examples: compare booking and 36-week BP in the same women (paired); compare mean birth weight across facility types (3+ independent groups); assess seminar attendance and research quality (two numerical variables); model preterm birth (binary outcome).</p>
+</section>
+
+<section class="panel" id="practice-datasets">
+  <h2>12 · Practical research datasets</h2>
+  <p>Download these small simulated datasets as CSV files and practise importing, inspecting, plotting and analysing them in JupyterLab. They contain teaching values only, not real patient, student or laboratory records.</p>
+  <div class="cards">
+    <article class="card">
+      <h4>Maternal and Neonatal Health</h4>
+      <p>Booking BMI, booking systolic BP, gestational age and birth weight. Practise scatterplots, Pearson/Spearman correlation and descriptive statistics.</p>
+      <button class="act dataset-download" type="button" data-dataset="maternal">Download maternal_health_practice.csv</button>
+    </article>
+    <article class="card">
+      <h4>Clinical and Nursing Research</h4>
+      <p>Pain score, intervention count and patient satisfaction. Practise rank-based association and group summaries.</p>
+      <button class="act dataset-download" type="button" data-dataset="clinical">Download clinical_nursing_practice.csv</button>
+    </article>
+    <article class="card">
+      <h4>Medical Microbiology</h4>
+      <p>Antibiotic concentration and optical-density growth readings across simulated observations. Practise negative association and dose-response plots.</p>
+      <button class="act dataset-download" type="button" data-dataset="microbiology">Download microbiology_practice.csv</button>
+    </article>
+    <article class="card">
+      <h4>Programme evaluation</h4>
+      <p>Seminars attended and research quality rubric scores. Practise correlation, scatterplots and discussion of confounding.</p>
+      <button class="act dataset-download" type="button" data-dataset="seminars">Download seminar_research_quality.csv</button>
+    </article>
+  </div>
+  <div class="callout"><strong>Suggested workflow:</strong> load the CSV → inspect column names and missing values → describe each variable → draw a plot → choose the test → report the estimate, confidence interval and p-value → explain limitations.</div>
+  <div class="code-wrap"><div class="code-head">Python · Load a downloaded practice dataset</div><pre><code>import pandas as pd
+
+data = pd.read_csv("maternal_health_practice.csv")
+print(data.head())
+print(data.info())
+print(data.isna().sum())
+print(data.describe())</code></pre></div>
+</section>
+
+<section class="panel" id="interpretation-studio">
+  <h2>13 · Statistical interpretation studio</h2>
+  <p>Enter results from your own analysis to practise writing a clear interpretation. The tool generates a draft statement; verify it against the research design, output and assumptions before using it in academic work.</p>
+  <div class="controls">
+    <label for="interpretation-method">Analysis type
+      <select id="interpretation-method">
+        <option value="pearson">Pearson correlation</option>
+        <option value="spearman">Spearman rank correlation</option>
+        <option value="chi">Chi-square test of association</option>
+        <option value="difference">Difference between groups / measurements</option>
+        <option value="regression">Regression slope or coefficient</option>
+      </select>
+    </label>
+    <label for="interpretation-estimate" id="interpretation-estimate-label">Correlation coefficient
+      <input id="interpretation-estimate" type="number" step="any" placeholder="e.g. 0.72">
+    </label>
+    <label for="interpretation-p">P-value
+      <input id="interpretation-p" type="number" min="0" max="1" step="any" placeholder="e.g. 0.004">
+    </label>
+    <label for="interpretation-n">Sample size (n)
+      <input id="interpretation-n" type="number" min="1" step="1" placeholder="e.g. 120">
+    </label>
+    <label for="interpretation-context">Research context
+      <input id="interpretation-context" type="text" maxlength="180" placeholder="e.g. seminar attendance and research quality">
+    </label>
+    <label for="interpretation-ci">95% confidence interval (optional)
+      <input id="interpretation-ci" type="text" maxlength="100" placeholder="e.g. 0.51 to 0.84">
+    </label>
+  </div>
+  <button type="button" class="act" id="generate-interpretation">Generate interpretation</button>
+  <div class="callout" id="interpretation-output" aria-live="polite">Your interpretation will appear here after you enter the analysis result.</div>
+  <p class="muted">For a chi-square result, the statistic is not a correlation coefficient and has no positive or negative direction. For regression, state the outcome and predictor and report the coefficient in its original units. The confidence interval should match the estimate entered.</p>
+</section>
+
+
+<section class="panel" id="worked-test-tutorials">
+  <h2>14 · Worked statistical test tutorials</h2>
+  <p>These tutorials move from a real research question to test selection, hypotheses, assumptions, interpretation and reproducible Python. All values are simulated for teaching. A test should be selected from the research design and outcome—not simply because a dataset is available.</p>
+  <div class="callout"><strong>How to use each tutorial:</strong> read the research question, identify the outcome and comparison, check the assumptions, then run the code. The code output—not an invented example p-value—must be used when writing your results.</div>
+
+  <details open>
+    <summary>14.1 t-tests — comparing means</summary>
+    <div>
+      <h3>What question does a t-test answer?</h3>
+      <p>A t-test evaluates whether a mean or mean difference is compatible with a specified null value. It is used for continuous outcomes when the research question concerns means.</p>
+      <div class="cards">
+        <article class="card"><h4>One-sample t-test</h4><p>Compares a sample mean with a reference value. Example: is the mean haemoglobin level in a sample different from a clinically or scientifically specified reference value? The reference must be justified for the population and context.</p></article>
+        <article class="card"><h4>Independent-samples t-test</h4><p>Compares the means of two separate groups. Example: is mean birth weight different between babies born in two independently sampled facility groups? Welch's t-test is a useful default when equal variances cannot be assumed.</p></article>
+        <article class="card"><h4>Paired-samples t-test</h4><p>Compares two measurements from the same participant or matched pair. Example: compare maternal systolic BP at booking and at 36 weeks in the same women. Analyse each woman's within-person difference.</p></article>
+      </div>
+      <h3>Worked example: maternal blood pressure at booking and 36 weeks</h3>
+      <p>Suppose the same six women have the following illustrative systolic BP readings (mmHg): booking = 118, 124, 130, 116, 128, 122; 36 weeks = 120, 126, 132, 119, 130, 124.</p>
+      <p>Define the difference as 36-week BP minus booking BP. The paired test asks whether the <strong>mean within-woman difference</strong> is zero.</p>
+      <p><strong>Hypotheses:</strong> H₀: mean difference = 0 mmHg; H₁: mean difference ≠ 0 mmHg (two-sided, unless a directional hypothesis was justified before analysis).</p>
+      <p><strong>Assumptions:</strong> measurements are correctly paired; different women are independent; the distribution of within-woman differences is reasonably free of severe outliers and approximately normal for a small sample. Normality applies to the differences, not separately to each time point.</p>
+      <div class="code-wrap"><div class="code-head">Python · Paired t-test</div><pre><code>import numpy as np
+from scipy.stats import ttest_rel
+
+booking = np.array([118, 124, 130, 116, 128, 122])
+week36  = np.array([120, 126, 132, 119, 130, 124])
+
+difference = week36 - booking
+print("Individual differences:", difference)
+print("Mean difference:", difference.mean())
+
+result = ttest_rel(week36, booking)
+print("t statistic:", result.statistic)
+print("p-value:", result.pvalue)</code></pre></div>
+      <p><strong>Interpretation template:</strong> “Mean systolic BP changed by [mean difference] mmHg between booking and 36 weeks (paired t-test, t(df) = [statistic], p = [p-value]). The 95% confidence interval for the mean change was [lower, upper] mmHg.” Explain the clinical meaning and do not interpret a non-significant result as proof of no change.</p>
+      <h3>Independent groups: an example</h3>
+      <p>To compare birth weight between two independent groups, use Welch's independent-samples t-test when the outcome is continuous and the question concerns mean difference. Do not use a paired test just because the two groups have the same sample size.</p>
+      <div class="code-wrap"><div class="code-head">Python · Welch independent t-test</div><pre><code>from scipy.stats import ttest_ind
+
+group_a = [2900, 3100, 2750, 3200, 3050]
+group_b = [2700, 2850, 2600, 2950, 2800]
+
+result = ttest_ind(group_a, group_b, equal_var=False)
+print("Mean A:", sum(group_a) / len(group_a))
+print("Mean B:", sum(group_b) / len(group_b))
+print("t statistic:", result.statistic)
+print("p-value:", result.pvalue)</code></pre></div>
+      <p class="muted">For small samples, inspect the data and difference scores. If assumptions or the estimand are unsuitable, consider a robust or rank-based alternative and explain what that alternative compares.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.2 ANOVA — comparing three or more means</summary>
+    <div>
+      <h3>What question does ANOVA answer?</h3>
+      <p>Analysis of variance (ANOVA) tests whether the data provide evidence that not all group means are equal. It is commonly used when a continuous outcome is compared across three or more independent groups.</p>
+      <h3>Worked example: mean birth weight across three facility types</h3>
+      <p>A researcher compares birth weight (grams) across three independently sampled facility groups: health centre, district hospital and central hospital.</p>
+      <p><strong>H₀:</strong> all three population means are equal. <strong>H₁:</strong> at least one population mean differs. A significant ANOVA does not tell you which groups differ; post-hoc comparisons are needed.</p>
+      <p><strong>How it works:</strong> ANOVA compares variation between group means with variation among individuals within groups. The F statistic is the ratio of mean square between groups to mean square within groups.</p>
+      <p><strong>Assumptions:</strong> independent observations; a continuous outcome; approximately normal residuals within groups; and equal variances for classical one-way ANOVA. If variances differ, consider Welch ANOVA. Account for clustering by facility where relevant—ordinary ANOVA assumes independent observations.</p>
+      <div class="code-wrap"><div class="code-head">Python · One-way ANOVA and variance check</div><pre><code>from scipy.stats import f_oneway, levene
+
+health_centre = [2800, 2950, 2700, 3100, 2850]
+district      = [3000, 3150, 2900, 3250, 3050]
+central       = [3200, 3350, 3100, 3450, 3300]
+
+print("Levene test:", levene(health_centre, district, central))
+result = f_oneway(health_centre, district, central)
+print("F statistic:", result.statistic)
+print("p-value:", result.pvalue)</code></pre></div>
+      <p><strong>Interpretation:</strong> if p is below the prespecified alpha, conclude that there is evidence that at least one group mean differs. Report group means and standard deviations, F statistic, degrees of freedom, p-value and an effect size (for example, eta-squared). Then use suitable adjusted post-hoc comparisons to identify where differences lie.</p>
+      <div class="callout"><strong>Important:</strong> repeated measurements on the same participants require a repeated-measures approach or mixed-effects model, not ordinary independent-groups ANOVA.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.3 Chi-square — association between categorical variables</summary>
+    <div>
+      <h3>What question does chi-square answer?</h3>
+      <p>The Pearson chi-square test of independence assesses whether two categorical variables are associated in the population represented by the sample.</p>
+      <h3>Worked example: anaemia status and preterm birth</h3>
+      <p>Imagine a study classifies participants by anaemia status (anaemia / no anaemia) and birth outcome (preterm / term). The following are simulated counts:</p>
+      <div class="table-scroll"><table><thead><tr><th></th><th>Preterm</th><th>Term</th><th>Total</th></tr></thead><tbody><tr><th>Anaemia</th><td>18</td><td>42</td><td>60</td></tr><tr><th>No anaemia</th><td>12</td><td>78</td><td>90</td></tr><tr><th>Total</th><td>30</td><td>120</td><td>150</td></tr></tbody></table></div>
+      <p><strong>H₀:</strong> anaemia status and preterm birth are independent (no association). <strong>H₁:</strong> they are associated.</p>
+      <h3>Understand the calculation</h3>
+      <p>For each cell, expected count = (row total × column total) ÷ grand total. For anaemia and preterm birth, expected = (60 × 30) ÷ 150 = 12. The chi-square statistic sums (observed − expected)² ÷ expected across all cells. Degrees of freedom = (rows − 1) × (columns − 1); here df = 1.</p>
+      <p><strong>Assumptions:</strong> each participant contributes to one cell only; observations are independent; categories are mutually exclusive; expected cell counts are sufficiently large for the chi-square approximation. For sparse 2×2 tables, consider Fisher's exact test. For clustered samples, use methods accounting for clustering.</p>
+      <div class="code-wrap"><div class="code-head">Python · Chi-square test of independence</div><pre><code>import numpy as np
+from scipy.stats import chi2_contingency, fisher_exact
+
+table = np.array([[18, 42],
+                  [12, 78]])
+
+chi2, p, dof, expected = chi2_contingency(table, correction=False)
+print("Chi-square:", chi2)
+print("Degrees of freedom:", dof)
+print("p-value:", p)
+print("Expected counts:\n", expected)
+
+# Optional exact test for a 2 x 2 table
+odds_ratio, fisher_p = fisher_exact(table)
+print("Odds ratio:", odds_ratio)
+print("Fisher exact p-value:", fisher_p)</code></pre></div>
+      <p><strong>Interpretation:</strong> report χ²(df, N) = [statistic], p = [value]. If significant, state that the variables are associated in this sample. Then describe the observed proportions and an appropriate effect measure, such as an odds ratio or risk ratio when justified by the sampling design. Chi-square alone does not measure the strength or direction of the association.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.4 Logistic regression — modelling a binary outcome</summary>
+    <div>
+      <h3>What question does logistic regression answer?</h3>
+      <p>Logistic regression models the probability of a binary outcome (for example, preterm birth: yes/no) using one or more predictors. It can estimate crude or adjusted associations.</p>
+      <h3>Worked example: factors associated with preterm birth</h3>
+      <p>Outcome: preterm birth (1 = yes, 0 = no). Potential predictors: maternal age, booking BMI and anaemia status. The research question might be: “Are maternal age, booking BMI and anaemia associated with the odds of preterm birth after adjustment for the other variables in the model?”</p>
+      <p><strong>H₀ for a predictor:</strong> its regression coefficient is zero (equivalently, adjusted odds ratio = 1). <strong>H₁:</strong> its coefficient differs from zero (adjusted odds ratio differs from 1).</p>
+      <p>The model is: logit(p) = β₀ + β₁X₁ + β₂X₂ + … . Exponentiating a coefficient gives an odds ratio: OR = exp(β). An OR above 1 indicates higher odds per unit increase or relative to the reference category; below 1 indicates lower odds. The interpretation depends on how the predictor is coded.</p>
+      <p><strong>Assumptions and checks:</strong> binary outcome; independent observations (or an appropriate clustered model); correct functional form for continuous predictors on the log-odds scale; no severe multicollinearity; adequate information/events for the number of parameters; no complete or quasi-complete separation; and assessment of influential observations and model fit.</p>
+      <div class="code-wrap"><div class="code-head">Python · Logistic regression with statsmodels</div><pre><code>import pandas as pd
+import statsmodels.formula.api as smf
+
+# Replace this illustrative structure with your analysed dataset.
+# preterm: 1 = preterm, 0 = term
+# anaemia: 1 = anaemia, 0 = no anaemia
+df = pd.DataFrame({
+    "preterm": [0,1,0,0,1,0,1,0,0,1,0,0],
+    "maternal_age": [22,19,28,31,24,27,20,34,26,18,30,25],
+    "booking_bmi": [23,21,27,25,22,29,20,26,24,19,28,23],
+    "anaemia": [0,1,0,0,1,0,1,0,0,1,0,0]
+})
+
+model = smf.logit(
+    "preterm ~ maternal_age + booking_bmi + anaemia",
+    data=df
+).fit()
+
+print(model.summary())
+print("Adjusted odds ratios:")
+print(model.params.apply(lambda b: __import__("math").exp(b)))
+print("95% CI for odds ratios:")
+print(model.conf_int().applymap(lambda b: __import__("math").exp(b)))</code></pre></div>
+      <p><strong>Interpretation:</strong> report adjusted odds ratios with 95% confidence intervals and p-values. For example, “After adjustment for maternal age and booking BMI, anaemia was associated with [higher/lower] odds of preterm birth (aOR [value], 95% CI [lower, upper], p = [value]).” Fill in values from the fitted model. Do not describe an odds ratio as a risk ratio, especially when the outcome is common.</p>
+      <div class="callout"><strong>Study design matters:</strong> a case-control study generally estimates odds ratios, not risks. For cohort studies with common outcomes, consider whether a log-binomial or modified Poisson model is more directly interpretable for risk ratios.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>14.5 Survival analysis — time until an event</summary>
+    <div>
+      <h3>What makes survival data different?</h3>
+      <p>Survival analysis studies the time from a defined starting point to an event. Examples include time from birth to death, time from treatment initiation to relapse, or time from enrolment to delivery. Some participants will not experience the event before follow-up ends; their time is <strong>censored</strong>, not missing or event-free forever.</p>
+      <h3>Worked example: time to discharge after admission</h3>
+      <p>Imagine following newborns from admission until discharge. The event is discharge; participants still admitted at the end of follow-up are right-censored. If the event of interest is neonatal death instead, define that event explicitly and handle discharge alive as a competing event where appropriate.</p>
+      <p><strong>Kaplan–Meier:</strong> estimates the probability of remaining event-free (or, if discharge is the event, not yet discharged) over time. <strong>Log-rank test:</strong> compares survival curves between groups without covariate adjustment. <strong>Cox regression:</strong> estimates adjusted hazard ratios, subject to the proportional-hazards assumption.</p>
+      <p><strong>Assumptions:</strong> a clearly defined time origin and event; independent participants (or suitable methods for clustering); censoring is non-informative conditional on included information; correct event coding; and, for standard Cox regression, proportional hazards. Competing events require special consideration.</p>
+      <div class="code-wrap"><div class="code-head">Python · Kaplan–Meier and log-rank test (lifelines)</div><pre><code># Install once in your Jupyter environment if needed:
+# %pip install lifelines
+
+import pandas as pd
+from lifelines import KaplanMeierFitter
+from lifelines.statistics import logrank_test
+
+# duration_days = follow-up time
+# discharged = 1 if discharge occurred, 0 if right-censored
+df = pd.DataFrame({
+    "duration_days": [2,3,4,5,6,7,3,4,6,8],
+    "discharged":    [1,1,1,0,1,0,1,0,1,1],
+    "group":         ["A","A","A","A","A","B","B","B","B","B"]
+})
+
+kmf = KaplanMeierFitter()
+for group in ["A", "B"]:
+    subset = df[df["group"] == group]
+    kmf.fit(subset["duration_days"],
+            event_observed=subset["discharged"],
+            label=f"Group {group}")
+    kmf.plot_survival_function()
+
+group_a = df[df.group == "A"]
+group_b = df[df.group == "B"]
+lr = logrank_test(
+    group_a.duration_days, group_b.duration_days,
+    event_observed_A=group_a.discharged,
+    event_observed_B=group_b.discharged
+)
+print("Log-rank statistic:", lr.test_statistic)
+print("p-value:", lr.p_value)</code></pre></div>
+      <p><strong>Interpretation:</strong> describe the event, time origin, follow-up and censoring. Report median time and confidence interval if estimable, survival probabilities at clinically relevant times, and log-rank results for unadjusted comparisons. For Cox regression, report hazard ratios with 95% confidence intervals and assess proportional hazards.</p>
+      <div class="callout"><strong>Do not confuse:</strong> a hazard ratio compares instantaneous event rates among those still at risk; it is not a risk ratio and not a ratio of median survival times.</div>
+    </div>
+  </details>
+
+  <h3>14.6 Quick comparison: which method answers which question?</h3>
+  <div class="table-scroll"><table><thead><tr><th>Research question</th><th>Common method</th><th>Outcome / design</th></tr></thead><tbody>
+    <tr><td>Mean change in the same women over two visits?</td><td>Paired t-test</td><td>Continuous; paired</td></tr>
+    <tr><td>Mean differs between two independent groups?</td><td>Welch t-test</td><td>Continuous; independent groups</td></tr>
+    <tr><td>Means differ across 3+ independent groups?</td><td>One-way ANOVA / Welch ANOVA</td><td>Continuous; independent groups</td></tr>
+    <tr><td>Two categorical variables associated?</td><td>Chi-square / Fisher exact</td><td>Categorical counts</td></tr>
+    <tr><td>Predict a yes/no outcome with covariate adjustment?</td><td>Logistic regression</td><td>Binary outcome</td></tr>
+    <tr><td>Compare time-to-event distributions?</td><td>Kaplan–Meier / log-rank</td><td>Time-to-event with censoring</td></tr>
+    <tr><td>Estimate adjusted association with time-to-event?</td><td>Cox regression</td><td>Time-to-event with censoring</td></tr>
+  </tbody></table></div>
+  <p class="muted">The listed methods are common starting points, not universal rules. Repeated measures, clustering, survey weights, competing risks, missing data and complex sampling may require specialised methods.</p>
+</section>
+
+
+<section class="panel" id="interactive-calculator">
+  <h2>15 · Interactive analysis workbench</h2>
+  <p>Paste or enter your own observations and calculate selected statistics directly in this lesson. Calculations run in your browser; your entries are not uploaded to the calendar server.</p>
+  <div class="callout"><strong>For learning and preliminary checks:</strong> use independent observations, correctly paired values and mutually exclusive categories. This workbench covers common introductory analyses; it is not a substitute for a full statistical package when you need adjusted models, clustered designs, complex missing-data methods or survey analysis.</div>
+  <div class="controls">
+    <label for="workbench-method">Choose an analysis
+      <select id="workbench-method">
+        <option value="paired">Paired t-test (same participants twice)</option>
+        <option value="pearson">Pearson correlation (two numerical variables)</option>
+        <option value="spearman">Spearman rank correlation (two ranked/monotonic variables)</option>
+        <option value="chi">Chi-square test (2 × 2 categorical table)</option>
+        <option value="anova">One-way ANOVA (three or more independent groups)</option>
+      </select>
+    </label>
+  </div>
+  <div id="workbench-paired" class="workbench-input">
+    <p>Enter the two measurements in the same order. Each position must refer to the same participant. The difference is calculated as second measurement minus first.</p>
+    <div class="controls">
+      <label>First measurement (comma-separated)<textarea id="wb-paired-a" rows="3" placeholder="118, 124, 130, 116, 128, 122"></textarea></label>
+      <label>Second measurement (comma-separated)<textarea id="wb-paired-b" rows="3" placeholder="120, 126, 132, 119, 130, 124"></textarea></label>
+    </div>
+  </div>
+  <div id="workbench-correlation" class="workbench-input" hidden>
+    <p>Enter paired numerical observations in matching order. For Spearman, the workbench converts values to ranks (using average ranks for ties).</p>
+    <div class="controls">
+      <label>Variable X (comma-separated)<textarea id="wb-corr-x" rows="3" placeholder="1, 2, 3, 4, 5, 6"></textarea></label>
+      <label>Variable Y (comma-separated)<textarea id="wb-corr-y" rows="3" placeholder="42, 48, 55, 57, 65, 68"></textarea></label>
+    </div>
+  </div>
+  <div id="workbench-chi" class="workbench-input" hidden>
+    <p>Enter observed frequencies in a 2 × 2 table. Use counts, not percentages. Rows and columns should represent mutually exclusive categories.</p>
+    <div class="table-scroll"><table><thead><tr><th></th><th>Outcome 1</th><th>Outcome 2</th></tr></thead><tbody>
+      <tr><th>Group 1</th><td><input id="wb-chi-a" type="number" min="0" step="1" value="18"></td><td><input id="wb-chi-b" type="number" min="0" step="1" value="42"></td></tr>
+      <tr><th>Group 2</th><td><input id="wb-chi-c" type="number" min="0" step="1" value="12"></td><td><input id="wb-chi-d" type="number" min="0" step="1" value="78"></td></tr>
+    </tbody></table></div>
+  </div>
+  <div id="workbench-anova" class="workbench-input" hidden>
+    <p>Enter at least three independent groups. Separate observations within a group with commas; separate groups with semicolons. Example: <code>2,3,4,5; 4,5,6,7; 6,7,8,9</code>.</p>
+    <label for="wb-anova-groups">Group data<textarea id="wb-anova-groups" rows="4" placeholder="2800, 2950, 2700, 3100; 3000, 3150, 2900, 3250; 3200, 3350, 3100, 3450"></textarea></label>
+  </div>
+  <div class="controls">
+    <button class="act" type="button" id="run-workbench">Run analysis</button>
+    <button class="tab" type="button" id="load-workbench-example">Load teaching example</button>
+    <button class="tab" type="button" id="clear-workbench">Clear values</button>
+  </div>
+  <div id="workbench-error" class="error-note" role="alert" hidden></div>
+  <div id="workbench-output" aria-live="polite">
+    <p class="muted">Your statistical results will appear here after you run an analysis.</p>
+  </div>
+  <div id="workbench-plot" class="callout" hidden></div>
+  <p class="muted">The workbench uses a two-sided 5% significance level for the displayed tests. Change the analysis plan when your protocol specifies another alpha level. Confidence intervals are provided for the paired mean difference and Pearson correlation. Spearman intervals are not generated by this introductory implementation.</p>
+</section>
+
 </main>
 </div>
 <footer>
   <p>All examples use fixed, simulated teaching values. They are not real patient records and must not be used for clinical or programme decisions. Statistical significance is not the same as clinical importance.</p>
-  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.11.26-exams-deeplink-v3.</p>
+  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-copy-controls-v4.</p>
 </footer>
 <script src="../vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
 <script src="../vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
@@ -809,7 +1404,8 @@ plt.show()</code></pre></div>
     });
   }
 
-  // Render teaching topics immediately; load statistical tables separately.
+  // Render the teaching topics immediately; statistical tables load independently.
+  // This prevents a slow or unavailable table request from blocking the topic cards.
   tables = FALLBACK;
   bind();
   renderTopics();
@@ -838,5 +1434,6 @@ plt.show()</code></pre></div>
   });
 }());
 </script>
+<script src="./js/hypothesis-learning-centre.js?v=2026.12.05-interactive-workbench-v3" defer></script>
 </body>
 </html>
