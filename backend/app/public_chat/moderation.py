@@ -93,7 +93,7 @@ def resolve_report(user: dict[str, Any], report_id: str, action: str, note: str 
     _audit(user, action, str(report.get("message_id") or report_id), note)
 
     if action == "delete_message":
-        store.delete_message(user, str(report.get("message_id") or ""))
+        store.delete_message(user, str(report.get("message_id") or ""), mode="all")
     elif action == "suspend":
         # Suspend the reported message's sender, never the person who reported it.
         code = str(report.get("offender_code") or "")
