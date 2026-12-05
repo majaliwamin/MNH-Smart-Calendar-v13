@@ -88,6 +88,18 @@ pre code{padding:13px;display:block;font:13px/1.55 "Cascadia Code",Consolas,mono
 .locked{border:2px dashed var(--gold);border-radius:10px;padding:16px;background:var(--subtle);text-align:center}
 footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.84rem}
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}header.top{padding:18px}.theme-btn{float:none;margin-top:8px}}
+
+.read-aloud-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0 2px;padding:10px 12px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff16}
+.read-aloud-actions{display:flex;flex-wrap:wrap;gap:7px}
+.tts-secondary{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:7px 10px;cursor:pointer;font-weight:700;font-size:.82rem}
+.read-aloud-toolbar .tts-secondary{background:#ffffff;color:#12304e;border-color:#ffffffaa}
+.tts-setting{display:flex;align-items:center;gap:6px;color:#fff;font-size:.82rem;font-weight:700}
+.tts-setting select{min-width:92px;padding:6px 8px;border-radius:7px;border:1px solid #ffffff88;background:#fff;color:#12304e}
+.tts-status{font-size:.82rem;color:#fff;min-width:120px}
+.read-section-btn{margin-left:10px;vertical-align:middle;white-space:nowrap}
+.read-section-btn:focus-visible,.read-aloud-toolbar button:focus-visible,.read-aloud-toolbar select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:620px){.read-aloud-toolbar{align-items:stretch}.read-aloud-actions{width:100%}.read-aloud-toolbar .act,.read-aloud-toolbar .tts-secondary{padding:8px}.tts-setting{justify-content:space-between}.tts-status{width:100%}.read-section-btn{display:block;margin:8px 0 0}}
+
 @media(forced-colors:active){.lookup,.critical{outline:3px solid Highlight!important}}
 
 /* Learning-centre additions */
@@ -1434,6 +1446,6 @@ print("p-value:", lr.p_value)</code></pre></div>
   });
 }());
 </script>
-<script src="./js/hypothesis-learning-centre.js?v=2026.12.05-understanding-checks-v1" defer></script>
+<script src="./js/hypothesis-learning-centre.js?v=2026.12.05-read-aloud-v1" defer></script>
 </body>
 </html>
