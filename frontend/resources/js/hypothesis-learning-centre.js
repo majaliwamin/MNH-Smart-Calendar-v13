@@ -226,6 +226,7 @@
     });
   }
   function bind() {
+    bindUnderstandingChecks();
     ["selector-aim","selector-outcome","selector-design"].forEach(function (id) {
       $(id).addEventListener("change", updateSelector);
     });
