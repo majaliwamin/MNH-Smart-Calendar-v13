@@ -188,7 +188,6 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
   else bind();
-}
 
   // Interactive analysis workbench: all calculations run locally in the browser.
   function wbParse(text) {
