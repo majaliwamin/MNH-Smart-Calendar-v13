@@ -434,7 +434,7 @@ CODE["setup"] = dedent(r'''
                                           for name in required.values()):
                 return {k: (candidate / name).resolve() for k, name in required.items()}
 
-        # Interactive fallback for local Jupyter sessions: pick one required file at a time.
+        # Interactive fallback for local Jupyter sessions: select all three CSV files in one dialog.
         try:
             import tkinter as tk
             from tkinter import filedialog
@@ -442,23 +442,22 @@ CODE["setup"] = dedent(r'''
             root.withdraw()
             root.attributes("-topmost", True)
             root.update()
-            picked = {}
-            for key, name in required.items():
-                selected = filedialog.askopenfilename(
-                    parent=root,
-                    title=f"Select {name}",
-                    filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
-                )
-                if not selected:
-                    break
-                path = Path(selected).resolve()
-                if path.name.lower() != name.lower():
-                    # Allow a correctly named file only to avoid loading an unused/wrong file.
-                    print(f"Skipped {path.name}: expected {name}.")
-                    break
-                picked[key] = path
+            selected_files = filedialog.askopenfilenames(
+                parent=root,
+                title="Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv",
+                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
+            )
             root.attributes("-topmost", False)
             root.destroy()
+            selected_by_name = {
+                Path(item).name.lower(): Path(item).resolve()
+                for item in selected_files
+            }
+            picked = {
+                key: selected_by_name[name.lower()]
+                for key, name in required.items()
+                if name.lower() in selected_by_name
+            }
         except Exception:
             picked = {}
 
@@ -467,8 +466,8 @@ CODE["setup"] = dedent(r'''
 
         raise FileNotFoundError(
             "Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. "
-            "Run this setup cell from the project folder, set MNH_DATA_DIR to their folder, "
-            "or rerun this setup cell and select each required CSV file one at a time when prompted."
+            "Run this setup cell from the project folder, set MNH_DATA_DIR, "
+            "or rerun this setup cell and select all three CSV files in the file picker."
         )
 
 
