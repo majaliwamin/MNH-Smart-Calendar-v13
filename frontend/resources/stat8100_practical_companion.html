@@ -634,9 +634,9 @@ def resolve_data_paths():
     if len(picked) == len(required):
         return picked
 
-        raise FileNotFoundError(
+    raise FileNotFoundError(
         &quot;Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. &quot;
-        &quot;Run this setup cell from the project folder, set MNH_DATA_DIR to their folder, &quot;
+        &quot;Run this setup cell from the project folder, set MNH_DATA_DIR, &quot;
         &quot;or rerun this setup cell and select all three CSV files in the file picker.&quot;
     )
 
