@@ -12,7 +12,7 @@ def _read(*parts: str) -> str:
 
 
 def test_install_trigger_is_in_every_top_bar():
-    for base in ("frontend", "site", ""):
+    for base in ("frontend", "site"):
         parts = ("index.html",) if not base else (base, "index.html")
         html = _read(*parts)
         assert 'id="mnh-install-trigger"' in html
@@ -46,5 +46,6 @@ def test_static_install_popup_is_not_suppressed_by_read_only_mode():
     assert "\n#mnh-first-open-gate { display: none !important; }" not in static_css
 
 
-def test_root_entry_keeps_relative_static_base():
-    assert '<base href="site/">' in _read("index.html")
+def test_root_entry_redirects_to_static_app():
+    assert "Continue to the updated MNH Smart Calendar" in _read("index.html")
+    assert "./site/" in _read("index.html")
