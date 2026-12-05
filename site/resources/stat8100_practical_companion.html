@@ -635,7 +635,7 @@ def resolve_data_paths():
     raise FileNotFoundError(
         &quot;Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. &quot;
         &quot;Run this setup cell from the project folder, set MNH_DATA_DIR to their folder, &quot;
-        &quot;or rerun this setup cell and select each required CSV file one at a time when prompted.&quot;
+        &quot;or rerun this setup cell and select all three CSV files in the file picker.&quot;
     )
 
 
@@ -722,7 +722,7 @@ show_progress()
     <section class="panel" id="multi-csv-loader">
       <h2>Load your own CSV file</h2>
       <p class="muted">Optional: copy this cell into a new JupyterLab cell. Run the cell once per file so only the file you choose is loaded into <code>df</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
+      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range.</p><code id="multi-csv-loader" class="language-python">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -730,42 +730,41 @@ from IPython.display import HTML, display
 
 root = tk.Tk()
 root.withdraw()
-root.attributes(&quot;-topmost&quot;, True)
+root.attributes("-topmost", True)
 root.update()
 
 files = filedialog.askopenfilenames(
     parent=root,
-    title=&quot;Select a CSV file&quot;,
-    filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;)]
+    title="Select one or more CSV files",
+    filetypes=[("CSV files", "*.csv")]
 )
 
-root.attributes(&quot;-topmost&quot;, False)
+root.attributes("-topmost", False)
 root.destroy()
 
 if files:
     dataframes = {}
     for file in files:
         selected_file_name = os.path.basename(file)
-        link = os.path.relpath(file).replace(&quot;\\&quot;, &quot;/&quot;)
+        link = os.path.relpath(file).replace("\\", "/")
         key = selected_file_name
         duplicate_number = 2
         while key in dataframes:
-            key = f&quot;{selected_file_name} ({duplicate_number})&quot;
+            key = f"{selected_file_name} ({duplicate_number})"
             duplicate_number += 1
         display(HTML(
-            f&#x27;File selected in this cell: &#x27;
-            f&#x27;&lt;a href=&quot;{link}&quot; style=&quot;color:#1b8a3a;font-weight:700;text-decoration:none;&quot;&gt;{selected_file_name}&lt;/a&gt;&#x27;
+            f'File selected in this cell: '
+            f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;"&gt;{selected_file_name}&lt;/a&gt;'
         ))
         dataframes[key] = pd.read_csv(file)
         display(dataframes[key].head())
     first_file = next(iter(dataframes))
     df = dataframes[first_file]
-    print(f&quot;Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.&quot;)
+    print(f"Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.")
 else:
     dataframes = {}
     df = None
-    print(&quot;No file selected.&quot;)
-</code></pre></div>
+    print("No file selected.")</code></pre></div>
     </section>
 
     <h2 class="question-heading" id="section-Q1">Q1. Probability and probability distributions</h2>
