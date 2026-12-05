@@ -266,7 +266,7 @@ def test_database_keeps_only_the_two_canonical_recurring_records_and_removes_leg
         finally:
             conn_module.DATABASE_PATH, conn_module.ensure_directories = original
     assert recurring_ids == {"journal-club", "seminar-mnh", "extra-club"}  # user-created activities survive database opens
-    assert obsolete_cell is None
+    assert obsolete_cell is not None  # legacy-looking IDs are preserved as user-managed records
 
 
 def test_excel_module_selection_filters_sessions_and_keeps_lecturer_options():
