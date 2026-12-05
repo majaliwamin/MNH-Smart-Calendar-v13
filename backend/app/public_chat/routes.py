@@ -154,10 +154,11 @@ async def put_message(message_id: str, payload: MessageEditRequest, request: Req
 async def remove_message(message_id: str, request: Request, mode: str = "me"):
     user = _user(request)
     result = store.delete_message(user, message_id, mode=mode)
-    if result.get("action") == "deleted_for_all":
-        await chat_ws.broadcast({"type": "message.deleted", "message": result["message"]})
-    else:
-        chat_ws.dispatch_to_users([{"type": "message.updated", "message": result["message"]}], {str(user.get("id") or "")})
+    message = result.get("message")
+    if message and result.get("action") == "deleted_for_all":
+        await chat_ws.broadcast({"type": "message.deleted", "message": message})
+    elif message:
+        chat_ws.dispatch_to_users([{"type": "message.updated", "message": message}], {str(user.get("id") or "")})
     return result
 
 
