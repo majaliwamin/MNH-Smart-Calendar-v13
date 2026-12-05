@@ -295,76 +295,75 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             "Analyse the 60 paired differences, not 120 independent observations. Shapiro-Wilk and the paired-difference plot support checking the t assumption.",
         )
 
-    if qid == "Q6":
+    if qid in {"Q6", "Q6a", "Q6b", "Q6c", "Q6d", "Q6e"}:
         value = data.get("Q6", {})
         tukey = value.get("tukey", [])
-        # statsmodels lists group1/group2 alphabetically but computes
-        # meandiff as mean(group2) - mean(group1). Keep the stored CI and use
-        # the same direction in the wording.
         pairs = "; ".join(
             f"{r.get('group2')} minus {r.get('group1')} = {_num(r.get('meandiff'))} g/dL "
             f"(95% CI {_ci([r.get('lower'), r.get('upper')])}, adjusted {_p_eq(r.get('p-adj'))})"
             for r in tukey
         )
-        return _work(
-            qid,
+        base = (
             f"One-way ANOVA comparing haemoglobin across facility type gave "
             f"F({_i(value.get('anova_df_between'))},{_i(value.get('anova_df_within'))})="
             f"{_num(value.get('anova_f'), 2)}, {_p_eq(value.get('anova_p'))}; Levene "
             f"{_p_eq(value.get('levene_p'))}, Alexander-Govern A={_num(value.get('alexander_govern_a'), 2)} "
             f"({_p_eq(value.get('alexander_govern_p'))}) and Kruskal-Wallis H="
             f"{_num(value.get('kruskal_h'), 2)}, {_p_eq(value.get('kruskal_p'))}. "
-            "Because Levene is significant, the equal-variance ANOVA/Tukey results are "
-            "assumption-dependent; the Alexander-Govern and rank-based tests are the "
-            "preferred sensitivity checks here. "
-            f"Tukey-adjusted pairwise differences were: {pairs}.",
-            "Q6 output · anc_cohort.csv",
-            "Report the heteroscedastic and rank-based results before relying on classical ANOVA/Tukey when Levene is significant. Tukey differences are written in the same direction statsmodels computes them: group2 minus group1.",
+            f"Tukey-adjusted pairwise differences: {pairs}."
         )
+        if qid == "Q6a":
+            return _work(qid, "Box/violin plot by facility type should be inspected before tests. " + base, "Q6 output \u2014 anc_cohort.csv",
+                         "Use the plot to assess spread/outliers; do not draw formal conclusions from it alone.")
+        if qid == "Q6b":
+            return _work(qid, base, "Q6 output \u2014 anc_cohort.csv",
+                         "Check Levene and residuals before trusting equal-variance ANOVA; report F(df1,df2) and p with assumption context.")
+        if qid == "Q6c":
+            return _work(qid, base, "Q6 output \u2014 anc_cohort.csv",
+                         "Tukey controls family-wise error for pairwise comparisons; report adjusted differences with CIs and adjusted p-values.")
+        if qid == "Q6d":
+            return _work(qid, base, "Q6 output \u2014 anc_cohort.csv",
+                         "Kruskal-Wallis is a rank-based sensitivity check; compare its conclusion with ANOVA when Levene suggests variance heterogeneity.")
+        if qid == "Q6e":
+            return _work(qid, "Separate pairwise t-tests inflate family-wise Type I error. Tukey HSD adjusts pairwise CIs/p-values for multiple comparisons. " + base,
+                         "Q6 output \u2014 anc_cohort.csv", "With three groups there are three pairwise comparisons; Tukey addresses multiplicity.")
+        return _work(qid, base, "Q6 output \u2014 anc_cohort.csv",
+                     "Because Levene is significant, treat equal-variance ANOVA/Tukey as assumption-dependent and give Alexander-Govern/Kruskal-Wallis more weight. Tukey differences are reported as group2 minus group1, matching statsmodels' direction.")
 
-    if qid == "Q7a":
+    if qid in {"Q7a", "Q7b"} and data.get("Q7a"):
         value = data.get("Q7a", {})
-        observed = value.get("observed", {})
-        row_percent = value.get("row_percent", {})
-        levels = list((observed.get("1.0") or observed.get("1") or {}).keys())
-        cells = []
-        for level in levels:
-            no = _i((observed.get("0.0") or observed.get("0") or {}).get(level))
-            yes = _i((observed.get("1.0") or observed.get("1") or {}).get(level))
-            percent = (row_percent.get("1.0") or row_percent.get("1") or {}).get(level)
-            cells.append(f"{level}: {yes}/{no + yes} ({_f(percent):.2f}% anaemia)")
-        return _work(
-            qid,
-            "Among women with both variables recorded, anaemia proportions were " + "; ".join(cells) +
-            f". The chi-square test gave chi2({_i(value.get('df'))})={_num(value.get('chi2'), 2)}, "
-            f"{_p_eq(value.get('p'))}, with minimum expected count {_num(value.get('min_expected'), 2)}; "
-            f"there is {_evidence_text(value.get('p'))} in these simulated data.",
-            "Q7a output · anc_cohort.csv",
-            "All expected counts exceed the usual rule-of-thumb threshold of 5. A chi-square test assesses association; it does not show that education caused anaemia.",
+        obs = value.get("observed", {})
+        rows = []
+        for edu in ["None", "Primary", "Secondary+"]:
+            a0 = _i(obs.get("0.0", {}).get(edu))
+            a1 = _i(obs.get("1.0", {}).get(edu))
+            tot = a0 + a1
+            rows.append(f"{edu} {a1}/{tot} ({_pct(a1/tot if tot else 0)})")
+        base = (
+            "By education, anaemia prevalence was " + "; ".join(rows) + ". "
+            f"Chi-square={_num(value.get('chi2'), 2)}, df={_i(value.get('df'))}, {_p_eq(value.get('p'))}; "
+            f"minimum expected count {_num(value.get('min_expected'), 2)}."
         )
+        if qid == "Q7a":
+            return _work(qid, base, "Q7a output \u2014 anc_cohort.csv", "Report counts and row percentages; table is descriptive before chi-square inference.")
+        return _work(qid, base, "Q7a output \u2014 anc_cohort.csv", "Check expected counts before trusting chi-square approximation; association is not causation.")
 
-    if qid == "Q7b":
+    if qid == "Q7c" and data.get("Q7b"):
         value = data.get("Q7b", {})
-        excluded = anc_rows - _i(value.get("n")) if anc_rows else 0
-        ci = value.get("ci", [0, 0])
         return _work(
             qid,
-            f"Against the null prevalence {_num(value.get('null_p'), 2)}, the observed "
-            f"{_i(value.get('x'))}/{_i(value.get('n'))} = {_f(value.get('p_hat')):.4f} gave an exact "
-            f"binomial {_p_eq(value.get('exact_p'))}; the 95% Wilson interval was "
-            f"{_pct(ci[0])} to {_pct(ci[1])}, which "
-            f"{'excludes' if not (_f(ci[0]) <= _f(value.get('null_p')) <= _f(ci[1])) else 'includes'} the null. "
-            f"{excluded} records with missing anaemia were excluded.",
-            "Q7b output and dataset audit · anc_cohort.csv",
-            "State H0, the evaluable denominator, the exact test and the interval together. The null value is a teaching hypothesis, not a clinical guideline.",
+            f"Anaemia prevalence was {_i(value.get('x'))}/{_i(value.get('n'))} = {_pct(value.get('p_hat'))} "
+            f"(95% CI {_pct(value.get('ci', [0,0])[0])} to {_pct(value.get('ci', [0,0])[1])}; "
+            f"exact binomial {_p_eq(value.get('exact_p'))}) against H0: p=0.30.",
+            "Q7b output \u2014 anc_cohort.csv",
+            "State H0/H1 and report estimate, CI and p-value; the 30% value is a hypothesis, not a clinical target.",
         )
 
-    if qid == "Q7c":
+    if qid == "Q7d" and data.get("Q7c"):
         value = data.get("Q7c", {})
         groups = value.get("groups", [])
         parts = [
-            f"{r.get('group')} {_i(r.get('preterm_events'))}/{_i(r.get('denominator'))} "
-            f"({_pct(r.get('proportion'))})"
+            f"{r.get('group')} {_i(r.get('preterm_events'))}/{_i(r.get('denominator'))} ({_pct(r.get('proportion'))})"
             for r in groups
         ]
         ci = value.get("ci", [0, 0])
@@ -372,10 +371,9 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             qid,
             "Preterm delivery occurred in " + " and ".join(parts) + ", a risk difference of "
             f"{_pct(value.get('difference'))} (95% CI {_pct(ci[0])} to {_pct(ci[1])}; "
-            f"z={_num(value.get('z'), 2)}, {_p_eq(value.get('z_p'))}; Fisher "
-            f"{_p_eq(value.get('fisher_p'))}). This is an unadjusted association in simulated data.",
-            "Q7c output · anc_cohort.csv",
-            "Both the large-sample test and Fisher's exact test address the same table. Do not phrase the difference as anaemia causing preterm delivery.",
+            f"z={_num(value.get('z'), 2)}, {_p_eq(value.get('z_p'))}; Fisher {_p_eq(value.get('fisher_p'))}).",
+            "Q7c output \u2014 anc_cohort.csv",
+            "Report both proportions, difference CI and p-value; keep interpretation non-causal.",
         )
 
     if qid == "Q8a":
@@ -475,26 +473,32 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             "A prediction interval is wider than the mean-response interval because it includes residual variation for one new observation. State which model generated each number.",
         )
 
-    if qid == "Q9":
+    if qid in {"Q9", "Q9a", "Q9b", "Q9c", "Q9d"}:
         value = data.get("Q9", {})
         terms = value.get("terms", [])
-        pairs = []
-        for needle, label in (("anaemia", "anaemia"), ("anc_visits", "each additional ANC visit"), ("age", "each additional year of age")):
-            row = _term(terms, needle)
-            pairs.append(
-                f"{label} OR {_num(row.get('odds_ratio'), 3)} (95% CI "
-                f"{_ci([row.get('or_ci_low'), row.get('or_ci_high')], 3)}, {_p_eq(row.get('p_value'))})"
-            )
-        probs = value.get("scenario_probabilities", {})
-        return _work(
-            qid,
-            f"In the logistic model for the recorded preterm flag (n={_i(value.get('n'))}), adjusted odds "
-            "ratios were " + "; ".join(pairs) + f". Pseudo R-squared={_num(value.get('pseudo_r_squared'), 3)}. "
-            f"At age 25 with 4 ANC visits, predicted preterm probability was "
-            f"{_pct(probs.get('anaemia'))} with anaemia versus {_pct(probs.get('no_anaemia'))} without.",
-            "Q9 output · anc_cohort.csv",
-            "An odds ratio is not a risk ratio. The scenario probabilities translate the log-odds model back to the probability scale for teaching; they are not causal contrasts.",
+        ana = _term(terms, "anaemia")
+        ancv = _term(terms, "anc_visits")
+        scen = value.get("scenario_probabilities", {})
+        base = (
+            f"Logistic regression (n={_i(value.get('n'))}) gave anaemia OR {_num(ana.get('odds_ratio'), 3)} "
+            f"(95% CI {_ci([ana.get('or_ci_low'), ana.get('or_ci_high')], 3)}, {_p_eq(ana.get('p_value'))}) and "
+            f"anc_visits OR {_num(ancv.get('odds_ratio'), 3)} "
+            f"(95% CI {_ci([ancv.get('or_ci_low'), ancv.get('or_ci_high')], 3)}, {_p_eq(ancv.get('p_value'))}). "
+            f"Predicted preterm probability at age 25, ANC 4: anaemia Yes {_pct(scen.get('anaemia'))}, "
+            f"No {_pct(scen.get('no_anaemia'))}."
         )
+        if qid == "Q9a":
+            return _work(qid, base, "Q9 output \u2014 anc_cohort.csv", "Report adjusted ORs with 95% CIs and p-values; OR is not a risk ratio.")
+        if qid == "Q9b":
+            return _work(qid, base, "Q9 output \u2014 anc_cohort.csv",
+                         "Interpret OR as adjusted odds: anaemia OR>1 means higher odds of preterm holding age and ANC visits constant; OR differs from RR because preterm is not rare.")
+        if qid == "Q9c":
+            return _work(qid, base, "Q9 output \u2014 anc_cohort.csv", "Report predicted probabilities for the specified covariate profile; predictions are model-based.")
+        if qid == "Q9d":
+            return _work(qid, base + " The prediction plot holds age at its mean and varies anc_visits by anaemia status.", "Q9 output \u2014 anc_cohort.csv",
+                         "State which covariates were held constant in the plot.")
+        return _work(qid, base, "Q9 output \u2014 anc_cohort.csv",
+                     "Odds ratios are not risk ratios, and the data are observational. Report adjusted ORs with CIs/p and scenario probabilities.")
 
     if qid == "Q10a":
         value = data.get("Q10a", {})

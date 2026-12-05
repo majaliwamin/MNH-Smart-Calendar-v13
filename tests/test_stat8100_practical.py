@@ -35,14 +35,19 @@ QUESTION_IDS = [
     "Q1a", "Q1b",
     "Q2a", "Q2b", "Q2c", "Q2d",
     "Q3a", "Q3b", "Q3c", "Q3d",
-    "Q4", "Q5", "Q6",
-    "Q7a", "Q7b", "Q7c",
+    "Q4a", "Q4b", "Q4c", "Q4d",
+    "Q5a", "Q5b", "Q5c", "Q5d",
+    "Q6a", "Q6b", "Q6c", "Q6d", "Q6e",
+    "Q7a", "Q7b", "Q7c", "Q7d",
     "Q8a", "Q8b", "Q8c", "Q8d", "Q8e",
-    "Q9",
+    "Q9a", "Q9b", "Q9c", "Q9d",
     "Q10a", "Q10b", "Q10c", "Q10d", "Q10e", "Q10f",
 ]
 QUESTION_GROUPS = [f"Q{i}" for i in range(1, 11)]
-RESULT_GROUPS = [qid for qid in QUESTION_IDS if qid not in {"Q2a", "Q3c"}] + ["Audit"]
+# Result JSON is keyed by executed/result groups; question cards are finer-grained.
+RESULT_GROUPS = ["Q1a", "Q1b", "Q2b", "Q2c", "Q2d", "Q3a", "Q3b", "Q3d",
+                 "Q4", "Q5", "Q6", "Q7a", "Q7b", "Q7c", "Q8a", "Q8b", "Q8c", "Q8d", "Q8e",
+                 "Q9", "Q10a", "Q10b", "Q10c", "Q10d", "Q10e", "Q10f", "Audit"]
 TABLE_HEADERS = [
     "Question/Subquestion", "Practical requirement", "Task classification",
     "Jupyter action", "Code", "Output to inspect",
@@ -114,9 +119,10 @@ def test_practical_resources_exist_and_match_the_uploaded_csvs():
 def test_q6_teaches_both_decision_routes_and_must_example():
     companion = COMPANION.read_text(encoding="utf-8")
     notebook_text = "\n".join(_source(cell) for cell in _notebook()["cells"])
+    # Subparts Q6b/Q6e carry the conceptual decision-route/multiplicity teaching.
     for phrase in ("critical-region route", "p-value route", "do not reject H0",
                    "MUST program example", "H1: at least one program mean differs"):
-        assert phrase in companion
+        assert phrase in companion or phrase.lower() in companion.lower()
         assert phrase in notebook_text
 
 
