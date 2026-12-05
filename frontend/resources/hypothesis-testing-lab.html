@@ -89,6 +89,13 @@ pre code{padding:13px;display:block;font:13px/1.55 "Cascadia Code",Consolas,mono
 footer{max-width:1480px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.84rem}
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}header.top{padding:18px}.theme-btn{float:none;margin-top:8px}}
 @media(forced-colors:active){.lookup,.critical{outline:3px solid Highlight!important}}
+
+/* Learning-centre additions */
+#test-selector .controls,#interpretation-studio .controls{align-items:flex-end}
+#test-selector select,#interpretation-studio input,#interpretation-studio select{min-width:210px;max-width:100%}
+#selector-result,#interpretation-output{margin-top:14px}
+.dataset-download{margin-top:8px;white-space:normal}
+@media(max-width:620px){#test-selector .controls,#interpretation-studio .controls{display:grid;grid-template-columns:1fr}#test-selector .controls label,#interpretation-studio .controls label{width:100%}#test-selector select,#interpretation-studio input,#interpretation-studio select{width:100%;min-width:0}}
 </style>
 </head>
 <body>
@@ -592,7 +599,7 @@ plt.show()</code></pre></div>
   <p>As BMI increases, systolic BP also increases in this small teaching dataset. If the scatterplot is approximately straight and there are no influential outliers, Pearson is a reasonable measure of linear association. Spearman can also describe the ordering.</p>
   <p><strong>How to report:</strong> “There was a positive association between booking BMI and systolic blood pressure.” Add the actual coefficient, confidence interval if available, p-value and sample size from your own analysis. Do not interpret this association as proof that BMI caused higher blood pressure; age, gestational age, chronic hypertension and other factors may matter.</p>
 
-  <h3>9.5 Example — pain severity and nursing interventions</h3>
+  <h3>9.5 Example — pain severity and interventions</h3>
   <p><strong>Research question:</strong> Do patients reporting more severe pain tend to receive a greater number of nursing interventions?</p>
   <div class="table-scroll"><table><thead><tr><th>Patient</th><th>Pain score (0–10)</th><th>Number of interventions</th></tr></thead><tbody>
     <tr><td>A</td><td>2</td><td>1</td></tr><tr><td>B</td><td>4</td><td>2</td></tr><tr><td>C</td><td>5</td><td>4</td></tr><tr><td>D</td><td>8</td><td>6</td></tr><tr><td>E</td><td>10</td><td>9</td></tr>
@@ -698,11 +705,143 @@ plt.show()</code></pre></div>
   <div class="callout"><strong>Take-home rule:</strong> Pearson = linear relationship. Spearman = monotonic rank relationship. Both describe association, not causation. Always inspect the data and interpret the result in the context of the research question.</div>
 </section>
 
+
+<section class="panel" id="hypothesis-foundations">
+  <h2>10 · Essential concepts for interpreting hypothesis tests</h2>
+  <p>Choosing a test is only one part of statistical reasoning. A sound analysis also considers uncertainty, effect size, errors, power and whether the assumptions are reasonable.</p>
+  <div class="cards">
+    <article class="card"><h4>Type I error (α)</h4><p>Concluding that an association or difference exists when the null hypothesis is actually true. The significance level is the long-run Type I error rate under the test procedure.</p></article>
+    <article class="card"><h4>Type II error (β)</h4><p>Failing to detect an association or difference that truly exists. A non-significant result does not prove that there is no effect.</p></article>
+    <article class="card"><h4>Statistical power</h4><p>Power is the probability of detecting a specified effect when that effect truly exists. It is commonly expressed as 1 − β and depends on sample size, variability, effect size and α.</p></article>
+    <article class="card"><h4>Confidence interval</h4><p>A confidence interval gives a range of values compatible with the data and model. A 95% confidence procedure captures the true parameter in 95% of repeated samples under its assumptions.</p></article>
+    <article class="card"><h4>Effect size</h4><p>Effect size describes the magnitude of a difference or association. It helps distinguish a statistically detectable result from one that may matter clinically or practically.</p></article>
+    <article class="card"><h4>Multiple testing</h4><p>Testing many hypotheses increases the chance of at least one false-positive result. Plan primary outcomes in advance and consider methods such as Holm or Bonferroni adjustment when appropriate.</p></article>
+  </div>
+  <div class="callout"><strong>Reporting rule:</strong> report the estimate (effect size), confidence interval, exact p-value where possible, sample size and a contextual interpretation. Do not report only “significant” or “not significant”.</div>
+  <h3>Assumptions: check the design and data, not just a normality p-value</h3>
+  <ul>
+    <li><strong>Independence:</strong> are observations independent, or are they clustered/repeated within the same person, facility or household?</li>
+    <li><strong>Measurement:</strong> are variables continuous, ordinal, binary, categorical, counts or time-to-event?</li>
+    <li><strong>Distribution and shape:</strong> inspect histograms, boxplots and scatterplots; assess residuals for regression models.</li>
+    <li><strong>Outliers and missing data:</strong> investigate their cause and influence; do not delete observations automatically.</li>
+    <li><strong>Model fit:</strong> check the assumptions specific to the selected test, including equal variance, linearity, proportional hazards or expected cell counts where relevant.</li>
+  </ul>
+  <p class="muted">A normality test alone should not determine the analysis. The study design, estimand, plots, sample size and robustness of the method all matter.</p>
+</section>
+
+<section class="panel" id="test-selector">
+  <h2>11 · Statistical test selection assistant</h2>
+  <p>Start with the research question and outcome type. The suggestions below are a learning guide, not an automatic substitute for checking the study design and test assumptions.</p>
+  <div class="controls">
+    <label for="selector-aim">What do you want to do?
+      <select id="selector-aim">
+        <option value="compare">Compare groups or measurements</option>
+        <option value="associate">Assess an association</option>
+        <option value="predict">Predict or explain an outcome</option>
+        <option value="survival">Analyse time until an event</option>
+      </select>
+    </label>
+    <label for="selector-outcome">What is the outcome type?
+      <select id="selector-outcome">
+        <option value="continuous">Continuous numerical measurement</option>
+        <option value="binary">Binary (yes/no) outcome</option>
+        <option value="categorical">Categorical outcome with 3+ categories</option>
+        <option value="ordinal">Ordinal or ranked outcome</option>
+        <option value="count">Count (0, 1, 2, …)</option>
+        <option value="time">Time-to-event outcome</option>
+      </select>
+    </label>
+    <label for="selector-design">How are observations structured?
+      <select id="selector-design">
+        <option value="independent2">Two independent groups</option>
+        <option value="paired">Same participants measured twice / matched pairs</option>
+        <option value="independent3">Three or more independent groups</option>
+        <option value="twonumeric">Two numerical variables measured per participant</option>
+        <option value="twoordinal">Two ordinal or ranked variables</option>
+        <option value="twocategorical">Two categorical variables</option>
+        <option value="multivariable">Several predictors or covariates</option>
+        <option value="followup">Follow-up time with censoring</option>
+      </select>
+    </label>
+  </div>
+  <div class="callout" id="selector-result" aria-live="polite"><strong>Suggested approach:</strong> Choose the research question and data structure to see guidance.</div>
+  <p class="muted">Examples: compare booking and 36-week BP in the same women (paired); compare mean birth weight across facility types (3+ independent groups); assess seminar attendance and research quality (two numerical variables); model preterm birth (binary outcome).</p>
+</section>
+
+<section class="panel" id="practice-datasets">
+  <h2>12 · Practical research datasets</h2>
+  <p>Download these small simulated datasets as CSV files and practise importing, inspecting, plotting and analysing them in JupyterLab. They contain teaching values only, not real patient, student or laboratory records.</p>
+  <div class="cards">
+    <article class="card">
+      <h4>Maternal and Neonatal Health</h4>
+      <p>Booking BMI, booking systolic BP, gestational age and birth weight. Practise scatterplots, Pearson/Spearman correlation and descriptive statistics.</p>
+      <button class="act dataset-download" type="button" data-dataset="maternal">Download maternal_health_practice.csv</button>
+    </article>
+    <article class="card">
+      <h4>Clinical and Nursing Research</h4>
+      <p>Pain score, intervention count and patient satisfaction. Practise rank-based association and group summaries.</p>
+      <button class="act dataset-download" type="button" data-dataset="clinical">Download clinical_nursing_practice.csv</button>
+    </article>
+    <article class="card">
+      <h4>Medical Microbiology</h4>
+      <p>Antibiotic concentration and optical-density growth readings across simulated observations. Practise negative association and dose-response plots.</p>
+      <button class="act dataset-download" type="button" data-dataset="microbiology">Download microbiology_practice.csv</button>
+    </article>
+    <article class="card">
+      <h4>Programme evaluation</h4>
+      <p>Seminars attended and research quality rubric scores. Practise correlation, scatterplots and discussion of confounding.</p>
+      <button class="act dataset-download" type="button" data-dataset="seminars">Download seminar_research_quality.csv</button>
+    </article>
+  </div>
+  <div class="callout"><strong>Suggested workflow:</strong> load the CSV → inspect column names and missing values → describe each variable → draw a plot → choose the test → report the estimate, confidence interval and p-value → explain limitations.</div>
+  <div class="code-wrap"><div class="code-head">Python · Load a downloaded practice dataset</div><pre><code>import pandas as pd
+
+data = pd.read_csv("maternal_health_practice.csv")
+print(data.head())
+print(data.info())
+print(data.isna().sum())
+print(data.describe())</code></pre></div>
+</section>
+
+<section class="panel" id="interpretation-studio">
+  <h2>13 · Statistical interpretation studio</h2>
+  <p>Enter results from your own analysis to practise writing a clear interpretation. The tool generates a draft statement; verify it against the research design, output and assumptions before using it in academic work.</p>
+  <div class="controls">
+    <label for="interpretation-method">Analysis type
+      <select id="interpretation-method">
+        <option value="pearson">Pearson correlation</option>
+        <option value="spearman">Spearman rank correlation</option>
+        <option value="chi">Chi-square test of association</option>
+        <option value="difference">Difference between groups / measurements</option>
+        <option value="regression">Regression slope or coefficient</option>
+      </select>
+    </label>
+    <label for="interpretation-estimate" id="interpretation-estimate-label">Correlation coefficient
+      <input id="interpretation-estimate" type="number" step="any" placeholder="e.g. 0.72">
+    </label>
+    <label for="interpretation-p">P-value
+      <input id="interpretation-p" type="number" min="0" max="1" step="any" placeholder="e.g. 0.004">
+    </label>
+    <label for="interpretation-n">Sample size (n)
+      <input id="interpretation-n" type="number" min="1" step="1" placeholder="e.g. 120">
+    </label>
+    <label for="interpretation-context">Research context
+      <input id="interpretation-context" type="text" maxlength="180" placeholder="e.g. seminar attendance and research quality">
+    </label>
+    <label for="interpretation-ci">95% confidence interval (optional)
+      <input id="interpretation-ci" type="text" maxlength="100" placeholder="e.g. 0.51 to 0.84">
+    </label>
+  </div>
+  <button type="button" class="act" id="generate-interpretation">Generate interpretation</button>
+  <div class="callout" id="interpretation-output" aria-live="polite">Your interpretation will appear here after you enter the analysis result.</div>
+  <p class="muted">For a chi-square result, the statistic is not a correlation coefficient and has no positive or negative direction. For regression, state the outcome and predictor and report the coefficient in its original units. The confidence interval should match the estimate entered.</p>
+</section>
+
 </main>
 </div>
 <footer>
   <p>All examples use fixed, simulated teaching values. They are not real patient records and must not be used for clinical or programme decisions. Statistical significance is not the same as clinical importance.</p>
-  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.11.26-exams-deeplink-v3.</p>
+  <p>Statistical tables generated with SciPy. CRARA preserves the existing app build marker: 2026.12.05-learning-centre-v1.</p>
 </footer>
 <script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
 <script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
@@ -1004,5 +1143,6 @@ plt.show()</code></pre></div>
   });
 }());
 </script>
+<script src="/resources/js/hypothesis-learning-centre.js?v=2026.12.05-v1" defer></script>
 </body>
 </html>
