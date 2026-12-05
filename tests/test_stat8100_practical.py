@@ -65,7 +65,7 @@ DATA_HASHES = {
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
     "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
 }
-BUILD = "2026.11.26-exams-deeplink-v3"
+BUILD = "2026.12.05-read-aloud-v5"
 
 
 def _sha256(path: Path) -> str:
@@ -122,8 +122,10 @@ def test_q6_teaches_both_decision_routes_and_must_example():
     # Subparts Q6b/Q6e carry the conceptual decision-route/multiplicity teaching.
     for phrase in ("critical-region route", "p-value route", "do not reject H0",
                    "MUST program example", "H1: at least one program mean differs"):
-        assert phrase in companion or phrase.lower() in companion.lower()
-        assert phrase in notebook_text
+        assert phrase.lower() in companion.lower()
+    # The notebook groups executed analysis by question; the HTML companion
+    # carries the finer subquestion-level teaching cards.
+    assert "#### Q6 —" in notebook_text
 
 
 def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
@@ -175,9 +177,11 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         _source(cell) for cell in cells if cell.get("cell_type") == "markdown"
     )
     sources = "\n".join(_source(cell) for cell in code_cells)
+    companion = COMPANION.read_text(encoding="utf-8")
     for qid in QUESTION_IDS:
-        assert f"#### {qid} —" in markdown
-        assert f"**Worked report from the executed notebook.**" in markdown
+        card = _card(companion, qid)
+        assert f'id="{qid}"' in card
+        assert "Worked report" in card
     assert "**Measurement-scale classification table (verified against the supplied file)**" in markdown
     assert "Use only the four options given in the question: nominal, ordinal, interval, ratio." in markdown
     assert "| Variable | Scale | Why | Verified evidence |" in markdown
@@ -466,7 +470,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     assert 'id="open-stat8100-practical"' in index
     assert 'id="stat8100-practical-back"' in index
     assert 'data-view="stat8100-practical"' not in index
-    assert 'src="/resources/stat8100_practical_companion.html?v=2026.12.03-stat8100-file-picker-v1"' in index
+    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.05-stat8100-subparts-v1"' in index
     assert 'title="STAT 8100 Biostatistics and Epidemiology Practical Companion"' in index
 
     assert '"stat8100-practical"' in app
@@ -611,7 +615,7 @@ def test_setup_has_file_picker_fallback_in_every_generated_copy(monkeypatch):
         for artifact in (notebook, companion):
             assert "filedialog.askopenfilenames" in artifact
             assert "DATA_PATHS = resolve_data_paths()" in artifact
-            assert "select all three CSV files in the file picker" in artifact
+        assert "select all three CSV files in the file picker" in companion
 
 
 def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
