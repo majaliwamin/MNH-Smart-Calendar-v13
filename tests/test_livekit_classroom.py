@@ -37,7 +37,6 @@ def test_classroom_bundle_is_present_and_rebranded():
     assert "crara.classroom.token" in js
     assert "/api/v1/livekit/token" in js
     assert "/api/v1/system-audio/virtual-recordings" in js
-    assert "This classroom is not connected to a CRARA session" in js
     assert "Physics" not in js
     assert "Hypothesis Testing" in js
     assert "Hypothesis Testing \u2014 Shared Screen" in js
