@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.11.26-exams-deeplink-v3"
+BUILD = "2026.12.05-read-aloud-v5"
 
 
 def test_generated_tables_use_validated_distribution_values():
@@ -76,7 +76,7 @@ def test_lab_page_is_manual_first_and_self_contained():
     assert "cdn." not in html.lower()
     assert 'id="decision-routes"' in html
     assert 'id="advanced"' in html and 'id="errors"' in html
-    assert html.count('class="pair"') == 3
+    assert html.count('class="pair"') == 5
     assert "function labelBox" in html
     assert 'svg += labelBox(X(z) - 54, 8, "Observed z="' in html
     assert "X(rightCrit) + 5" not in html
@@ -106,7 +106,7 @@ def test_must_program_means_example_uses_both_routes():
     html = (ROOT / "frontend" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
     deployed = (ROOT / "site" / "resources" / "hypothesis-testing-lab.html").read_text(encoding="utf-8")
     assert 'id="must-program-means"' in html
-    assert '<span>02A·1</span> MUST program means example' in html
+    assert '<span>02A·1</span> Program means example' in html
     assert "Malawi University of Science and Technology (MUST)" in html
     for program in ("Medical Microbiology", "Immunology", "Sports Science",
                     "Computer Science", "Disaster and Risk Management"):
@@ -160,7 +160,7 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.11.30-multi-csv-loader-v1"' in index
+    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.05-read-aloud-v5"' in index
     assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app
@@ -177,7 +177,7 @@ def test_lab_is_integrated_into_existing_app_shell():
 
 
 def test_build_string_is_unchanged():
-    assert '"2026.11.26-exams-deeplink-v3"' in (
+    assert f'"{BUILD}"' in (
         ROOT / "backend" / "app" / "config.py"
     ).read_text(encoding="utf-8")
     assert f'window.MNH_BUILD="{BUILD}"' in (
