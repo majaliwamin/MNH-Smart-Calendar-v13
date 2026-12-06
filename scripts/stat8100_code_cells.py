@@ -151,12 +151,8 @@ CODE["setup"] = dedent(r'''
                 note="Values are shown as calculated; interpret alongside the analysis and missing-data rules.",
                 name=name)
         if hasattr(obj, "savefig"):
-            buffer = io.BytesIO()
-            obj.savefig(buffer, format="png", bbox_inches="tight")
-            image_url = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
             if _IN_NOTEBOOK:
-                display({"text/plain":"Figure: "+name,
-                         "text/html":'<img src="'+image_url+'" alt="'+_html.escape(name,quote=True)+'" style="max-width:100%;height:auto">'},raw=True)
+                display(obj)
             else:
                 print("Figure: "+name)
             return obj
