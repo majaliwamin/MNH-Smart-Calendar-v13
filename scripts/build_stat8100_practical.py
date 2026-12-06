@@ -723,12 +723,12 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 @media(max-width:960px){{.layout{{grid-template-columns:1fr}}aside{{position:static;max-height:none}}.two-col{{grid-template-columns:1fr}}header.top{{padding:20px}}.code-actions{{justify-content:flex-start}}}}
 </style>
 </head>
-<body>
+<body data-companion-theme="dark">
 <header class="top">
   <h1>STAT 8100 Biostatistics &amp; Epidemiology Practical Companion</h1>
   <div class="theme-switch" aria-label="Companion theme">
-    <button type="button" data-companion-theme-btn="light" class="active">White</button>
-    <button type="button" data-companion-theme-btn="dark">Dark</button>
+    <button type="button" data-companion-theme-btn="light">White</button>
+    <button type="button" data-companion-theme-btn="dark" class="active">Dark</button>
   </div>
   <div class="header-actions">
     <a href="./stat8100_biostatistics_epidemiology_practical.ipynb" download>Download the notebook</a>
@@ -944,8 +944,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     await copyText(code.textContent,btn,{JS_LABELS['copy_cell_only']});
   }}));
   const themeKey='mnh-stat8100-theme-v1';
-  let theme='light';
-  try{{theme=localStorage.getItem(themeKey)||'light'}}catch(e){{}}
+  let theme='dark';
+  try{{theme=localStorage.getItem(themeKey)||'dark'}}catch(e){{}}
   function paintTheme(){{
     document.body.dataset.companionTheme=theme;
     document.querySelectorAll('[data-companion-theme-btn]').forEach(b=>{{
