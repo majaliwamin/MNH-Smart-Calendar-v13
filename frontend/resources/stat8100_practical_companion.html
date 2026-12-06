@@ -1548,9 +1548,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-bw = anc[&quot;birthweight&quot;].dropna()
+bw = anc_data[&quot;birthweight&quot;].dropna()
 n = int(bw.size)
 mean_bw = float(bw.mean())
 sd_bw = float(bw.std(ddof=1))
@@ -1649,9 +1649,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-anaemia = anc[&quot;anaemia&quot;].dropna().astype(int)
+anaemia = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 events = int(anaemia.sum())
 denominator = int(anaemia.size)
 prevalence = events / denominator
@@ -1660,12 +1660,12 @@ print(f&quot;Anaemia events: {events}&quot;)
 print(f&quot;Eligible non-missing denominator: {denominator}&quot;)
 print(f&quot;Prevalence: {prevalence:.4f} ({prevalence * 100:.2f}%)&quot;)
 print(f&quot;Wilson 95% CI: [{wilson_ci[0]:.4f}, {wilson_ci[1]:.4f}]&quot;)
-print(f&quot;Records excluded from denominator: {int(anc[&#x27;anaemia&#x27;].isna().sum())}&quot;)
+print(f&quot;Records excluded from denominator: {int(anc_data[&#x27;anaemia&#x27;].isna().sum())}&quot;)
 record(&quot;Q3b&quot;, {
     &quot;events&quot;: events, &quot;denominator&quot;: denominator,
     &quot;prevalence&quot;: float(prevalence),
     &quot;ci&quot;: [float(wilson_ci[0]), float(wilson_ci[1])],
-    &quot;missing_excluded&quot;: int(anc[&quot;anaemia&quot;].isna().sum()),
+    &quot;missing_excluded&quot;: int(anc_data[&quot;anaemia&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -1787,12 +1787,12 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
 facility_rows = []
 for facility in facility_order:
-    values = anc.loc[anc[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
+    values = anc_data.loc[anc_data[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
     n_f = int(values.size)
     mean_f = float(values.mean())
     sd_f = float(values.std(ddof=1))
@@ -1960,10 +1960,10 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-yes = anc.loc[anc[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
-no = anc.loc[anc[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
+yes = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
+no = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
 group_summary = pd.DataFrame({
     &quot;iptp3&quot;: [&quot;Yes&quot;, &quot;No&quot;],
     &quot;n&quot;: [int(yes.size), int(no.size)],
@@ -1979,7 +1979,7 @@ mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
+sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
 axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
 sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
 sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
@@ -2432,10 +2432,10 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
-hb_groups = [anc.loc[anc[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
+hb_groups = [anc_data.loc[anc_data[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
              for f in facility_order]
 hb_summary = pd.DataFrame({
     &quot;facility_type&quot;: facility_order,
@@ -2447,10 +2447,10 @@ hb_summary = pd.DataFrame({
 levene_hb = st.levene(*hb_groups, center=&quot;median&quot;)
 anova = st.f_oneway(*hb_groups)
 anova_df_between = len(hb_groups) - 1
-anova_df_within = int(anc[&quot;hb&quot;].notna().sum()) - len(hb_groups)
+anova_df_within = int(anc_data[&quot;hb&quot;].notna().sum()) - len(hb_groups)
 tukey = pairwise_tukeyhsd(
-    anc[&quot;hb&quot;].dropna(),
-    anc.loc[anc[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
+    anc_data[&quot;hb&quot;].dropna(),
+    anc_data.loc[anc_data[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
     alpha=0.05,
 )
 tukey_data = tukey.summary().data
@@ -2460,7 +2460,7 @@ tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
-temp = anc.loc[anc[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
+temp = anc_data.loc[anc_data[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
 temp[&quot;residual&quot;] = temp[&quot;hb&quot;] - temp.groupby(&quot;facility_type&quot;)[&quot;hb&quot;].transform(&quot;mean&quot;)
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
 sns.boxplot(data=temp, x=&quot;facility_type&quot;, y=&quot;hb&quot;, order=facility_order, ax=axes[0])
@@ -2761,10 +2761,10 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
 edu_order = [&quot;None&quot;, &quot;Primary&quot;, &quot;Secondary+&quot;]
-edu = anc.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
+edu = anc_data.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
 edu[&quot;education&quot;] = pd.Categorical(edu[&quot;education&quot;], categories=edu_order, ordered=True)
 observed = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;])
 row_pct = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;], normalize=&quot;index&quot;) * 100
@@ -2996,9 +2996,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-anaemia_complete = anc[&quot;anaemia&quot;].dropna().astype(int)
+anaemia_complete = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 x = int(anaemia_complete.sum())
 n = int(anaemia_complete.size)
 p_hat = x / n
@@ -3096,9 +3096,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-sub = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
+sub = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
 sub[&quot;anaemia&quot;] = sub[&quot;anaemia&quot;].astype(int)
 exposed = sub.loc[sub[&quot;anaemia&quot;] == 1, &quot;preterm&quot;]
 unexposed = sub.loc[sub[&quot;anaemia&quot;] == 0, &quot;preterm&quot;]
@@ -3187,9 +3187,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc).fit()
+model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc_data).fit()
 simple_ci = model_simple.conf_int()
 simple_terms = pd.DataFrame({
     &quot;term&quot;: model_simple.params.index,
@@ -3199,7 +3199,7 @@ simple_terms = pd.DataFrame({
     &quot;ci_high&quot;: simple_ci.iloc[:, 1].values,
     &quot;p_value&quot;: model_simple.pvalues.values,
 })
-sns.regplot(data=anc, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
+sns.regplot(data=anc_data, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
             scatter_kws={&quot;alpha&quot;: 0.5, &quot;s&quot;: 24},
             line_kws={&quot;color&quot;: &quot;#d97706&quot;})
 plt.title(f&quot;Simple linear regression: birthweight ~ gest_age &quot;
@@ -3294,9 +3294,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-anc_model = anc.dropna(subset=[&quot;bmi&quot;]).copy()
+anc_model = anc_data.dropna(subset=[&quot;bmi&quot;]).copy()
 formula_base = (
     &quot;birthweight ~ gest_age + bmi + &quot;
     &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;)) + anc_visits&quot;
@@ -3315,13 +3315,13 @@ show_publication_table(multi_terms, caption=&quot;STAT 8100 multi terms&quot;, n
 print(f&quot;R-squared = {model_multi.rsquared:.4f}, &quot;
       f&quot;adjusted R-squared = {model_multi.rsquared_adj:.4f}, &quot;
       f&quot;n = {int(model_multi.nobs)}&quot;)
-print(&quot;Records excluded for missing BMI:&quot;, int(anc[&quot;bmi&quot;].isna().sum()))
+print(&quot;Records excluded for missing BMI:&quot;, int(anc_data[&quot;bmi&quot;].isna().sum()))
 record(&quot;Q8b&quot;, {
     &quot;terms&quot;: multi_terms.to_dict(orient=&quot;records&quot;),
     &quot;r_squared&quot;: float(model_multi.rsquared),
     &quot;adj_r_squared&quot;: float(model_multi.rsquared_adj),
     &quot;n&quot;: int(model_multi.nobs),
-    &quot;missing_bmi_excluded&quot;: int(anc[&quot;bmi&quot;].isna().sum()),
+    &quot;missing_bmi_excluded&quot;: int(anc_data[&quot;bmi&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -3439,7 +3439,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
 influence = model_multi.get_influence()
 fitted = model_multi.fittedvalues
@@ -3578,7 +3578,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
 formula_extended = formula_base + (
     &quot; + C(facility_type, Treatment(reference=&#x27;Urban&#x27;))&quot;
@@ -3680,7 +3680,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
 hypothetical = pd.DataFrame({
     &quot;gest_age&quot;: [39.0], &quot;bmi&quot;: [22.0], &quot;iptp3&quot;: [&quot;Yes&quot;], &quot;anc_visits&quot;: [5],
@@ -3776,9 +3776,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc_data&quot;)
 
-logit_df = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
+logit_df = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
 logit_df[&quot;anaemia&quot;] = logit_df[&quot;anaemia&quot;].astype(int)
 model_logit = smf.logit(
     &quot;preterm ~ age + anaemia + anc_visits&quot;, data=logit_df
@@ -4039,13 +4039,13 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+surv_data = require_data(&quot;survival&quot;)
 
-n_surv = int(surv.shape[0])
-events = int(surv[&quot;readmitted&quot;].sum())
+n_surv = int(surv_data.shape[0])
+events = int(surv_data[&quot;readmitted&quot;].sum())
 censored = int(n_surv - events)
 censoring_proportion = censored / n_surv
-median_follow_up = float(surv[&quot;time_days&quot;].median())
+median_follow_up = float(surv_data[&quot;time_days&quot;].median())
 print(f&quot;Participants: {n_surv}&quot;)
 print(f&quot;Readmission events: {events}&quot;)
 print(f&quot;Censored: {censored} ({censoring_proportion * 100:.1f}%)&quot;)
@@ -4122,9 +4122,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+surv_data = require_data(&quot;survival&quot;)
 
-km_all = SurvfuncRight(surv[&quot;time_days&quot;], surv[&quot;readmitted&quot;])
+km_all = SurvfuncRight(surv_data[&quot;time_days&quot;], surv_data[&quot;readmitted&quot;])
 km_times = km_all.surv_times
 km_probs = km_all.surv_prob
 km_se = km_all.surv_prob_se
@@ -4176,7 +4176,7 @@ ax.set_title(&quot;Kaplan-Meier estimate of post-partum readmission-free surviva
 ax.legend(loc=&quot;lower left&quot;)
 
 risk_times = [0, 90, 180, 270, 365]
-at_risk = [int((surv[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
+at_risk = [int((surv_data[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
 risk_ax.set_axis_off()
 table = risk_ax.table(
     cellText=[[&quot;t (days)&quot;] + [str(t) for t in risk_times],
@@ -4283,29 +4283,29 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+surv_data = require_data(&quot;survival&quot;)
 
 strata = [&quot;Anaemia&quot;, &quot;No anaemia&quot;]
 km_by_group = {
     group: SurvfuncRight(
-        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
-        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
+        surv_data.loc[surv_data[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
+        surv_data.loc[surv_data[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
     )
     for group in strata
 }
 
 # Standard two-group log-rank test.
-event_times = np.sort(surv.loc[surv[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
+event_times = np.sort(surv_data.loc[surv_data[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
 observed = expected = variance = 0.0
 for time_point in event_times:
-    at_risk_all = int((surv[&quot;time_days&quot;] &gt;= time_point).sum())
-    at_risk_a = int(((surv[&quot;time_days&quot;] &gt;= time_point) &amp;
-                     (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
-    events_all = int(((surv[&quot;time_days&quot;] == time_point) &amp;
-                      (surv[&quot;readmitted&quot;] == 1)).sum())
-    events_a = int(((surv[&quot;time_days&quot;] == time_point) &amp;
-                    (surv[&quot;readmitted&quot;] == 1) &amp;
-                    (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    at_risk_all = int((surv_data[&quot;time_days&quot;] &gt;= time_point).sum())
+    at_risk_a = int(((surv_data[&quot;time_days&quot;] &gt;= time_point) &amp;
+                     (surv_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    events_all = int(((surv_data[&quot;time_days&quot;] == time_point) &amp;
+                      (surv_data[&quot;readmitted&quot;] == 1)).sum())
+    events_a = int(((surv_data[&quot;time_days&quot;] == time_point) &amp;
+                    (surv_data[&quot;readmitted&quot;] == 1) &amp;
+                    (surv_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
     proportion = at_risk_a / at_risk_all
     observed += events_a
     expected += events_all * proportion
@@ -4333,7 +4333,7 @@ print(f&quot;Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}&qu
 for group in strata:
     km = km_by_group[group]
     idx90 = int(np.searchsorted(km.surv_times, 90, side=&quot;right&quot;)) - 1
-    n_group = int((surv[&quot;anaemia&quot;] == group).sum())
+    n_group = int((surv_data[&quot;anaemia&quot;] == group).sum())
     if idx90 &gt;= 0:
         print(f&quot;{group}: n = {n_group}, S(90) = {km.surv_prob[idx90]:.4f}&quot;)
     else:
@@ -4427,9 +4427,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+surv_data = require_data(&quot;survival&quot;)
 
-total_person_time = float(surv[&quot;time_days&quot;].sum())
+total_person_time = float(surv_data[&quot;time_days&quot;].sum())
 rate = events / total_person_time
 rate_per_1000 = rate * 1000
 rate_ci = (
@@ -4523,17 +4523,17 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+surv_data = require_data(&quot;survival&quot;)
 
 cox_design = pd.DataFrame({
-    &quot;anaemia&quot;: (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
-    &quot;caesarean&quot;: (surv[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
-    &quot;age&quot;: surv[&quot;age&quot;].astype(float),
+    &quot;anaemia&quot;: (surv_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
+    &quot;caesarean&quot;: (surv_data[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
+    &quot;age&quot;: surv_data[&quot;age&quot;].astype(float),
 })
 cox_model = PHReg(
-    endog=surv[&quot;time_days&quot;].to_numpy(dtype=float),
+    endog=surv_data[&quot;time_days&quot;].to_numpy(dtype=float),
     exog=cox_design.to_numpy(dtype=float),
-    status=surv[&quot;readmitted&quot;].to_numpy(dtype=int),
+    status=surv_data[&quot;readmitted&quot;].to_numpy(dtype=int),
 ).fit()
 cox_ci = cox_model.conf_int()
 cox_terms = pd.DataFrame({
@@ -4642,12 +4642,12 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+surv_data = require_data(&quot;survival&quot;)
 
 schoenfeld = pd.DataFrame(
     cox_model.schoenfeld_residuals, columns=cox_design.columns
 )
-schoenfeld[&quot;time_days&quot;] = surv[&quot;time_days&quot;].to_numpy()
+schoenfeld[&quot;time_days&quot;] = surv_data[&quot;time_days&quot;].to_numpy()
 plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
 plot_data[&quot;log_time&quot;] = np.log(plot_data[&quot;time_days&quot;])
 
