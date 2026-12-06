@@ -1634,9 +1634,16 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;birthweight&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q3A dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 bw = anc_data[&quot;birthweight&quot;].dropna()
 n = int(bw.size)
+if n &lt; 2:
+    raise ValueError(f&quot;At least two non-missing birthweight observations are required; found {n}.&quot;)
 mean_bw = float(bw.mean())
 sd_bw = float(bw.std(ddof=1))
 se_bw = sd_bw / np.sqrt(n)
@@ -1735,6 +1742,11 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q3B dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 anaemia = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 events = int(anaemia.sum())
@@ -1873,12 +1885,19 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;facility_type&quot;,&quot;birthweight&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q3D dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
 facility_rows = []
 for facility in facility_order:
     values = anc_data.loc[anc_data[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
     n_f = int(values.size)
+    if n_f &lt; 2:
+        raise ValueError(f&quot;Facility {facility!r} has fewer than two non-missing birthweight observations.&quot;)
     mean_f = float(values.mean())
     sd_f = float(values.std(ddof=1))
     se_f = sd_f / np.sqrt(n_f)
@@ -2046,9 +2065,16 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;iptp3&quot;,&quot;birthweight&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q4 dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 yes = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
 no = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
+if yes.size &lt; 2 or no.size &lt; 2:
+    raise ValueError(f&quot;Both IPTp3 groups need at least two non-missing birthweight values; Yes={yes.size}, No={no.size}.&quot;)
 group_summary = pd.DataFrame({
     &quot;iptp3&quot;: [&quot;Yes&quot;, &quot;No&quot;],
     &quot;n&quot;: [int(yes.size), int(no.size)],
@@ -2306,6 +2332,11 @@ except NameError as exc:
     ) from exc
 
 bp_data = require_data(&quot;bp&quot;).copy()
+required_columns = [&quot;id&quot;,&quot;sbp_booking&quot;,&quot;sbp_36wk&quot;]
+missing_columns = set(required_columns).difference(bp_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q5 dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 paired = bp_data[[&quot;id&quot;, &quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]].copy()
 paired[[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]] = paired[[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]].apply(pd.to_numeric, errors=&quot;coerce&quot;)
@@ -2522,10 +2553,17 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;facility_type&quot;,&quot;hb&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q6 dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
 hb_groups = [anc_data.loc[anc_data[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
              for f in facility_order]
+if any(group.size &lt; 2 for group in hb_groups):
+    raise ValueError(&quot;Each facility group needs at least two non-missing haemoglobin observations for ANOVA.&quot;)
 hb_summary = pd.DataFrame({
     &quot;facility_type&quot;: facility_order,
     &quot;n&quot;: [int(g.size) for g in hb_groups],
@@ -2851,6 +2889,11 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;education&quot;,&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q7A dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 edu_order = [&quot;None&quot;, &quot;Primary&quot;, &quot;Secondary+&quot;]
 edu = anc_data.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
@@ -3086,6 +3129,11 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q7B dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 anaemia_complete = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 x = int(anaemia_complete.sum())
@@ -3186,11 +3234,18 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;anaemia&quot;,&quot;preterm&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q7C dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-sub = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
+
+sub = anc_data.dropna(subset=[&quot;anaemia&quot;, &quot;preterm&quot;]).copy()
 sub[&quot;anaemia&quot;] = sub[&quot;anaemia&quot;].astype(int)
 exposed = sub.loc[sub[&quot;anaemia&quot;] == 1, &quot;preterm&quot;]
 unexposed = sub.loc[sub[&quot;anaemia&quot;] == 0, &quot;preterm&quot;]
+if exposed.empty or unexposed.empty:
+    raise ValueError(&quot;Both anaemia groups must contain complete preterm observations.&quot;)
 x1, n1 = int(exposed.sum()), int(exposed.size)
 x0, n0 = int(unexposed.sum()), int(unexposed.size)
 p1, p0 = x1 / n1, x0 / n0
@@ -3277,6 +3332,11 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;birthweight&quot;,&quot;gest_age&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q8A dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc_data).fit()
 simple_ci = model_simple.conf_int()
@@ -3384,6 +3444,11 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;birthweight&quot;,&quot;gest_age&quot;,&quot;bmi&quot;,&quot;iptp3&quot;,&quot;anc_visits&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q8B dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 anc_model = anc_data.dropna(subset=[&quot;bmi&quot;]).copy()
 formula_base = (
@@ -3866,6 +3931,11 @@ except NameError as exc:
     ) from exc
 
 anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;preterm&quot;,&quot;age&quot;,&quot;anaemia&quot;,&quot;anc_visits&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q9 dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 logit_df = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
 logit_df[&quot;anaemia&quot;] = logit_df[&quot;anaemia&quot;].astype(int)
@@ -4129,6 +4199,11 @@ except NameError as exc:
     ) from exc
 
 survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10A dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 n_surv = int(survival_data.shape[0])
 events = int(survival_data[&quot;readmitted&quot;].sum())
@@ -4212,6 +4287,11 @@ except NameError as exc:
     ) from exc
 
 survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10B dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 km_all = SurvfuncRight(survival_data[&quot;time_days&quot;], survival_data[&quot;readmitted&quot;])
 km_times = km_all.surv_times
@@ -4373,6 +4453,11 @@ except NameError as exc:
     ) from exc
 
 survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;,&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10C dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 strata = [&quot;Anaemia&quot;, &quot;No anaemia&quot;]
 km_by_group = {
@@ -4401,6 +4486,8 @@ for time_point in event_times:
     if at_risk_all &gt; 1:
         variance += (events_all * proportion * (1 - proportion) *
                      (at_risk_all - events_all) / (at_risk_all - 1))
+if variance &lt;= 0:
+    raise ValueError(&quot;The log-rank variance is zero; a two-group log-rank statistic is not estimable.&quot;)
 logrank_chi2 = (observed - expected) ** 2 / variance
 logrank_p = float(st.chi2.sf(logrank_chi2, df=1))
 
@@ -4498,16 +4585,7 @@ record(&quot;Q10c&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true" data-prereqs="q10a"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10a</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = ('q10a',)
-_required_names = ('events',)
-_missing = [name for name in _required_names if name not in globals()]
-if _missing:
-    raise RuntimeError(
-        &quot;Run prerequisite code cell(s) &quot; + &quot;, &quot;.join(_required_cells)
-        + &quot; before this cell. Missing objects: &quot; + &quot;, &quot;.join(_missing)
-    )
-
-# Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true" data-prereqs="q10a"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10a</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -4517,6 +4595,11 @@ except NameError as exc:
     ) from exc
 
 survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10D dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 events = int(survival_data[&quot;readmitted&quot;].sum())
 total_person_time = float(survival_data[&quot;time_days&quot;].sum())
@@ -4616,6 +4699,11 @@ except NameError as exc:
     ) from exc
 
 survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;time_days&quot;,&quot;readmitted&quot;,&quot;anaemia&quot;,&quot;delivery_mode&quot;,&quot;age&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10E dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 cox_design = pd.DataFrame({
     &quot;anaemia&quot;: (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
@@ -4735,6 +4823,11 @@ except NameError as exc:
     ) from exc
 
 survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;time_days&quot;,&quot;readmitted&quot;,&quot;anaemia&quot;,&quot;delivery_mode&quot;,&quot;age&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10F dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 schoenfeld = pd.DataFrame(
     cox_model.schoenfeld_residuals, columns=cox_design.columns
