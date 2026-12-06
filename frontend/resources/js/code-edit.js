@@ -100,9 +100,64 @@
     }).finally(function () { cloudRequest = null; });
     return cloudRequest;
   }
+  function showDialog(options) {
+    return new Promise(function (resolve) {
+      var overlay = document.createElement("div");
+      overlay.className = "mnh-code-edit-modal";
+      var card = document.createElement("div");
+      card.className = "mnh-code-edit-card";
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-modal", "true");
+      var title = document.createElement("h2"); title.textContent = options.title;
+      var message = document.createElement("p"); message.textContent = options.message;
+      var form = document.createElement("form"); form.noValidate = true;
+      var input = null;
+      if (options.password) {
+        var label = document.createElement("label"); label.textContent = "Editing password";
+        input = document.createElement("input"); input.type = "password";
+        input.autocomplete = "off"; input.autocapitalize = "off"; input.spellcheck = false;
+        form.appendChild(label); form.appendChild(input);
+      }
+      var actions = document.createElement("div"); actions.className = "mnh-code-edit-actions";
+      var cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+      var submit = document.createElement("button"); submit.type = "submit";
+      submit.textContent = options.submitLabel || "Continue";
+      actions.appendChild(cancel); actions.appendChild(submit); form.appendChild(actions);
+      card.appendChild(title); card.appendChild(message); card.appendChild(form); overlay.appendChild(card);
+      document.body.appendChild(overlay);
+      var settled = false;
+      function finish(value) {
+        if (settled) return;
+        settled = true;
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        document.documentElement.classList.remove("mnh-code-edit-modal-open");
+        resolve(value);
+      }
+      form.addEventListener("submit", function (event) {
+        event.preventDefault(); finish(options.password ? input.value : true);
+      });
+      cancel.addEventListener("click", function () { finish(null); });
+      overlay.addEventListener("click", function (event) { if (event.target === overlay) finish(null); });
+      overlay.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); finish(null); }
+      });
+      document.documentElement.classList.add("mnh-code-edit-modal-open");
+      if (input) input.focus(); else submit.focus();
+    });
+  }
   function passwordPrompt() {
-    var value = window.prompt("Enter the resource editing password. The MNH server validates it.");
-    return value === null ? Promise.reject(new Error("Editing cancelled.")) : Promise.resolve(value);
+    return showDialog({
+      title: "Enable code editing",
+      message: "Enter the editing password. The MNH server validates it; this page does not store it.",
+      password: true, submitLabel: "Unlock editing"
+    }).then(function (value) {
+      if (value === null) throw new Error("Editing cancelled.");
+      return value;
+    });
+  }
+  function confirmDialog(title, message, submitLabel) {
+    return showDialog({ title: title, message: message, password: false, submitLabel: submitLabel || "Continue" })
+      .then(function (value) { return value === true; });
   }
   function authorize(password) {
     return request(baseUrl() + "/api/resource-code/authorize", "POST", { password: password });
@@ -194,21 +249,23 @@
     button("Download Code", function () { download(el, id); setStatus(status, "Code downloaded."); });
     var restore = button("Restore Original", function () {
       function runRestore() {
-        if (!window.confirm("Restore the canonical original code for every user? This creates a new cloud revision.")) return;
-        restore.disabled = true; setStatus(status, "Restoring canonical original in cloud…");
-        request(blockEndpoint(id), "PUT", {
-          code: original, original_code: original, revision: revision, password: password,
-          action: "restore", editor_identity: "authorised-resource-editor"
-        }).then(function (data) {
-          revision = Number(data.revision || 0); cloudBlocks[id] = data; dirty = false; pendingCloud = null;
-          applyCode(el, original); setBadge(state, "saved", "Original restored in cloud");
-          setStatus(status, "Canonical original restored · revision " + revision);
-          localRemove(storageKey(id)); localSet(backupKey(id), original);
-          if (unlocked) save.disabled = false;
-        }).catch(function (error) {
-          if (error.status === 409) fetchPageCloud().then(function () { setStatus(status, "Restore conflict · newer cloud version is available for review."); });
-          else setStatus(status, "Restore failed: " + (error.message || "cloud error"));
-        }).finally(function () { restore.disabled = false; });
+        confirmDialog("Restore the original code?", "Restore the canonical original code for every user? This creates a new cloud revision.", "Restore original").then(function (confirmed) {
+          if (!confirmed) return;
+          restore.disabled = true; setStatus(status, "Restoring canonical original in cloud…");
+          request(blockEndpoint(id), "PUT", {
+            code: original, original_code: original, revision: revision, password: password,
+            action: "restore", editor_identity: "authorised-resource-editor"
+          }).then(function (data) {
+            revision = Number(data.revision || 0); cloudBlocks[id] = data; dirty = false; pendingCloud = null;
+            applyCode(el, original); setBadge(state, "saved", "Original restored in cloud");
+            setStatus(status, "Canonical original restored · revision " + revision);
+            localRemove(storageKey(id)); localSet(backupKey(id), original);
+            if (unlocked) save.disabled = false;
+          }).catch(function (error) {
+            if (error.status === 409) fetchPageCloud().then(function () { setStatus(status, "Restore conflict · newer cloud version is available for review."); });
+            else setStatus(status, "Restore failed: " + (error.message || "cloud error"));
+          }).finally(function () { restore.disabled = false; });
+        });
       }
       if (password) runRestore();
       else passwordPrompt().then(function (p) { return authorize(p).then(function () { password = p; runRestore(); }); })
@@ -217,21 +274,23 @@
     var review = button("Review Cloud Version", function () {
       if (!pendingCloud) { setStatus(status, "There is no newer cloud version to review."); return; }
       var cloudCode = pendingCloud.current_code;
-      if (window.confirm("A newer cloud revision is available. Replace your current draft with it? Your current draft will first be backed up in this browser.")) {
-        localSet(backupKey(id), textOf(el)); applyCode(el, cloudCode);
-        revision = Number(pendingCloud.revision || revision); pendingCloud = null; dirty = false;
-        bar.setAttribute("data-dirty", "false"); save.disabled = !unlocked;
-        setBadge(state, "saved", "Cloud version loaded");
-        setStatus(status, "Latest cloud version loaded · your previous draft is backed up locally.");
-      } else {
-        setStatus(status, "Your draft was kept. Copy the cloud version from the latest resource revision or reconcile manually.");
-      }
+      confirmDialog("Review cloud version", "A newer cloud revision is available. Replace your current draft with it? Your current draft will first be backed up in this browser.", "Load cloud version").then(function (confirmed) {
+        if (confirmed) {
+          localSet(backupKey(id), textOf(el)); applyCode(el, cloudCode);
+          revision = Number(pendingCloud.revision || revision); pendingCloud = null; dirty = false;
+          bar.setAttribute("data-dirty", "false"); save.disabled = !unlocked;
+          setBadge(state, "saved", "Cloud version loaded");
+          setStatus(status, "Latest cloud version loaded · your previous draft is backed up locally.");
+        } else setStatus(status, "Your draft was kept. No changes were applied.");
+      });
     });
     review.hidden = true;
     var migrate = button("Review Local Edit", function () {
       if (legacy === null) return;
-      if (!window.confirm("A previous browser-only edit was found. Publish it to the shared cloud version? A backup will be retained.")) return;
-      passwordPrompt().then(function (p) {
+      if (legacy === null) return;
+      confirmDialog("Review previous local edit", "A previous browser-only edit was found. Publish it to the shared cloud version? A recoverable browser backup will be retained.", "Publish local edit").then(function (confirmed) {
+        if (!confirmed) return;
+        passwordPrompt().then(function (p) {
         return authorize(p).then(function () {
           password = p;
           return request(blockEndpoint(id), "PUT", {
@@ -245,9 +304,10 @@
         applyCode(el, data.current_code); setBadge(state, "saved", "Migrated to cloud");
         setStatus(status, "Previous local edit published to cloud · revision " + revision);
         migrate.hidden = true;
-      }).catch(function (error) {
-        if (error.status === 409) fetchPageCloud().then(function () { setStatus(status, "Migration conflict · local backup retained. Review the cloud version before retrying."); });
-        else setStatus(status, "Migration failed; local edit retained: " + (error.message || "cloud error"));
+        }).catch(function (error) {
+          if (error.status === 409) fetchPageCloud().then(function () { setStatus(status, "Migration conflict · local backup retained. Review the cloud version before retrying."); });
+          else setStatus(status, "Migration failed; local edit retained: " + (error.message || "cloud error"));
+        });
       });
     });
     if (legacy === null || legacy === original) migrate.hidden = true;
