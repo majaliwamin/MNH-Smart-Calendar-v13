@@ -1548,9 +1548,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-bw = anc_data[&quot;birthweight&quot;].dropna()
+bw = anc[&quot;birthweight&quot;].dropna()
 n = int(bw.size)
 mean_bw = float(bw.mean())
 sd_bw = float(bw.std(ddof=1))
@@ -1649,9 +1649,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-anaemia = anc_data[&quot;anaemia&quot;].dropna().astype(int)
+anaemia = anc[&quot;anaemia&quot;].dropna().astype(int)
 events = int(anaemia.sum())
 denominator = int(anaemia.size)
 prevalence = events / denominator
@@ -1660,12 +1660,12 @@ print(f&quot;Anaemia events: {events}&quot;)
 print(f&quot;Eligible non-missing denominator: {denominator}&quot;)
 print(f&quot;Prevalence: {prevalence:.4f} ({prevalence * 100:.2f}%)&quot;)
 print(f&quot;Wilson 95% CI: [{wilson_ci[0]:.4f}, {wilson_ci[1]:.4f}]&quot;)
-print(f&quot;Records excluded from denominator: {int(anc_data[&#x27;anaemia&#x27;].isna().sum())}&quot;)
+print(f&quot;Records excluded from denominator: {int(anc[&#x27;anaemia&#x27;].isna().sum())}&quot;)
 record(&quot;Q3b&quot;, {
     &quot;events&quot;: events, &quot;denominator&quot;: denominator,
     &quot;prevalence&quot;: float(prevalence),
     &quot;ci&quot;: [float(wilson_ci[0]), float(wilson_ci[1])],
-    &quot;missing_excluded&quot;: int(anc_data[&quot;anaemia&quot;].isna().sum()),
+    &quot;missing_excluded&quot;: int(anc[&quot;anaemia&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -1787,12 +1787,12 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
 facility_rows = []
 for facility in facility_order:
-    values = anc_data.loc[anc_data[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
+    values = anc.loc[anc[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
     n_f = int(values.size)
     mean_f = float(values.mean())
     sd_f = float(values.std(ddof=1))
@@ -1960,10 +1960,10 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-yes = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
-no = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
+yes = anc.loc[anc[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
+no = anc.loc[anc[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
 group_summary = pd.DataFrame({
     &quot;iptp3&quot;: [&quot;Yes&quot;, &quot;No&quot;],
     &quot;n&quot;: [int(yes.size), int(no.size)],
@@ -1979,7 +1979,7 @@ mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
+sns.boxplot(data=anc, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
 axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
 sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
 sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
@@ -2432,10 +2432,10 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
-hb_groups = [anc_data.loc[anc_data[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
+hb_groups = [anc.loc[anc[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
              for f in facility_order]
 hb_summary = pd.DataFrame({
     &quot;facility_type&quot;: facility_order,
@@ -2447,10 +2447,10 @@ hb_summary = pd.DataFrame({
 levene_hb = st.levene(*hb_groups, center=&quot;median&quot;)
 anova = st.f_oneway(*hb_groups)
 anova_df_between = len(hb_groups) - 1
-anova_df_within = int(anc_data[&quot;hb&quot;].notna().sum()) - len(hb_groups)
+anova_df_within = int(anc[&quot;hb&quot;].notna().sum()) - len(hb_groups)
 tukey = pairwise_tukeyhsd(
-    anc_data[&quot;hb&quot;].dropna(),
-    anc_data.loc[anc_data[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
+    anc[&quot;hb&quot;].dropna(),
+    anc.loc[anc[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
     alpha=0.05,
 )
 tukey_data = tukey.summary().data
@@ -2460,7 +2460,7 @@ tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
-temp = anc_data.loc[anc_data[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
+temp = anc.loc[anc[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
 temp[&quot;residual&quot;] = temp[&quot;hb&quot;] - temp.groupby(&quot;facility_type&quot;)[&quot;hb&quot;].transform(&quot;mean&quot;)
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
 sns.boxplot(data=temp, x=&quot;facility_type&quot;, y=&quot;hb&quot;, order=facility_order, ax=axes[0])
@@ -2761,10 +2761,10 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
 edu_order = [&quot;None&quot;, &quot;Primary&quot;, &quot;Secondary+&quot;]
-edu = anc_data.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
+edu = anc.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
 edu[&quot;education&quot;] = pd.Categorical(edu[&quot;education&quot;], categories=edu_order, ordered=True)
 observed = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;])
 row_pct = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;], normalize=&quot;index&quot;) * 100
@@ -2996,9 +2996,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-anaemia_complete = anc_data[&quot;anaemia&quot;].dropna().astype(int)
+anaemia_complete = anc[&quot;anaemia&quot;].dropna().astype(int)
 x = int(anaemia_complete.sum())
 n = int(anaemia_complete.size)
 p_hat = x / n
@@ -3096,9 +3096,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-sub = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
+sub = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
 sub[&quot;anaemia&quot;] = sub[&quot;anaemia&quot;].astype(int)
 exposed = sub.loc[sub[&quot;anaemia&quot;] == 1, &quot;preterm&quot;]
 unexposed = sub.loc[sub[&quot;anaemia&quot;] == 0, &quot;preterm&quot;]
@@ -3187,9 +3187,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc_data).fit()
+model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc).fit()
 simple_ci = model_simple.conf_int()
 simple_terms = pd.DataFrame({
     &quot;term&quot;: model_simple.params.index,
@@ -3199,7 +3199,7 @@ simple_terms = pd.DataFrame({
     &quot;ci_high&quot;: simple_ci.iloc[:, 1].values,
     &quot;p_value&quot;: model_simple.pvalues.values,
 })
-sns.regplot(data=anc_data, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
+sns.regplot(data=anc, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
             scatter_kws={&quot;alpha&quot;: 0.5, &quot;s&quot;: 24},
             line_kws={&quot;color&quot;: &quot;#d97706&quot;})
 plt.title(f&quot;Simple linear regression: birthweight ~ gest_age &quot;
@@ -3220,19 +3220,19 @@ record(&quot;Q8a&quot;, {
   &quot;r_squared&quot;: 0.1330146508352814,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1153.7936793341623,
-      &quot;ci_low&quot;: -122.41175287303713,
+      &quot;ci_high&quot;: 1153.7936793341619,
+      &quot;ci_low&quot;: -122.41175287303668,
       &quot;coefficient&quot;: 515.6909632305626,
-      &quot;p_value&quot;: 0.11289920188664407,
-      &quot;std_error&quot;: 324.57855366427486,
+      &quot;p_value&quot;: 0.11289920188664387,
+      &quot;std_error&quot;: 324.57855366427464,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
-      &quot;ci_high&quot;: 82.15859290136164,
-      &quot;ci_low&quot;: 49.12864504854387,
+      &quot;ci_high&quot;: 82.15859290136163,
+      &quot;ci_low&quot;: 49.12864504854388,
       &quot;coefficient&quot;: 65.64361897495276,
-      &quot;p_value&quot;: 4.9808701391472734e-14,
-      &quot;std_error&quot;: 8.400538370325181,
+      &quot;p_value&quot;: 4.9808701391471775e-14,
+      &quot;std_error&quot;: 8.40053837032518,
       &quot;term&quot;: &quot;gest_age&quot;
     }
   ]
@@ -3294,9 +3294,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-anc_model = anc_data.dropna(subset=[&quot;bmi&quot;]).copy()
+anc_model = anc.dropna(subset=[&quot;bmi&quot;]).copy()
 formula_base = (
     &quot;birthweight ~ gest_age + bmi + &quot;
     &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;)) + anc_visits&quot;
@@ -3315,13 +3315,13 @@ show_publication_table(multi_terms, caption=&quot;STAT 8100 multi terms&quot;, n
 print(f&quot;R-squared = {model_multi.rsquared:.4f}, &quot;
       f&quot;adjusted R-squared = {model_multi.rsquared_adj:.4f}, &quot;
       f&quot;n = {int(model_multi.nobs)}&quot;)
-print(&quot;Records excluded for missing BMI:&quot;, int(anc_data[&quot;bmi&quot;].isna().sum()))
+print(&quot;Records excluded for missing BMI:&quot;, int(anc[&quot;bmi&quot;].isna().sum()))
 record(&quot;Q8b&quot;, {
     &quot;terms&quot;: multi_terms.to_dict(orient=&quot;records&quot;),
     &quot;r_squared&quot;: float(model_multi.rsquared),
     &quot;adj_r_squared&quot;: float(model_multi.rsquared_adj),
     &quot;n&quot;: int(model_multi.nobs),
-    &quot;missing_bmi_excluded&quot;: int(anc_data[&quot;bmi&quot;].isna().sum()),
+    &quot;missing_bmi_excluded&quot;: int(anc[&quot;bmi&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -3332,43 +3332,43 @@ record(&quot;Q8b&quot;, {
   &quot;r_squared&quot;: 0.18280551738077422,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1005.5632007846128,
-      &quot;ci_low&quot;: -346.3499391540382,
+      &quot;ci_high&quot;: 1005.5632007846127,
+      &quot;ci_low&quot;: -346.3499391540381,
       &quot;coefficient&quot;: 329.6066308152873,
       &quot;p_value&quot;: 0.33830052872504973,
-      &quot;std_error&quot;: 343.7979567255098,
+      &quot;std_error&quot;: 343.7979567255097,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
       &quot;ci_high&quot;: 259.8611130474666,
-      &quot;ci_low&quot;: 94.45542247304437,
+      &quot;ci_low&quot;: 94.45542247304435,
       &quot;coefficient&quot;: 177.15826776025546,
-      &quot;p_value&quot;: 3.159423498617176e-05,
-      &quot;std_error&quot;: 42.063455683875375,
+      &quot;p_value&quot;: 3.1594234986171854e-05,
+      &quot;std_error&quot;: 42.06345568387538,
       &quot;term&quot;: &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;))[T.Yes]&quot;
     },
     {
-      &quot;ci_high&quot;: 74.02935111034512,
-      &quot;ci_low&quot;: 40.7672523797826,
+      &quot;ci_high&quot;: 74.02935111034513,
+      &quot;ci_low&quot;: 40.76725237978259,
       &quot;coefficient&quot;: 57.39830174506386,
-      &quot;p_value&quot;: 4.376291231125674e-11,
-      &quot;std_error&quot;: 8.458710284070841,
+      &quot;p_value&quot;: 4.3762912311257486e-11,
+      &quot;std_error&quot;: 8.458710284070845,
       &quot;term&quot;: &quot;gest_age&quot;
     },
     {
-      &quot;ci_high&quot;: 22.551852971831146,
-      &quot;ci_low&quot;: 1.764241295342595,
+      &quot;ci_high&quot;: 22.551852971831153,
+      &quot;ci_low&quot;: 1.7642412953425861,
       &quot;coefficient&quot;: 12.15804713358687,
-      &quot;p_value&quot;: 0.021989435488299614,
-      &quot;std_error&quot;: 5.286388754165395,
+      &quot;p_value&quot;: 0.021989435488299725,
+      &quot;std_error&quot;: 5.286388754165399,
       &quot;term&quot;: &quot;bmi&quot;
     },
     {
-      &quot;ci_high&quot;: 44.76648666453741,
-      &quot;ci_low&quot;: 2.463838503931502,
+      &quot;ci_high&quot;: 44.7664866645374,
+      &quot;ci_low&quot;: 2.4638385039315054,
       &quot;coefficient&quot;: 23.615162584234454,
-      &quot;p_value&quot;: 0.028747496609338053,
-      &quot;std_error&quot;: 10.757765104904914,
+      &quot;p_value&quot;: 0.028747496609338,
+      &quot;std_error&quot;: 10.757765104904912,
       &quot;term&quot;: &quot;anc_visits&quot;
     }
   ]
@@ -3439,7 +3439,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
 influence = model_multi.get_influence()
 fitted = model_multi.fittedvalues
@@ -3578,7 +3578,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
 formula_extended = formula_base + (
     &quot; + C(facility_type, Treatment(reference=&#x27;Urban&#x27;))&quot;
@@ -3680,7 +3680,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
 hypothetical = pd.DataFrame({
     &quot;gest_age&quot;: [39.0], &quot;bmi&quot;: [22.0], &quot;iptp3&quot;: [&quot;Yes&quot;], &quot;anc_visits&quot;: [5],
@@ -3704,19 +3704,19 @@ record(&quot;Q8e&quot;, {
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;model_with_facility_urban&quot;: {
     &quot;mean&quot;: 3175.0331319399515,
-    &quot;mean_ci_lower&quot;: 3102.6903561212885,
-    &quot;mean_ci_upper&quot;: 3247.3759077586146,
-    &quot;mean_se&quot;: 36.79361969226992,
-    &quot;obs_ci_lower&quot;: 2385.2729431910484,
-    &quot;obs_ci_upper&quot;: 3964.7933206888547
+    &quot;mean_ci_lower&quot;: 3102.6903561212866,
+    &quot;mean_ci_upper&quot;: 3247.3759077586164,
+    &quot;mean_se&quot;: 36.79361969227096,
+    &quot;obs_ci_lower&quot;: 2385.272943191048,
+    &quot;obs_ci_upper&quot;: 3964.793320688855
   },
   &quot;model_without_facility&quot;: {
     &quot;mean&quot;: 3130.851516493117,
-    &quot;mean_ci_lower&quot;: 3078.5735023159527,
-    &quot;mean_ci_upper&quot;: 3183.129530670281,
-    &quot;mean_se&quot;: 26.58909648084613,
-    &quot;obs_ci_lower&quot;: 2340.968815843883,
-    &quot;obs_ci_upper&quot;: 3920.7342171423506
+    &quot;mean_ci_lower&quot;: 3078.573502315947,
+    &quot;mean_ci_upper&quot;: 3183.129530670287,
+    &quot;mean_se&quot;: 26.58909648084926,
+    &quot;obs_ci_lower&quot;: 2340.9688158438826,
+    &quot;obs_ci_upper&quot;: 3920.734217142351
   }
 }</pre></section>
         <section class="card-section two-col">
@@ -3776,9 +3776,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-anc_data = require_data(&quot;anc_data&quot;)
+require_data(&quot;anc&quot;)
 
-logit_df = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
+logit_df = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
 logit_df[&quot;anaemia&quot;] = logit_df[&quot;anaemia&quot;].astype(int)
 model_logit = smf.logit(
     &quot;preterm ~ age + anaemia + anc_visits&quot;, data=logit_df
@@ -4039,13 +4039,13 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-surv_data = require_data(&quot;survival&quot;)
+require_data(&quot;survival&quot;)
 
-n_surv = int(surv_data.shape[0])
-events = int(surv_data[&quot;readmitted&quot;].sum())
+n_surv = int(surv.shape[0])
+events = int(surv[&quot;readmitted&quot;].sum())
 censored = int(n_surv - events)
 censoring_proportion = censored / n_surv
-median_follow_up = float(surv_data[&quot;time_days&quot;].median())
+median_follow_up = float(surv[&quot;time_days&quot;].median())
 print(f&quot;Participants: {n_surv}&quot;)
 print(f&quot;Readmission events: {events}&quot;)
 print(f&quot;Censored: {censored} ({censoring_proportion * 100:.1f}%)&quot;)
@@ -4122,9 +4122,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-surv_data = require_data(&quot;survival&quot;)
+require_data(&quot;survival&quot;)
 
-km_all = SurvfuncRight(surv_data[&quot;time_days&quot;], surv_data[&quot;readmitted&quot;])
+km_all = SurvfuncRight(surv[&quot;time_days&quot;], surv[&quot;readmitted&quot;])
 km_times = km_all.surv_times
 km_probs = km_all.surv_prob
 km_se = km_all.surv_prob_se
@@ -4176,7 +4176,7 @@ ax.set_title(&quot;Kaplan-Meier estimate of post-partum readmission-free surviva
 ax.legend(loc=&quot;lower left&quot;)
 
 risk_times = [0, 90, 180, 270, 365]
-at_risk = [int((surv_data[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
+at_risk = [int((surv[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
 risk_ax.set_axis_off()
 table = risk_ax.table(
     cellText=[[&quot;t (days)&quot;] + [str(t) for t in risk_times],
@@ -4283,29 +4283,29 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-surv_data = require_data(&quot;survival&quot;)
+require_data(&quot;survival&quot;)
 
 strata = [&quot;Anaemia&quot;, &quot;No anaemia&quot;]
 km_by_group = {
     group: SurvfuncRight(
-        surv_data.loc[surv_data[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
-        surv_data.loc[surv_data[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
+        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
+        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
     )
     for group in strata
 }
 
 # Standard two-group log-rank test.
-event_times = np.sort(surv_data.loc[surv_data[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
+event_times = np.sort(surv.loc[surv[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
 observed = expected = variance = 0.0
 for time_point in event_times:
-    at_risk_all = int((surv_data[&quot;time_days&quot;] &gt;= time_point).sum())
-    at_risk_a = int(((surv_data[&quot;time_days&quot;] &gt;= time_point) &amp;
-                     (surv_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
-    events_all = int(((surv_data[&quot;time_days&quot;] == time_point) &amp;
-                      (surv_data[&quot;readmitted&quot;] == 1)).sum())
-    events_a = int(((surv_data[&quot;time_days&quot;] == time_point) &amp;
-                    (surv_data[&quot;readmitted&quot;] == 1) &amp;
-                    (surv_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    at_risk_all = int((surv[&quot;time_days&quot;] &gt;= time_point).sum())
+    at_risk_a = int(((surv[&quot;time_days&quot;] &gt;= time_point) &amp;
+                     (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    events_all = int(((surv[&quot;time_days&quot;] == time_point) &amp;
+                      (surv[&quot;readmitted&quot;] == 1)).sum())
+    events_a = int(((surv[&quot;time_days&quot;] == time_point) &amp;
+                    (surv[&quot;readmitted&quot;] == 1) &amp;
+                    (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
     proportion = at_risk_a / at_risk_all
     observed += events_a
     expected += events_all * proportion
@@ -4333,7 +4333,7 @@ print(f&quot;Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}&qu
 for group in strata:
     km = km_by_group[group]
     idx90 = int(np.searchsorted(km.surv_times, 90, side=&quot;right&quot;)) - 1
-    n_group = int((surv_data[&quot;anaemia&quot;] == group).sum())
+    n_group = int((surv[&quot;anaemia&quot;] == group).sum())
     if idx90 &gt;= 0:
         print(f&quot;{group}: n = {n_group}, S(90) = {km.surv_prob[idx90]:.4f}&quot;)
     else:
@@ -4427,9 +4427,9 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-surv_data = require_data(&quot;survival&quot;)
+require_data(&quot;survival&quot;)
 
-total_person_time = float(surv_data[&quot;time_days&quot;].sum())
+total_person_time = float(surv[&quot;time_days&quot;].sum())
 rate = events / total_person_time
 rate_per_1000 = rate * 1000
 rate_ci = (
@@ -4523,17 +4523,17 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-surv_data = require_data(&quot;survival&quot;)
+require_data(&quot;survival&quot;)
 
 cox_design = pd.DataFrame({
-    &quot;anaemia&quot;: (surv_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
-    &quot;caesarean&quot;: (surv_data[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
-    &quot;age&quot;: surv_data[&quot;age&quot;].astype(float),
+    &quot;anaemia&quot;: (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
+    &quot;caesarean&quot;: (surv[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
+    &quot;age&quot;: surv[&quot;age&quot;].astype(float),
 })
 cox_model = PHReg(
-    endog=surv_data[&quot;time_days&quot;].to_numpy(dtype=float),
+    endog=surv[&quot;time_days&quot;].to_numpy(dtype=float),
     exog=cox_design.to_numpy(dtype=float),
-    status=surv_data[&quot;readmitted&quot;].to_numpy(dtype=int),
+    status=surv[&quot;readmitted&quot;].to_numpy(dtype=int),
 ).fit()
 cox_ci = cox_model.conf_int()
 cox_terms = pd.DataFrame({
@@ -4642,12 +4642,12 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-surv_data = require_data(&quot;survival&quot;)
+require_data(&quot;survival&quot;)
 
 schoenfeld = pd.DataFrame(
     cox_model.schoenfeld_residuals, columns=cox_design.columns
 )
-schoenfeld[&quot;time_days&quot;] = surv_data[&quot;time_days&quot;].to_numpy()
+schoenfeld[&quot;time_days&quot;] = surv[&quot;time_days&quot;].to_numpy()
 plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
 plot_data[&quot;log_time&quot;] = np.log(plot_data[&quot;time_days&quot;])
 
@@ -4751,7 +4751,7 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
   </main>
 </div>
 <footer>STAT 8100 companion · generated from the same verified code cells as the delivered Jupyter notebook.</footer>
-<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741907, "hazard_ratio": 1.8939659651453202, "hr_ci_high": 2.485838807576846, "hr_ci_low": 1.4430167660893087, "p_value": 4.160840042410993e-06, "term": "anaemia"}, {"coefficient": 0.45238784941305304, "hazard_ratio": 1.5720615535033604, "hr_ci_high": 2.101361377843225, "hr_ci_low": 1.1760840158487864, "p_value": 0.002247753512905354, "term": "caesarean"}, {"coefficient": 0.019581413484568173, "hazard_ratio": 1.0197743868674467, "hr_ci_high": 1.042495512173695, "hr_ci_low": 0.9975484670840558, "p_value": 0.08157016853328729, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"0": {"0": 324, "1": 33, "All": 357}, "1": {"0": 29, "1": 14, "All": 43}, "All": {"0": 353, "1": 47, "All": 400}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659687, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.1330146508352814, "terms": [{"ci_high": 1153.7936793341623, "ci_low": -122.41175287303713, "coefficient": 515.6909632305626, "p_value": 0.11289920188664407, "std_error": 324.57855366427486, "term": "Intercept"}, {"ci_high": 82.15859290136164, "ci_low": 49.12864504854387, "coefficient": 65.64361897495276, "p_value": 4.9808701391472734e-14, "std_error": 8.400538370325181, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846128, "ci_low": -346.3499391540382, "coefficient": 329.6066308152873, "p_value": 0.33830052872504973, "std_error": 343.7979567255098, "term": "Intercept"}, {"ci_high": 259.8611130474666, "ci_low": 94.45542247304437, "coefficient": 177.15826776025546, "p_value": 3.159423498617176e-05, "std_error": 42.063455683875375, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034512, "ci_low": 40.7672523797826, "coefficient": 57.39830174506386, "p_value": 4.376291231125674e-11, "std_error": 8.458710284070841, "term": "gest_age"}, {"ci_high": 22.551852971831146, "ci_low": 1.764241295342595, "coefficient": 12.15804713358687, "p_value": 0.021989435488299614, "std_error": 5.286388754165395, "term": "bmi"}, {"ci_high": 44.76648666453741, "ci_low": 2.463838503931502, "coefficient": 23.615162584234454, "p_value": 0.028747496609338053, "std_error": 10.757765104904914, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707537, "top_cooks": [{"cooks_d": 0.04901411191795754, "row_index": "243"}, {"cooks_d": 0.04523631658678972, "row_index": "365"}, {"cooks_d": 0.042943720420679905, "row_index": "399"}, {"cooks_d": 0.03775538313179759, "row_index": "158"}, {"cooks_d": 0.037373246208355033, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.0331319399515, "mean_ci_lower": 3102.6903561212885, "mean_ci_upper": 3247.3759077586146, "mean_se": 36.79361969226992, "obs_ci_lower": 2385.2729431910484, "obs_ci_upper": 3964.7933206888547}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.5735023159527, "mean_ci_upper": 3183.129530670281, "mean_se": 26.58909648084613, "obs_ci_lower": 2340.968815843883, "obs_ci_upper": 3920.7342171423506}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250423, "odds_ratio": 0.2656833344081682, "or_ci_high": 1.4941625479041734, "or_ci_low": 0.047242272456403195, "p_value": 0.13252137579011505, "std_error": 0.8811468202534039, "term": "Intercept"}, {"coefficient": -0.0024444422509004135, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306568, "or_ci_low": 0.946470673237607, "p_value": 0.927385711280263, "std_error": 0.02682235561771672, "term": "age"}, {"coefficient": 0.7886745683766332, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541513, "p_value": 0.012734415270477414, "std_error": 0.3165954519817379, "term": "anaemia"}, {"coefficient": -0.18324236394819332, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496605, "or_ci_low": 0.6998931785027275, "p_value": 0.038545725658790796, "std_error": 0.0885655017865679, "term": "anc_visits"}]}}</script>
+<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741907, "hazard_ratio": 1.8939659651453202, "hr_ci_high": 2.485838807576846, "hr_ci_low": 1.4430167660893087, "p_value": 4.160840042410993e-06, "term": "anaemia"}, {"coefficient": 0.45238784941305304, "hazard_ratio": 1.5720615535033604, "hr_ci_high": 2.101361377843225, "hr_ci_low": 1.1760840158487864, "p_value": 0.002247753512905354, "term": "caesarean"}, {"coefficient": 0.019581413484568173, "hazard_ratio": 1.0197743868674467, "hr_ci_high": 1.042495512173695, "hr_ci_low": 0.9975484670840558, "p_value": 0.08157016853328729, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"0": {"0": 324, "1": 33, "All": 357}, "1": {"0": 29, "1": 14, "All": 43}, "All": {"0": 353, "1": 47, "All": 400}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659687, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.1330146508352814, "terms": [{"ci_high": 1153.7936793341619, "ci_low": -122.41175287303668, "coefficient": 515.6909632305626, "p_value": 0.11289920188664387, "std_error": 324.57855366427464, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854388, "coefficient": 65.64361897495276, "p_value": 4.9808701391471775e-14, "std_error": 8.40053837032518, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846127, "ci_low": -346.3499391540381, "coefficient": 329.6066308152873, "p_value": 0.33830052872504973, "std_error": 343.7979567255097, "term": "Intercept"}, {"ci_high": 259.8611130474666, "ci_low": 94.45542247304435, "coefficient": 177.15826776025546, "p_value": 3.1594234986171854e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034513, "ci_low": 40.76725237978259, "coefficient": 57.39830174506386, "p_value": 4.3762912311257486e-11, "std_error": 8.458710284070845, "term": "gest_age"}, {"ci_high": 22.551852971831153, "ci_low": 1.7642412953425861, "coefficient": 12.15804713358687, "p_value": 0.021989435488299725, "std_error": 5.286388754165399, "term": "bmi"}, {"ci_high": 44.7664866645374, "ci_low": 2.4638385039315054, "coefficient": 23.615162584234454, "p_value": 0.028747496609338, "std_error": 10.757765104904912, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707537, "top_cooks": [{"cooks_d": 0.04901411191795754, "row_index": "243"}, {"cooks_d": 0.04523631658678972, "row_index": "365"}, {"cooks_d": 0.042943720420679905, "row_index": "399"}, {"cooks_d": 0.03775538313179759, "row_index": "158"}, {"cooks_d": 0.037373246208355033, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.0331319399515, "mean_ci_lower": 3102.6903561212866, "mean_ci_upper": 3247.3759077586164, "mean_se": 36.79361969227096, "obs_ci_lower": 2385.272943191048, "obs_ci_upper": 3964.793320688855}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.573502315947, "mean_ci_upper": 3183.129530670287, "mean_se": 26.58909648084926, "obs_ci_lower": 2340.9688158438826, "obs_ci_upper": 3920.734217142351}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250423, "odds_ratio": 0.2656833344081682, "or_ci_high": 1.4941625479041734, "or_ci_low": 0.047242272456403195, "p_value": 0.13252137579011505, "std_error": 0.8811468202534039, "term": "Intercept"}, {"coefficient": -0.0024444422509004135, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306568, "or_ci_low": 0.946470673237607, "p_value": 0.927385711280263, "std_error": 0.02682235561771672, "term": "age"}, {"coefficient": 0.7886745683766332, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541513, "p_value": 0.012734415270477414, "std_error": 0.3165954519817379, "term": "anaemia"}, {"coefficient": -0.18324236394819332, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496605, "or_ci_low": 0.6998931785027275, "p_value": 0.038545725658790796, "std_error": 0.0885655017865679, "term": "anc_visits"}]}}</script>
 <script>
 (function(){
   const cards=[...document.querySelectorAll('.question-card')];
