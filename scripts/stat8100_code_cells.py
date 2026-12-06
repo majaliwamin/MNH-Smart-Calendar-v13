@@ -1610,7 +1610,6 @@ def _prerequisite_guard(source_cells, names):
 
 
 _QUESTION_DATASET = {
-    "audit": "anc",
     **{key: "anc" for key in (
         "q1a", "q1b", "q2b", "q2c", "q2d", "q3a", "q3b", "q3d",
         "q4", "q6", "q7a", "q7b", "q7c", "q8a", "q8b", "q8c",
