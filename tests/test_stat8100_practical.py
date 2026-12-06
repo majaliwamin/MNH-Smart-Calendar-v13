@@ -125,7 +125,7 @@ def test_q6_teaches_both_decision_routes_and_must_example():
         assert phrase.lower() in companion.lower()
     # The notebook groups executed analysis by question; the HTML companion
     # carries the finer subquestion-level teaching cards.
-    assert "#### Q6 —" in notebook_text
+    assert "## Q6." in notebook_text
 
 
 def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
@@ -163,15 +163,26 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     )
     assert action_outputs == images
-    action_js = [
+    all_js = [
         "".join(output.get("data", {}).get("application/javascript", ""))
         for cell in code_cells
         for output in cell.get("outputs", [])
         if "application/javascript" in output.get("data", {})
     ]
+    action_js = [script for script in all_js if "copyButton.onclick" in script]
+    publication_js = [script for script in all_js if "mnh_pub_table_" in script]
     assert len(action_js) == images + 1
-    assert all("copyButton.onclick" in script and "exportButton.onclick" in script
-               for script in action_js)
+    assert all("exportButton.onclick" in script for script in action_js)
+    publication_outputs = sum(
+        1
+        for cell in code_cells
+        for output in cell.get("outputs", [])
+        if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", ""))
+    )
+    assert len(publication_js) == publication_outputs
+    assert all("download(csv" in script and "download(word" in script and
+               "download(html" in script and "navigator.clipboard" in script
+               for script in publication_js)
 
     markdown = "\n".join(
         _source(cell) for cell in cells if cell.get("cell_type") == "markdown"
@@ -227,11 +238,13 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     code_cells = [cell for cell in notebook["cells"] if cell.get("cell_type") == "code"]
     sources = "\n".join(_source(cell) for cell in code_cells)
     outputs = [output for cell in code_cells for output in cell.get("outputs", [])]
-    js_outputs = [
+    all_js_outputs = [
         "".join(output["data"]["application/javascript"])
         for output in outputs
         if "application/javascript" in output.get("data", {})
     ]
+    js_outputs = [js for js in all_js_outputs if "copyButton.onclick" in js]
+    publication_js_outputs = [js for js in all_js_outputs if "mnh_pub_table_" in js]
     action_html = [
         "".join(output["data"]["text/html"])
         for output in outputs
@@ -239,16 +252,17 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     ]
 
     assert len(code_cells) == 39
-    assert len(js_outputs) == 14
-    assert len(action_html) == 13
-    assert "<script" not in "\n".join(action_html)
-    assert all("<img src=\"data:image/png;base64," in html for html in action_html)
-    assert all('id="mnh_stat8100_output_%d-copy"' % number in html
-               for number, html in enumerate(action_html, start=1))
-    assert all('id="mnh_stat8100_output_%d-export"' % number in html
-               for number, html in enumerate(action_html, start=1))
-    assert all("copyButton.onclick" in js and "exportButton.onclick" in js for js in js_outputs)
+    image_count = sum(1 for output in outputs if "image/png" in output.get("data", {}))
+    assert len(js_outputs) == image_count + 1
+    assert len(publication_js_outputs) == sum(1 for output in outputs if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", "")))
+    assert len(action_html) == image_count
+    assert "<script" not in "\\n".join(action_html)
+    image_html = [html for html in action_html if '<img src="data:image/png;base64,' in html]
+    assert len(image_html) == image_count
+    assert all("-copy" in html and "-export" in html for html in action_html)
+    assert all("exportButton.onclick" in js for js in js_outputs)
     assert all("new ClipboardItem" in js and "new Blob([" in js for js in js_outputs)
+    assert all("download(csv" in js and "download(word" in js and "download(html" in js for js in publication_js_outputs)
     assert "data-jupyter-id^=\"mnh_stat8100_output_\"" in sources
     assert 'button[data-jupyter-id$="-copy"]' in sources
     assert 'button[data-jupyter-id$="-export"]' in sources
@@ -264,9 +278,9 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     q2c_source = _source(q2c)
     assert q2c["cell_type"] == "code"
     assert 'show_output(plt.gcf(), "q2c_distributions")' in q2c_source
-    assert "print(q2c_summary.to_string(" in q2c_source
+    assert "show_publication_table(q2c_summary," in q2c_source
     q2c_data = [output.get("data", {}) for output in q2c.get("outputs", [])]
-    assert "mnh_stat8100_output_1" in "".join(
+    assert "mnh_stat8100_output_" in "".join(
         "".join(data.get("text/html", [])) for data in q2c_data
     )
     assert any("application/javascript" in data for data in q2c_data)
@@ -460,6 +474,10 @@ def test_companion_light_and_high_contrast_rendering_is_explicit():
     assert 'CanvasText' in companion
     assert 'data-companion-theme-btn="light"' in companion
     assert 'data-companion-theme-btn="dark"' in companion
+    assert '<body data-companion-theme="dark">' in companion
+    assert "let theme='dark';" in companion
+    assert "localStorage.getItem(themeKey)||'dark'" in companion
+    assert '<button type="button" data-companion-theme-btn="dark" class="active">Dark</button>' in companion
 
 
 def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
@@ -599,34 +617,36 @@ def test_canonical_code_cells_parse_and_html_shows_exact_source(monkeypatch):
     assert all(block.endswith("\n") for block in decoded)
 
 
-def test_setup_has_file_picker_fallback_in_every_generated_copy(monkeypatch):
+def test_setup_supports_optional_single_or_multiple_dataset_selection(monkeypatch):
     module = _code_cells_module(monkeypatch)
     setup = module.CODE["setup"]
     ast.parse(setup)
     for marker in (
         "def resolve_data_paths",
         "filedialog.askopenfilenames",
-        "title=\"Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv\"",
-        "DATA_PATHS = resolve_data_paths()",
-        "path = DATA_PATHS[key]",
+        'title="Select one or more CSV files for your analysis"',
+        "_resolved_paths = resolve_data_paths()",
+        "if key in _resolved_paths",
+        "if selected:",
+        "Select one file per dataset type.",
     ):
         assert marker in setup, marker
-    assert "path = DATA_PATHS.get(key, DATA_DIR / name)" in module.CODE["audit"]
-    assert "Set MNH_DATA_DIR to their folder." not in setup
+    assert "for key, path in DATA_PATHS.items():" in module.CODE["audit"]
+    assert "one or more CSV files" in setup
 
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" /
                     "stat8100_biostatistics_epidemiology_practical.ipynb").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         companion = (ROOT / base / "resources" /
                      "stat8100_practical_companion.html").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         for artifact in (notebook, companion):
             assert "filedialog.askopenfilenames" in artifact
-            assert "DATA_PATHS = resolve_data_paths()" in artifact
-        assert "select all three CSV files in the file picker" in companion
+            assert "resolve_data_paths()" in artifact
+        assert "one or more CSV files" in companion
 
 
 def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
@@ -672,6 +692,55 @@ def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
     assert namespace["anc"].shape == (400, 14)
     assert namespace["bp"].shape == (60, 3)
     assert namespace["surv"].shape == (500, 6)
+
+
+
+def test_single_selected_dataset_loads_without_requiring_other_files(monkeypatch, tmp_path):
+    module = _code_cells_module(monkeypatch)
+
+    class FakeRoot:
+        def withdraw(self):
+            pass
+
+        def attributes(self, *_args, **_kwargs):
+            pass
+
+        def update(self):
+            pass
+
+        def destroy(self):
+            pass
+
+    fake_tk = types.ModuleType("tkinter")
+    fake_tk.__path__ = []
+    fake_tk.Tk = FakeRoot
+    fake_filedialog = types.ModuleType("tkinter.filedialog")
+    fake_filedialog.askopenfilenames = lambda **_kwargs: (
+        str(SAMPLES / "anc_cohort.csv"),
+    )
+    fake_tk.filedialog = fake_filedialog
+    monkeypatch.setitem(sys.modules, "tkinter", fake_tk)
+    monkeypatch.setitem(sys.modules, "tkinter.filedialog", fake_filedialog)
+    monkeypatch.delenv("MNH_DATA_DIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    namespace = {"__name__": "__main__"}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        exec(compile(module.CODE["setup"], "cell:setup", "exec"), namespace)
+
+    assert list(namespace["DATASETS"]) == ["anc"]
+    assert namespace["anc"].shape == (400, 14)
+    assert namespace["bp"] is None
+    assert namespace["surv"] is None
+    with pytest.raises(RuntimeError, match="bp_paired.csv.*not loaded"):
+        namespace["require_data"]("bp")
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(module.CODE["audit"], "cell:audit", "exec"), namespace)
+    assert [row["dataset"] for row in namespace["RESULTS"]["Audit"]["datasets"]] == [
+        "anc_cohort.csv"
+    ]
 
 
 def test_copy_buttons_use_real_newlines_and_prerequisite_chain():
@@ -807,3 +876,34 @@ def test_worked_reports_use_correct_statistical_direction_and_wording(monkeypatc
 
     assert "still needed" in reporting.work_report("Q2d", results)["text"]
     assert "Q8d" in reporting.work_report("Q3d", results)["teach"]
+
+
+def test_publication_table_renderer_and_question_outputs(monkeypatch):
+    module = _code_cells_module(monkeypatch)
+    setup = module.CODE["setup"]
+    assert "def show_publication_table(" in setup
+    assert "border-top:2px solid currentColor" in setup
+    assert "border-bottom:2px solid currentColor" in setup
+    assert "border-left:0!important" in setup
+    assert "border-right:0!important" in setup
+    for action in ("Copy Table", "Export Word", "Export CSV", "Export HTML"):
+        assert action in setup
+    assert "application/msword" in setup
+    assert "text/csv;charset=utf-8" in setup
+    assert "text/html;charset=utf-8" in setup
+    assert 'output.querySelector(".mnh-pub-actions")' in setup
+
+    # Representative descriptive, crosstab, regression and survival outputs
+    # all use the same renderer; statistical calculations remain in their cells.
+    for key, token in (
+        ("q1a", "q1a_table"),
+        ("q1b", "q1b_table"),
+        ("q2b", "q2b_summary"),
+        ("q7a", "q7a_expected_counts"),
+        ("q8a", "simple_terms"),
+        ("q9", "logit_terms"),
+        ("q10e", "cox_terms"),
+        ("q10f", "ph_tests"),
+    ):
+        assert "show_publication_table(" in module.CODE[key]
+        assert token in module.CODE[key]

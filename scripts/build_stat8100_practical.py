@@ -198,9 +198,9 @@ def build_notebook():
         f"**{BUILD_LABEL}**",
         "",
         "This notebook is a complete, executable navigation guide for Questions 1–10. "
-        "Run the reusable setup first, then work through the questions in order. Every "
-        "code cell has been executed against the three CSV files in this folder; its "
-        "output is preserved below the cell.",
+        "Run the reusable setup first, then select one or more CSV datasets according "
+        "to the question you want to analyse. Every code cell has been executed against "
+        "the bundled teaching datasets for verification; its output is preserved below the cell.",
         "",
         "## How to use this notebook",
         "",
@@ -320,7 +320,7 @@ def build_notebook():
         "own CSV files. It is deliberately not executed during the verified build "
         "because a Windows file dialog needs a person at the keyboard.",
         "",
-        "- Run the cell once per file so only the file you choose is loaded.",
+        "- Select one CSV or several CSVs in the same file-picker operation.",
         "- Every selected file gets a green clickable name, its first five rows "
         "and an entry in `dataframes`.",
         "- `df` stays as the first selected table so the verified question cells "
@@ -723,12 +723,12 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 @media(max-width:960px){{.layout{{grid-template-columns:1fr}}aside{{position:static;max-height:none}}.two-col{{grid-template-columns:1fr}}header.top{{padding:20px}}.code-actions{{justify-content:flex-start}}}}
 </style>
 </head>
-<body>
+<body data-companion-theme="dark">
 <header class="top">
   <h1>STAT 8100 Biostatistics &amp; Epidemiology Practical Companion</h1>
   <div class="theme-switch" aria-label="Companion theme">
-    <button type="button" data-companion-theme-btn="light" class="active">White</button>
-    <button type="button" data-companion-theme-btn="dark">Dark</button>
+    <button type="button" data-companion-theme-btn="light">White</button>
+    <button type="button" data-companion-theme-btn="dark" class="active">Dark</button>
   </div>
   <div class="header-actions">
     <a href="./stat8100_biostatistics_epidemiology_practical.ipynb" download>Download the notebook</a>
@@ -784,7 +784,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 
     <section class="panel" id="multi-csv-loader">
       <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Run the cell once per file so only the file you choose is loaded into <code>df</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
+      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
       {_code_block('csv_picker', requires_setup=False, code_id='multi-csv-loader', source=MULTI_CSV_CODE)}
     </section>
 
@@ -944,8 +944,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     await copyText(code.textContent,btn,{JS_LABELS['copy_cell_only']});
   }}));
   const themeKey='mnh-stat8100-theme-v1';
-  let theme='light';
-  try{{theme=localStorage.getItem(themeKey)||'light'}}catch(e){{}}
+  let theme='dark';
+  try{{theme=localStorage.getItem(themeKey)||'dark'}}catch(e){{}}
   function paintTheme(){{
     document.body.dataset.companionTheme=theme;
     document.querySelectorAll('[data-companion-theme-btn]').forEach(b=>{{

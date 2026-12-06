@@ -57,8 +57,102 @@ CODE["setup"] = dedent(r'''
     except NameError:
         _IN_NOTEBOOK = False
 
+    def show_publication_table(frame, caption, note="", name="table", index=False):
+        """Render a publication-style three-rule table with four working actions."""
+        global _output_actions
+        if not isinstance(frame, pd.DataFrame):
+            frame = pd.DataFrame(frame)
+        _output_actions += 1
+        uid = "mnh_pub_table_%d" % _output_actions
+        table_html = frame.to_html(index=index, border=0, escape=True,
+                                   classes="mnh-publication-table")
+        caption_html = "<h4 style=\"margin:4px 0 8px\">" + _html.escape(str(caption)) + "</h4>"
+        note_html = ('<p class="mnh-table-note"><strong>Note.</strong> ' +
+                     _html.escape(str(note)) + '</p>') if note else ""
+        style = """
+        <style>
+        .mnh-publication-wrap{width:100%;overflow-x:auto;color:inherit}
+        .mnh-publication-table{border-collapse:collapse;width:100%;font-size:13px;
+          font-family:Arial,sans-serif;border-top:2px solid currentColor;
+          border-bottom:2px solid currentColor}
+        .mnh-publication-table caption{text-align:left;font-weight:700;padding:5px 0 8px}
+        .mnh-publication-table thead th{border-bottom:1px solid currentColor;font-weight:700}
+        .mnh-publication-table th,.mnh-publication-table td{border-left:0!important;
+          border-right:0!important;padding:6px 9px;text-align:right;white-space:normal}
+        .mnh-publication-table th:first-child,.mnh-publication-table td:first-child{text-align:left}
+        .mnh-publication-table tbody tr{border:0}
+        .mnh-table-note{font-size:12px;margin:7px 0 0;line-height:1.45}
+        .mnh-pub-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+        .mnh-pub-actions button{border:0;border-radius:5px;padding:6px 10px;
+          color:#fff;background:#245b86;cursor:pointer;font-size:12px}
+        .mnh-pub-actions button:first-child{background:#187342}
+        </style>
+        """
+        controls = ('<div class="mnh-pub-actions" id="' + uid + '-actions">' +
+            '<button type="button" id="' + uid + '-copy">Copy Table</button>' +
+            '<button type="button" id="' + uid + '-word">Export Word</button>' +
+            '<button type="button" id="' + uid + '-csv">Export CSV</button>' +
+            '<button type="button" id="' + uid + '-html">Export HTML</button></div>')
+        html_doc = ('<!doctype html><html><head><meta charset="utf-8">' + style +
+                    '</head><body><div class="mnh-publication-wrap">' +
+                    caption_html + table_html + note_html + '</div></body></html>')
+        # The .doc export is Word-compatible HTML, requiring no extra package.
+        csv_text = frame.to_csv(index=index)
+        copy_text = frame.to_csv(index=index, sep="\t")
+        bundle = {"text/plain": copy_text,
+                  "text/html": style + controls + '<div class="mnh-publication-wrap">' +
+                               caption_html + table_html + note_html + '</div>'}
+        if _IN_NOTEBOOK:
+            display(bundle, raw=True)
+            js = """
+            (function(){
+              var id=__ID__;
+              function download(text,name,type){
+                var blob=new Blob([text],{type:type});
+                var url=URL.createObjectURL(blob),a=document.createElement('a');
+                a.href=url;a.download=name;document.body.appendChild(a);a.click();
+                a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+              }
+              function bind(){
+                var root=document.getElementById(id+'-actions');
+                if(!root){setTimeout(bind,50);return;}
+                var table=root.parentNode.querySelector('table');
+                var wrap=root.parentNode.querySelector('.mnh-publication-wrap');
+                var csv=__CSV__,html=__HTML__,word=__WORD__;
+                root.querySelector('#'+id+'-copy').onclick=function(){
+                  var text=table.innerText;
+                  if(navigator.clipboard&&navigator.clipboard.writeText){
+                    navigator.clipboard.writeText(text).then(function(){this.textContent='Copied';}.bind(this));
+                  }else{this.textContent='Clipboard unavailable';}
+                };
+                root.querySelector('#'+id+'-word').onclick=function(){
+                  download(word,'__NAME__.doc','application/msword');this.textContent='Exported';
+                };
+                root.querySelector('#'+id+'-csv').onclick=function(){
+                  download(csv,'__NAME__.csv','text/csv;charset=utf-8');this.textContent='Exported';
+                };
+                root.querySelector('#'+id+'-html').onclick=function(){
+                  download(html,'__NAME__.html','text/html;charset=utf-8');this.textContent='Exported';
+                };
+              }bind();
+            })();
+            """.replace("__ID__",json.dumps(uid)).replace("__CSV__",json.dumps(csv_text))
+            js=js.replace("__HTML__",json.dumps(html_doc)).replace("__WORD__",json.dumps(html_doc))
+            js=js.replace("__NAME__",_html.escape(str(name),quote=True))
+            display({"application/javascript":js},raw=True)
+        else:
+            print(html_doc)
+        return frame
+
     def show_output(obj, name="result"):
-        """Display a table, figure or text with working Copy and Export icons."""
+        """Display figures/text with native Copy and Export; render DataFrames as publication tables."""
+        if isinstance(obj, pd.DataFrame):
+            return show_publication_table(
+                obj,
+                caption=name.replace("_", " ").title(),
+                note="Values are shown as calculated; interpret alongside the analysis and missing-data rules.",
+                name=name,
+            )
         global _output_actions
         _output_actions += 1
         uid = "mnh_stat8100_output_%d" % _output_actions
@@ -340,6 +434,7 @@ CODE["setup"] = dedent(r'''
       function addOutputActions(output) {
         if (output.getAttribute("data-mnh-actions") === "1") { return; }
         if ((output.textContent || "").indexOf("All code cells and outputs now have") >= 0) { return; }
+        if (output.querySelector(".mnh-pub-actions")) { output.setAttribute("data-mnh-actions", "1"); return; }
         if (output.querySelector('button[data-jupyter-id^="mnh_stat8100_output_"]')) {
           wireFigure(output);
           return;
@@ -410,31 +505,60 @@ CODE["setup"] = dedent(r'''
         "bp": ["sbp_booking", "sbp_36wk"],
         "survival": ["time_days", "readmitted", "age"],
     }
+    REQUIRED_COLUMNS = {
+        "anc": {
+            "id", "age", "education", "facility_type", "parity", "bmi",
+            "anc_visits", "iptp3", "hb", "anaemia", "gest_age", "preterm",
+            "birthweight", "low_bw",
+        },
+        "bp": {"id", "sbp_booking", "sbp_36wk"},
+        "survival": {"id", "time_days", "readmitted", "anaemia", "delivery_mode", "age"},
+    }
     QUESTION_IDS = [f"Q{i}" for i in range(1, 11)]
 
 
+    def _identify_dataset(path, columns):
+        """Identify the known teaching dataset from its filename or columns."""
+        filename = Path(path).name.lower()
+        aliases = {
+            "anc": {"anc_cohort.csv", "anc.csv", "antenatal.csv"},
+            "bp": {"bp_paired.csv", "bp.csv", "blood_pressure.csv"},
+            "survival": {"postpartum_survival.csv", "survival.csv", "readmission.csv"},
+        }
+        for key, names in aliases.items():
+            if filename in names:
+                return key
+        columns = set(columns)
+        signatures = {
+            "anc": {"birthweight", "gest_age", "iptp3", "preterm", "low_bw"},
+            "bp": {"sbp_booking", "sbp_36wk"},
+            "survival": {"time_days", "readmitted", "delivery_mode"},
+        }
+        matches = [key for key, required in signatures.items() if required.issubset(columns)]
+        return matches[0] if len(matches) == 1 else None
+
+
     def resolve_data_paths():
-        """Find required CSVs, then fall back to a local file picker if needed."""
-        required = DATA_FILES
+        """Find the complete bundled set, otherwise accept any one or more CSVs."""
         env_dir = os.environ.get("MNH_DATA_DIR")
-        candidates = []
-        if env_dir:
-            candidates.append(Path(env_dir).expanduser().resolve())
+        candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
         here = Path.cwd().resolve()
         for _ in range(7):
-            candidates.extend([
-                here / "frontend" / "resources" / "samples",
-                here / "resources" / "samples",
-                here / "samples",
-                here,
-            ])
+            candidates.extend([here / "frontend" / "resources" / "samples",
+                               here / "resources" / "samples", here / "samples", here])
             here = here.parent
-        for candidate in candidates:
-            if candidate.is_dir() and all((candidate / name).is_file()
-                                          for name in required.values()):
-                return {k: (candidate / name).resolve() for k, name in required.items()}
+        discovered = {}
+        for folder in candidates:
+            if not folder.is_dir():
+                continue
+            for path in folder.glob("*.csv"):
+                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+                if key and key not in discovered:
+                    discovered[key] = path.resolve()
+            if len(discovered) == len(DATA_FILES):
+                break
+        # Do not return the bundled set yet: offer the user a choice first.
 
-        # Interactive fallback for local Jupyter sessions: select all three CSV files in one dialog.
         try:
             import tkinter as tk
             from tkinter import filedialog
@@ -442,55 +566,89 @@ CODE["setup"] = dedent(r'''
             root.withdraw()
             root.attributes("-topmost", True)
             root.update()
-            selected_files = filedialog.askopenfilenames(
+            selected = filedialog.askopenfilenames(
                 parent=root,
-                title="Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv",
+                title="Select one or more CSV files for your analysis",
                 filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
             )
             root.attributes("-topmost", False)
             root.destroy()
-            selected_by_name = {
-                Path(item).name.lower(): Path(item).resolve()
-                for item in selected_files
-            }
-            picked = {
-                key: selected_by_name[name.lower()]
-                for key, name in required.items()
-                if name.lower() in selected_by_name
-            }
         except Exception:
-            picked = {}
+            selected = ()
 
-        if len(picked) == len(required):
-            return picked
+        if selected:
+            chosen = {}
+            for item in selected:
+                path = Path(item).expanduser().resolve()
+                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+                if key is None:
+                    raise ValueError(
+                        f"Cannot identify '{path.name}' as an ANC, paired blood-pressure, "
+                        "or postpartum-survival teaching dataset. Check its filename and columns."
+                    )
+                if key in chosen:
+                    raise ValueError(
+                        f"More than one file was selected for {key!r}: "
+                        f"'{chosen[key].name}' and '{path.name}'. Select one file per dataset type."
+                    )
+                chosen[key] = path
+            discovered = chosen
+        if not discovered:
+            raise FileNotFoundError(
+                "No recognised dataset was loaded. Rerun setup and select one or "
+                "more CSV files. You may upload just the dataset required by your "
+                "question, or select multiple datasets for combined analyses."
+            )
+        return discovered
 
-        raise FileNotFoundError(
-            "Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. "
-            "Run this setup cell from the project folder, set MNH_DATA_DIR, "
-            "or rerun this setup cell and select all three CSV files in the file picker."
-        )
 
-
-    def load_csv(key):
+    def load_csv(key, path):
         """Read a CSV while preserving the literal education level 'None'."""
-        path = DATA_PATHS[key]
         frame = pd.read_csv(
-            path,
-            keep_default_na=False,
+            path, keep_default_na=False,
             na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
         )
+        missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
+        if missing:
+            raise ValueError(
+                f"{Path(path).name} is missing required {key} dataset columns: "
+                f"{', '.join(missing)}."
+            )
         for column in frame.select_dtypes(include=["object", "string"]).columns:
             frame[column] = frame[column].str.strip()
-        for column in NUMERIC_COLUMNS[key]:
-            frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        for column in NUMERIC_COLUMNS.get(key, []):
+            if column in frame.columns:
+                frame[column] = pd.to_numeric(frame[column], errors="coerce")
         return frame
 
 
-    DATA_PATHS = resolve_data_paths()
-    DATA_DIR = DATA_PATHS["anc"].parent
-    anc = load_csv("anc")
-    bp = load_csv("bp")
-    surv = load_csv("survival")
+    _resolved_paths = resolve_data_paths()
+    DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
+    DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
+    dataframes = {}
+    for key, path in DATA_PATHS.items():
+        name = Path(path).name
+        if name in dataframes:
+            name = f"{key}:{name}"
+        dataframes[name] = DATASETS[key]
+    anc = DATASETS.get("anc")
+    bp = DATASETS.get("bp")
+    surv = DATASETS.get("survival")
+    df = next(iter(dataframes.values())) if dataframes else None
+    DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
+
+
+    def require_data(key):
+        if key not in DATASETS:
+            expected = DATA_FILES.get(key, key)
+            loaded = ", ".join(Path(path).name for path in DATA_PATHS.values()) or "none"
+            raise RuntimeError(
+                f"This question requires {expected}, which is not loaded. "
+                f"Currently loaded: {loaded}. Rerun Reusable setup and select "
+                "the required file; one or multiple CSV files are accepted."
+            )
+        return DATASETS[key]
+
 
     RESULTS = {}
     PROGRESS = set()
@@ -543,10 +701,10 @@ CODE["setup"] = dedent(r'''
 
 
     print("DATA_DIR:", DATA_DIR)
-    for key, name in DATA_FILES.items():
-        print(f"  {name}: {DATA_PATHS[key]}")
-    print("Simulated teaching datasets loaded:",
-          f"anc={anc.shape}, bp={bp.shape}, survival={surv.shape}")
+    for key, path in DATA_PATHS.items():
+        print(f"  {DATA_FILES[key]}: {path}")
+    loaded_shapes = ", ".join(f"{key}={frame.shape}" for key, frame in DATASETS.items())
+    print("Teaching datasets loaded:", loaded_shapes or "none")
     show_progress()
 ''').strip() + "\n"
 
@@ -554,11 +712,10 @@ CODE["audit"] = dedent(r'''
     import hashlib
 
     audit_rows = []
-    for key, name in DATA_FILES.items():
-        path = DATA_PATHS.get(key, DATA_DIR / name)
-        frame = {"anc": anc, "bp": bp, "survival": surv}[key]
+    for key, path in DATA_PATHS.items():
+        frame = DATASETS[key]
         audit_rows.append({
-            "dataset": name,
+            "dataset": DATA_FILES[key],
             "rows": int(frame.shape[0]),
             "columns": int(frame.shape[1]),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest().upper(),
@@ -566,35 +723,40 @@ CODE["audit"] = dedent(r'''
             "duplicate_rows": int(frame.duplicated().sum()),
         })
     audit_table = pd.DataFrame(audit_rows)
-    print(audit_table.to_string(index=False))
-    print("\nANC column order:", list(anc.columns))
-    print("BP column order:", list(bp.columns))
-    print("Survival column order:", list(surv.columns))
-    print("\nANC missingness:")
-    print(anc.isna().sum().to_string())
-    print("\nEducation levels:", anc["education"].value_counts(dropna=False).to_dict())
-    print("IPTp3 levels:", anc["iptp3"].value_counts(dropna=False).to_dict())
-    print("Facility levels:", anc["facility_type"].value_counts(dropna=False).to_dict())
+    show_output(audit_table, "dataset_audit")
+    audit_result = {"datasets": audit_table.to_dict(orient="records")}
 
-    anaemia_check = (anc["hb"] < 11).astype("Int64") == anc["anaemia"].astype("Int64")
-    preterm_check = (anc["gest_age"] < 37).astype("Int64") == anc["preterm"].astype("Int64")
-    lowbw_check = (anc["birthweight"] < 2500).astype("Int64") == anc["low_bw"].astype("Int64")
-    print("\nDerived-variable checks (mismatches among evaluable rows):")
-    print("  anaemia vs hb<11:", int((~anaemia_check.dropna()).sum()),
-          "evaluable:", int(anaemia_check.notna().sum()))
-    print("  preterm vs gest_age<37:", int((~preterm_check.dropna()).sum()),
-          "evaluable:", int(preterm_check.notna().sum()))
-    print("  low_bw vs birthweight<2500:", int((~lowbw_check.dropna()).sum()),
-          "evaluable:", int(lowbw_check.notna().sum()))
-    record("Audit", {
-        "datasets": audit_table.to_dict(orient="records"),
-        "education_levels": anc["education"].value_counts(dropna=False).to_dict(),
-        "facility_levels": anc["facility_type"].value_counts(dropna=False).to_dict(),
-        "iptp3_levels": anc["iptp3"].value_counts(dropna=False).to_dict(),
-        "anaemia_mismatches": int((~anaemia_check.dropna()).sum()),
-        "preterm_mismatches": int((~preterm_check.dropna()).sum()),
-        "lowbw_mismatches": int((~lowbw_check.dropna()).sum()),
-    })
+    if anc is not None:
+        print("\nANC column order:", list(anc.columns))
+        print("\nANC missingness:")
+        show_output(anc.isna().sum().rename("missing").reset_index().rename(
+            columns={"index": "variable"}), "anc_missingness")
+        for column in ("education", "iptp3", "facility_type"):
+            if column in anc.columns:
+                print(f"\n{column} levels:", anc[column].value_counts(dropna=False).to_dict())
+
+        anaemia_check = (anc["hb"] < 11).astype("Int64") == anc["anaemia"].astype("Int64")
+        preterm_check = (anc["gest_age"] < 37).astype("Int64") == anc["preterm"].astype("Int64")
+        lowbw_check = (anc["birthweight"] < 2500).astype("Int64") == anc["low_bw"].astype("Int64")
+        print("\nDerived-variable checks (mismatches among evaluable rows):")
+        print("  anaemia vs hb<11:", int((~anaemia_check.dropna()).sum()),
+              "evaluable:", int(anaemia_check.notna().sum()))
+        print("  preterm vs gest_age<37:", int((~preterm_check.dropna()).sum()),
+              "evaluable:", int(preterm_check.notna().sum()))
+        print("  low_bw vs birthweight<2500:", int((~lowbw_check.dropna()).sum()),
+              "evaluable:", int(lowbw_check.notna().sum()))
+        audit_result.update({
+            "education_levels": anc["education"].value_counts(dropna=False).to_dict(),
+            "facility_levels": anc["facility_type"].value_counts(dropna=False).to_dict(),
+            "iptp3_levels": anc["iptp3"].value_counts(dropna=False).to_dict(),
+            "anaemia_mismatches": int((~anaemia_check.dropna()).sum()),
+            "preterm_mismatches": int((~preterm_check.dropna()).sum()),
+            "lowbw_mismatches": int((~lowbw_check.dropna()).sum()),
+        })
+
+    for key, frame in DATASETS.items():
+        print(f"{key.upper()} column order:", list(frame.columns))
+    record("Audit", audit_result)
 ''').strip() + "\n"
 
 CODE["q1a"] = dedent(r'''
@@ -608,9 +770,7 @@ CODE["q1a"] = dedent(r'''
         "denominator": [n_preterm, n_lowbw],
         "sample_proportion": [p_preterm, p_lowbw],
     })
-    print(q1a_table.to_string(index=False, formatters={
-        "sample_proportion": lambda v: f"{v:.4f}"
-    }))
+    show_publication_table(q1a_table, caption="STAT 8100 q1a table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q1a_table", index=False)
     record("Q1a", q1a_table.to_dict(orient="records"))
 ''').strip() + "\n"
 
@@ -626,11 +786,9 @@ CODE["q1b"] = dedent(r'''
         "P(low_bw | stratum)": [p_lb_given_preterm, p_lb_given_term],
     })
     contingency_q1 = pd.crosstab(anc["preterm"], anc["low_bw"], margins=True)
-    print(q1b_table.to_string(index=False, formatters={
-        "P(low_bw | stratum)": lambda v: f"{v:.4f}"
-    }))
+    show_publication_table(q1b_table, caption="STAT 8100 q1b table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q1b_table", index=False)
     print("\nContingency table (rows=preterm, columns=low_bw):")
-    print(contingency_q1.to_string())
+    show_publication_table(contingency_q1, caption="STAT 8100 contingency q1", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="contingency_q1", index=True)
     print(f"\nRisk difference = {p_lb_given_preterm - p_lb_given_term:+.4f}")
     print(f"Risk ratio = {p_lb_given_preterm / p_lb_given_term:.3f}")
     record("Q1b", {
@@ -657,7 +815,7 @@ CODE["q2b"] = dedent(r'''
             "IQR": q3 - q1,
         })
     q2b_summary = pd.DataFrame(rows)
-    print(q2b_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(q2b_summary, caption="STAT 8100 q2b summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q2b_summary", index=False)
     record("Q2b", q2b_summary.to_dict(orient="records"))
 ''').strip() + "\n"
 
@@ -689,7 +847,7 @@ CODE["q2c"] = dedent(r'''
     show_output(plt.gcf(), "q2c_distributions")
     plt.close("all")
     q2c_summary = pd.DataFrame(dist_rows)
-    print(q2c_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(q2c_summary, caption="STAT 8100 q2c summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q2c_summary", index=False)
     record("Q2c", q2c_summary.to_dict(orient="records"))
 ''').strip() + "\n"
 
@@ -737,7 +895,7 @@ CODE["q3a"] = dedent(r'''
         "value": [mean_bw, sd_bw, n, df_bw, se_bw, t_crit,
                   manual_ci[0], manual_ci[1], scipy_ci[0], scipy_ci[1]],
     })
-    print(steps.to_string(index=False, float_format=lambda v: f"{v:.6f}"))
+    show_publication_table(steps, caption="STAT 8100 steps", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="steps", index=False)
     print(f"Manual and SciPy endpoints agree to <1e-9: "
           f"{np.allclose(manual_ci, scipy_ci, atol=1e-9)}")
     record("Q3a", {
@@ -781,7 +939,7 @@ CODE["q3d"] = dedent(r'''
             "ci_low": ci_f[0], "ci_high": ci_f[1],
         })
     facility_summary = pd.DataFrame(facility_rows)
-    print(facility_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(facility_summary, caption="STAT 8100 facility summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="facility_summary", index=False)
 
     # Plot the same deterministic t intervals shown in the table. Seaborn's
     # errorbar=("ci", 95) is a bootstrap interval and would not match them.
@@ -832,7 +990,7 @@ CODE["q4"] = dedent(r'''
     show_output(plt.gcf(), "q4_iptp3_comparison")
     plt.close("all")
 
-    print(group_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(group_summary, caption="STAT 8100 group summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="group_summary", index=False)
     print(f"Levene p = {levene.pvalue:.4f}")
     print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, "
           f"p = {welch.pvalue:.4g}")
@@ -884,7 +1042,7 @@ CODE["q5"] = dedent(r'''
     show_output(plt.gcf(), "q5_paired_bp")
     plt.close("all")
 
-    print(bp_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(bp_summary, caption="STAT 8100 bp summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="bp_summary", index=False)
     print(f"Shapiro-Wilk on differences: W = {shapiro.statistic:.4f}, "
           f"p = {shapiro.pvalue:.4f}")
     print(f"Paired t = {paired_test.statistic:.4f}, p = {paired_test.pvalue:.4g}")
@@ -947,12 +1105,12 @@ CODE["q6"] = dedent(r'''
     show_output(plt.gcf(), "q6_anova_diagnostics")
     plt.close("all")
 
-    print(hb_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(hb_summary, caption="STAT 8100 hb summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="hb_summary", index=False)
     print(f"Levene p = {levene_hb.pvalue:.4f}")
     print(f"One-way ANOVA: F({anova_df_between},{anova_df_within}) = "
           f"{anova.statistic:.3f}, p = {anova.pvalue:.4g}")
     print("\nTukey HSD (equal-variance assumption; multiplicity-adjusted):")
-    print(tukey_df.to_string(index=False))
+    show_publication_table(tukey_df, caption="STAT 8100 tukey df", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="tukey_df", index=False)
     print(f"\nAlexander-Govern test for unequal variances: A = "
           f"{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}")
     print(f"Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}")
@@ -1005,14 +1163,14 @@ CODE["q7a"] = dedent(r'''
     plt.close("all")
 
     print("Observed counts:")
-    print(observed.to_string())
+    show_publication_table(observed, caption="STAT 8100 observed", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="observed", index=True)
     print("\nRow percentages:")
-    print(row_pct.round(1).to_string())
+    show_publication_table(row_pct.round(1), caption="Q7a row percentages", note="Percentages are calculated within each row.", name="q7a_row_percentages", index=True)
     print("\nColumn percentages:")
-    print(col_pct.round(1).to_string())
+    show_publication_table(col_pct.round(1), caption="Q7a column percentages", note="Percentages are calculated within each column.", name="q7a_column_percentages", index=True)
     print("\nExpected counts:")
-    print(pd.DataFrame(expected, index=observed.index,
-                       columns=observed.columns).round(2).to_string())
+    show_publication_table(pd.DataFrame(expected, index=observed.index,
+                       columns=observed.columns).round(2), caption="Q7a expected counts", note="Expected cell counts under the null hypothesis of independence.", name="q7a_expected_counts", index=True)
     print(f"\nChi-square = {chi2:.4f}, df = {chi_df}, p = {chi_p:.4g}")
     print(f"Minimum expected count = {min_expected:.2f}")
     if mc_p is not None:
@@ -1065,7 +1223,7 @@ CODE["q7c"] = dedent(r'''
         "denominator": [n1, n0],
         "proportion": [p1, p0],
     })
-    print(table.to_string(index=False, formatters={"proportion": lambda v: f"{v:.4f}"}))
+    show_publication_table(table, caption="STAT 8100 table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="table", index=False)
     print(f"Difference = {p1 - p0:+.4f}")
     print(f"Newcombe 95% CI = [{diff_ci[0]:.4f}, {diff_ci[1]:.4f}]")
     print(f"Two-proportion z = {z_stat:.4f}, p = {z_p:.4g}")
@@ -1097,7 +1255,7 @@ CODE["q8a"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q8a_simple_regression")
     plt.close("all")
-    print(simple_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(simple_terms, caption="STAT 8100 simple terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="simple_terms", index=False)
     print(f"R-squared = {model_simple.rsquared:.4f}; n = {int(model_simple.nobs)}")
     record("Q8a", {
         "terms": simple_terms.to_dict(orient="records"),
@@ -1121,7 +1279,7 @@ CODE["q8b"] = dedent(r'''
         "ci_high": multi_ci.iloc[:, 1].values,
         "p_value": model_multi.pvalues.values,
     })
-    print(multi_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(multi_terms, caption="STAT 8100 multi terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="multi_terms", index=False)
     print(f"R-squared = {model_multi.rsquared:.4f}, "
           f"adjusted R-squared = {model_multi.rsquared_adj:.4f}, "
           f"n = {int(model_multi.nobs)}")
@@ -1170,7 +1328,7 @@ CODE["q8c"] = dedent(r'''
           "(descriptive only: ANC rows have no meaningful time order)")
     print(f"Cook's D warning threshold 4/n = {threshold:.5f}")
     print("Largest Cook's D values (row index, value):")
-    print(top_influential.round(5).to_string())
+    show_publication_table(top_influential.round(5).rename_axis("row_index").reset_index(name="cooks_d"), caption="Q8c largest Cook’s distance values", note="Influential observations are flagged for diagnostic review; they are not automatically excluded.", name="q8c_cooks_distance")
     record("Q8c", {
         "durbin_watson": float(durbin_watson(residuals)),
         "cooks_threshold": float(threshold),
@@ -1188,7 +1346,7 @@ CODE["q8d"] = dedent(r'''
     model_extended = smf.ols(formula_extended, data=anc_model).fit()
     anova_models = sm.stats.anova_lm(model_multi, model_extended)
     print("Nested-model comparison (base vs + facility_type):")
-    print(anova_models.to_string(float_format=lambda v: f"{v:.6g}"))
+    show_publication_table(anova_models, caption="STAT 8100 anova models", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="anova_models", index=True)
     print(f"AIC base = {model_multi.aic:.2f}")
     print(f"AIC extended = {model_extended.aic:.2f}")
     print(f"Adjusted R2 base = {model_multi.rsquared_adj:.4f}")
@@ -1217,9 +1375,9 @@ CODE["q8e"] = dedent(r'''
         hypothetical_with_facility
     ).summary_frame(alpha=0.05)
     print("Model without facility type (Q8b):")
-    print(prediction.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(prediction, caption="STAT 8100 prediction", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="prediction", index=False)
     print("\nModel with facility type, assuming Urban (Q8d):")
-    print(prediction_urban.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(prediction_urban, caption="STAT 8100 prediction urban", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="prediction_urban", index=False)
     record("Q8e", {
         "model_without_facility": prediction.iloc[0].to_dict(),
         "model_with_facility_urban": prediction_urban.iloc[0].to_dict(),
@@ -1262,7 +1420,7 @@ CODE["q9"] = dedent(r'''
     show_output(plt.gcf(), "q9_logistic_probability")
     plt.close("all")
 
-    print(logit_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(logit_terms, caption="STAT 8100 logit terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="logit_terms", index=False)
     print(f"Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}")
     for label, probability in zip(["No anaemia", "Anaemia"], scenario_probabilities):
         print(f"{label}: predicted probability = {probability:.4f}")
@@ -1485,7 +1643,7 @@ CODE["q10e"] = dedent(r'''
         "hr_ci_high": np.exp(cox_ci[:, 1]),
         "p_value": cox_model.pvalues,
     })
-    print(cox_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(cox_terms, caption="STAT 8100 cox terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="cox_terms", index=False)
     print("\nReference levels: anaemia = No anaemia; delivery_mode = Vaginal; "
           "age = per one-year increase.")
     record("Q10e", cox_terms.to_dict(orient="records"))
@@ -1524,7 +1682,7 @@ CODE["q10f"] = dedent(r'''
     show_output(plt.gcf(), "q10f_schoenfeld")
     plt.close("all")
 
-    print(ph_tests.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(ph_tests, caption="STAT 8100 ph tests", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="ph_tests", index=False)
     print("This is a Schoenfeld-residual screening test using statsmodels 0.15; "
           "it is an approximate Python diagnostic, not a definitive proportional-hazards test.")
     record("Q10f", ph_tests.to_dict(orient="records"))
@@ -1541,12 +1699,11 @@ CODE["results"] = dedent(r'''
 SETUP_GUARD = dedent(r'''
     # Prerequisite: run the "Reusable setup" cell once in this kernel.
     try:
-        anc
         record
     except NameError as exc:
         raise RuntimeError(
             "Run the 'Reusable setup' cell before this cell. It creates "
-            "anc, bp, surv, RESULTS and record(); this question cell reuses them."
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
         ) from exc
 ''').strip() + "\n\n"
 
@@ -1575,12 +1732,28 @@ def _prerequisite_guard(source_cells, names):
     ''').strip() + "\n\n"
 
 
+_QUESTION_DATASET = {
+    **{key: "anc" for key in (
+        "q1a", "q1b", "q2b", "q2c", "q2d", "q3a", "q3b", "q3d",
+        "q4", "q6", "q7a", "q7b", "q7c", "q8a", "q8b", "q8c",
+        "q8d", "q8e", "q9",
+    )},
+    "q5": "bp",
+    **{key: "survival" for key in ("q10a", "q10b", "q10c", "q10d", "q10e", "q10f")},
+}
+
 for _key in list(CODE):
     if _key != "setup":
         CODE[_key] = SETUP_GUARD + CODE[_key]
         if _key in CELL_PREREQUISITE_NAMES:
             _cells, _names = CELL_PREREQUISITE_NAMES[_key]
             CODE[_key] = _prerequisite_guard(_cells, _names) + CODE[_key]
+        if _key in _QUESTION_DATASET:
+            CODE[_key] = CODE[_key].replace(
+                SETUP_GUARD,
+                SETUP_GUARD + 'require_data("' + _QUESTION_DATASET[_key] + '")\n\n',
+                1,
+            )
 
 # Which code cells appear inside each navigation card.
 QUESTION_CODE = {
