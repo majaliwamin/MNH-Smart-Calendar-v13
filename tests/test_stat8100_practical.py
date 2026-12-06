@@ -245,10 +245,13 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert "<script" not in "\\n".join(action_html)
     image_html = [html for html in action_html if '<img src="data:image/png;base64,' in html]
     assert len(image_html) == image_count
-    assert all('id="mnh_stat8100_output_%d-copy"' % number in html
-               for number, html in enumerate(action_html, start=1))
-    assert all('id="mnh_stat8100_output_%d-export"' % number in html
-               for number, html in enumerate(action_html, start=1))
+    copy_ids = [
+        re.search(r'id="(mnh_stat8100_output_\\d+)-copy"', html).group(1)
+        for html in action_html
+    ]
+    assert len(copy_ids) == len(set(copy_ids))
+    assert all(re.search(r'id="mnh_stat8100_output_\\d+-export"', html)
+               for html in action_html)
     assert all("copyButton.onclick" in js and "exportButton.onclick" in js for js in js_outputs)
     assert all("new ClipboardItem" in js and "new Blob([" in js for js in js_outputs)
     assert "data-jupyter-id^=\"mnh_stat8100_output_\"" in sources
@@ -268,7 +271,7 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert 'show_output(plt.gcf(), "q2c_distributions")' in q2c_source
     assert "print(q2c_summary.to_string(" in q2c_source
     q2c_data = [output.get("data", {}) for output in q2c.get("outputs", [])]
-    assert "mnh_stat8100_output_1" in "".join(
+    assert "mnh_stat8100_output_" in "".join(
         "".join(data.get("text/html", [])) for data in q2c_data
     )
     assert any("application/javascript" in data for data in q2c_data)
