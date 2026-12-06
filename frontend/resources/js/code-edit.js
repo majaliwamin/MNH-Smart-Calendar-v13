@@ -211,7 +211,7 @@
         else if (number.test(token)) cls = "tok-number";
         else if (keyword.test(token)) cls = "tok-keyword";
         else if (builtin.test(token)) cls = "tok-builtin";
-        else if (identifier.test(token)) cls = /^\\s*\\(/.test(line.slice(tokenPattern.lastIndex)) ? "tok-function" : "tok-variable";
+        else if (identifier.test(token)) cls = line.slice(tokenPattern.lastIndex).trim().charAt(0) === "(" ? "tok-function" : "tok-variable";
         else cls = "tok-operator";
         var span = document.createElement("span");
         span.className = cls;
