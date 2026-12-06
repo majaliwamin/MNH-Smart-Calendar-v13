@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.06-code-edit-v2"
+BUILD = "2026.12.06-resource-cloud-v1"
 
 
 def test_generated_tables_use_validated_distribution_values():
@@ -160,7 +160,7 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.06-code-edit-v2"' in index
+    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.06-resource-cloud-v1"' in index
     assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app
