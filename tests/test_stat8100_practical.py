@@ -416,7 +416,7 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert "Copy cell" in q1a
     assert "Copy setup + cell" not in q1a
     assert "Copy cell only" not in q1a
-    assert "await copyText(code.textContent,btn" in companion
+    assert "await copyText(code.textContent,btn,label)" in companion
     assert "setupCode=" not in companion
     assert "wrap.querySelector('pre code')" in companion
     assert "class=\"verified-output\"" in q1a
