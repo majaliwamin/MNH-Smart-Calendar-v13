@@ -64,8 +64,8 @@ AUDIT_FACTS = [
 QUESTION_ORDER = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10"]
 SUBQUESTION_ORDER = list(GUIDES.keys())
 
-# Cells that reuse objects created by an earlier question cell. "Copy setup +
-# cell" must carry these prerequisites too, otherwise the pasted code fails.
+# Cells that reuse objects created by an earlier question cell must retain
+# these prerequisites when copied as a standalone question cell.
 CELL_PREREQUISITES = {
     "q8c": ["q8b"],
     "q8d": ["q8b"],
@@ -368,8 +368,7 @@ def _code_block(key, requires_setup=True, code_id=None, source=None):
                       + html.escape(", ".join(prerequisites)) + "</span>")
         buttons = (
             '<span class="code-actions">'
-            '<button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button>'
-            '<button class="copy-cell-only" type="button">Copy cell only</button>'
+            '<button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button>'
             '</span>'
         )
     else:
@@ -420,8 +419,7 @@ def _guide_html(qid, results):
         codes = (
             '<p class="setup-note"><strong>Run setup first:</strong> '
             'the reusable setup cell registers datasets in <code>DATASETS</code> and creates '
-            '<code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset. “Copy setup + cell” includes the setup '
-            'and any earlier prerequisite question cell.</p>' + codes
+            '<code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p>' + codes
         )
     verified_output = _verified_output(qid, results)
     verified_output_section = (
@@ -522,8 +520,8 @@ def _prepare_labels():
         "copied": _js_string("Copied ✓"),
         "copy_failed": _js_string("Copy failed"),
         "copy_code": _js_string("Copy code"),
-        "copy_setup_cell": _js_string("Copy setup + cell"),
-        "copy_cell_only": _js_string("Copy cell only"),
+        "copy_cell": _js_string("Copy cell"),
+        
         "completed": _js_string("Completed ✓"),
         "mark_complete": _js_string("Mark complete"),
         "progress": _js_string("{n} of {cards.length} subquestions marked complete."),
@@ -686,7 +684,7 @@ code{{font-family:"Cascadia Code",Consolas,monospace}}
 .tok-operator{{color:#94a3b8}}
 .code-actions{{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}}
 .code-prereq{{font-size:.74rem;font-weight:600;color:#cfe0f7}}
-.copy-cell-only{{background:#334155;color:#fff;border:1px solid #64748b;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:.78rem}}
+
 .setup-note{{margin:0 0 10px;padding:8px 11px;border-left:4px solid var(--gold);background:var(--subtle);border-radius:6px;color:var(--muted);font-size:.88rem}}
 .theme-switch{{display:flex;gap:6px;align-items:center;margin-left:auto}}
 .theme-switch button{{background:#ffffff22;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:.78rem;font-weight:700}}
@@ -707,7 +705,7 @@ body[data-companion-theme="dark"] .theme-switch button.active{{background:#eaf1f
 }}
 @media(forced-colors:active){{
   .code-wrap,.verified-output,.warning,.worked-report,.question-card,.panel,aside{{border:1px solid CanvasText!important}}
-  .copy-code,.copy-cell-only,.chip,.mark-complete,.theme-switch button{{border:1px solid ButtonText!important}}
+  .copy-code,.chip,.mark-complete,.theme-switch button{{border:1px solid ButtonText!important}}
   pre code{{color:CanvasText!important;forced-color-adjust:auto}}
   .tok-comment{{color:GrayText!important;forced-color-adjust:auto}}
   .tok-string{{color:LinkText!important;forced-color-adjust:auto}}
@@ -898,7 +896,6 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     chips.forEach(c=>c.classList.remove('active'));
     chip.classList.add('active');active=chip.dataset.filter;filter();
   }}));
-  const setupCode=document.querySelector('.code-wrap[data-cell="setup"] pre code');
   function fallbackCopy(text){{
     const area=document.createElement('textarea');
     area.value=text;
@@ -926,21 +923,12 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     const wrap=btn.closest('.code-wrap');
     const code=wrap.querySelector('pre code');
     let text='';
-    if(wrap.dataset.requiresSetup==='true'&&setupCode){{
-      // String.fromCharCode avoids ambiguity in this raw f-string: the pasted
-      // result must contain two real newlines, never literal backslash-n text.
-      text+=setupCode.textContent+cellSeparator;
-      (wrap.dataset.prereqs||'').split(' ').filter(Boolean).forEach(key=>{{
-        const earlier=document.querySelector('.code-wrap[data-cell="'+key+'"] pre code');
-        if(earlier)text+=earlier.textContent+cellSeparator;
-      }});
-    }}
+    (wrap.dataset.prereqs||'').split(' ').filter(Boolean).forEach(key=>{{
+      const earlier=document.querySelector('.code-wrap[data-cell="'+key+'"] pre code');
+      if(earlier)text+=earlier.textContent+cellSeparator;
+    }});
     text+=code.textContent;
-    await copyText(text,btn,btn.dataset.copyMode==='with-setup'?{JS_LABELS['copy_setup_cell']}:{JS_LABELS['copy_code']});
-  }}));
-  document.querySelectorAll('.copy-cell-only').forEach(btn=>btn.addEventListener('click',async()=>{{
-    const code=btn.closest('.code-wrap').querySelector('pre code');
-    await copyText(code.textContent,btn,{JS_LABELS['copy_cell_only']});
+    await copyText(text,btn,{JS_LABELS['copy_cell']});
   }}));
   const themeKey='mnh-stat8100-theme-v1';
   let theme='dark';
