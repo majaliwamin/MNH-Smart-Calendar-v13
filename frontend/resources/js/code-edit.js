@@ -344,6 +344,9 @@
     function refresh() {
       if (!cloudLoaded) return;
       var data = cloudBlocks[id];
+      if (legacy !== null && legacy !== original) {
+        migrate.hidden = !!(data && data.exists && legacy === data.current_code);
+      }
       if (!data || !data.exists) {
         if (!firstCloudApply && !dirty) { revision = 0; applyCode(el, original); firstCloudApply = true; }
         if (!dirty && !pendingCloud) setStatus(status, "Read-only · canonical resource version");
