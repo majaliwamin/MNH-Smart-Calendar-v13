@@ -508,7 +508,7 @@ CODE["setup"] = dedent(r'''
     bp = DATASETS.get("bp")
     surv = DATASETS.get("survival")
     df = next(iter(dataframes.values())) if dataframes else None
-    DATA_DIR = next(iter(DATA_PATHS.values())).parent
+    DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
 
 
     def require_data(key):
@@ -574,10 +574,10 @@ CODE["setup"] = dedent(r'''
 
 
     print("DATA_DIR:", DATA_DIR)
-    for key, name in DATA_FILES.items():
-        print(f"  {name}: {DATA_PATHS[key]}")
-    print("Simulated teaching datasets loaded:",
-          f"anc={anc.shape}, bp={bp.shape}, survival={surv.shape}")
+    for key, path in DATA_PATHS.items():
+        print(f"  {DATA_FILES[key]}: {path}")
+    loaded_shapes = ", ".join(f"{key}={frame.shape}" for key, frame in DATASETS.items())
+    print("Teaching datasets loaded:", loaded_shapes or "none")
     show_progress()
 ''').strip() + "\n"
 
@@ -1622,11 +1622,15 @@ _QUESTION_DATASET = {
 for _key in list(CODE):
     if _key != "setup":
         CODE[_key] = SETUP_GUARD + CODE[_key]
-        if _key in _QUESTION_DATASET:
-            CODE[_key] = 'require_data("' + _QUESTION_DATASET[_key] + '")\n\n' + CODE[_key]
         if _key in CELL_PREREQUISITE_NAMES:
             _cells, _names = CELL_PREREQUISITE_NAMES[_key]
             CODE[_key] = _prerequisite_guard(_cells, _names) + CODE[_key]
+        if _key in _QUESTION_DATASET:
+            CODE[_key] = CODE[_key].replace(
+                SETUP_GUARD,
+                SETUP_GUARD + 'require_data("' + _QUESTION_DATASET[_key] + '")\n\n',
+                1,
+            )
 
 # Which code cells appear inside each navigation card.
 QUESTION_CODE = {
