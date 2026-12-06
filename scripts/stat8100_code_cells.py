@@ -585,11 +585,10 @@ CODE["audit"] = dedent(r'''
     import hashlib
 
     audit_rows = []
-    for key, name in DATA_FILES.items():
-        path = DATA_PATHS.get(key, DATA_DIR / name)
-        frame = {"anc": anc, "bp": bp, "survival": surv}[key]
+    for key, path in DATA_PATHS.items():
+        frame = DATASETS[key]
         audit_rows.append({
-            "dataset": name,
+            "dataset": DATA_FILES[key],
             "rows": int(frame.shape[0]),
             "columns": int(frame.shape[1]),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest().upper(),
@@ -597,35 +596,40 @@ CODE["audit"] = dedent(r'''
             "duplicate_rows": int(frame.duplicated().sum()),
         })
     audit_table = pd.DataFrame(audit_rows)
-    print(audit_table.to_string(index=False))
-    print("\nANC column order:", list(anc.columns))
-    print("BP column order:", list(bp.columns))
-    print("Survival column order:", list(surv.columns))
-    print("\nANC missingness:")
-    print(anc.isna().sum().to_string())
-    print("\nEducation levels:", anc["education"].value_counts(dropna=False).to_dict())
-    print("IPTp3 levels:", anc["iptp3"].value_counts(dropna=False).to_dict())
-    print("Facility levels:", anc["facility_type"].value_counts(dropna=False).to_dict())
+    show_output(audit_table, "dataset_audit")
+    audit_result = {"datasets": audit_table.to_dict(orient="records")}
 
-    anaemia_check = (anc["hb"] < 11).astype("Int64") == anc["anaemia"].astype("Int64")
-    preterm_check = (anc["gest_age"] < 37).astype("Int64") == anc["preterm"].astype("Int64")
-    lowbw_check = (anc["birthweight"] < 2500).astype("Int64") == anc["low_bw"].astype("Int64")
-    print("\nDerived-variable checks (mismatches among evaluable rows):")
-    print("  anaemia vs hb<11:", int((~anaemia_check.dropna()).sum()),
-          "evaluable:", int(anaemia_check.notna().sum()))
-    print("  preterm vs gest_age<37:", int((~preterm_check.dropna()).sum()),
-          "evaluable:", int(preterm_check.notna().sum()))
-    print("  low_bw vs birthweight<2500:", int((~lowbw_check.dropna()).sum()),
-          "evaluable:", int(lowbw_check.notna().sum()))
-    record("Audit", {
-        "datasets": audit_table.to_dict(orient="records"),
-        "education_levels": anc["education"].value_counts(dropna=False).to_dict(),
-        "facility_levels": anc["facility_type"].value_counts(dropna=False).to_dict(),
-        "iptp3_levels": anc["iptp3"].value_counts(dropna=False).to_dict(),
-        "anaemia_mismatches": int((~anaemia_check.dropna()).sum()),
-        "preterm_mismatches": int((~preterm_check.dropna()).sum()),
-        "lowbw_mismatches": int((~lowbw_check.dropna()).sum()),
-    })
+    if anc is not None:
+        print("\nANC column order:", list(anc.columns))
+        print("\nANC missingness:")
+        show_output(anc.isna().sum().rename("missing").reset_index().rename(
+            columns={"index": "variable"}), "anc_missingness")
+        for column in ("education", "iptp3", "facility_type"):
+            if column in anc.columns:
+                print(f"\n{column} levels:", anc[column].value_counts(dropna=False).to_dict())
+
+        anaemia_check = (anc["hb"] < 11).astype("Int64") == anc["anaemia"].astype("Int64")
+        preterm_check = (anc["gest_age"] < 37).astype("Int64") == anc["preterm"].astype("Int64")
+        lowbw_check = (anc["birthweight"] < 2500).astype("Int64") == anc["low_bw"].astype("Int64")
+        print("\nDerived-variable checks (mismatches among evaluable rows):")
+        print("  anaemia vs hb<11:", int((~anaemia_check.dropna()).sum()),
+              "evaluable:", int(anaemia_check.notna().sum()))
+        print("  preterm vs gest_age<37:", int((~preterm_check.dropna()).sum()),
+              "evaluable:", int(preterm_check.notna().sum()))
+        print("  low_bw vs birthweight<2500:", int((~lowbw_check.dropna()).sum()),
+              "evaluable:", int(lowbw_check.notna().sum()))
+        audit_result.update({
+            "education_levels": anc["education"].value_counts(dropna=False).to_dict(),
+            "facility_levels": anc["facility_type"].value_counts(dropna=False).to_dict(),
+            "iptp3_levels": anc["iptp3"].value_counts(dropna=False).to_dict(),
+            "anaemia_mismatches": int((~anaemia_check.dropna()).sum()),
+            "preterm_mismatches": int((~preterm_check.dropna()).sum()),
+            "lowbw_mismatches": int((~lowbw_check.dropna()).sum()),
+        })
+
+    for key, frame in DATASETS.items():
+        print(f"{key.upper()} column order:", list(frame.columns))
+    record("Audit", audit_result)
 ''').strip() + "\n"
 
 CODE["q1a"] = dedent(r'''
