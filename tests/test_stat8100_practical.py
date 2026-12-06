@@ -676,6 +676,55 @@ def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
     assert namespace["surv"].shape == (500, 6)
 
 
+
+def test_single_selected_dataset_loads_without_requiring_other_files(monkeypatch, tmp_path):
+    module = _code_cells_module(monkeypatch)
+
+    class FakeRoot:
+        def withdraw(self):
+            pass
+
+        def attributes(self, *_args, **_kwargs):
+            pass
+
+        def update(self):
+            pass
+
+        def destroy(self):
+            pass
+
+    fake_tk = types.ModuleType("tkinter")
+    fake_tk.__path__ = []
+    fake_tk.Tk = FakeRoot
+    fake_filedialog = types.ModuleType("tkinter.filedialog")
+    fake_filedialog.askopenfilenames = lambda **_kwargs: (
+        str(SAMPLES / "anc_cohort.csv"),
+    )
+    fake_tk.filedialog = fake_filedialog
+    monkeypatch.setitem(sys.modules, "tkinter", fake_tk)
+    monkeypatch.setitem(sys.modules, "tkinter.filedialog", fake_filedialog)
+    monkeypatch.delenv("MNH_DATA_DIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    namespace = {"__name__": "__main__"}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        exec(compile(module.CODE["setup"], "cell:setup", "exec"), namespace)
+
+    assert list(namespace["DATASETS"]) == ["anc"]
+    assert namespace["anc"].shape == (400, 14)
+    assert namespace["bp"] is None
+    assert namespace["surv"] is None
+    with pytest.raises(RuntimeError, match="bp_paired.csv.*not loaded"):
+        namespace["require_data"]("bp")
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(module.CODE["audit"], "cell:audit", "exec"), namespace)
+    assert [row["dataset"] for row in namespace["RESULTS"]["Audit"]["datasets"]] == [
+        "anc_cohort.csv"
+    ]
+
+
 def test_copy_buttons_use_real_newlines_and_prerequisite_chain():
     companion = COMPANION.read_text(encoding="utf-8")
     assert "String.fromCharCode(10,10)" in companion
