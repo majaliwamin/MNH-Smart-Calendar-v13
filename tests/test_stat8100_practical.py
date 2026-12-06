@@ -173,7 +173,13 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     publication_js = [script for script in all_js if "mnh_pub_table_" in script]
     assert len(action_js) == images + 1
     assert all("exportButton.onclick" in script for script in action_js)
-    assert len(publication_js) == action_outputs
+    publication_outputs = sum(
+        1
+        for cell in code_cells
+        for output in cell.get("outputs", [])
+        if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", ""))
+    )
+    assert len(publication_js) == publication_outputs
     assert all("download(csv" in script and "download(word" in script and
                "download(html" in script and "navigator.clipboard" in script
                for script in publication_js)
