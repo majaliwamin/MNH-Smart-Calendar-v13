@@ -1045,9 +1045,9 @@ CODE["q7a"] = dedent(r'''
     print("Observed counts:")
     show_publication_table(observed, caption="STAT 8100 observed", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="observed")
     print("\nRow percentages:")
-    print(row_pct.round(1).to_string())
+    show_publication_table(row_pct.round(1), caption="Q7a row percentages", note="Percentages are calculated within each row.", name="q7a_row_percentages", index=True)
     print("\nColumn percentages:")
-    print(col_pct.round(1).to_string())
+    show_publication_table(col_pct.round(1), caption="Q7a column percentages", note="Percentages are calculated within each column.", name="q7a_column_percentages", index=True)
     print("\nExpected counts:")
     print(pd.DataFrame(expected, index=observed.index,
                        columns=observed.columns).round(2).to_string())
@@ -1208,7 +1208,7 @@ CODE["q8c"] = dedent(r'''
           "(descriptive only: ANC rows have no meaningful time order)")
     print(f"Cook's D warning threshold 4/n = {threshold:.5f}")
     print("Largest Cook's D values (row index, value):")
-    print(top_influential.round(5).to_string())
+    show_publication_table(top_influential.round(5).rename_axis("row_index").reset_index(name="cooks_d"), caption="Q8c largest Cook’s distance values", note="Influential observations are flagged for diagnostic review; they are not automatically excluded.", name="q8c_cooks_distance")
     record("Q8c", {
         "durbin_watson": float(durbin_watson(residuals)),
         "cooks_threshold": float(threshold),
