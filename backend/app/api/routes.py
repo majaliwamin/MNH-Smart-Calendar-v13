@@ -1,5 +1,6 @@
 """Versioned-compatible REST endpoints used by the web and Flutter clients."""
 import json
+import hmac
 import logging
 import os
 import re
@@ -1000,3 +1001,164 @@ def delete_document(collection: str, item_id: str, mnh_session: str | None = Coo
     except Exception as exc:
         logger.exception("delete_document failed col=%s id=%s", collection, item_id)
         raise HTTPException(503, f"Collection temporarily unavailable: {collection}") from exc
+
+
+# ---- Shared Resources code editing -----------------------------------------
+# Code examples are shared application content. localStorage is used only by
+# the browser as a recoverable migration backup, never as the source of truth.
+RESOURCE_CODE_PAGES = {
+    "python-command-library.html",
+    "python-statistical-tests-glossary.html",
+    "chi-square-test-lab.html",
+    "hypothesis-testing-lab.html",
+    "python-jupyter-windows-setup-simulation.html",
+    "stat8100_practical_companion.html",
+    "stat-8100-biostatistics-python-workbook.html",
+    "alternative-python-guide-must-teaching-slides.html",
+}
+RESOURCE_BLOCK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$")
+RESOURCE_CODE_MAX_BYTES = 200_000
+
+
+def _resource_code_identity(page: str, block_id: str):
+    page = str(page or "").strip()
+    block_id = str(block_id or "").strip()
+    if page not in RESOURCE_CODE_PAGES or not RESOURCE_BLOCK_ID.fullmatch(block_id):
+        raise HTTPException(404, "Resource code block not found.")
+    return page, block_id
+
+
+def _resource_code_table(connection):
+    connection.execute("""CREATE TABLE IF NOT EXISTS resource_code (
+        page TEXT NOT NULL,
+        block_id TEXT NOT NULL,
+        original_code TEXT NOT NULL,
+        current_code TEXT NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 1,
+        updated_at BIGINT NOT NULL,
+        editor_identity TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (page, block_id)
+    )""")
+
+
+def _resource_code_password(candidate):
+    expected = os.getenv("MNH_RESOURCE_EDIT_PASSWORD", "")
+    if not expected:
+        raise HTTPException(503, "Resource editing is not configured on the server. Ask the administrator to set MNH_RESOURCE_EDIT_PASSWORD.")
+    supplied = str(candidate or "")
+    if not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
+        raise HTTPException(401, "Incorrect editing password.")
+    return True
+
+
+def _resource_code_row(row):
+    if not row:
+        return {"exists": False, "revision": 0, "current_code": None,
+                "original_code": None, "updated_at": None, "editor_identity": ""}
+    return {"exists": True, "revision": int(row["revision"]),
+            "current_code": row["current_code"], "original_code": row["original_code"],
+            "updated_at": int(row["updated_at"]),
+            "editor_identity": row["editor_identity"] or ""}
+
+
+@router.post("/resource-code/authorize")
+def authorize_resource_code_edit(payload: dict = Body(...)):
+    """Check the shared editing password without exposing it to client scripts."""
+    _resource_code_password(payload.get("password"))
+    return {"ok": True}
+
+
+@router.get("/resource-code/{page}/{block_id}")
+def get_resource_code(page: str, block_id: str):
+    page, block_id = _resource_code_identity(page, block_id)
+    try:
+        with database() as connection:
+            _resource_code_table(connection)
+            row = connection.execute(
+                "SELECT original_code,current_code,revision,updated_at,editor_identity "
+                "FROM resource_code WHERE page=? AND block_id=?", (page, block_id)
+            ).fetchone()
+            return _resource_code_row(row)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Resource code read failed page=%s block=%s", page, block_id)
+        raise HTTPException(503, "Shared resource code is temporarily unavailable.") from exc
+
+
+@router.put("/resource-code/{page}/{block_id}")
+def put_resource_code(page: str, block_id: str, payload: dict = Body(...)):
+    page, block_id = _resource_code_identity(page, block_id)
+    _resource_code_password(payload.get("password"))
+    action = str(payload.get("action") or "save").lower()
+    if action not in {"save", "restore"}:
+        raise HTTPException(400, "Unsupported resource code action.")
+    code = payload.get("code")
+    original = payload.get("original_code")
+    if not isinstance(code, str) or not isinstance(original, str):
+        raise HTTPException(422, "Both code and original_code must be text.")
+    if len(code.encode("utf-8")) > RESOURCE_CODE_MAX_BYTES or len(original.encode("utf-8")) > RESOURCE_CODE_MAX_BYTES:
+        raise HTTPException(413, "Code block is too large (maximum 200 KB).")
+    if action == "restore":
+        code = original
+    try:
+        expected_revision = int(payload.get("revision", 0))
+    except (TypeError, ValueError):
+        raise HTTPException(422, "A valid revision number is required.")
+    if expected_revision < 0:
+        raise HTTPException(422, "Revision cannot be negative.")
+    identity = str(payload.get("editor_identity") or "").strip()[:120]
+    now = int(time.time() * 1000)
+    try:
+        with database() as connection:
+            _resource_code_table(connection)
+            row = connection.execute(
+                "SELECT original_code,current_code,revision,updated_at,editor_identity "
+                "FROM resource_code WHERE page=? AND block_id=?", (page, block_id)
+            ).fetchone()
+            if not row:
+                if action == "restore":
+                    return {"ok": True, "exists": False, "revision": 0, "updated_at": None,
+                            "current_code": original, "original_code": original}
+                if expected_revision != 0:
+                    raise HTTPException(409, "The cloud version changed. Reload it before saving.")
+                inserted = connection.execute(
+                    "INSERT INTO resource_code(page,block_id,original_code,current_code,revision,updated_at,editor_identity) "
+                    "VALUES(?,?,?,?,1,?,?) ON CONFLICT(page,block_id) DO NOTHING",
+                    (page, block_id, original, code, now, identity)
+                )
+                if getattr(inserted, "rowcount", 0) != 1:
+                    latest = connection.execute(
+                        "SELECT original_code,current_code,revision,updated_at,editor_identity "
+                        "FROM resource_code WHERE page=? AND block_id=?", (page, block_id)
+                    ).fetchone()
+                    raise HTTPException(409, "A newer cloud version was saved by another user.",
+                                        headers={"X-MNH-Current-Revision": str(latest["revision"] if latest else 0)})
+                return {"ok": True, "exists": True, "revision": 1, "updated_at": now,
+                        "current_code": code, "original_code": original}
+            latest_revision = int(row["revision"])
+            if expected_revision != latest_revision:
+                raise HTTPException(409, "A newer cloud version was saved by another user.",
+                                    headers={"X-MNH-Current-Revision": str(latest_revision)})
+            if row["original_code"] != original:
+                raise HTTPException(409, "The canonical original code differs from this page version. Reload the resource before saving.")
+            next_revision = latest_revision + 1
+            result = connection.execute(
+                "UPDATE resource_code SET current_code=?,revision=?,updated_at=?,editor_identity=? "
+                "WHERE page=? AND block_id=? AND revision=?",
+                (code, next_revision, now, identity, page, block_id, latest_revision)
+            )
+            if getattr(result, "rowcount", 0) != 1:
+                latest = connection.execute(
+                    "SELECT original_code,current_code,revision,updated_at,editor_identity "
+                    "FROM resource_code WHERE page=? AND block_id=?", (page, block_id)
+                ).fetchone()
+                raise HTTPException(409, "A newer cloud version was saved by another user.",
+                                    headers={"X-MNH-Current-Revision": str(latest["revision"] if latest else 0)})
+            return {"ok": True, "exists": True, "revision": next_revision, "updated_at": now,
+                    "current_code": code, "original_code": original}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Resource code save failed page=%s block=%s", page, block_id)
+        raise HTTPException(503, "Shared resource code could not be saved. Your local recovery copy was retained.") from exc
