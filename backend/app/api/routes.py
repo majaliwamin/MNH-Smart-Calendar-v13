@@ -1197,7 +1197,12 @@ def put_resource_code(page: str, block_id: str, payload: dict = Body(...)):
             if expected_revision != latest_revision:
                 raise HTTPException(409, "A newer cloud version was saved by another user.",
                                     headers={"X-MNH-Current-Revision": str(latest_revision)})
-            if row["original_code"] != original:
+            if action == "restore":
+                # Restore from the server's immutable first-published canonical
+                # source, not from whatever HTML a particular browser currently has.
+                original = row["original_code"]
+                code = original
+            elif row["original_code"] != original:
                 raise HTTPException(409, "The canonical original code differs from this page version. Reload the resource before saving.")
             next_revision = latest_revision + 1
             result = connection.execute(
