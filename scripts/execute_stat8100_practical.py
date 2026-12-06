@@ -94,6 +94,20 @@ def main():
         _install_temporary_kernel(temp.name)
         build_notebook()
         notebook = nbformat.read(NOTEBOOK_PATH, as_version=4)
+        # CI supplies in-memory fixture DataFrames before the reusable setup.
+        # This temporary bootstrap is removed before the notebook is written;
+        # the visible setup cell itself never selects or reads any files.
+        bootstrap_source = "\\n".join([
+            "import pandas as pd",
+            f"_mnh_samples = Path({str(SAMPLES)!r})",
+            "dataframes = {name: pd.read_csv(_mnh_samples / name, keep_default_na=False) for name in (",
+            "    'anc_cohort.csv', 'bp_paired.csv', 'postpartum_survival.csv'",
+            ")}",
+            "df = next(iter(dataframes.values()))",
+        ])
+        bootstrap = nbformat.v4.new_code_cell(bootstrap_source)
+        bootstrap.metadata["tags"] = ["mnh-verification-bootstrap"]
+        notebook.cells.insert(0, bootstrap)
         client = NotebookClient(
             notebook,
             timeout=900,
@@ -141,11 +155,20 @@ def main():
 
         if not isinstance(results, dict) or not results:
             raise RuntimeError("Could not extract the verified results record from the notebook.")
-        if seed_results and not _same_value(results, seed_results):
-            raise RuntimeError(
-                "Executed results differ from the values used in the worked examples. "
-                "Review the statistical changes, then regenerate the examples."
-            )
+        if seed_results:
+            # The audit hash now fingerprints the uploaded in-memory table,
+            # not the original path bytes. Compare every other verified result.
+            comparable = json.loads(json.dumps(results))
+            seed_comparable = json.loads(json.dumps(seed_results))
+            for payload in (comparable, seed_comparable):
+                audit = payload.get("Audit", {}).get("datasets", [])
+                for row in audit:
+                    row.pop("sha256", None)
+            if not _same_value(comparable, seed_comparable):
+                raise RuntimeError(
+                    "Executed results differ from the values used in the worked examples. "
+                    "Review the statistical changes, then regenerate the examples."
+                )
 
         progress = [
             int(match.group(1))
@@ -158,6 +181,11 @@ def main():
         if progress != list(range(0, 11)):
             raise RuntimeError(f"Unexpected progress sequence: {progress}")
 
+        # Never persist the temporary CI-only file-loading bootstrap.
+        notebook.cells = [
+            cell for cell in notebook.cells
+            if "mnh-verification-bootstrap" not in cell.get("metadata", {}).get("tags", [])
+        ]
         # Only write the executed notebook and companion after every check passes.
         _atomic_write_text(NOTEBOOK_PATH, nbformat.writes(notebook))
         build_html(results)
