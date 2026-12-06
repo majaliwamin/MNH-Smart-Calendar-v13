@@ -198,9 +198,9 @@ def build_notebook():
         f"**{BUILD_LABEL}**",
         "",
         "This notebook is a complete, executable navigation guide for Questions 1–10. "
-        "Run the reusable setup first, then work through the questions in order. Every "
-        "code cell has been executed against the three CSV files in this folder; its "
-        "output is preserved below the cell.",
+        "Run the reusable setup first, then select one or more CSV datasets according "
+        "to the question you want to analyse. Every code cell has been executed against "
+        "the bundled teaching datasets for verification; its output is preserved below the cell.",
         "",
         "## How to use this notebook",
         "",
@@ -320,7 +320,7 @@ def build_notebook():
         "own CSV files. It is deliberately not executed during the verified build "
         "because a Windows file dialog needs a person at the keyboard.",
         "",
-        "- Run the cell once per file so only the file you choose is loaded.",
+        "- Select one CSV or several CSVs in the same file-picker operation.",
         "- Every selected file gets a green clickable name, its first five rows "
         "and an entry in `dataframes`.",
         "- `df` stays as the first selected table so the verified question cells "
@@ -784,7 +784,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 
     <section class="panel" id="multi-csv-loader">
       <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Run the cell once per file so only the file you choose is loaded into <code>df</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
+      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
       {_code_block('csv_picker', requires_setup=False, code_id='multi-csv-loader', source=MULTI_CSV_CODE)}
     </section>
 
