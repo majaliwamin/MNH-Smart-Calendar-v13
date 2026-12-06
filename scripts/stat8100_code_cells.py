@@ -413,28 +413,49 @@ CODE["setup"] = dedent(r'''
     QUESTION_IDS = [f"Q{i}" for i in range(1, 11)]
 
 
+    def _identify_dataset(path, columns):
+        """Identify the known teaching dataset from its filename or columns."""
+        filename = Path(path).name.lower()
+        aliases = {
+            "anc": {"anc_cohort.csv", "anc.csv", "antenatal.csv"},
+            "bp": {"bp_paired.csv", "bp.csv", "blood_pressure.csv"},
+            "survival": {"postpartum_survival.csv", "survival.csv", "readmission.csv"},
+        }
+        for key, names in aliases.items():
+            if filename in names:
+                return key
+        columns = set(columns)
+        signatures = {
+            "anc": {"birthweight", "gest_age", "iptp3", "preterm", "low_bw"},
+            "bp": {"sbp_booking", "sbp_36wk"},
+            "survival": {"time_days", "readmitted", "delivery_mode"},
+        }
+        matches = [key for key, required in signatures.items() if required.issubset(columns)]
+        return matches[0] if len(matches) == 1 else None
+
+
     def resolve_data_paths():
-        """Find required CSVs, then fall back to a local file picker if needed."""
-        required = DATA_FILES
+        """Find the complete bundled set, otherwise accept any one or more CSVs."""
         env_dir = os.environ.get("MNH_DATA_DIR")
-        candidates = []
-        if env_dir:
-            candidates.append(Path(env_dir).expanduser().resolve())
+        candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
         here = Path.cwd().resolve()
         for _ in range(7):
-            candidates.extend([
-                here / "frontend" / "resources" / "samples",
-                here / "resources" / "samples",
-                here / "samples",
-                here,
-            ])
+            candidates.extend([here / "frontend" / "resources" / "samples",
+                               here / "resources" / "samples", here / "samples", here])
             here = here.parent
-        for candidate in candidates:
-            if candidate.is_dir() and all((candidate / name).is_file()
-                                          for name in required.values()):
-                return {k: (candidate / name).resolve() for k, name in required.items()}
+        discovered = {}
+        for folder in candidates:
+            if not folder.is_dir():
+                continue
+            for path in folder.glob("*.csv"):
+                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+                if key and key not in discovered:
+                    discovered[key] = path.resolve()
+            if len(discovered) == len(DATA_FILES):
+                break
+        if len(discovered) == len(DATA_FILES):
+            return discovered
 
-        # Interactive fallback for local Jupyter sessions: select all three CSV files in one dialog.
         try:
             import tkinter as tk
             from tkinter import filedialog
@@ -442,55 +463,65 @@ CODE["setup"] = dedent(r'''
             root.withdraw()
             root.attributes("-topmost", True)
             root.update()
-            selected_files = filedialog.askopenfilenames(
+            selected = filedialog.askopenfilenames(
                 parent=root,
-                title="Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv",
+                title="Select one or more CSV files for your analysis",
                 filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
             )
             root.attributes("-topmost", False)
             root.destroy()
-            selected_by_name = {
-                Path(item).name.lower(): Path(item).resolve()
-                for item in selected_files
-            }
-            picked = {
-                key: selected_by_name[name.lower()]
-                for key, name in required.items()
-                if name.lower() in selected_by_name
-            }
         except Exception:
-            picked = {}
+            selected = ()
 
-        if len(picked) == len(required):
-            return picked
+        for item in selected:
+            path = Path(item).expanduser().resolve()
+            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+            if key:
+                discovered[key] = path
+        if not discovered:
+            raise FileNotFoundError(
+                "No recognised dataset was loaded. Rerun setup and select one or "
+                "more CSV files. You may upload just the dataset required by your "
+                "question, or select multiple datasets for combined analyses."
+            )
+        return discovered
 
-        raise FileNotFoundError(
-            "Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. "
-            "Run this setup cell from the project folder, set MNH_DATA_DIR, "
-            "or rerun this setup cell and select all three CSV files in the file picker."
-        )
 
-
-    def load_csv(key):
+    def load_csv(key, path):
         """Read a CSV while preserving the literal education level 'None'."""
-        path = DATA_PATHS[key]
         frame = pd.read_csv(
-            path,
-            keep_default_na=False,
+            path, keep_default_na=False,
             na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
         )
         for column in frame.select_dtypes(include=["object", "string"]).columns:
             frame[column] = frame[column].str.strip()
-        for column in NUMERIC_COLUMNS[key]:
-            frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        for column in NUMERIC_COLUMNS.get(key, []):
+            if column in frame.columns:
+                frame[column] = pd.to_numeric(frame[column], errors="coerce")
         return frame
 
 
     DATA_PATHS = resolve_data_paths()
-    DATA_DIR = DATA_PATHS["anc"].parent
-    anc = load_csv("anc")
-    bp = load_csv("bp")
-    surv = load_csv("survival")
+    DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
+    dataframes = {Path(path).name: DATASETS[key] for key, path in DATA_PATHS.items()}
+    anc = DATASETS.get("anc")
+    bp = DATASETS.get("bp")
+    surv = DATASETS.get("survival")
+    df = next(iter(dataframes.values())) if dataframes else None
+    DATA_DIR = next(iter(DATA_PATHS.values())).parent
+
+
+    def require_data(key):
+        if key not in DATASETS:
+            expected = DATA_FILES.get(key, key)
+            loaded = ", ".join(Path(path).name for path in DATA_PATHS.values()) or "none"
+            raise RuntimeError(
+                f"This question requires {expected}, which is not loaded. "
+                f"Currently loaded: {loaded}. Rerun Reusable setup and select "
+                "the required file; one or multiple CSV files are accepted."
+            )
+        return DATASETS[key]
+
 
     RESULTS = {}
     PROGRESS = set()
@@ -1541,12 +1572,11 @@ CODE["results"] = dedent(r'''
 SETUP_GUARD = dedent(r'''
     # Prerequisite: run the "Reusable setup" cell once in this kernel.
     try:
-        anc
         record
     except NameError as exc:
         raise RuntimeError(
             "Run the 'Reusable setup' cell before this cell. It creates "
-            "anc, bp, surv, RESULTS and record(); this question cell reuses them."
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
         ) from exc
 ''').strip() + "\n\n"
 
@@ -1575,9 +1605,22 @@ def _prerequisite_guard(source_cells, names):
     ''').strip() + "\n\n"
 
 
+_QUESTION_DATASET = {
+    "audit": "anc",
+    **{key: "anc" for key in (
+        "q1a", "q1b", "q2b", "q2c", "q2d", "q3a", "q3b", "q3d",
+        "q4", "q6", "q7a", "q7b", "q7c", "q8a", "q8b", "q8c",
+        "q8d", "q8e", "q9",
+    )},
+    "q5": "bp",
+    **{key: "survival" for key in ("q10a", "q10b", "q10c", "q10d", "q10e", "q10f")},
+}
+
 for _key in list(CODE):
     if _key != "setup":
         CODE[_key] = SETUP_GUARD + CODE[_key]
+        if _key in _QUESTION_DATASET:
+            CODE[_key] = 'require_data("' + _QUESTION_DATASET[_key] + '")\n\n' + CODE[_key]
         if _key in CELL_PREREQUISITE_NAMES:
             _cells, _names = CELL_PREREQUISITE_NAMES[_key]
             CODE[_key] = _prerequisite_guard(_cells, _names) + CODE[_key]
