@@ -797,38 +797,7 @@ CODE["q1a"] = dedent(r'''
     
 ''').strip() + "\n"
 
-CODE["q1b"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    if not all(name in globals() for name in ("DATASETS", "require_data", "record", "show_publication_table")):
-        raise RuntimeError("Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.")
-    
-    anc_data = require_data("anc").copy()
-    required = {"preterm", "low_bw"}
-    missing_columns = required.difference(anc_data.columns)
-    if missing_columns:
-        raise ValueError(f"ANC dataset is missing required columns: {sorted(missing_columns)}")
-    
-    paired_outcomes = anc_data[["preterm", "low_bw"]].apply(pd.to_numeric, errors="coerce")
-    complete = paired_outcomes.dropna().copy()
-    for column in ("preterm", "low_bw"):
-        invalid = sorted(set(complete[column].unique()) - {0, 1})
-        if invalid:
-            raise ValueError(f"{column} must contain only 0/1 values; found {invalid}.")
-    if complete.empty:
-        raise ValueError("No complete preterm/low-birth-weight outcome pairs are available.")
-    
-    contingency_q1 = pd.crosstab(complete["preterm"], complete["low_bw"], margins=True)
-    
-    risk_term = float(complete.loc[complete["preterm"] == 0, "low_bw"].mean()) if (complete["preterm"] == 0).any() else None
-    risk_preterm = float(complete.loc[complete["preterm"] == 1, "low_bw"].mean()) if (complete["preterm"] == 1).any() else None
-    risk_difference = (risk_preterm - risk_term) if risk_preterm is not None and risk_term is not None else None
-    risk_ratio = (
-        risk_preterm / risk_term
-        if risk_preterm is not None and risk_term is not None and risk_term > 0
-        else None
-    )
-    
-    q1b_table = pd.DataFrame({
+CODE["q1b"] = dedent(r'''    q1b_table = pd.DataFrame({
         "stratum": ["Preterm (preterm=1)", "Term (preterm=0)"],
         "low_bw_count": [
             int(complete.loc[complete["preterm"] == 1, "low_bw"].sum()),
