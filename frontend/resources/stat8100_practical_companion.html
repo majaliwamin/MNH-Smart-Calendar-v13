@@ -121,6 +121,31 @@ body[data-companion-theme="dark"] .theme-switch button.active{background:#eaf1f9
 }
 footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);font-size:.86rem}
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.two-col{grid-template-columns:1fr}header.top{padding:20px}.code-actions{justify-content:flex-start}}
+
+/* MNH layout lock: keep the companion centered and prevent horizontal drift. */
+html,body{width:100%;min-width:0;max-width:100%;margin:0}
+body{overflow-x:hidden}
+header.top{width:100%;max-width:none;box-sizing:border-box}
+.layout{
+  display:grid;
+  width:100%;
+  max-width:1500px;
+  margin-left:auto;
+  margin-right:auto;
+  padding:22px;
+  box-sizing:border-box;
+  grid-template-columns:minmax(230px,280px) minmax(0,1fr);
+  align-items:start;
+  justify-content:center;
+}
+.layout>aside{width:100%;min-width:0;justify-self:stretch}
+.layout>main{display:block;width:100%;min-width:0;max-width:100%;justify-self:stretch}
+.layout>main>*{max-width:100%;min-width:0}
+footer{width:100%;max-width:1500px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+@media(max-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr);width:100%;padding:16px}
+  .layout>aside,.layout>main{width:100%;max-width:100%}
+}
 </style>
 </head>
 <body>
