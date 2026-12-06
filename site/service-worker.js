@@ -44,7 +44,7 @@ const APP_FILES = [
   "./resources/stat8100_practical_companion.html",
   "./resources/hypothesis-testing-lab.html",
   "./resources/js/hypothesis-learning-centre.js",
-  "./resources/js/code-edit.js",
+  "./resources/js/code-edit.js", "./resources/js/code-edit-config.js",
   "./resources/chi-square-test-lab.html",
   "./resources/data/statistical-tables.json",
   "./resources/crara-classroom/index.html",
