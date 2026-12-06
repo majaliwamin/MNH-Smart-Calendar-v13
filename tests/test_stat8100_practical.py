@@ -599,34 +599,37 @@ def test_canonical_code_cells_parse_and_html_shows_exact_source(monkeypatch):
     assert all(block.endswith("\n") for block in decoded)
 
 
-def test_setup_has_file_picker_fallback_in_every_generated_copy(monkeypatch):
+def test_setup_supports_optional_single_or_multiple_dataset_selection(monkeypatch):
     module = _code_cells_module(monkeypatch)
     setup = module.CODE["setup"]
     ast.parse(setup)
     for marker in (
         "def resolve_data_paths",
         "filedialog.askopenfilenames",
-        "title=\"Select anc_cohort.csv, bp_paired.csv, and postpartum_survival.csv\"",
-        "DATA_PATHS = resolve_data_paths()",
-        "path = DATA_PATHS[key]",
+        'title="Select one or more CSV files for your analysis"',
+        "_resolved_paths = resolve_data_paths()",
+        "if key in _resolved_paths",
+        "if selected:",
+        "Select one file per dataset type.",
     ):
         assert marker in setup, marker
-    assert "path = DATA_PATHS.get(key, DATA_DIR / name)" in module.CODE["audit"]
-    assert "Set MNH_DATA_DIR to their folder." not in setup
+    assert "for key, path in DATA_PATHS.items():" in module.CODE["audit"]
+    assert "DATA_PATHS[key]" in module.CODE["audit"]
+    assert "one or more CSV files" in setup
 
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" /
                     "stat8100_biostatistics_epidemiology_practical.ipynb").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         companion = (ROOT / base / "resources" /
                      "stat8100_practical_companion.html").read_text(
-            encoding="utf-8", newline=""
+            encoding="utf-8"
         )
         for artifact in (notebook, companion):
             assert "filedialog.askopenfilenames" in artifact
-            assert "DATA_PATHS = resolve_data_paths()" in artifact
-        assert "select all three CSV files in the file picker" in companion
+            assert "resolve_data_paths()" in artifact
+        assert "one or more CSV files" in companion
 
 
 def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
