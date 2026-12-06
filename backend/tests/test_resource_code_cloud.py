@@ -83,7 +83,7 @@ def test_restore_original_creates_a_shared_revision(tmp_path, monkeypatch):
     client_a = make_client(tmp_path, monkeypatch)
     client_b = TestClient(client_a.app)
     assert save(client_a, "print('modified')").status_code == 200
-    restored = save(client_a, "ignored", revision=1, action="restore")
+    restored = save(client_a, "ignored", revision=1, original="changed page source", action="restore")
     assert restored.status_code == 200
     assert restored.json()["current_code"] == "print('original')"
     assert client_b.get(URL).json()["current_code"] == "print('original')"
