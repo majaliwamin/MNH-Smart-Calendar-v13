@@ -98,6 +98,7 @@ def main():
         # This temporary bootstrap is removed before the notebook is written;
         # the visible setup cell itself never selects or reads any files.
         bootstrap_source = "\\n".join([
+            "from pathlib import Path",
             "import pandas as pd",
             f"_mnh_samples = Path({str(SAMPLES)!r})",
             "dataframes = {name: pd.read_csv(_mnh_samples / name, keep_default_na=False) for name in (",
