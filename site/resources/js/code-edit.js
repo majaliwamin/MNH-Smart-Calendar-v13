@@ -187,17 +187,17 @@
   }
   function extensionFor(el) {
     var page = pageKey();
-    if (/python-command-library\\.html$/i.test(page)) {
+    if (/python-command-library\.html$/i.test(page)) {
       var card = el.closest ? el.closest(".c") : null;
       return card && card.getAttribute("data-exec-type") === "terminal" ? "txt" : "py";
     }
-    if (/python-jupyter-windows-setup-simulation\\.html$/i.test(page)) {
+    if (/python-jupyter-windows-setup-simulation\.html$/i.test(page)) {
       var command = el.closest ? el.closest(".cmd") : null;
       var badge = command ? command.querySelector(".badge") : null;
-      return badge && /powershell|\\bps\\b/i.test(badge.textContent || "") ? "ps1" : "py";
+      return badge && /powershell|\bps\b/i.test(badge.textContent || "") ? "ps1" : "py";
     }
-    var first = String(textOf(el) || "").split("\\n")[0].trim();
-    return /^(?:python\\s+-m\\s+(?:pip|jupyter)|py\\s+-m\\s+pip|pip\\s+install|conda\\s+install|jupyter\\s+)/i.test(first) ? "txt" : "py";
+    var first = String(textOf(el) || "").split("\n")[0].trim();
+    return /^(?:python\s+-m\s+(?:pip|jupyter)|py\s+-m\s+pip|pip\s+install|conda\s+install|jupyter\s+)/i.test(first) ? "txt" : "py";
   }
   function download(el, id) {
     var blob = new Blob([textOf(el)], { type: "text/plain;charset=utf-8" });
