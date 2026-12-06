@@ -1629,13 +1629,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-bw = anc[&quot;birthweight&quot;].dropna()
+bw = anc_data[&quot;birthweight&quot;].dropna()
 n = int(bw.size)
 mean_bw = float(bw.mean())
 sd_bw = float(bw.std(ddof=1))
@@ -1730,13 +1730,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-anaemia = anc[&quot;anaemia&quot;].dropna().astype(int)
+anaemia = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 events = int(anaemia.sum())
 denominator = int(anaemia.size)
 prevalence = events / denominator
@@ -1745,12 +1745,12 @@ print(f&quot;Anaemia events: {events}&quot;)
 print(f&quot;Eligible non-missing denominator: {denominator}&quot;)
 print(f&quot;Prevalence: {prevalence:.4f} ({prevalence * 100:.2f}%)&quot;)
 print(f&quot;Wilson 95% CI: [{wilson_ci[0]:.4f}, {wilson_ci[1]:.4f}]&quot;)
-print(f&quot;Records excluded from denominator: {int(anc[&#x27;anaemia&#x27;].isna().sum())}&quot;)
+print(f&quot;Records excluded from denominator: {int(anc_data['anaemia'].isna().sum())}&quot;)
 record(&quot;Q3b&quot;, {
     &quot;events&quot;: events, &quot;denominator&quot;: denominator,
     &quot;prevalence&quot;: float(prevalence),
     &quot;ci&quot;: [float(wilson_ci[0]), float(wilson_ci[1])],
-    &quot;missing_excluded&quot;: int(anc[&quot;anaemia&quot;].isna().sum()),
+    &quot;missing_excluded&quot;: int(anc_data[&quot;anaemia&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -1868,16 +1868,16 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
 facility_rows = []
 for facility in facility_order:
-    values = anc.loc[anc[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
+    values = anc_data.loc[anc_data[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
     n_f = int(values.size)
     mean_f = float(values.mean())
     sd_f = float(values.std(ddof=1))
@@ -1890,7 +1890,7 @@ for facility in facility_order:
 facility_summary = pd.DataFrame(facility_rows)
 show_publication_table(facility_summary, caption=&quot;STAT 8100 facility summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;facility_summary&quot;, index=False)
 
-# Plot the same deterministic t intervals shown in the table. Seaborn&#x27;s
+# Plot the same deterministic t intervals shown in the table. Seaborn's
 # errorbar=(&quot;ci&quot;, 95) is a bootstrap interval and would not match them.
 x_positions = np.arange(len(facility_order))
 yerr = np.array([
@@ -2041,14 +2041,14 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-yes = anc.loc[anc[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
-no = anc.loc[anc[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
+yes = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
+no = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
 group_summary = pd.DataFrame({
     &quot;iptp3&quot;: [&quot;Yes&quot;, &quot;No&quot;],
     &quot;n&quot;: [int(yes.size), int(no.size)],
@@ -2064,7 +2064,7 @@ mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
+sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
 axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
 sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
 sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
@@ -2301,13 +2301,17 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;bp&quot;)
+bp_data = require_data(&quot;bp&quot;).copy()
 
-paired = bp.copy()
+paired = bp_data[[&quot;id&quot;, &quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]].copy()
+paired[[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]] = paired[[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]].apply(pd.to_numeric, errors=&quot;coerce&quot;)
+paired = paired.dropna(subset=[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]).copy()
+if len(paired) &lt; 2:
+    raise ValueError(f&quot;At least two complete paired blood-pressure observations are required; found {len(paired)}.&quot;)
 paired[&quot;diff_36wk_minus_booking&quot;] = paired[&quot;sbp_36wk&quot;] - paired[&quot;sbp_booking&quot;]
 diff = paired[&quot;diff_36wk_minus_booking&quot;]
 bp_summary = pd.DataFrame({
@@ -2513,14 +2517,14 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
-hb_groups = [anc.loc[anc[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
+hb_groups = [anc_data.loc[anc_data[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
              for f in facility_order]
 hb_summary = pd.DataFrame({
     &quot;facility_type&quot;: facility_order,
@@ -2532,10 +2536,10 @@ hb_summary = pd.DataFrame({
 levene_hb = st.levene(*hb_groups, center=&quot;median&quot;)
 anova = st.f_oneway(*hb_groups)
 anova_df_between = len(hb_groups) - 1
-anova_df_within = int(anc[&quot;hb&quot;].notna().sum()) - len(hb_groups)
+anova_df_within = int(anc_data[&quot;hb&quot;].notna().sum()) - len(hb_groups)
 tukey = pairwise_tukeyhsd(
-    anc[&quot;hb&quot;].dropna(),
-    anc.loc[anc[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
+    anc_data[&quot;hb&quot;].dropna(),
+    anc_data.loc[anc_data[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
     alpha=0.05,
 )
 tukey_data = tukey.summary().data
@@ -2545,7 +2549,7 @@ tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
-temp = anc.loc[anc[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
+temp = anc_data.loc[anc_data[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
 temp[&quot;residual&quot;] = temp[&quot;hb&quot;] - temp.groupby(&quot;facility_type&quot;)[&quot;hb&quot;].transform(&quot;mean&quot;)
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
 sns.boxplot(data=temp, x=&quot;facility_type&quot;, y=&quot;hb&quot;, order=facility_order, ax=axes[0])
@@ -2842,14 +2846,14 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 edu_order = [&quot;None&quot;, &quot;Primary&quot;, &quot;Secondary+&quot;]
-edu = anc.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
+edu = anc_data.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
 edu[&quot;education&quot;] = pd.Categorical(edu[&quot;education&quot;], categories=edu_order, ordered=True)
 observed = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;])
 row_pct = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;], normalize=&quot;index&quot;) * 100
@@ -3077,13 +3081,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-anaemia_complete = anc[&quot;anaemia&quot;].dropna().astype(int)
+anaemia_complete = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 x = int(anaemia_complete.sum())
 n = int(anaemia_complete.size)
 p_hat = x / n
@@ -3177,13 +3181,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-sub = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
+sub = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
 sub[&quot;anaemia&quot;] = sub[&quot;anaemia&quot;].astype(int)
 exposed = sub.loc[sub[&quot;anaemia&quot;] == 1, &quot;preterm&quot;]
 unexposed = sub.loc[sub[&quot;anaemia&quot;] == 0, &quot;preterm&quot;]
@@ -3268,13 +3272,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc).fit()
+model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc_data).fit()
 simple_ci = model_simple.conf_int()
 simple_terms = pd.DataFrame({
     &quot;term&quot;: model_simple.params.index,
@@ -3284,11 +3288,11 @@ simple_terms = pd.DataFrame({
     &quot;ci_high&quot;: simple_ci.iloc[:, 1].values,
     &quot;p_value&quot;: model_simple.pvalues.values,
 })
-sns.regplot(data=anc, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
+sns.regplot(data=anc_data, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
             scatter_kws={&quot;alpha&quot;: 0.5, &quot;s&quot;: 24},
             line_kws={&quot;color&quot;: &quot;#d97706&quot;})
 plt.title(f&quot;Simple linear regression: birthweight ~ gest_age &quot;
-          f&quot;(slope = {model_simple.params[&#x27;gest_age&#x27;]:.1f} g/week)&quot;)
+          f&quot;(slope = {model_simple.params['gest_age']:.1f} g/week)&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q8a_simple_regression&quot;)
 plt.close(&quot;all&quot;)
@@ -3375,16 +3379,16 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-anc_model = anc.dropna(subset=[&quot;bmi&quot;]).copy()
+anc_model = anc_data.dropna(subset=[&quot;bmi&quot;]).copy()
 formula_base = (
     &quot;birthweight ~ gest_age + bmi + &quot;
-    &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;)) + anc_visits&quot;
+    &quot;C(iptp3, Treatment(reference='No')) + anc_visits&quot;
 )
 model_multi = smf.ols(formula_base, data=anc_model).fit()
 multi_ci = model_multi.conf_int()
@@ -3400,13 +3404,13 @@ show_publication_table(multi_terms, caption=&quot;STAT 8100 multi terms&quot;, n
 print(f&quot;R-squared = {model_multi.rsquared:.4f}, &quot;
       f&quot;adjusted R-squared = {model_multi.rsquared_adj:.4f}, &quot;
       f&quot;n = {int(model_multi.nobs)}&quot;)
-print(&quot;Records excluded for missing BMI:&quot;, int(anc[&quot;bmi&quot;].isna().sum()))
+print(&quot;Records excluded for missing BMI:&quot;, int(anc_data[&quot;bmi&quot;].isna().sum()))
 record(&quot;Q8b&quot;, {
     &quot;terms&quot;: multi_terms.to_dict(orient=&quot;records&quot;),
     &quot;r_squared&quot;: float(model_multi.rsquared),
     &quot;adj_r_squared&quot;: float(model_multi.rsquared_adj),
     &quot;n&quot;: int(model_multi.nobs),
-    &quot;missing_bmi_excluded&quot;: int(anc[&quot;bmi&quot;].isna().sum()),
+    &quot;missing_bmi_excluded&quot;: int(anc_data[&quot;bmi&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -3506,8 +3510,8 @@ record(&quot;Q8b&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8c" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8c</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
-_required_names = (&#x27;model_multi&#x27;, &#x27;anc_model&#x27;)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8c" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8c</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = ('q8b',)
+_required_names = ('model_multi', 'anc_model')
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
     raise RuntimeError(
@@ -3520,18 +3524,18 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 influence = model_multi.get_influence()
 fitted = model_multi.fittedvalues
 residuals = model_multi.resid
 student_resid = influence.resid_studentized_internal
 leverage = influence.hat_matrix_diag
-# Cook&#x27;s distance is positional in the fitted model; use the model&#x27;s own
+# Cook's distance is positional in the fitted model; use the model's own
 # row labels so any rows dropped by the formula are handled correctly.
 cooks = pd.Series(influence.cooks_distance[0], index=fitted.index)
 top_influential = cooks.sort_values(ascending=False).head(5)
@@ -3550,7 +3554,7 @@ sns.scatterplot(x=leverage, y=student_resid, size=cooks, sizes=(12, 160),
                 alpha=0.6, ax=axes[1, 1])
 axes[1, 1].axhline(0, color=&quot;#dc2626&quot;, linestyle=&quot;--&quot;)
 axes[1, 1].axvline(threshold, color=&quot;#d97706&quot;, linestyle=&quot;:&quot;)
-axes[1, 1].set(title=&quot;Leverage vs studentised residual (bubble = Cook&#x27;s D)&quot;,
+axes[1, 1].set(title=&quot;Leverage vs studentised residual (bubble = Cook's D)&quot;,
                xlabel=&quot;Leverage&quot;, ylabel=&quot;Studentised residual&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q8c_regression_diagnostics&quot;)
@@ -3558,8 +3562,8 @@ plt.close(&quot;all&quot;)
 
 print(f&quot;Durbin-Watson statistic = {durbin_watson(residuals):.4f} &quot;
       &quot;(descriptive only: ANC rows have no meaningful time order)&quot;)
-print(f&quot;Cook&#x27;s D warning threshold 4/n = {threshold:.5f}&quot;)
-print(&quot;Largest Cook&#x27;s D values (row index, value):&quot;)
+print(f&quot;Cook's D warning threshold 4/n = {threshold:.5f}&quot;)
+print(&quot;Largest Cook's D values (row index, value):&quot;)
 show_publication_table(top_influential.round(5).rename_axis(&quot;row_index&quot;).reset_index(name=&quot;cooks_d&quot;), caption=&quot;Q8c largest Cook’s distance values&quot;, note=&quot;Influential observations are flagged for diagnostic review; they are not automatically excluded.&quot;, name=&quot;q8c_cooks_distance&quot;)
 record(&quot;Q8c&quot;, {
     &quot;durbin_watson&quot;: float(durbin_watson(residuals)),
@@ -3645,8 +3649,8 @@ record(&quot;Q8c&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8d" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
-_required_names = (&#x27;model_multi&#x27;, &#x27;anc_model&#x27;, &#x27;formula_base&#x27;)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8d" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = ('q8b',)
+_required_names = ('model_multi', 'anc_model', 'formula_base')
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
     raise RuntimeError(
@@ -3659,14 +3663,14 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 formula_extended = formula_base + (
-    &quot; + C(facility_type, Treatment(reference=&#x27;Urban&#x27;))&quot;
+    &quot; + C(facility_type, Treatment(reference='Urban'))&quot;
 )
 model_extended = smf.ols(formula_extended, data=anc_model).fit()
 anova_models = sm.stats.anova_lm(model_multi, model_extended)
@@ -3747,8 +3751,8 @@ record(&quot;Q8d&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8e" data-requires-setup="true" data-prereqs="q8b q8d"><div class="code-head"><span>Code cell <code>q8e</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b, q8d</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;, &#x27;q8d&#x27;)
-_required_names = (&#x27;model_multi&#x27;, &#x27;model_extended&#x27;)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8e" data-requires-setup="true" data-prereqs="q8b q8d"><div class="code-head"><span>Code cell <code>q8e</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b, q8d</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = ('q8b', 'q8d')
+_required_names = ('model_multi', 'model_extended')
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
     raise RuntimeError(
@@ -3761,11 +3765,11 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 hypothetical = pd.DataFrame({
     &quot;gest_age&quot;: [39.0], &quot;bmi&quot;: [22.0], &quot;iptp3&quot;: [&quot;Yes&quot;], &quot;anc_visits&quot;: [5],
@@ -3857,13 +3861,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
-logit_df = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
+logit_df = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
 logit_df[&quot;anaemia&quot;] = logit_df[&quot;anaemia&quot;].astype(int)
 model_logit = smf.logit(
     &quot;preterm ~ age + anaemia + anc_visits&quot;, data=logit_df
@@ -4120,17 +4124,17 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
 
-n_surv = int(surv.shape[0])
-events = int(surv[&quot;readmitted&quot;].sum())
+n_surv = int(survival_data.shape[0])
+events = int(survival_data[&quot;readmitted&quot;].sum())
 censored = int(n_surv - events)
 censoring_proportion = censored / n_surv
-median_follow_up = float(surv[&quot;time_days&quot;].median())
+median_follow_up = float(survival_data[&quot;time_days&quot;].median())
 print(f&quot;Participants: {n_surv}&quot;)
 print(f&quot;Readmission events: {events}&quot;)
 print(f&quot;Censored: {censored} ({censoring_proportion * 100:.1f}%)&quot;)
@@ -4203,13 +4207,13 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
 
-km_all = SurvfuncRight(surv[&quot;time_days&quot;], surv[&quot;readmitted&quot;])
+km_all = SurvfuncRight(survival_data[&quot;time_days&quot;], survival_data[&quot;readmitted&quot;])
 km_times = km_all.surv_times
 km_probs = km_all.surv_prob
 km_se = km_all.surv_prob_se
@@ -4261,7 +4265,7 @@ ax.set_title(&quot;Kaplan-Meier estimate of post-partum readmission-free surviva
 ax.legend(loc=&quot;lower left&quot;)
 
 risk_times = [0, 90, 180, 270, 365]
-at_risk = [int((surv[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
+at_risk = [int((survival_data[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
 risk_ax.set_axis_off()
 table = risk_ax.table(
     cellText=[[&quot;t (days)&quot;] + [str(t) for t in risk_times],
@@ -4364,33 +4368,33 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
 
 strata = [&quot;Anaemia&quot;, &quot;No anaemia&quot;]
 km_by_group = {
     group: SurvfuncRight(
-        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
-        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
+        survival_data.loc[survival_data[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
+        survival_data.loc[survival_data[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
     )
     for group in strata
 }
 
 # Standard two-group log-rank test.
-event_times = np.sort(surv.loc[surv[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
+event_times = np.sort(survival_data.loc[survival_data[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
 observed = expected = variance = 0.0
 for time_point in event_times:
-    at_risk_all = int((surv[&quot;time_days&quot;] &gt;= time_point).sum())
-    at_risk_a = int(((surv[&quot;time_days&quot;] &gt;= time_point) &amp;
-                     (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
-    events_all = int(((surv[&quot;time_days&quot;] == time_point) &amp;
-                      (surv[&quot;readmitted&quot;] == 1)).sum())
-    events_a = int(((surv[&quot;time_days&quot;] == time_point) &amp;
-                    (surv[&quot;readmitted&quot;] == 1) &amp;
-                    (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    at_risk_all = int((survival_data[&quot;time_days&quot;] &gt;= time_point).sum())
+    at_risk_a = int(((survival_data[&quot;time_days&quot;] &gt;= time_point) &amp;
+                     (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    events_all = int(((survival_data[&quot;time_days&quot;] == time_point) &amp;
+                      (survival_data[&quot;readmitted&quot;] == 1)).sum())
+    events_a = int(((survival_data[&quot;time_days&quot;] == time_point) &amp;
+                    (survival_data[&quot;readmitted&quot;] == 1) &amp;
+                    (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
     proportion = at_risk_a / at_risk_all
     observed += events_a
     expected += events_all * proportion
@@ -4418,7 +4422,7 @@ print(f&quot;Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}&qu
 for group in strata:
     km = km_by_group[group]
     idx90 = int(np.searchsorted(km.surv_times, 90, side=&quot;right&quot;)) - 1
-    n_group = int((surv[&quot;anaemia&quot;] == group).sum())
+    n_group = int((survival_data[&quot;anaemia&quot;] == group).sum())
     if idx90 &gt;= 0:
         print(f&quot;{group}: n = {n_group}, S(90) = {km.surv_prob[idx90]:.4f}&quot;)
     else:
@@ -4494,8 +4498,8 @@ record(&quot;Q10c&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true" data-prereqs="q10a"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10a</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q10a&#x27;,)
-_required_names = (&#x27;events&#x27;,)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true" data-prereqs="q10a"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10a</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = ('q10a',)
+_required_names = ('events',)
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
     raise RuntimeError(
@@ -4508,13 +4512,16 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
 
-total_person_time = float(surv[&quot;time_days&quot;].sum())
+events = int(survival_data[&quot;readmitted&quot;].sum())
+total_person_time = float(survival_data[&quot;time_days&quot;].sum())
+if total_person_time &lt;= 0:
+    raise ValueError(&quot;Total observed person-time must be greater than zero.&quot;)
 rate = events / total_person_time
 rate_per_1000 = rate * 1000
 rate_ci = (
@@ -4604,21 +4611,21 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
 
 cox_design = pd.DataFrame({
-    &quot;anaemia&quot;: (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
-    &quot;caesarean&quot;: (surv[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
-    &quot;age&quot;: surv[&quot;age&quot;].astype(float),
+    &quot;anaemia&quot;: (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
+    &quot;caesarean&quot;: (survival_data[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
+    &quot;age&quot;: survival_data[&quot;age&quot;].astype(float),
 })
 cox_model = PHReg(
-    endog=surv[&quot;time_days&quot;].to_numpy(dtype=float),
+    endog=survival_data[&quot;time_days&quot;].to_numpy(dtype=float),
     exog=cox_design.to_numpy(dtype=float),
-    status=surv[&quot;readmitted&quot;].to_numpy(dtype=int),
+    status=survival_data[&quot;readmitted&quot;].to_numpy(dtype=int),
 ).fit()
 cox_ci = cox_model.conf_int()
 cox_terms = pd.DataFrame({
@@ -4709,8 +4716,8 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10f" data-requires-setup="true" data-prereqs="q10e"><div class="code-head"><span>Code cell <code>q10f</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10e</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q10e&#x27;,)
-_required_names = (&#x27;cox_model&#x27;, &#x27;cox_design&#x27;)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10f" data-requires-setup="true" data-prereqs="q10e"><div class="code-head"><span>Code cell <code>q10f</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10e</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = ('q10e',)
+_required_names = ('cox_model', 'cox_design')
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
     raise RuntimeError(
@@ -4723,16 +4730,16 @@ try:
     record
 except NameError as exc:
     raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
+        &quot;Run the 'Reusable setup' cell before this cell. It creates &quot;
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
 
 schoenfeld = pd.DataFrame(
     cox_model.schoenfeld_residuals, columns=cox_design.columns
 )
-schoenfeld[&quot;time_days&quot;] = surv[&quot;time_days&quot;].to_numpy()
+schoenfeld[&quot;time_days&quot;] = survival_data[&quot;time_days&quot;].to_numpy()
 plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
 plot_data[&quot;log_time&quot;] = np.log(plot_data[&quot;time_days&quot;])
 
