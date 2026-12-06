@@ -145,21 +145,144 @@ CODE["setup"] = dedent(r'''
         return frame
 
     def show_output(obj, name="result"):
-        """Display figures/text and delegate DataFrames to the publication renderer."""
+        """Display figures/text with native Copy and Export; render DataFrames as publication tables."""
         if isinstance(obj, pd.DataFrame):
-            return show_publication_table(obj, caption=name.replace("_", " ").title(),
+            return show_publication_table(
+                obj,
+                caption=name.replace("_", " ").title(),
                 note="Values are shown as calculated; interpret alongside the analysis and missing-data rules.",
-                name=name)
-        if hasattr(obj, "savefig"):
-            if _IN_NOTEBOOK:
-                display(obj)
-            else:
-                print("Figure: "+name)
-            return obj
-        if _IN_NOTEBOOK:
-            display({"text/plain":str(obj)},raw=True)
+                name=name,
+            )
+        global _output_actions
+        _output_actions += 1
+        uid = "mnh_stat8100_output_%d" % _output_actions
+        png_bytes = None
+
+        if hasattr(obj, "to_csv") and hasattr(obj, "to_html"):
+            copy_text = obj.to_string()
+            export_text = obj.to_csv()
+            export_name = name + ".csv"
+            mime = "text/csv;charset=utf-8"
+            view = obj.to_html(classes="mnh-table", border=0, escape=True)
+            style = (
+                "<style>.mnh-table{border-collapse:collapse;width:100%;font-size:13px}"
+                ".mnh-table th,.mnh-table td{padding:4px 8px;text-align:right;border-bottom:1px solid #ddd}"
+                ".mnh-table th{border-top:2px solid #222;border-bottom:1px solid #222}"
+                ".mnh-table th:first-child,.mnh-table td:first-child{text-align:left}</style>"
+            )
+            plain_text = copy_text
+        elif hasattr(obj, "savefig"):
+            buffer = io.BytesIO()
+            obj.savefig(buffer, format="png", bbox_inches="tight")
+            png_bytes = buffer.getvalue()
+            image_url = "data:image/png;base64," + base64.b64encode(png_bytes).decode("ascii")
+            copy_text = image_url
+            export_text = image_url
+            export_name = name + ".png"
+            mime = "image/png"
+            view = ('<img src="' + image_url + '" alt="' +
+                    _html.escape(name, quote=True) +
+                    '" style="max-width:100%;height:auto">')
+            style = ""
+            plain_text = "Figure: " + name
         else:
-            print(obj)
+            copy_text = str(obj)
+            export_text = copy_text
+            export_name = name + ".txt"
+            mime = "text/plain;charset=utf-8"
+            view = "<pre>" + _html.escape(copy_text) + "</pre>"
+            style = ""
+            plain_text = copy_text
+
+        def esc(value):
+            return value.replace("&", "&amp;").replace("<", "&lt;")
+
+        controls = (
+            '<div id="' + uid + '-actions" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px">'
+            '<button id="' + uid + '-copy" type="button" title="Copy output" '
+            'style="background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer">'
+            '&#128203; Copy</button>'
+            '<button id="' + uid + '-export" type="button" title="Export output" '
+            'style="background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer">'
+            '&#8681; Export</button>'
+            '</div>'
+        )
+        hidden = (
+            '<pre id="' + uid + '-copy-text" style="display:none">' + esc(copy_text) + '</pre>'
+            '<pre id="' + uid + '-export-text" style="display:none">' + esc(export_text) + '</pre>'
+        )
+        actions_js = """
+        (function () {
+            var uid = "__UID__";
+            var fileName = __FILE__;
+            var mime = "__MIME__";
+            function attach() {
+                var copyButton = document.getElementById(uid + "-copy");
+                var exportButton = document.getElementById(uid + "-export");
+                var copyNode = document.getElementById(uid + "-copy-text");
+                var exportNode = document.getElementById(uid + "-export-text");
+                if (!copyButton || !exportButton || !copyNode || !exportNode) {
+                    window.setTimeout(attach, 50);
+                    return;
+                }
+                var copyText = copyNode.textContent;
+                var exportText = exportNode.textContent;
+                function label(button, text) { button.textContent = text; }
+                function fallbackCopy(text) {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        return navigator.clipboard.writeText(text).then(function () { label(copyButton, "Copied"); });
+                    }
+                    label(copyButton, "Copy blocked");
+                }
+                copyButton.onclick = function () {
+                    if (copyText.indexOf("data:image/png;base64,") === 0) {
+                        if (window.ClipboardItem && navigator.clipboard.write) {
+                            fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                                return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+                            }).then(function () { label(copyButton, "Copied"); }).catch(function () { fallbackCopy(copyText); });
+                        } else {
+                            fallbackCopy(copyText);
+                        }
+                    } else {
+                        fallbackCopy(copyText);
+                    }
+                };
+                exportButton.onclick = function () {
+                    var link = document.createElement("a");
+                    link.download = fileName;
+                    var url = "";
+                    if (exportText.indexOf("data:image/png;base64,") === 0) {
+                        link.href = exportText;
+                    } else {
+                        var blob = new Blob([exportText], {type: mime});
+                        url = URL.createObjectURL(blob);
+                        link.href = url;
+                    }
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    if (url) { window.setTimeout(function () { URL.revokeObjectURL(url); }, 0); }
+                    label(exportButton, "Exported");
+                };
+            }
+            attach();
+        })();
+        """.replace("__UID__", uid).replace("__FILE__", json.dumps(export_name)).replace("__MIME__", mime)
+
+        bundle = {
+            "text/plain": plain_text,
+            "text/html": style + controls + view + hidden,
+        }
+        if png_bytes is not None:
+            # Keep the real PNG in the notebook record while JupyterLab renders
+            # the HTML bundle that carries the two action buttons.
+            bundle["image/png"] = png_bytes
+
+        if _IN_NOTEBOOK:
+            display(bundle, raw=True)
+            display({"application/javascript": actions_js}, raw=True)
+        else:
+            print("Displayed " + name + " — open the notebook in JupyterLab to use Copy and Export.")
         return obj
 
     # Give every remaining output and every code cell its own action buttons.
