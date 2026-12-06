@@ -863,8 +863,8 @@ def test_worked_reports_use_correct_statistical_direction_and_wording(monkeypatc
     assert "Q8d" in reporting.work_report("Q3d", results)["teach"]
 
 
-def test_publication_table_renderer_and_question_outputs():
-    module = _code_cells_module()
+def test_publication_table_renderer_and_question_outputs(monkeypatch):
+    module = _code_cells_module(monkeypatch)
     setup = module.CODE["setup"]
     assert "def show_publication_table(" in setup
     assert "border-top:2px solid currentColor" in setup
