@@ -160,7 +160,7 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         1
         for cell in code_cells
         for output in cell.get("outputs", [])
-        if "mnh_pub_table_" in "".join(output.get("data", {}).get("text/html", ""))
+        if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     )
     assert action_outputs == images + 2
     action_js = [
