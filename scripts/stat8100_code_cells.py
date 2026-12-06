@@ -315,6 +315,7 @@ CODE["setup"] = dedent(r'''
       function addOutputActions(output) {
         if (output.getAttribute("data-mnh-actions") === "1") { return; }
         if ((output.textContent || "").indexOf("All code cells and outputs now have") >= 0) { return; }
+        if (output.querySelector(".mnh-pub-actions")) { output.setAttribute("data-mnh-actions", "1"); return; }
         if (output.querySelector('button[data-jupyter-id^="mnh_stat8100_output_"]')) {
           wireFigure(output);
           return;
