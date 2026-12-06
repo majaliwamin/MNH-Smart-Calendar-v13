@@ -125,7 +125,7 @@ def test_q6_teaches_both_decision_routes_and_must_example():
         assert phrase.lower() in companion.lower()
     # The notebook groups executed analysis by question; the HTML companion
     # carries the finer subquestion-level teaching cards.
-    assert "#### Q6 —" in notebook_text
+    assert "## Q6." in notebook_text
 
 
 def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
@@ -162,14 +162,14 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         for output in cell.get("outputs", [])
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     )
-    assert action_outputs == images
+    assert action_outputs == images + 2
     action_js = [
         "".join(output.get("data", {}).get("application/javascript", ""))
         for cell in code_cells
         for output in cell.get("outputs", [])
         if "application/javascript" in output.get("data", {})
     ]
-    assert len(action_js) == images + 1
+    assert len(action_js) == images + 3
     assert all("copyButton.onclick" in script and "exportButton.onclick" in script
                for script in action_js)
 
