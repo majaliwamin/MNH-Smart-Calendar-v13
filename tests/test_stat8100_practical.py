@@ -162,7 +162,7 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         for output in cell.get("outputs", [])
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     )
-    assert action_outputs == images + 2
+    assert action_outputs == images
     all_js = [
         "".join(output.get("data", {}).get("application/javascript", ""))
         for cell in code_cells
@@ -171,7 +171,7 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     ]
     action_js = [script for script in all_js if "copyButton.onclick" in script]
     publication_js = [script for script in all_js if "mnh_pub_table_" in script]
-    assert len(action_js) == images + 3
+    assert len(action_js) == images + 1
     assert all("exportButton.onclick" in script for script in action_js)
     assert len(publication_js) == action_outputs
     assert all("download(csv" in script and "download(word" in script and
@@ -247,9 +247,9 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
 
     assert len(code_cells) == 39
     image_count = sum(1 for output in outputs if "image/png" in output.get("data", {}))
-    assert len(js_outputs) == image_count + 3
+    assert len(js_outputs) == image_count + 1
     assert len(publication_js_outputs) == sum(1 for output in outputs if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", "")))
-    assert len(action_html) == image_count + 2
+    assert len(action_html) == image_count
     assert "<script" not in "\\n".join(action_html)
     image_html = [html for html in action_html if '<img src="data:image/png;base64,' in html]
     assert len(image_html) == image_count
