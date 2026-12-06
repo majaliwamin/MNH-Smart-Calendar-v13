@@ -782,7 +782,6 @@ CODE["q1a"] = dedent(r'''
             "event": label,
             "count": int(values.sum()),
             "denominator": int(values.size),
-            "missing_excluded": int(anc_data[column].isna().sum()),
             "sample_proportion": float(values.mean()),
         })
     
@@ -818,11 +817,7 @@ CODE["q1b"] = dedent(r'''
     if complete.empty:
         raise ValueError("No complete preterm/low-birth-weight outcome pairs are available.")
     
-    contingency_q1 = pd.crosstab(
-        complete["preterm"], complete["low_bw"]
-    ).reindex(index=[0, 1], columns=[0, 1], fill_value=0)
-    contingency_q1.index = pd.Index(["Term", "Preterm"], name="Gestational outcome")
-    contingency_q1.columns = pd.Index(["Normal birthweight", "Low birthweight"], name="Birthweight outcome")
+    contingency_q1 = pd.crosstab(complete["preterm"], complete["low_bw"], margins=True)
     
     risk_term = float(complete.loc[complete["preterm"] == 0, "low_bw"].mean()) if (complete["preterm"] == 0).any() else None
     risk_preterm = float(complete.loc[complete["preterm"] == 1, "low_bw"].mean()) if (complete["preterm"] == 1).any() else None
@@ -833,20 +828,18 @@ CODE["q1b"] = dedent(r'''
         else None
     )
     
-    q1b_table = pd.DataFrame([
-        {
-            "group": "Term",
-            "low_bw_count": int(contingency_q1.loc["Term", "Low birthweight"]),
-            "denominator": int((complete["preterm"] == 0).sum()),
-            "conditional_probability": risk_term,
-        },
-        {
-            "group": "Preterm",
-            "low_bw_count": int(contingency_q1.loc["Preterm", "Low birthweight"]),
-            "denominator": int((complete["preterm"] == 1).sum()),
-            "conditional_probability": risk_preterm,
-        },
-    ])
+    q1b_table = pd.DataFrame({
+        "stratum": ["Preterm (preterm=1)", "Term (preterm=0)"],
+        "low_bw_count": [
+            int(complete.loc[complete["preterm"] == 1, "low_bw"].sum()),
+            int(complete.loc[complete["preterm"] == 0, "low_bw"].sum()),
+        ],
+        "stratum_n": [
+            int((complete["preterm"] == 1).sum()),
+            int((complete["preterm"] == 0).sum()),
+        ],
+        "P(low_bw | stratum)": [risk_preterm, risk_term],
+    })
     show_publication_table(
         q1b_table,
         caption="STAT 8100 Q1b: conditional probabilities",
@@ -865,10 +858,8 @@ CODE["q1b"] = dedent(r'''
     print(f"Risk difference (preterm minus term): {risk_difference if risk_difference is not None else 'Not estimable'}")
     print(f"Risk ratio (preterm versus term): {risk_ratio if risk_ratio is not None else 'Not estimable'}")
     record("Q1b", {
-        "conditional_probabilities": q1b_table.to_dict(orient="records"),
+        "table": q1b_table.to_dict(orient="records"),
         "contingency": contingency_q1.to_dict(),
-        "complete_pairs": int(len(complete)),
-        "excluded_incomplete": int(len(anc_data) - len(complete)),
         "risk_difference": risk_difference,
         "risk_ratio": risk_ratio,
     })
@@ -898,8 +889,6 @@ CODE["q2b"] = dedent(r'''
             "mean": float(valid.mean()) if not valid.empty else None,
             "sd": float(valid.std(ddof=1)) if valid.size >= 2 else None,
             "median": float(valid.median()) if not valid.empty else None,
-            "Q1": float(q1) if pd.notna(q1) else None,
-            "Q3": float(q3) if pd.notna(q3) else None,
             "IQR": float(q3 - q1) if pd.notna(q1) and pd.notna(q3) else None,
         })
     
@@ -947,7 +936,6 @@ CODE["q2c"] = dedent(r'''
         dist_rows.append({
             "variable": column,
             "n": int(values.size),
-            "missing": int(anc_data[column].isna().sum()),
             "mean": float(values.mean()),
             "median": float(values.median()),
             "sd": float(values.std(ddof=1)) if values.size >= 2 else None,
@@ -1013,7 +1001,6 @@ CODE["q2d"] = dedent(r'''
     print(f"Spearman rho = {spearman.statistic:.4f}, p = {spearman.pvalue:.4g}")
     record("Q2d", {
         "n": int(len(corr_data)),
-        "missing_pairs_excluded": int(len(anc_data) - len(corr_data)),
         "pearson_r": float(pearson.statistic),
         "pearson_p": float(pearson.pvalue),
         "pearson_ci": [float(pearson_ci.low), float(pearson_ci.high)],
@@ -1024,15 +1011,6 @@ CODE["q2d"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q3a"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["birthweight"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1070,15 +1048,6 @@ CODE["q3a"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q3b"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["anaemia"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1106,15 +1075,6 @@ CODE["q3b"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q3d"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["facility_type","birthweight"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1163,15 +1123,6 @@ CODE["q3d"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q4"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["iptp3","birthweight"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1230,15 +1181,6 @@ CODE["q4"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q5"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     bp_data = require_data("bp").copy()
     required_columns = ["id","sbp_booking","sbp_36wk"]
     missing_columns = set(required_columns).difference(bp_data.columns)
@@ -1302,15 +1244,6 @@ CODE["q5"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q6"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["facility_type","hb"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1387,15 +1320,6 @@ CODE["q6"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q7a"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["education","anaemia"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1463,15 +1387,6 @@ CODE["q7a"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q7b"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["anaemia"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1498,15 +1413,6 @@ CODE["q7b"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q7c"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["anaemia","preterm"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1549,15 +1455,6 @@ CODE["q7c"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q8a"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["birthweight","gest_age"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1593,15 +1490,6 @@ CODE["q8a"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q8b"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["birthweight","gest_age","bmi","iptp3","anc_visits"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1794,15 +1682,6 @@ CODE["q8e"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q9"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     anc_data = require_data("anc").copy()
     required_columns = ["preterm","age","anaemia","anc_visits"]
     missing_columns = set(required_columns).difference(anc_data.columns)
@@ -1862,15 +1741,6 @@ CODE["q9"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q10a"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     survival_data = require_data("survival").copy()
     required_columns = ["readmitted","time_days"]
     missing_columns = set(required_columns).difference(survival_data.columns)
@@ -1897,15 +1767,6 @@ CODE["q10a"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q10b"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     survival_data = require_data("survival").copy()
     required_columns = ["readmitted","time_days"]
     missing_columns = set(required_columns).difference(survival_data.columns)
@@ -1993,15 +1854,6 @@ CODE["q10b"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q10c"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     survival_data = require_data("survival").copy()
     required_columns = ["readmitted","time_days","anaemia"]
     missing_columns = set(required_columns).difference(survival_data.columns)
@@ -2077,15 +1929,6 @@ CODE["q10c"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q10d"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     survival_data = require_data("survival").copy()
     required_columns = ["readmitted","time_days"]
     missing_columns = set(required_columns).difference(survival_data.columns)
@@ -2123,15 +1966,6 @@ CODE["q10d"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q10e"] = dedent(r'''
-    # Prerequisite: run the "Reusable setup" cell once in this kernel.
-    try:
-        record
-    except NameError as exc:
-        raise RuntimeError(
-            "Run the 'Reusable setup' cell before this cell. It creates "
-            "the selected datasets, RESULTS and record(); this question cell reuses them."
-        ) from exc
-    
     survival_data = require_data("survival").copy()
     required_columns = ["time_days","readmitted","anaemia","delivery_mode","age"]
     missing_columns = set(required_columns).difference(survival_data.columns)
@@ -2256,7 +2090,6 @@ CELL_PREREQUISITE_NAMES = {
     "q8c": (("q8b",), ("model_multi", "anc_model")),
     "q8d": (("q8b",), ("model_multi", "anc_model", "formula_base")),
     "q8e": (("q8b", "q8d"), ("model_multi", "model_extended")),
-    "q10d": (("q10a",), ("events",)),
     "q10f": (("q10e",), ("cox_model", "cox_design")),
 }
 
@@ -2274,28 +2107,12 @@ def _prerequisite_guard(source_cells, names):
     ''').strip() + "\n\n"
 
 
-_QUESTION_DATASET = {
-    **{key: "anc" for key in (
-        "q1a", "q1b", "q2b", "q2c", "q2d", "q3a", "q3b", "q3d",
-        "q4", "q6", "q7a", "q7b", "q7c", "q8a", "q8b", "q8c",
-        "q8d", "q8e", "q9",
-    )},
-    "q5": "bp",
-    **{key: "survival" for key in ("q10a", "q10b", "q10c", "q10d", "q10e", "q10f")},
-}
-
 for _key in list(CODE):
     if _key != "setup":
         CODE[_key] = SETUP_GUARD + CODE[_key]
         if _key in CELL_PREREQUISITE_NAMES:
             _cells, _names = CELL_PREREQUISITE_NAMES[_key]
             CODE[_key] = _prerequisite_guard(_cells, _names) + CODE[_key]
-        if _key in _QUESTION_DATASET:
-            CODE[_key] = CODE[_key].replace(
-                SETUP_GUARD,
-                SETUP_GUARD + 'require_data("' + _QUESTION_DATASET[_key] + '")\n\n',
-                1,
-            )
 
 # Which code cells appear inside each navigation card.
 QUESTION_CODE = {
