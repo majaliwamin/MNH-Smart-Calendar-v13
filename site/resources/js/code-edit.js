@@ -24,19 +24,19 @@
     { match: /alternative-python-guide-must-teaching-slides\.html$/i, selector: ".card > pre" }
   ];
   function pageKey() {
-    var parts = String(location.pathname || "").replace(/\/+$/, "").split("/");
+    var parts = String(window.location.pathname || "").replace(/\/+$/, "").split("/");
     return parts[parts.length - 1] || "resources";
   }
   function apiBase() {
     var meta = document.querySelector('meta[name="mnh-api-base-url"]');
     var configured = window.MNH_API_BASE_URL || (meta && meta.content) || "";
-    if (!configured && /(^|\.)github\.io$/i.test(location.hostname)) return "";
-    return String(configured || location.origin).replace(/\/+$/, "");
+    if (!configured && /(^|\.)github\.io$/i.test(window.location.hostname)) return "";
+    return String(configured || window.location.origin).replace(/\/+$/, "");
   }
   function baseUrl() {
     var base = apiBase();
     if (!base) throw new Error("Configure MNH_API_BASE_URL for GitHub Pages Resources.");
-    if (location.protocol === "https:" && /^http:/i.test(base)) throw new Error("The cloud API must use HTTPS.");
+    if (window.location.protocol === "https:" && /^http:/i.test(base)) throw new Error("The cloud API must use HTTPS.");
     return base;
   }
   function pageEndpoint() { return baseUrl() + "/api/resource-code/" + encodeURIComponent(pageKey()); }
@@ -309,7 +309,7 @@
     });
   }
   function init() {
-    var path = String(location.pathname || ""), selector = "";
+    var path = String(window.location.pathname || ""), selector = "";
     for (var i = 0; i < PAGE_SELECTORS.length; i++) if (PAGE_SELECTORS[i].match.test(path)) { selector = PAGE_SELECTORS[i].selector; break; }
     if (!selector || !document.body) return;
     styles();
