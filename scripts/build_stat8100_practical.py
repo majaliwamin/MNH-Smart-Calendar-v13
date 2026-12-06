@@ -203,7 +203,7 @@ def build_notebook():
         "",
         "## How to use this notebook",
         "",
-        "- Run **Reusable setup** once before any question code cell. It registers the selected datasets in `DATASETS`; each question cell retrieves only the dataset it needs with `require_data()` and reuses the shared result/output helpers.",
+        "- First run the shared CSV uploader cell at the end of this notebook to load one or more datasets. Then run **Reusable setup** once; it registers those in-memory DataFrames in `DATASETS` without opening files or reading from disk. Each question cell retrieves only the dataset it needs with `require_data()`.",
         "- Run **Dataset audit** once to reproduce the verification recorded below.",
         "- Every code cell and every output block has green **Copy** and blue **Export** buttons inside JupyterLab. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY; no output or question code is left without actions.",
         "- For each question, read the learning guide, run the listed code cell(s), inspect the output, then write your own interpretation and report.",
@@ -752,7 +752,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel. To use your own CSV files instead of the bundled simulated files, copy the optional <a href="#multi-csv-loader">multiple-file loader</a> into the same kernel first.</p>
+      <p class="muted"><strong>Before running question code:</strong> first copy and run the <a href="#multi-csv-loader">shared CSV uploader</a> in the same Jupyter kernel. Then run the <a href="#setup-cell">Reusable setup cell</a> once to register the uploaded DataFrames. The setup cell does not load files.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -918,19 +918,11 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     btn.textContent=copied?{JS_LABELS['copied']}:{JS_LABELS['copy_failed']};
     setTimeout(()=>btn.textContent=label,1400);
   }}
-  const cellSeparator=String.fromCharCode(10,10);
   document.querySelectorAll('.copy-code').forEach(btn=>btn.addEventListener('click',async()=>{{
-    const wrap=btn.closest('.code-wrap');
-    const code=wrap.querySelector('pre code');
-    let text='';
-    (wrap.dataset.prereqs||'').split(' ').filter(Boolean).forEach(key=>{{
-      const earlier=document.querySelector('.code-wrap[data-cell="'+key+'"] pre code');
-      if(earlier)text+=earlier.textContent+cellSeparator;
-    }});
-    text+=code.textContent;
-    await copyText(text,btn,{JS_LABELS['copy_cell']});
+    const code=btn.closest('.code-wrap').querySelector('pre code');
+    await copyText(code.textContent,btn,{JS_LABELS['copy_cell']});
   }}));
-  const themeKey='mnh-stat8100-theme-v1';
+    const themeKey='mnh-stat8100-theme-v1';
   let theme='dark';
   try{{theme=localStorage.getItem(themeKey)||'dark'}}catch(e){{}}
   function paintTheme(){{
