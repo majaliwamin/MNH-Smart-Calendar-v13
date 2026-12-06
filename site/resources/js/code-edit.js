@@ -1,29 +1,14 @@
-/* MNH reusable code editing controller for Resources pages.
- *
- * This is a convenience gate, not security. The editing password is present in
- * client-side JavaScript and can be discovered by anyone who inspects the page.
- * Genuine access control must be enforced by the server.
- *
- * Every matching code block starts read-only. Clicking "Enable Editing" asks
- * for the password and unlocks only that block. Saved changes live in
- * localStorage; the resource HTML is never modified.
+/* MNH shared Resources code editor.
+ * The cloud API is authoritative. localStorage is retained only as a recovery
+ * source for edits created by the previous browser-only editor.
  */
 (function () {
   "use strict";
-
-  var PASSWORD = "mnh";
-  var STORAGE_PREFIX = "mnh.codeedit.v1";
+  var PREFIX = "mnh.codeedit.v1";
+  var BACKUP_PREFIX = "mnh.codeedit.backup.v1";
   var STYLE_ID = "mnh-code-edit-styles";
-  var ICON_PATHS = {
-    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
-    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-    restore: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
-    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-    unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>'
-  };
+  var POLL_MS = 20000;
+  var dirtyBlocks = [];
   var PAGE_SELECTORS = [
     { match: /python-command-library\.html$/i, selector: ".c > pre:not(.o)" },
     { match: /python-statistical-tests-glossary\.html$/i, selector: 'pre[id^="code-"] > code' },
@@ -35,587 +20,336 @@
     { match: /alternative-python-guide-must-teaching-slides\.html$/i, selector: ".card > pre" }
   ];
 
-  var dirtyBlocks = [];
-  var dialogState = null;
-  var dialogNode = null;
-
-  function pagePath() {
-    return String(window.location.pathname || "").replace(/\/+$/, "");
-  }
-
   function pageKey() {
-    var parts = pagePath().split("/");
+    var parts = String(location.pathname || "").replace(/\/+$/, "").split("/");
     return parts[parts.length - 1] || "resources";
   }
-
-  function selectorForPage() {
-    var path = pagePath();
-    for (var i = 0; i < PAGE_SELECTORS.length; i += 1) {
-      if (PAGE_SELECTORS[i].match.test(path)) return PAGE_SELECTORS[i].selector;
-    }
-    return "";
+  function apiBase() {
+    var meta = document.querySelector('meta[name="mnh-api-base-url"]');
+    var configured = window.MNH_API_BASE_URL || (meta && meta.content) || "";
+    if (!configured && /(^|\.)github\.io$/i.test(location.hostname)) return "";
+    return String(configured || location.origin).replace(/\/+$/, "");
   }
-
-  function hashText(value) {
-    var text = String(value || "");
-    var hash = 2166136261;
-    for (var i = 0; i < text.length; i += 1) {
-      hash ^= text.charCodeAt(i);
-      hash = (hash * 16777619) >>> 0;
-    }
-    return hash.toString(36);
+  function apiUrl(path) {
+    var base = apiBase();
+    if (!base) throw new Error("Configure MNH_API_BASE_URL for GitHub Pages Resources.");
+    if (location.protocol === "https:" && /^http:/i.test(base)) throw new Error("The cloud API must use HTTPS.");
+    return base + "/api/resource-code/" + encodeURIComponent(pageKey()) + "/" + encodeURIComponent(path);
   }
-
-  function collectText(node) {
+  function textOf(node) {
+    if (!node) return "";
     var out = "";
-    if (!node) return out;
-    for (var child = node.firstChild; child; child = child.nextSibling) {
-      if (child.nodeType === 3) {
-        out += child.nodeValue;
-      } else if (child.nodeType === 1) {
-        var tag = String(child.nodeName || "").toUpperCase();
-        if (tag === "BR") {
-          out += "\n";
-        } else {
-          out += collectText(child);
-          if (tag === "DIV" || tag === "P") out += "\n";
+    function walk(parent) {
+      for (var child = parent.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 3) out += child.nodeValue;
+        else if (child.nodeType === 1) {
+          var tag = String(child.nodeName).toUpperCase();
+          if (tag === "BR") out += "\n";
+          else {
+            walk(child);
+            if (tag === "DIV" || tag === "P") out += "\n";
+          }
         }
       }
     }
+    walk(node);
     return out;
   }
-
-  function readCode(element) {
-    return collectText(element);
-  }
-
-  function codeHost(element) {
-    if (!element) return null;
-    if (String(element.tagName || "").toUpperCase() === "PRE") return element;
-    return element.closest ? element.closest("pre") : null;
-  }
-
-  function rehighlight(element) {
-    var host = codeHost(element);
-    if (!host) return;
-    if (typeof window.highlightCode !== "function") return;
-    try {
-      host.removeAttribute("data-highlighted");
-      window.highlightCode(host);
-    } catch (error) {
-      /* Highlighting is decorative; editing must keep working without it. */
-    }
-  }
-
-  function acceptsPassword(value) {
-    return String(value == null ? "" : value).trim().toLowerCase() === PASSWORD;
-  }
-
-  function storageKey(page, id) {
-    return STORAGE_PREFIX + ":" + page + ":" + id;
-  }
-
-  function stableId(element, index, originalText, wrap) {
-    if (element.id) return element.id;
-    var pre = element.closest ? element.closest("pre") : null;
+  function blockId(el, index, original) {
+    if (el.id) return el.id;
+    var pre = el.closest ? el.closest("pre") : null;
     if (pre && pre.id) return pre.id;
-    if (wrap && wrap.getAttribute("data-cell")) {
-      return "cell-" + wrap.getAttribute("data-cell");
+    var cell = el.closest ? el.closest("[data-cell]") : null;
+    if (cell && cell.getAttribute("data-cell")) return "cell-" + cell.getAttribute("data-cell");
+    var hash = 2166136261;
+    for (var i = 0; i < original.length; i++) { hash ^= original.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+    return "block-" + index + "-" + (hash >>> 0).toString(36);
+  }
+  function storageKey(id) { return PREFIX + ":" + pageKey() + ":" + id; }
+  function backupKey(id) { return BACKUP_PREFIX + ":" + pageKey() + ":" + id; }
+  function localGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+  function localSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { return false; } }
+  function localRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function request(path, method, payload) {
+    return fetch(path, {
+      method: method || "GET",
+      headers: payload ? { "Content-Type": "application/json" } : {},
+      credentials: "omit",
+      cache: "no-store",
+      body: payload ? JSON.stringify(payload) : undefined
+    }).then(function (response) {
+      return response.text().then(function (raw) {
+        var data = {};
+        try { data = raw ? JSON.parse(raw) : {}; } catch (_) {}
+        if (!response.ok) {
+          var error = new Error(data.error || data.detail || ("Request failed (" + response.status + ")"));
+          error.status = response.status;
+          error.data = data;
+          throw error;
+        }
+        return data;
+      });
+    });
+  }
+  function endpoint(id) { return apiUrl(id); }
+  function setStatus(node, value) { node.textContent = value; }
+  function badge(node, state, label) {
+    node.textContent = state === "saved" ? "✓" : state === "editing" ? "✎" : "▣";
+    node.title = label;
+    node.setAttribute("aria-label", label);
+    node.setAttribute("data-state", state);
+  }
+  function rehighlight(el) {
+    var pre = el.tagName === "PRE" ? el : (el.closest ? el.closest("pre") : null);
+    if (pre && typeof window.highlightCode === "function") {
+      try { pre.removeAttribute("data-highlighted"); window.highlightCode(pre); } catch (_) {}
     }
-    return "block-" + index + "-" + hashText(originalText);
   }
-
-  function safeGet(key) {
-    try {
-      return window.localStorage.getItem(key);
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function safeSet(key, value) {
-    try {
-      window.localStorage.setItem(key, value);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function safeRemove(key) {
-    try {
-      window.localStorage.removeItem(key);
-    } catch (error) {
-      /* Storage is optional; restore still works for this page view. */
-    }
-  }
-
-  function setStatus(node, message) {
-    node.textContent = message;
-  }
-
-  function iconMarkup(name) {
-    var path = ICON_PATHS[name] || ICON_PATHS.edit;
-    return '<svg class="mnh-code-edit-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + path + "</svg>";
-  }
-
-  function setIconButton(button, icon, label) {
-    button.innerHTML = iconMarkup(icon) + '<span class="mnh-code-edit-sr">' + label + "</span>";
-    button.setAttribute("aria-label", label);
-    button.setAttribute("title", label);
-    button.setAttribute("data-icon", icon);
-  }
-
-  function setBadge(badge, icon, label, state) {
-    badge.innerHTML = iconMarkup(icon) + '<span class="mnh-code-edit-sr">' + label + "</span>";
-    badge.setAttribute("aria-label", label);
-    badge.setAttribute("title", label);
-    badge.setAttribute("data-state", state);
-  }
-
-  function makeButton(icon, label, action, className) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "mnh-code-edit-button" + (className ? " " + className : "");
-    setIconButton(button, icon, label);
-    button.addEventListener("click", action);
-    return button;
-  }
-
-  function ensureStyles() {
+  function styles() {
     if (document.getElementById(STYLE_ID)) return;
     var style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = [
-      ".mnh-code-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;margin:6px 0 0;border:1px solid rgba(120,140,170,.55);border-radius:7px;background:rgba(127,140,160,.10);color:inherit;font:600 12px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif}",
-      ".mnh-code-edit-bar[data-editing='true']{border-color:#0b7a5a;background:rgba(20,150,105,.14)}",
-      ".mnh-code-edit-bar[data-dirty='true']{border-color:#b7791f;background:rgba(183,121,31,.16)}",
-      ".mnh-code-edit-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:999px;border:1px solid currentColor;flex:0 0 auto}",
-      ".mnh-code-edit-badge[data-state='editing']{color:#0b7a5a}",
-      ".mnh-code-edit-badge[data-state='saved']{color:#b7791f}",
-      ".mnh-code-edit-badge[data-state='read-only']{opacity:.8}",
-      ".mnh-code-edit-icon{display:block;width:16px;height:16px;pointer-events:none}",
-      ".mnh-code-edit-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
-      ".mnh-code-edit-button{appearance:none;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid rgba(127,140,160,.8);border-radius:6px;background:rgba(127,140,160,.12);color:inherit}",
-      ".mnh-code-edit-button:hover:not([disabled]),.mnh-code-edit-button:focus-visible{border-color:currentColor;outline:2px solid currentColor;outline-offset:1px}",
-      ".mnh-code-edit-button[disabled]{opacity:.48;cursor:not-allowed}",
-      ".mnh-code-edit-status{margin-left:auto;font-weight:600;font-size:11.5px;opacity:.9}",
-      "[data-mnh-code-editing='true']{display:block;min-width:100%;min-height:1.5em;box-sizing:border-box;border-radius:4px;background:rgba(20,150,105,.07);outline:2px solid #0b7a5a;outline-offset:2px;cursor:text;caret-color:currentColor}",
-      "[data-mnh-code-editing='true']:focus{outline:3px solid #0b7a5a;outline-offset:2px}",
-      ".mnh-code-edit-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,20,.68);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}",
-      ".mnh-code-edit-modal[hidden]{display:none}",
-      ".mnh-code-edit-card{width:min(440px,100%);background:#fff;color:#172033;border:1px solid #c7d2e0;border-radius:14px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.35)}",
-      ".mnh-code-edit-card h2{margin:0 0 8px;font-size:1.2rem;color:#172033}",
-      ".mnh-code-edit-card p{margin:0 0 12px;color:#3a4a61}",
-      ".mnh-code-edit-card label{display:block;margin:0 0 6px;font-weight:700;color:#172033}",
-      ".mnh-code-edit-card label[hidden]{display:none}",
-      ".mnh-code-edit-card input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #8fa1b8;border-radius:8px;background:#fff;color:#172033;font:inherit}",
-      ".mnh-code-edit-error{margin:8px 0 0!important;color:#a4161a!important;font-weight:700}",
-      ".mnh-code-edit-error[hidden]{display:none}",
-      ".mnh-code-edit-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}",
-      ".mnh-code-edit-actions button{appearance:none;cursor:pointer;border:1px solid #6f8198;border-radius:8px;background:#eef3f9;color:#172033;padding:8px 13px;font:700 14px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}",
-      ".mnh-code-edit-actions button[type='submit']{background:#0b5d7a;border-color:#0b5d7a;color:#fff}",
-      ".mnh-code-edit-actions button:focus-visible{outline:3px solid #0b5d7a;outline-offset:2px}",
-      "html.mnh-code-edit-modal-open,html.mnh-code-edit-modal-open body{overflow:hidden}",
-      "@media (max-width:640px){.mnh-code-edit-bar{gap:5px;padding:6px}.mnh-code-edit-button{width:40px;height:40px;min-height:40px}.mnh-code-edit-badge{width:36px;height:36px}.mnh-code-edit-status{width:100%;margin-left:0;order:9}}",
-      "@media (forced-colors:active){.mnh-code-edit-bar,.mnh-code-edit-button,.mnh-code-edit-card{border:1px solid ButtonText}}"
-    ].join("\n");
+    style.textContent = ".mnh-code-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;margin:6px 0 0;border:1px solid rgba(120,140,170,.55);border-radius:7px;background:rgba(127,140,160,.10);color:inherit;font:600 12px/1.35 system-ui,sans-serif}.mnh-code-edit-bar button{cursor:pointer;border:1px solid rgba(127,140,160,.8);border-radius:6px;padding:6px 9px;background:rgba(127,140,160,.12);color:inherit;font:inherit}.mnh-code-edit-bar button:disabled{opacity:.45;cursor:not-allowed}.mnh-code-edit-status{margin-left:auto;font-size:11.5px}.mnh-code-edit-badge{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%}[data-mnh-code-editing=true]{display:block;min-width:100%;box-sizing:border-box;outline:2px solid #0b7a5a;outline-offset:2px;cursor:text;background:rgba(20,150,105,.07)}@media(max-width:640px){.mnh-code-edit-bar button{min-height:38px}.mnh-code-edit-status{width:100%;margin-left:0}}";
     document.head.appendChild(style);
   }
-
-  function ensureDialog() {
-    if (dialogNode) return dialogNode;
-    ensureStyles();
-    dialogNode = document.createElement("div");
-    dialogNode.className = "mnh-code-edit-modal";
-    dialogNode.hidden = true;
-    dialogNode.innerHTML = [
-      "<div class='mnh-code-edit-card' role='dialog' aria-modal='true' aria-labelledby='mnh-code-edit-title' aria-describedby='mnh-code-edit-message'>",
-      "<h2 id='mnh-code-edit-title'></h2>",
-      "<p id='mnh-code-edit-message'></p>",
-      "<form class='mnh-code-edit-form' novalidate>",
-      "<label for='mnh-code-edit-input'>Editing password</label>",
-      "<input id='mnh-code-edit-input' type='password' autocomplete='off' autocapitalize='off' spellcheck='false'>",
-      "<p class='mnh-code-edit-error' role='alert' hidden></p>",
-      "<div class='mnh-code-edit-actions'>",
-      "<button type='button' class='mnh-code-edit-cancel'>Cancel</button>",
-      "<button type='submit' class='mnh-code-edit-submit'>Unlock</button>",
-      "</div></form></div>"
-    ].join("");
-    document.body.appendChild(dialogNode);
-
-    var form = dialogNode.querySelector(".mnh-code-edit-form");
-    var input = dialogNode.querySelector("#mnh-code-edit-input");
-    var error = dialogNode.querySelector(".mnh-code-edit-error");
-    var cancel = dialogNode.querySelector(".mnh-code-edit-cancel");
-
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (!dialogState) return;
-      error.hidden = true;
-      error.textContent = "";
-      var result;
-      try {
-        result = dialogState.onSubmit(input.value, error);
-      } catch (problem) {
-        error.textContent = "The action could not be completed. Try again.";
-        error.hidden = false;
-        return;
-      }
-      if (result === false) {
-        input.focus();
-        input.select();
-        return;
-      }
-      closeDialog();
-    });
-    cancel.addEventListener("click", closeDialog);
-    dialogNode.addEventListener("click", function (event) {
-      if (event.target === dialogNode) closeDialog();
-    });
-    dialogNode.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      closeDialog();
-    });
-    return dialogNode;
+  function passwordPrompt() {
+    var value = window.prompt("Enter the resource editing password. It is checked securely by the MNH server.");
+    return value === null ? Promise.reject(new Error("Editing cancelled.")) : Promise.resolve(value);
   }
-
-  function openDialog(options) {
-    var node = ensureDialog();
-    options.returnFocus = document.activeElement;
-    dialogState = options;
-    node.querySelector("#mnh-code-edit-title").textContent = options.title;
-    node.querySelector("#mnh-code-edit-message").textContent = options.message;
-    var label = node.querySelector("label");
-    var input = node.querySelector("#mnh-code-edit-input");
-    var error = node.querySelector(".mnh-code-edit-error");
-    var submit = node.querySelector(".mnh-code-edit-submit");
-    label.hidden = !options.password;
-    input.hidden = !options.password;
-    input.value = "";
-    input.required = !!options.password;
-    error.hidden = true;
-    error.textContent = "";
-    submit.textContent = options.submitLabel;
-    node.hidden = false;
-    document.documentElement.classList.add("mnh-code-edit-modal-open");
-    window.setTimeout(function () {
-      if (options.password) input.focus();
-      else submit.focus();
-    }, 0);
+  function authorize(password) {
+    var base = apiBase();
+    if (!base) return Promise.reject(new Error("Configure MNH_API_BASE_URL for GitHub Pages Resources."));
+    if (location.protocol === "https:" && /^http:/i.test(base)) return Promise.reject(new Error("The cloud API must use HTTPS."));
+    return request(base + "/api/resource-code/authorize", "POST", { password: password });
   }
-
-  function closeDialog() {
-    var prior = dialogState && dialogState.returnFocus;
-    var restoreFocus = !!dialogNode && dialogNode.contains(document.activeElement);
-    dialogState = null;
-    if (!dialogNode) return;
-    dialogNode.hidden = true;
-    document.documentElement.classList.remove("mnh-code-edit-modal-open");
-    if (restoreFocus && prior && typeof prior.focus === "function") {
-      try { prior.focus(); } catch (error) { /* focus is best effort */ }
-    }
+  function applyCloud(el, code) {
+    el.textContent = code;
+    rehighlight(el);
   }
-
-  function requestPassword(onSuccess) {
-    openDialog({
-      title: "Enable code editing",
-      message: "Enter the editing password to unlock this code block. Only this block is unlocked; other blocks stay read-only. This is a convenience lock for local editing, not secure access control.",
-      password: true,
-      submitLabel: "Unlock editing",
-      onSubmit: function (value, error) {
-        if (!acceptsPassword(value)) {
-          error.textContent = "Incorrect password. Editing stays locked.";
-          error.hidden = false;
-          return false;
-        }
-        onSuccess();
-        return true;
-      }
-    });
+  function download(el, id) {
+    var text = textOf(el);
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = pageKey().replace(/\.html?$/i, "") + "-" + id.replace(/[^a-z0-9._-]/gi, "-") + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 0);
   }
-
-  function requestRestore(onConfirm) {
-    openDialog({
-      title: "Restore the original code?",
-      message: "This removes saved changes for this block and restores the code supplied with the resource. Any unsaved edits will be discarded.",
-      password: false,
-      submitLabel: "Restore original",
-      onSubmit: function () {
-        onConfirm();
-        return true;
-      }
-    });
-  }
-
-  function insertPlainText(element, text, onInput) {
-    var value = String(text == null ? "" : text).replace(/\r\n?/g, "\n");
-    if (!value) return;
-    var selection = window.getSelection && window.getSelection();
-    if (!selection || !selection.rangeCount) {
-      element.appendChild(document.createTextNode(value));
-      onInput();
-      return;
-    }
-    var range = selection.getRangeAt(0);
-    range.deleteContents();
-    var node = document.createTextNode(value);
-    range.insertNode(node);
-    range.setStartAfter(node);
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    onInput();
-  }
-
-  function extensionFor(element) {
-    var page = pageKey();
-    if (/python-command-library\.html$/i.test(page)) {
-      var card = element.closest ? element.closest(".c") : null;
-      return card && card.getAttribute("data-exec-type") === "terminal" ? "txt" : "py";
-    }
-    if (/python-jupyter-windows-setup-simulation\.html$/i.test(page)) {
-      var command = element.closest ? element.closest(".cmd") : null;
-      var badge = command ? command.querySelector(".badge") : null;
-      return badge && /powershell|\bps\b/i.test(badge.textContent || "") ? "ps1" : "py";
-    }
-    var firstLine = String(readCode(element) || "").split("\n")[0].trim();
-    if (/^(?:python\s+-m\s+(?:pip|jupyter)|py\s+-m\s+pip|pip\s+install|conda\s+install|jupyter\s+)/i.test(firstLine)) {
-      return "txt";
-    }
-    return "py";
-  }
-
-  function downloadFilename(element, id) {
-    var safeId = String(id || "code").replace(/[^a-z0-9._-]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "code";
-    var safePage = pageKey().replace(/\.html?$/i, "").replace(/[^a-z0-9._-]+/gi, "-");
-    return safePage + "-" + safeId + "." + extensionFor(element);
-  }
-
-  function writeClipboard(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
-    return new Promise(function (resolve, reject) {
-      try {
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "readonly");
-        area.style.position = "fixed";
-        area.style.left = "-9999px";
-        document.body.appendChild(area);
-        area.select();
-        var copied = document.execCommand("copy");
-        document.body.removeChild(area);
-        if (copied) resolve();
-        else reject(new Error("clipboard unavailable"));
-      } catch (error) {
-        reject(error);
-      }
-    });
-  }
-
-  function flash(button, icon, label) {
-    var priorIcon = button.getAttribute("data-icon") || "copy";
-    var priorLabel = button.getAttribute("aria-label") || "Copy Code";
-    setIconButton(button, icon, label);
-    window.setTimeout(function () {
-      setIconButton(button, priorIcon, priorLabel);
-    }, 1300);
-  }
-
-  function setup(element, index) {
-    var originalText = readCode(element);
-    var wrap = element.closest ? element.closest("[data-cell]") : null;
-    var id = stableId(element, index, originalText, wrap);
-    var key = storageKey(pageKey(), id);
-    var saved = safeGet(key);
-    if (saved !== null && saved !== originalText) {
-      element.textContent = saved;
-      rehighlight(element);
-    }
+  function setup(el, index) {
+    var original = textOf(el);
+    var id = blockId(el, index, original);
+    var key = storageKey(id);
+    var legacy = localGet(key);
+    var revision = 0;
+    var password = null;
+    var unlocked = false;
+    var dirty = false;
+    var cloudAvailable = false;
+    var pendingCloud = null;
 
     var bar = document.createElement("div");
     bar.className = "mnh-code-edit-bar";
     bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "Code editing controls");
-    bar.setAttribute("data-mnh-code-edit-bar", id);
-    bar.setAttribute("data-editing", "false");
-    bar.setAttribute("data-dirty", "false");
-
-    var badge = document.createElement("span");
-    badge.className = "mnh-code-edit-badge";
-    if (saved !== null && saved !== originalText) setBadge(badge, "check", "Saved edit", "saved");
-    else setBadge(badge, "lock", "Read-only", "read-only");
-
-    var enableButton = makeButton("edit", "Enable Editing", function () {
-      if (unlocked) return;
-      requestPassword(function () {
-        unlock();
-        setStatus(status, "Editing enabled. Only this code block is unlocked.");
-      });
-    });
-    var saveButton = makeButton("save", "Save Changes", function () {
-      var text = readCode(element);
-      if (!safeSet(key, text)) {
-        setStatus(status, "This browser blocked saving. Use Download Code to keep your changes.");
-        return;
-      }
-      element.textContent = text;
-      rehighlight(element);
-      dirty = false;
-      bar.setAttribute("data-dirty", "false");
-      saveButton.disabled = true;
-      if (text === originalText) {
-        if (unlocked) setBadge(badge, "edit", "Editing", "editing");
-        else setBadge(badge, "lock", "Read-only", "read-only");
-      } else {
-        setBadge(badge, "check", "Saved edit", "saved");
-      }
-      setStatus(status, "Changes saved in this browser.");
-    });
-    var copyButton = makeButton("copy", "Copy Code", function () {
-      var text = readCode(element);
-      writeClipboard(text).then(function () {
-        flash(copyButton, "check", "Copied");
-        setStatus(status, "Modified code copied to the clipboard.");
-      }).catch(function () {
-        setStatus(status, "Copy failed. Select the code and copy it manually.");
-      });
-    });
-    var downloadButton = makeButton("download", "Download Code", function () {
-      var text = readCode(element);
-      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = downloadFilename(element, id);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
-      setStatus(status, "Modified code downloaded.");
-    });
-    var restoreButton = makeButton("restore", "Restore Original", function () {
-      requestRestore(function () {
-        safeRemove(key);
-        element.textContent = originalText;
-        rehighlight(element);
-        dirty = false;
-        bar.setAttribute("data-dirty", "false");
-        saveButton.disabled = true;
-        setBadge(badge, unlocked ? "edit" : "lock", unlocked ? "Editing" : "Read-only", unlocked ? "editing" : "read-only");
-        setStatus(status, "Original code restored.");
-      });
-    });
-    saveButton.disabled = true;
-
+    bar.setAttribute("aria-label", "Shared resource code controls");
+    var state = document.createElement("span");
+    state.className = "mnh-code-edit-badge";
+    badge(state, "read-only", "Read-only");
     var status = document.createElement("span");
     status.className = "mnh-code-edit-status";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
-    setStatus(status, saved !== null && saved !== originalText ? "Saved edit loaded. Read-only until unlocked." : "Read-only until unlocked.");
+    setStatus(status, "Loading shared cloud version…");
+    function button(label, fn) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = label; b.addEventListener("click", fn); bar.appendChild(b);
+      return b;
+    }
+    var enable = button("Enable Editing", function () {
+      if (unlocked) return;
+      passwordPrompt().then(authorize).then(function () {
+        return passwordPrompt().then(function (value) { password = value; });
+      }).then(function () {
+        unlocked = true;
+        el.textContent = textOf(el);
+        el.setAttribute("contenteditable", "true");
+        el.setAttribute("spellcheck", "false");
+        el.setAttribute("autocapitalize", "off");
+        el.setAttribute("autocomplete", "off");
+        el.setAttribute("data-mnh-code-editing", "true");
+        badge(state, "editing", "Editing");
+        enable.disabled = true;
+        save.disabled = false;
+        setStatus(status, "Editing. Save publishes this version to every user.");
+        el.focus();
+      }).catch(function (error) { setStatus(status, error.message || "Authorisation failed."); });
+    });
+    var save = button("Save Changes", function () {
+      if (!password) { setStatus(status, "Enable editing and authenticate first."); return; }
+      var code = textOf(el);
+      save.disabled = true;
+      setStatus(status, "Saving to cloud…");
+      request(endpoint(id), "PUT", {
+        code: code, original_code: original, revision: revision, password: password,
+        editor_identity: "authorised-resource-editor", action: "save"
+      }).then(function (data) {
+        revision = data.revision || 0;
+        cloudAvailable = true;
+        dirty = false;
+        localSet(backupKey(id), code);
+        localRemove(key);
+        el.textContent = code; rehighlight(el);
+        badge(state, "saved", "Saved to cloud");
+        setStatus(status, "Saved to cloud · revision " + revision);
+        bar.setAttribute("data-dirty", "false");
+      }).catch(function (error) {
+        if (error.status === 409) {
+          return refresh(true).then(function () {
+            setStatus(status, "Newer cloud version available. Your unsaved edit is preserved; review and reconcile before saving.");
+          });
+        }
+        setStatus(status, "Synchronisation failed: " + (error.message || "cloud save failed"));
+        save.disabled = false;
+      });
+    });
+    save.disabled = true;
+    button("Copy Code", function () {
+      var code = textOf(el);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { setStatus(status, "Code copied."); }).catch(function () { setStatus(status, "Copy failed; select and copy manually."); });
+      else { var t = document.createElement("textarea"); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); setStatus(status, "Code copied."); } catch (_) { setStatus(status, "Copy failed."); } t.remove(); }
+    });
+    button("Download Code", function () { download(el, id); setStatus(status, "Code downloaded."); });
+    var restore = button("Restore Original", function () {
+      if (!password) {
+        passwordPrompt().then(function (p) { return authorize(p).then(function () { password = p; doRestore(); }); })
+          .catch(function (error) { setStatus(status, error.message || "Authorisation failed."); });
+      } else doRestore();
+    });
+    function doRestore() {
+      if (!window.confirm("Restore the canonical original code for every user? This creates a new cloud revision.")) return;
+      restore.disabled = true;
+      setStatus(status, "Restoring canonical original in cloud…");
+      request(endpoint(id), "PUT", { code: original, original_code: original, revision: revision, password: password, action: "restore", editor_identity: "authorised-resource-editor" })
+        .then(function (data) {
+          revision = data.revision || 0; dirty = false; cloudAvailable = true;
+          applyCloud(el, original); badge(state, "saved", "Original restored in cloud");
+          setStatus(status, "Canonical original restored · revision " + revision);
+          localRemove(key); localSet(backupKey(id), original);
+          if (unlocked) save.disabled = false;
+        }).catch(function (error) {
+          if (error.status === 409) refresh(true).then(function () { setStatus(status, "Restore conflict: newer cloud version loaded for review."); });
+          else setStatus(status, "Restore failed: " + (error.message || "cloud error"));
+        }).finally(function () { restore.disabled = false; });
+    }
+    var migrate = button("Review Local Edit", function () {
+      var localCode = legacy;
+      if (localCode === null) { migrate.disabled = true; return; }
+      if (!window.confirm("A previous browser-only edit was found. Keep a backup and publish it to the shared cloud version?")) return;
+      passwordPrompt().then(authorize).then(function () {
+        return passwordPrompt().then(function (p) { password = p; return request(endpoint(id), "PUT", { code: localCode, original_code: original, revision: revision, password: password, action: "save", editor_identity: "local-edit-migration" }); });
+      }).then(function (data) {
+        revision = data.revision || 0; cloudAvailable = true;
+        localSet(backupKey(id), localCode); localRemove(key); legacy = null;
+        applyCloud(el, data.current_code); badge(state, "saved", "Migrated to cloud");
+        setStatus(status, "Previous local edit published to cloud · revision " + revision);
+        migrate.disabled = true;
+      }).catch(function (error) {
+        if (error.status === 409) refresh(true).then(function () { setStatus(status, "Migration conflict. Local backup retained; review the latest cloud version first."); });
+        else setStatus(status, "Migration failed; local edit retained: " + (error.message || "cloud error"));
+      });
+    });
+    if (legacy === null || legacy === original) migrate.hidden = true;
 
-    bar.appendChild(badge);
-    bar.appendChild(enableButton);
-    bar.appendChild(saveButton);
-    bar.appendChild(copyButton);
-    bar.appendChild(downloadButton);
-    bar.appendChild(restoreButton);
-    bar.appendChild(status);
-
-    var anchor = element;
-    if (element.tagName === "CODE") anchor = element.closest("pre") || element;
-    if (anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
-
-    var unlocked = false;
-    var dirty = false;
-    var block = { get dirty() { return dirty; } };
-    dirtyBlocks.push(block);
-
+    function refresh(notifyConflict) {
+      return request(endpoint(id), "GET").then(function (data) {
+        if (!data.exists) {
+          revision = 0; cloudAvailable = true;
+          if (!dirty) applyCloud(el, original);
+          if (legacy === null || legacy === original) setStatus(status, "Read-only · using canonical resource version");
+          return data;
+        }
+        revision = Math.max(revision, Number(data.revision || 0));
+        cloudAvailable = true;
+        var incoming = data.current_code;
+        if (dirty) {
+          pendingCloud = data;
+          setStatus(status, "Newer cloud version available · your unsaved changes are protected");
+          return data;
+        }
+        applyCloud(el, incoming);
+        badge(state, "saved", "Shared cloud version");
+        setStatus(status, "Shared cloud version · revision " + revision);
+        return data;
+      }).catch(function (error) {
+        cloudAvailable = false;
+        setStatus(status, "Synchronisation failed: " + (error.message || "cloud unavailable"));
+        throw error;
+      });
+    }
     function markDirty() {
       if (!unlocked) return;
       dirty = true;
       bar.setAttribute("data-dirty", "true");
-      saveButton.disabled = false;
-      setStatus(status, "Unsaved changes. Use Save Changes to keep them after refresh.");
+      save.disabled = false;
+      setStatus(status, "Unsaved edits · not yet shared with other users");
     }
-
-    function unlock() {
-      unlocked = true;
-      /* Flatten any syntax-highlight spans so typing cannot trap text inside
-       * a token. Highlighting is restored on save and on restore. */
-      element.textContent = readCode(element);
-      element.setAttribute("contenteditable", "true");
-      element.setAttribute("spellcheck", "false");
-      element.setAttribute("autocapitalize", "off");
-      element.setAttribute("autocomplete", "off");
-      element.setAttribute("data-mnh-code-editing", "true");
-      element.classList.add("mnh-code-editing");
-      bar.setAttribute("data-editing", "true");
-      setBadge(badge, "edit", "Editing", "editing");
-      enableButton.disabled = true;
-      setIconButton(enableButton, "unlock", "Editing enabled");
-      saveButton.disabled = false;
-      try { element.focus(); } catch (error) { /* focus is best effort */ }
-    }
-
-    element.addEventListener("input", markDirty);
-    element.addEventListener("keydown", function (event) {
+    el.addEventListener("input", markDirty);
+    el.addEventListener("keydown", function (event) {
       if (!unlocked) return;
-      if (event.key === "Enter") {
-        event.preventDefault();
-        insertPlainText(element, "\n", markDirty);
-      } else if (event.key === "Tab") {
-        event.preventDefault();
-        insertPlainText(element, "    ", markDirty);
+      if (event.key === "Enter") { event.preventDefault(); document.execCommand("insertText", false, "\n"); }
+      if (event.key === "Tab") { event.preventDefault(); document.execCommand("insertText", false, "    "); }
+    });
+    el.addEventListener("paste", function (event) {
+      if (!unlocked) return;
+      event.preventDefault();
+      var clip = event.clipboardData || window.clipboardData;
+      document.execCommand("insertText", false, clip ? clip.getData("text/plain") : "");
+    });
+    bar.appendChild(state); bar.appendChild(status);
+    var anchor = el.tagName === "CODE" ? (el.closest("pre") || el) : el;
+    if (anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
+    var item = { get dirty() { return dirty; } };
+    dirtyBlocks.push(item);
+    refresh(false).then(function (data) {
+      if (legacy !== null && legacy !== original && (!data.exists || legacy !== data.current_code)) {
+        localSet(backupKey(id), legacy);
+        migrate.hidden = false;
+        setStatus(status, "Previous local-only edit detected · review it to migrate safely");
+      }
+    }).catch(function () {
+      if (legacy !== null && legacy !== original) {
+        localSet(backupKey(id), legacy);
+        migrate.hidden = false;
+        setStatus(status, "Cloud unavailable · previous local edit backed up; do not overwrite it");
       }
     });
-    element.addEventListener("paste", function (event) {
-      if (!unlocked) return;
-      event.preventDefault();
-      var clipboard = event.clipboardData || window.clipboardData;
-      var text = clipboard ? clipboard.getData("text/plain") : "";
-      insertPlainText(element, text, markDirty);
-    });
+    function poll() {
+      if (document.visibilityState === "visible") refresh(false).catch(function () {});
+    }
+    document.addEventListener("visibilitychange", poll);
+    window.addEventListener("focus", poll);
+    window.setInterval(poll, POLL_MS);
   }
-
   function init() {
-    if (!document.body) return;
-    var selector = selectorForPage();
-    if (!selector) return;
-    ensureStyles();
+    var path = String(location.pathname || "");
+    var selector = "";
+    for (var i = 0; i < PAGE_SELECTORS.length; i++) if (PAGE_SELECTORS[i].match.test(path)) { selector = PAGE_SELECTORS[i].selector; break; }
+    if (!selector || !document.body) return;
+    styles();
     var nodes = document.querySelectorAll(selector);
-    for (var i = 0; i < nodes.length; i += 1) {
-      var node = nodes[i];
-      if (node.getAttribute("data-mnh-code-edit") === "1") continue;
-      node.setAttribute("data-mnh-code-edit", "1");
-      setup(node, i);
+    for (var n = 0; n < nodes.length; n++) {
+      if (nodes[n].getAttribute("data-mnh-code-edit") === "1") continue;
+      nodes[n].setAttribute("data-mnh-code-edit", "1");
+      setup(nodes[n], n);
     }
   }
-
   window.addEventListener("beforeunload", function (event) {
-    for (var i = 0; i < dirtyBlocks.length; i += 1) {
-      if (!dirtyBlocks[i].dirty) continue;
-      event.preventDefault();
-      event.returnValue = "You have unsaved code changes.";
-      return event.returnValue;
+    for (var i = 0; i < dirtyBlocks.length; i++) if (dirtyBlocks[i].dirty) {
+      event.preventDefault(); event.returnValue = "You have unsaved code changes."; return event.returnValue;
     }
   });
-
-  window.MNHCodeEdit = {
-    version: "1",
-    password: PASSWORD,
-    acceptsPassword: acceptsPassword,
-    collectText: collectText,
-    pageKey: pageKey,
-    storageKey: storageKey
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  window.MNHCodeEdit = { version: "2-cloud", pageKey: pageKey, apiBase: apiBase };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
