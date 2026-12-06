@@ -403,7 +403,10 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert len(code_blocks) == 27
     assert companion.count('<button class="copy-code"') == 28
     assert companion.count('data-requires-setup="true"') == 26
-    assert companion.count('<button class="copy-cell-only"') == 26
+    assert companion.count('>Copy cell</button>') == 26
+    assert 'Copy setup + cell' not in companion
+    assert 'Copy cell only' not in companion
+    assert 'copy-cell-only' not in companion
     assert all("language-python" not in _card(companion, qid) for qid in ("Q2a", "Q3c"))
     assert all("No code cell is required" in _card(companion, qid) for qid in ("Q2a", "Q3c"))
 
@@ -617,130 +620,48 @@ def test_canonical_code_cells_parse_and_html_shows_exact_source(monkeypatch):
     assert all(block.endswith("\n") for block in decoded)
 
 
-def test_setup_supports_optional_single_or_multiple_dataset_selection(monkeypatch):
+def test_setup_registers_uploader_dataframes_without_loading_files(monkeypatch):
     module = _code_cells_module(monkeypatch)
     setup = module.CODE["setup"]
     ast.parse(setup)
     for marker in (
-        "def resolve_data_paths",
-        "filedialog.askopenfilenames",
-        'title="Select one or more CSV files for your analysis"',
-        "_resolved_paths = resolve_data_paths()",
-        "if key in _resolved_paths",
-        "if selected:",
-        "Select one file per dataset type.",
+        'globals().get("dataframes")',
+        "prepare_frame(_dataset_key, _uploaded_frame)",
+        "Run the shared CSV uploader",
     ):
         assert marker in setup, marker
-    assert "for key, path in DATA_PATHS.items():" in module.CODE["audit"]
-    assert "one or more CSV files" in setup
-
-    for base in ("frontend", "site"):
-        notebook = (ROOT / base / "resources" /
-                    "stat8100_biostatistics_epidemiology_practical.ipynb").read_text(
-            encoding="utf-8"
-        )
-        companion = (ROOT / base / "resources" /
-                     "stat8100_practical_companion.html").read_text(
-            encoding="utf-8"
-        )
-        for artifact in (notebook, companion):
-            assert "filedialog.askopenfilenames" in artifact
-            assert "resolve_data_paths()" in artifact
-        assert "one or more CSV files" in companion
+    for forbidden in ("filedialog", "resolve_data_paths", "pd.read_csv(", "read_bytes()"):
+        assert forbidden not in setup, forbidden
+    assert "frame.to_csv(index=False)" in module.CODE["audit"]
 
 
-def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
+def test_setup_registers_single_or_multiple_uploader_frames(monkeypatch):
     module = _code_cells_module(monkeypatch)
-
-    class FakeRoot:
-        def withdraw(self):
-            pass
-
-        def attributes(self, *_args, **_kwargs):
-            pass
-
-        def update(self):
-            pass
-
-        def destroy(self):
-            pass
-
-    fake_tk = types.ModuleType("tkinter")
-    fake_tk.__path__ = []
-    fake_tk.Tk = FakeRoot
-    fake_filedialog = types.ModuleType("tkinter.filedialog")
-    fake_filedialog.askopenfilenames = lambda **_kwargs: tuple(
-        str(SAMPLES / name) for name in (
-            "anc_cohort.csv", "bp_paired.csv", "postpartum_survival.csv"
-        )
-    )
-    fake_tk.filedialog = fake_filedialog
-    monkeypatch.setitem(sys.modules, "tkinter", fake_tk)
-    monkeypatch.setitem(sys.modules, "tkinter.filedialog", fake_filedialog)
-    monkeypatch.delenv("MNH_DATA_DIR", raising=False)
-    monkeypatch.chdir(tmp_path)
-
-    namespace = {"__name__": "__main__"}
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        exec(compile(module.CODE["setup"], "cell:setup", "exec"), namespace)
-
-    assert namespace["DATA_PATHS"] == {
-        key: (SAMPLES / name).resolve()
-        for key, name in namespace["DATA_FILES"].items()
+    frames = {
+        "anc_cohort.csv": pd.read_csv(SAMPLES / "anc_cohort.csv", keep_default_na=False),
+        "bp_paired.csv": pd.read_csv(SAMPLES / "bp_paired.csv"),
+        "postpartum_survival.csv": pd.read_csv(SAMPLES / "postpartum_survival.csv"),
     }
-    assert namespace["anc"].shape == (400, 14)
-    assert namespace["bp"].shape == (60, 3)
-    assert namespace["surv"].shape == (500, 6)
-
-
-
-def test_single_selected_dataset_loads_without_requiring_other_files(monkeypatch, tmp_path):
-    module = _code_cells_module(monkeypatch)
-
-    class FakeRoot:
-        def withdraw(self):
-            pass
-
-        def attributes(self, *_args, **_kwargs):
-            pass
-
-        def update(self):
-            pass
-
-        def destroy(self):
-            pass
-
-    fake_tk = types.ModuleType("tkinter")
-    fake_tk.__path__ = []
-    fake_tk.Tk = FakeRoot
-    fake_filedialog = types.ModuleType("tkinter.filedialog")
-    fake_filedialog.askopenfilenames = lambda **_kwargs: (
-        str(SAMPLES / "anc_cohort.csv"),
-    )
-    fake_tk.filedialog = fake_filedialog
-    monkeypatch.setitem(sys.modules, "tkinter", fake_tk)
-    monkeypatch.setitem(sys.modules, "tkinter.filedialog", fake_filedialog)
-    monkeypatch.delenv("MNH_DATA_DIR", raising=False)
-    monkeypatch.chdir(tmp_path)
-
-    namespace = {"__name__": "__main__"}
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+    namespace = {"__name__": "__main__", "dataframes": frames, "df": next(iter(frames.values()))}
+    with contextlib.redirect_stdout(io.StringIO()):
         exec(compile(module.CODE["setup"], "cell:setup", "exec"), namespace)
+    assert namespace["DATASETS"]["anc"].shape == (400, 14)
+    assert namespace["DATASETS"]["bp"].shape == (60, 3)
+    assert namespace["DATASETS"]["survival"].shape == (500, 6)
 
+
+def test_setup_accepts_one_uploader_frame_without_opening_a_picker(monkeypatch):
+    module = _code_cells_module(monkeypatch)
+    frame = pd.read_csv(SAMPLES / "anc_cohort.csv", keep_default_na=False)
+    namespace = {"__name__": "__main__", "dataframes": {"anc_cohort.csv": frame}, "df": frame}
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(module.CODE["setup"], "cell:setup", "exec"), namespace)
     assert list(namespace["DATASETS"]) == ["anc"]
     assert namespace["anc"].shape == (400, 14)
     assert namespace["bp"] is None
     assert namespace["surv"] is None
-    with pytest.raises(RuntimeError, match="bp_paired.csv.*not loaded"):
+    with pytest.raises(RuntimeError, match="bp_paired.csv.*not registered"):
         namespace["require_data"]("bp")
-
-    with contextlib.redirect_stdout(io.StringIO()):
-        exec(compile(module.CODE["audit"], "cell:audit", "exec"), namespace)
-    assert [row["dataset"] for row in namespace["RESULTS"]["Audit"]["datasets"]] == [
-        "anc_cohort.csv"
-    ]
 
 
 def test_copy_buttons_use_real_newlines_and_prerequisite_chain():
