@@ -876,6 +876,7 @@ def test_publication_table_renderer_and_question_outputs(monkeypatch):
     assert "application/msword" in setup
     assert "text/csv;charset=utf-8" in setup
     assert "text/html;charset=utf-8" in setup
+    assert 'output.querySelector(".mnh-pub-actions")' in setup
 
     # Representative descriptive, crosstab, regression and survival outputs
     # all use the same renderer; statistical calculations remain in their cells.
