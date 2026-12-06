@@ -39,6 +39,10 @@
     if (window.location.protocol === "https:" && /^http:/i.test(base)) throw new Error("The cloud API must use HTTPS.");
     return base;
   }
+  function editorIdentity() {
+    var user = window.MNH_USER || {};
+    return String(user.email || user.username || user.name || "").slice(0, 120);
+  }
   function pageEndpoint() { return baseUrl() + "/api/resource-code/" + encodeURIComponent(pageKey()); }
   function blockEndpoint(id) { return pageEndpoint() + "/" + encodeURIComponent(id); }
   function textOf(node) {
@@ -235,7 +239,7 @@
       var code = textOf(el); save.disabled = true; setStatus(status, "Saving to cloud…");
       request(blockEndpoint(id), "PUT", {
         code: code, original_code: original, revision: revision, password: password,
-        editor_identity: "authorised-resource-editor", action: "save"
+        editor_identity: editorIdentity(), action: "save"
       }).then(function (data) {
         revision = Number(data.revision || 0); cloudBlocks[id] = data; dirty = false; pendingCloud = null;
         localSet(backupKey(id), code); localRemove(storageKey(id)); applyCode(el, code);
@@ -266,7 +270,7 @@
           restore.disabled = true; setStatus(status, "Restoring canonical original in cloud…");
           request(blockEndpoint(id), "PUT", {
             code: original, original_code: original, revision: revision, password: password,
-            action: "restore", editor_identity: "authorised-resource-editor"
+            action: "restore", editor_identity: editorIdentity()
           }).then(function (data) {
             revision = Number(data.revision || 0); cloudBlocks[id] = data; dirty = false; pendingCloud = null;
             applyCode(el, original); setBadge(state, "saved", "Original restored in cloud");
@@ -306,7 +310,7 @@
           password = p;
           return request(blockEndpoint(id), "PUT", {
             code: legacy, original_code: original, revision: revision, password: password,
-            action: "save", editor_identity: "local-edit-migration"
+            action: "save", editor_identity: editorIdentity()
           });
         });
       }).then(function (data) {
