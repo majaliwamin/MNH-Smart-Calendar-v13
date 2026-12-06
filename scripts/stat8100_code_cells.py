@@ -98,7 +98,7 @@ CODE["setup"] = dedent(r'''
                     caption_html + table_html + note_html + '</div></body></html>')
         # The .doc export is Word-compatible HTML, requiring no extra package.
         csv_text = frame.to_csv(index=index)
-        copy_text = frame.to_csv(index=index, sep="\\t")
+        copy_text = frame.to_csv(index=index, sep="\t")
         bundle = {"text/plain": copy_text,
                   "text/html": style + controls + '<div class="mnh-publication-wrap">' +
                                caption_html + table_html + note_html + '</div>'}
