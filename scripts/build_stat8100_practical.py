@@ -70,7 +70,6 @@ CELL_PREREQUISITES = {
     "q8c": ["q8b"],
     "q8d": ["q8b"],
     "q8e": ["q8b", "q8d"],
-    "q10d": ["q10a"],
     "q10f": ["q10e"],
 }
 
@@ -204,7 +203,7 @@ def build_notebook():
         "",
         "## How to use this notebook",
         "",
-        "- Run **Reusable setup** once before any question code cell. Question cells reuse `anc`, `record()` and the other objects created there; running one alone now gives a clear prerequisite error.",
+        "- Run **Reusable setup** once before any question code cell. It registers the selected datasets in `DATASETS`; each question cell retrieves only the dataset it needs with `require_data()` and reuses the shared result/output helpers.",
         "- Run **Dataset audit** once to reproduce the verification recorded below.",
         "- Every code cell and every output block has green **Copy** and blue **Export** buttons inside JupyterLab. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY; no output or question code is left without actions.",
         "- For each question, read the learning guide, run the listed code cell(s), inspect the output, then write your own interpretation and report.",
@@ -420,9 +419,9 @@ def _guide_html(qid, results):
     if question_codes:
         codes = (
             '<p class="setup-note"><strong>Run setup first:</strong> '
-            'the reusable setup cell creates <code>anc</code>, <code>record()</code> and the '
-            'objects shared by the question cells. “Copy setup + cell” includes the setup '
-            'and any earlier question cell this cell reuses.</p>' + codes
+            'the reusable setup cell registers datasets in <code>DATASETS</code> and creates '
+            '<code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset. “Copy setup + cell” includes the setup '
+            'and any earlier prerequisite question cell.</p>' + codes
         )
     verified_output = _verified_output(qid, results)
     verified_output_section = (
