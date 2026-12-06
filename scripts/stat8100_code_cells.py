@@ -453,8 +453,7 @@ CODE["setup"] = dedent(r'''
                     discovered[key] = path.resolve()
             if len(discovered) == len(DATA_FILES):
                 break
-        if len(discovered) == len(DATA_FILES):
-            return discovered
+        # Do not return the bundled set yet: offer the user a choice first.
 
         try:
             import tkinter as tk
@@ -473,11 +472,23 @@ CODE["setup"] = dedent(r'''
         except Exception:
             selected = ()
 
-        for item in selected:
-            path = Path(item).expanduser().resolve()
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-            if key:
-                discovered[key] = path
+        if selected:
+            chosen = {}
+            for item in selected:
+                path = Path(item).expanduser().resolve()
+                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+                if key is None:
+                    raise ValueError(
+                        f"Cannot identify '{path.name}' as an ANC, paired blood-pressure, "
+                        "or postpartum-survival teaching dataset. Check its filename and columns."
+                    )
+                if key in chosen:
+                    raise ValueError(
+                        f"More than one file was selected for {key!r}: "
+                        f"'{chosen[key].name}' and '{path.name}'. Select one file per dataset type."
+                    )
+                chosen[key] = path
+            discovered = chosen
         if not discovered:
             raise FileNotFoundError(
                 "No recognised dataset was loaded. Rerun setup and select one or "
