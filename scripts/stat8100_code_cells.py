@@ -512,7 +512,8 @@ CODE["setup"] = dedent(r'''
         return frame
 
 
-    DATA_PATHS = resolve_data_paths()
+    _resolved_paths = resolve_data_paths()
+    DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
     DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
     dataframes = {Path(path).name: DATASETS[key] for key, path in DATA_PATHS.items()}
     anc = DATASETS.get("anc")
