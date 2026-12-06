@@ -46,5 +46,6 @@ jobs:
           git add frontend/resources/stat8100_biostatistics_epidemiology_practical.ipynb frontend/resources/stat8100_practical_companion.html frontend/resources/stat8100_practical_results.json site/resources/stat8100_biostatistics_epidemiology_practical.ipynb site/resources/stat8100_practical_companion.html site/resources/stat8100_practical_results.json
           if ! git diff --cached --quiet; then
             git commit -m "Regenerate verified STAT 8100 companion resources"
-            git push origin HEAD
+            BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            git push origin "HEAD:refs/heads/${BRANCH}"
           fi
