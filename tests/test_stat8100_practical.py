@@ -163,15 +163,20 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     )
     assert action_outputs == images + 2
-    action_js = [
+    all_js = [
         "".join(output.get("data", {}).get("application/javascript", ""))
         for cell in code_cells
         for output in cell.get("outputs", [])
         if "application/javascript" in output.get("data", {})
     ]
+    action_js = [script for script in all_js if "copyButton.onclick" in script]
+    publication_js = [script for script in all_js if "mnh_pub_table_" in script]
     assert len(action_js) == images + 3
-    assert all("copyButton.onclick" in script and "exportButton.onclick" in script
-               for script in action_js)
+    assert all("exportButton.onclick" in script for script in action_js)
+    assert len(publication_js) == action_outputs
+    assert all("download(csv" in script and "download(word" in script and
+               "download(html" in script and "navigator.clipboard" in script
+               for script in publication_js)
 
     markdown = "\n".join(
         _source(cell) for cell in cells if cell.get("cell_type") == "markdown"
@@ -227,11 +232,13 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     code_cells = [cell for cell in notebook["cells"] if cell.get("cell_type") == "code"]
     sources = "\n".join(_source(cell) for cell in code_cells)
     outputs = [output for cell in code_cells for output in cell.get("outputs", [])]
-    js_outputs = [
+    all_js_outputs = [
         "".join(output["data"]["application/javascript"])
         for output in outputs
         if "application/javascript" in output.get("data", {})
     ]
+    js_outputs = [js for js in all_js_outputs if "copyButton.onclick" in js]
+    publication_js_outputs = [js for js in all_js_outputs if "mnh_pub_table_" in js]
     action_html = [
         "".join(output["data"]["text/html"])
         for output in outputs
@@ -241,13 +248,15 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert len(code_cells) == 39
     image_count = sum(1 for output in outputs if "image/png" in output.get("data", {}))
     assert len(js_outputs) == image_count + 3
+    assert len(publication_js_outputs) == sum(1 for output in outputs if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", "")))
     assert len(action_html) == image_count + 2
     assert "<script" not in "\\n".join(action_html)
     image_html = [html for html in action_html if '<img src="data:image/png;base64,' in html]
     assert len(image_html) == image_count
     assert all("-copy" in html and "-export" in html for html in action_html)
-    assert all("copyButton.onclick" in js and "exportButton.onclick" in js for js in js_outputs)
+    assert all("exportButton.onclick" in js for js in js_outputs)
     assert all("new ClipboardItem" in js and "new Blob([" in js for js in js_outputs)
+    assert all("download(csv" in js and "download(word" in js and "download(html" in js for js in publication_js_outputs)
     assert "data-jupyter-id^=\"mnh_stat8100_output_\"" in sources
     assert 'button[data-jupyter-id$="-copy"]' in sources
     assert 'button[data-jupyter-id$="-export"]' in sources
