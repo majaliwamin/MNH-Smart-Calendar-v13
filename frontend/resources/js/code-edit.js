@@ -178,7 +178,7 @@
     if (document.getElementById(STYLE_ID)) return;
     var style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = ".mnh-code-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;margin:6px 0 0;border:1px solid rgba(120,140,170,.55);border-radius:7px;background:rgba(127,140,160,.10);color:inherit;font:600 12px/1.35 system-ui,sans-serif}.mnh-code-edit-bar button{cursor:pointer;border:1px solid rgba(127,140,160,.8);border-radius:6px;padding:6px 9px;background:rgba(127,140,160,.12);color:inherit;font:inherit}.mnh-code-edit-bar button:disabled{opacity:.45;cursor:not-allowed}.mnh-code-edit-status{margin-left:auto;font-size:11.5px}.mnh-code-edit-badge{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%}[data-mnh-code-editing=true]{display:block;min-width:100%;box-sizing:border-box;outline:2px solid #0b7a5a;outline-offset:2px;cursor:text;background:rgba(20,150,105,.07)}@media(max-width:640px){.mnh-code-edit-bar button{min-height:38px}.mnh-code-edit-status{width:100%;margin-left:0}}";
+    style.textContent = ".mnh-code-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;margin:6px 0 0;border:1px solid rgba(120,140,170,.55);border-radius:7px;background:rgba(127,140,160,.10);color:inherit;font:600 12px/1.35 system-ui,sans-serif}.mnh-code-edit-bar button{cursor:pointer;border:1px solid rgba(127,140,160,.8);border-radius:6px;padding:6px 9px;background:rgba(127,140,160,.12);color:inherit;font:inherit}.mnh-code-edit-button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0}.mnh-code-edit-icon{display:block;width:16px;height:16px;pointer-events:none}.mnh-code-edit-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.mnh-code-edit-bar button:disabled{opacity:.45;cursor:not-allowed}.mnh-code-edit-status{margin-left:auto;font-size:11.5px}.mnh-code-edit-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,20,.68);font:15px/1.5 system-ui,sans-serif}.mnh-code-edit-card{width:min(440px,100%);background:#fff;color:#172033;border:1px solid #c7d2e0;border-radius:14px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.mnh-code-edit-card h2{margin:0 0 8px;font-size:1.2rem}.mnh-code-edit-card p{margin:0 0 12px}.mnh-code-edit-card label{display:block;margin-bottom:6px;font-weight:700}.mnh-code-edit-card input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #8fa1b8;border-radius:8px;font:inherit}.mnh-code-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.mnh-code-edit-actions button{cursor:pointer;border:1px solid #6f8198;border-radius:8px;padding:8px 13px;background:#eef3f9;color:#172033;font:700 14px/1.2 system-ui,sans-serif}.mnh-code-edit-actions button[type=submit]{background:#0b5d7a;color:#fff}.mnh-code-edit-modal-open,.mnh-code-edit-modal-open body{overflow:hidden}.mnh-code-edit-badge{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%}[data-mnh-code-editing=true]{display:block;min-width:100%;box-sizing:border-box;outline:2px solid #0b7a5a;outline-offset:2px;cursor:text;background:rgba(20,150,105,.07)}@media(max-width:640px){.mnh-code-edit-bar button{min-height:40px;touch-action:manipulation}.mnh-code-edit-status{width:100%;margin-left:0}}";
     document.head.appendChild(style);
   }
   function download(el, id) {
@@ -201,8 +201,20 @@
     var status = document.createElement("span"); status.className = "mnh-code-edit-status";
     status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
     setStatus(status, "Loading shared cloud version…");
+    var ICON_PATHS = {
+      "Enable Editing": '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      "Save Changes": '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+      "Copy Code": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      "Download Code": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+      "Restore Original": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      "Review Cloud Version": '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+      "Review Local Edit": '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>'
+    };
     function button(label, fn) {
-      var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "mnh-code-edit-button";
+      b.setAttribute("aria-label", label); b.setAttribute("title", label);
+      b.innerHTML = '<svg class="mnh-code-edit-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[label] || ICON_PATHS["Enable Editing"]) + '</svg><span class="mnh-code-edit-sr">' + label + '</span>';
       b.addEventListener("click", fn); bar.appendChild(b); return b;
     }
     var enable = button("Enable Editing", function () {
@@ -286,7 +298,6 @@
     });
     review.hidden = true;
     var migrate = button("Review Local Edit", function () {
-      if (legacy === null) return;
       if (legacy === null) return;
       confirmDialog("Review previous local edit", "A previous browser-only edit was found. Publish it to the shared cloud version? A recoverable browser backup will be retained.", "Publish local edit").then(function (confirmed) {
         if (!confirmed) return;
