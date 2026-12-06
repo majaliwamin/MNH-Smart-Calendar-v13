@@ -195,29 +195,42 @@
       "print len range int float str bool list dict set tuple sum min max abs round sorted enumerate zip isinstance type open super input map filter any all pandas numpy";
     var keyword = new RegExp("^(?:" + keywords.split(/\\s+/).join("|") + ")$", isSql ? "i" : "");
     var builtin = new RegExp("^(?:" + builtins.split(/\\s+/).join("|") + ")$", isSql ? "i" : "");
-    var tokenPattern = /#[^\n]*|--[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?:[furbFURB]{0,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[A-Za-z_$][\w$]*|[-+*/%=<>!&|^~]+/g;
+    var identifier = /^[A-Za-z_$][\\w$]*$/;
+    var number = /^\\d/;
+    var tokenPattern = new RegExp('#[^\\n]*|--[^\\n]*|\\/\\/[^\\n]*|\\/\\*.*?\\*\\*\\/|(?:[furbFURB]{0,2})?(?:"(?:\\\\.|[^"\\\\])*"|\\x27(?:\\\\.|[^\\x27\\\\])*\\x27)|\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b|[A-Za-z_$][\\\\w$]*|[-+*/%=<>!&|^~]+', "g");
+    var lines = source.split("\\n");
     var fragment = document.createDocumentFragment();
-    var last = 0, match;
-    while ((match = tokenPattern.exec(source)) !== null) {
-      if (match.index > last) fragment.appendChild(document.createTextNode(source.slice(last, match.index)));
-      var token = match[0], cls = "";
-      if (/^(#|--|\\/\\/|\\/\\*)/.test(token)) cls = "tok-comment";
-      else if (/^(?:[furbFURB]{0,2})(?:\"|'|''')/.test(token)) cls = "tok-string";
-      else if (/^\\d/.test(token)) cls = "tok-number";
-      else if (keyword.test(token)) cls = "tok-keyword";
-      else if (builtin.test(token)) cls = "tok-builtin";
-      else if (/^[A-Za-z_$][\\w$]*$/.test(token)) {
-        var rest = source.slice(tokenPattern.lastIndex);
-        cls = /^\\s*\\(/.test(rest) ? "tok-function" : "tok-variable";
-      } else cls = "tok-operator";
-      var span = document.createElement("span");
-      span.className = cls;
-      span.textContent = token;
-      fragment.appendChild(span);
-      last = tokenPattern.lastIndex;
+    function addLineTokens(line, lineNode) {
+      tokenPattern.lastIndex = 0;
+      var last = 0, match;
+      while ((match = tokenPattern.exec(line)) !== null) {
+        if (match.index > last) lineNode.appendChild(document.createTextNode(line.slice(last, match.index)));
+        var token = match[0], cls = "";
+        if (token.charAt(0) === "#" || token.indexOf("--") === 0 || token.indexOf("//") === 0 || token.indexOf("/*") === 0) cls = "tok-comment";
+        else if (token.charAt(0) === '"' || token.charAt(0) === "'" || /^[furbFURB]{1,2}["']/.test(token)) cls = "tok-string";
+        else if (number.test(token)) cls = "tok-number";
+        else if (keyword.test(token)) cls = "tok-keyword";
+        else if (builtin.test(token)) cls = "tok-builtin";
+        else if (identifier.test(token)) cls = /^\\s*\\(/.test(line.slice(tokenPattern.lastIndex)) ? "tok-function" : "tok-variable";
+        else cls = "tok-operator";
+        var span = document.createElement("span");
+        span.className = cls;
+        span.textContent = token;
+        lineNode.appendChild(span);
+        last = tokenPattern.lastIndex;
+      }
+      if (last < line.length) lineNode.appendChild(document.createTextNode(line.slice(last)));
+      if (!line.length) lineNode.appendChild(document.createTextNode(" "));
     }
-    if (last < source.length) fragment.appendChild(document.createTextNode(source.slice(last)));
+    for (var i = 0; i < lines.length; i++) {
+      var lineNode = document.createElement("span");
+      lineNode.className = "mnh-code-line";
+      lineNode.setAttribute("data-line", String(i + 1));
+      addLineTokens(lines[i], lineNode);
+      fragment.appendChild(lineNode);
+    }
     code.replaceChildren(fragment);
+    code.classList.add("mnh-syntax-highlighted");
     pre.setAttribute("data-mnh-highlighted", "1");
   }
   window.highlightCode = highlightCode;
@@ -233,11 +246,11 @@
     var style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = ".mnh-code-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;margin:6px 0 0;border:1px solid rgba(120,140,170,.55);border-radius:7px;background:rgba(127,140,160,.10);color:inherit;font:600 12px/1.35 system-ui,sans-serif}.mnh-code-edit-bar button{cursor:pointer;border:1px solid rgba(127,140,160,.8);border-radius:6px;padding:6px 9px;background:rgba(127,140,160,.12);color:inherit;font:inherit}.mnh-code-edit-button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0}.mnh-code-edit-icon{display:block;width:16px;height:16px;pointer-events:none}.mnh-code-edit-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.mnh-code-edit-bar button:disabled{opacity:.45;cursor:not-allowed}.mnh-code-edit-status{margin-left:auto;font-size:11.5px}.mnh-code-edit-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,20,.68);font:15px/1.5 system-ui,sans-serif}.mnh-code-edit-card{width:min(440px,100%);background:#fff;color:#172033;border:1px solid #c7d2e0;border-radius:14px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.mnh-code-edit-card h2{margin:0 0 8px;font-size:1.2rem}.mnh-code-edit-card p{margin:0 0 12px}.mnh-code-edit-card label{display:block;margin-bottom:6px;font-weight:700}.mnh-code-edit-card input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #8fa1b8;border-radius:8px;font:inherit}.mnh-code-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.mnh-code-edit-actions button{cursor:pointer;border:1px solid #6f8198;border-radius:8px;padding:8px 13px;background:#eef3f9;color:#172033;font:700 14px/1.2 system-ui,sans-serif}.mnh-code-edit-actions button[type=submit]{background:#0b5d7a;color:#fff}.mnh-code-edit-modal-open,.mnh-code-edit-modal-open body{overflow:hidden}.mnh-code-edit-badge{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%}[data-mnh-code-editing=true]{display:block;min-width:100%;box-sizing:border-box;outline:2px solid #0b7a5a;outline-offset:2px;cursor:text;background:rgba(20,150,105,.07)}@media(max-width:640px){.mnh-code-edit-bar button{min-height:40px;touch-action:manipulation}.mnh-code-edit-status{width:100%;margin-left:0}}";
-style.textContent += ".mnh-code-theme-controls{display:inline-flex;gap:4px;align-items:center}.mnh-code-theme-controls button{min-height:30px;padding:4px 9px;border:1px solid rgba(120,140,170,.8);border-radius:6px;background:rgba(127,140,160,.12);color:inherit;font:700 11px/1.2 system-ui,sans-serif}.mnh-code-theme-controls button[aria-pressed='true']{background:#0b5d7a;color:#fff;border-color:#0b5d7a}" +
-      "pre[data-mnh-code-theme='dark']{background:#101827!important;color:#f8fafc!important;color-scheme:dark}pre[data-mnh-code-theme='dark'] code{background:transparent!important;color:#f8fafc!important}" +
-      "pre[data-mnh-code-theme='dark'] .tok-keyword{color:#7dd3fc!important;font-weight:700}pre[data-mnh-code-theme='dark'] .tok-string{color:#bef264!important}pre[data-mnh-code-theme='dark'] .tok-comment{color:#cbd5e1!important;font-style:italic}pre[data-mnh-code-theme='dark'] .tok-number{color:#fbbf24!important}pre[data-mnh-code-theme='dark'] .tok-function{color:#c4b5fd!important}pre[data-mnh-code-theme='dark'] .tok-builtin{color:#f9a8d4!important}pre[data-mnh-code-theme='dark'] .tok-variable{color:#f8fafc!important}pre[data-mnh-code-theme='dark'] .tok-operator{color:#94a3b8!important}" +
-      "pre[data-mnh-code-theme='light']{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1;color-scheme:light}pre[data-mnh-code-theme='light'] code{background:transparent!important;color:#172033!important}" +
-      "pre[data-mnh-code-theme='light'] .tok-keyword{color:#0756a5!important;font-weight:700}pre[data-mnh-code-theme='light'] .tok-string{color:#176b35!important}pre[data-mnh-code-theme='light'] .tok-comment{color:#526174!important;font-style:italic}pre[data-mnh-code-theme='light'] .tok-number{color:#9a4b00!important}pre[data-mnh-code-theme='light'] .tok-function{color:#7b2cbf!important;font-weight:600}pre[data-mnh-code-theme='light'] .tok-builtin{color:#006b68!important;font-weight:600}pre[data-mnh-code-theme='light'] .tok-variable{color:#172033!important}pre[data-mnh-code-theme='light'] .tok-operator{color:#475569!important}";
+      "pre[data-mnh-code-theme='dark']{background:#0f172a!important;color:#dbeafe!important;border:1px solid #334155;border-radius:9px;padding:14px 12px 14px 0;overflow:auto;line-height:1.65;font:500 13px/1.65 Consolas,'Cascadia Code','Fira Code',monospace;tab-size:4}pre[data-mnh-code-theme='dark'] code{display:block;min-width:max-content;background:transparent!important;color:#dbeafe!important;white-space:pre}" +
+      "pre[data-mnh-code-theme='light']{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1;border-radius:9px;padding:14px 12px 14px 0;overflow:auto;line-height:1.65;font:500 13px/1.65 Consolas,'Cascadia Code','Fira Code',monospace;tab-size:4}pre[data-mnh-code-theme='light'] code{display:block;min-width:max-content;background:transparent!important;color:#172033!important;white-space:pre}" +
+      "pre[data-mnh-code-theme] .mnh-code-line{display:block;position:relative;min-height:1.65em;padding-left:4.2em;padding-right:1em;counter-increment:mnh-code-line}pre[data-mnh-code-theme] code{counter-reset:mnh-code-line}pre[data-mnh-code-theme] .mnh-code-line:before{content:attr(data-line);position:absolute;left:0;top:0;width:3.1em;padding-right:.8em;text-align:right;color:#64748b;user-select:none;border-right:1px solid rgba(148,163,184,.22)}" +
+      "pre[data-mnh-code-theme='dark'] .tok-keyword{color:#60a5fa!important;font-weight:700}pre[data-mnh-code-theme='dark'] .tok-string{color:#fbbf24!important}pre[data-mnh-code-theme='dark'] .tok-comment{color:#94a3b8!important;font-style:italic}pre[data-mnh-code-theme='dark'] .tok-number{color:#c4b5fd!important}pre[data-mnh-code-theme='dark'] .tok-function{color:#93c5fd!important;font-weight:600}pre[data-mnh-code-theme='dark'] .tok-builtin{color:#a5f3fc!important}pre[data-mnh-code-theme='dark'] .tok-variable{color:#e2e8f0!important}pre[data-mnh-code-theme='dark'] .tok-operator{color:#f0abfc!important}" +
+      "pre[data-mnh-code-theme='light'] .tok-keyword{color:#0756a5!important;font-weight:700}pre[data-mnh-code-theme='light'] .tok-string{color:#a16207!important}pre[data-mnh-code-theme='light'] .tok-comment{color:#64748b!important;font-style:italic}pre[data-mnh-code-theme='light'] .tok-number{color:#7c3aed!important}pre[data-mnh-code-theme='light'] .tok-function{color:#1d4ed8!important;font-weight:600}pre[data-mnh-code-theme='light'] .tok-builtin{color:#0f766e!important}pre[data-mnh-code-theme='light'] .tok-variable{color:#172033!important}pre[data-mnh-code-theme='light'] .tok-operator{color:#be185d!important}";
     document.head.appendChild(style);
   }
   function extensionFor(el) {
