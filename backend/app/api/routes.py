@@ -1068,6 +1068,26 @@ def authorize_resource_code_edit(payload: dict = Body(...)):
     return {"ok": True}
 
 
+@router.get("/resource-code/{page}")
+def get_resource_code_page(page: str):
+    page = str(page or "").strip()
+    if page not in RESOURCE_CODE_PAGES:
+        raise HTTPException(404, "Resource page not found.")
+    try:
+        with database() as connection:
+            _resource_code_table(connection)
+            rows = connection.execute(
+                "SELECT block_id,original_code,current_code,revision,updated_at,editor_identity "
+                "FROM resource_code WHERE page=? ORDER BY block_id", (page,)
+            ).fetchall()
+            return {"page": page, "blocks": {row["block_id"]: _resource_code_row(row) for row in rows}}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Resource code page read failed page=%s", page)
+        raise HTTPException(503, "Shared resource code is temporarily unavailable.") from exc
+
+
 @router.get("/resource-code/{page}/{block_id}")
 def get_resource_code(page: str, block_id: str):
     page, block_id = _resource_code_identity(page, block_id)
