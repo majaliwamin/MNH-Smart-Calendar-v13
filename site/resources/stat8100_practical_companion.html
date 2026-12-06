@@ -227,8 +227,102 @@ try:
 except NameError:
     _IN_NOTEBOOK = False
 
+def show_publication_table(frame, caption, note=&quot;&quot;, name=&quot;table&quot;, index=False):
+    &quot;&quot;&quot;Render a publication-style three-rule table with four working actions.&quot;&quot;&quot;
+    global _output_actions
+    if not isinstance(frame, pd.DataFrame):
+        frame = pd.DataFrame(frame)
+    _output_actions += 1
+    uid = &quot;mnh_pub_table_%d&quot; % _output_actions
+    table_html = frame.to_html(index=index, border=0, escape=True,
+                               classes=&quot;mnh-publication-table&quot;)
+    caption_html = &quot;&lt;h4 style=\&quot;margin:4px 0 8px\&quot;&gt;&quot; + _html.escape(str(caption)) + &quot;&lt;/h4&gt;&quot;
+    note_html = (&#x27;&lt;p class=&quot;mnh-table-note&quot;&gt;&lt;strong&gt;Note.&lt;/strong&gt; &#x27; +
+                 _html.escape(str(note)) + &#x27;&lt;/p&gt;&#x27;) if note else &quot;&quot;
+    style = &quot;&quot;&quot;
+    &lt;style&gt;
+    .mnh-publication-wrap{width:100%;overflow-x:auto;color:inherit}
+    .mnh-publication-table{border-collapse:collapse;width:100%;font-size:13px;
+      font-family:Arial,sans-serif;border-top:2px solid currentColor;
+      border-bottom:2px solid currentColor}
+    .mnh-publication-table caption{text-align:left;font-weight:700;padding:5px 0 8px}
+    .mnh-publication-table thead th{border-bottom:1px solid currentColor;font-weight:700}
+    .mnh-publication-table th,.mnh-publication-table td{border-left:0!important;
+      border-right:0!important;padding:6px 9px;text-align:right;white-space:normal}
+    .mnh-publication-table th:first-child,.mnh-publication-table td:first-child{text-align:left}
+    .mnh-publication-table tbody tr{border:0}
+    .mnh-table-note{font-size:12px;margin:7px 0 0;line-height:1.45}
+    .mnh-pub-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+    .mnh-pub-actions button{border:0;border-radius:5px;padding:6px 10px;
+      color:#fff;background:#245b86;cursor:pointer;font-size:12px}
+    .mnh-pub-actions button:first-child{background:#187342}
+    &lt;/style&gt;
+    &quot;&quot;&quot;
+    controls = (&#x27;&lt;div class=&quot;mnh-pub-actions&quot; id=&quot;&#x27; + uid + &#x27;-actions&quot;&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-copy&quot;&gt;Copy Table&lt;/button&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-word&quot;&gt;Export Word&lt;/button&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-csv&quot;&gt;Export CSV&lt;/button&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-html&quot;&gt;Export HTML&lt;/button&gt;&lt;/div&gt;&#x27;)
+    html_doc = (&#x27;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&#x27; + style +
+                &#x27;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;mnh-publication-wrap&quot;&gt;&#x27; +
+                caption_html + table_html + note_html + &#x27;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;&#x27;)
+    # The .doc export is Word-compatible HTML, requiring no extra package.
+    csv_text = frame.to_csv(index=index)
+    copy_text = frame.to_csv(index=index, sep=&quot;\t&quot;)
+    bundle = {&quot;text/plain&quot;: copy_text,
+              &quot;text/html&quot;: style + controls + &#x27;&lt;div class=&quot;mnh-publication-wrap&quot;&gt;&#x27; +
+                           caption_html + table_html + note_html + &#x27;&lt;/div&gt;&#x27;}
+    if _IN_NOTEBOOK:
+        display(bundle, raw=True)
+        js = &quot;&quot;&quot;
+        (function(){
+          var id=__ID__;
+          function download(text,name,type){
+            var blob=new Blob([text],{type:type});
+            var url=URL.createObjectURL(blob),a=document.createElement(&#x27;a&#x27;);
+            a.href=url;a.download=name;document.body.appendChild(a);a.click();
+            a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+          }
+          function bind(){
+            var root=document.getElementById(id+&#x27;-actions&#x27;);
+            if(!root){setTimeout(bind,50);return;}
+            var table=root.parentNode.querySelector(&#x27;table&#x27;);
+            var wrap=root.parentNode.querySelector(&#x27;.mnh-publication-wrap&#x27;);
+            var csv=__CSV__,html=__HTML__,word=__WORD__;
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-copy&#x27;).onclick=function(){
+              var text=table.innerText;
+              if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){
+                navigator.clipboard.writeText(text).then(function(){this.textContent=&#x27;Copied&#x27;;}.bind(this));
+              }else{this.textContent=&#x27;Clipboard unavailable&#x27;;}
+            };
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-word&#x27;).onclick=function(){
+              download(word,&#x27;__NAME__.doc&#x27;,&#x27;application/msword&#x27;);this.textContent=&#x27;Exported&#x27;;
+            };
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-csv&#x27;).onclick=function(){
+              download(csv,&#x27;__NAME__.csv&#x27;,&#x27;text/csv;charset=utf-8&#x27;);this.textContent=&#x27;Exported&#x27;;
+            };
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-html&#x27;).onclick=function(){
+              download(html,&#x27;__NAME__.html&#x27;,&#x27;text/html;charset=utf-8&#x27;);this.textContent=&#x27;Exported&#x27;;
+            };
+          }bind();
+        })();
+        &quot;&quot;&quot;.replace(&quot;__ID__&quot;,json.dumps(uid)).replace(&quot;__CSV__&quot;,json.dumps(csv_text))
+        js=js.replace(&quot;__HTML__&quot;,json.dumps(html_doc)).replace(&quot;__WORD__&quot;,json.dumps(html_doc))
+        js=js.replace(&quot;__NAME__&quot;,_html.escape(str(name),quote=True))
+        display({&quot;application/javascript&quot;:js},raw=True)
+    else:
+        print(html_doc)
+    return frame
+
 def show_output(obj, name=&quot;result&quot;):
-    &quot;&quot;&quot;Display a table, figure or text with working Copy and Export icons.&quot;&quot;&quot;
+    &quot;&quot;&quot;Display figures/text with native Copy and Export; render DataFrames as publication tables.&quot;&quot;&quot;
+    if isinstance(obj, pd.DataFrame):
+        return show_publication_table(
+            obj,
+            caption=name.replace(&quot;_&quot;, &quot; &quot;).title(),
+            note=&quot;Values are shown as calculated; interpret alongside the analysis and missing-data rules.&quot;,
+            name=name,
+        )
     global _output_actions
     _output_actions += 1
     uid = &quot;mnh_stat8100_output_%d&quot; % _output_actions
@@ -510,6 +604,7 @@ _GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
   function addOutputActions(output) {
     if (output.getAttribute(&quot;data-mnh-actions&quot;) === &quot;1&quot;) { return; }
     if ((output.textContent || &quot;&quot;).indexOf(&quot;All code cells and outputs now have&quot;) &gt;= 0) { return; }
+    if (output.querySelector(&quot;.mnh-pub-actions&quot;)) { output.setAttribute(&quot;data-mnh-actions&quot;, &quot;1&quot;); return; }
     if (output.querySelector(&#x27;button[data-jupyter-id^=&quot;mnh_stat8100_output_&quot;]&#x27;)) {
       wireFigure(output);
       return;
@@ -875,9 +970,7 @@ q1a_table = pd.DataFrame({
     &quot;denominator&quot;: [n_preterm, n_lowbw],
     &quot;sample_proportion&quot;: [p_preterm, p_lowbw],
 })
-print(q1a_table.to_string(index=False, formatters={
-    &quot;sample_proportion&quot;: lambda v: f&quot;{v:.4f}&quot;
-}))
+show_publication_table(q1a_table, caption=&quot;STAT 8100 q1a table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q1a_table&quot;, index=False)
 record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -965,11 +1058,9 @@ q1b_table = pd.DataFrame({
     &quot;P(low_bw | stratum)&quot;: [p_lb_given_preterm, p_lb_given_term],
 })
 contingency_q1 = pd.crosstab(anc[&quot;preterm&quot;], anc[&quot;low_bw&quot;], margins=True)
-print(q1b_table.to_string(index=False, formatters={
-    &quot;P(low_bw | stratum)&quot;: lambda v: f&quot;{v:.4f}&quot;
-}))
+show_publication_table(q1b_table, caption=&quot;STAT 8100 q1b table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q1b_table&quot;, index=False)
 print(&quot;\nContingency table (rows=preterm, columns=low_bw):&quot;)
-print(contingency_q1.to_string())
+show_publication_table(contingency_q1, caption=&quot;STAT 8100 contingency q1&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;contingency_q1&quot;, index=True)
 print(f&quot;\nRisk difference = {p_lb_given_preterm - p_lb_given_term:+.4f}&quot;)
 print(f&quot;Risk ratio = {p_lb_given_preterm / p_lb_given_term:.3f}&quot;)
 record(&quot;Q1b&quot;, {
@@ -1141,7 +1232,7 @@ for column in desc_columns:
         &quot;IQR&quot;: q3 - q1,
     })
 q2b_summary = pd.DataFrame(rows)
-print(q2b_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
+show_publication_table(q2b_summary, caption=&quot;STAT 8100 q2b summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q2b_summary&quot;, index=False)
 record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1278,7 +1369,7 @@ plt.tight_layout()
 show_output(plt.gcf(), &quot;q2c_distributions&quot;)
 plt.close(&quot;all&quot;)
 q2c_summary = pd.DataFrame(dist_rows)
-print(q2c_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
+show_publication_table(q2c_summary, caption=&quot;STAT 8100 q2c summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q2c_summary&quot;, index=False)
 record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1475,7 +1566,7 @@ steps = pd.DataFrame({
     &quot;value&quot;: [mean_bw, sd_bw, n, df_bw, se_bw, t_crit,
               manual_ci[0], manual_ci[1], scipy_ci[0], scipy_ci[1]],
 })
-print(steps.to_string(index=False, float_format=lambda v: f&quot;{v:.6f}&quot;))
+show_publication_table(steps, caption=&quot;STAT 8100 steps&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;steps&quot;, index=False)
 print(f&quot;Manual and SciPy endpoints agree to &lt;1e-9: &quot;
       f&quot;{np.allclose(manual_ci, scipy_ci, atol=1e-9)}&quot;)
 record(&quot;Q3a&quot;, {
@@ -1712,7 +1803,7 @@ for facility in facility_order:
         &quot;ci_low&quot;: ci_f[0], &quot;ci_high&quot;: ci_f[1],
     })
 facility_summary = pd.DataFrame(facility_rows)
-print(facility_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.2f}&quot;))
+show_publication_table(facility_summary, caption=&quot;STAT 8100 facility summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;facility_summary&quot;, index=False)
 
 # Plot the same deterministic t intervals shown in the table. Seaborn&#x27;s
 # errorbar=(&quot;ci&quot;, 95) is a bootstrap interval and would not match them.
@@ -1898,7 +1989,7 @@ plt.tight_layout()
 show_output(plt.gcf(), &quot;q4_iptp3_comparison&quot;)
 plt.close(&quot;all&quot;)
 
-print(group_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.2f}&quot;))
+show_publication_table(group_summary, caption=&quot;STAT 8100 group summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;group_summary&quot;, index=False)
 print(f&quot;Levene p = {levene.pvalue:.4f}&quot;)
 print(f&quot;Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, &quot;
       f&quot;p = {welch.pvalue:.4g}&quot;)
@@ -2162,7 +2253,7 @@ plt.tight_layout()
 show_output(plt.gcf(), &quot;q5_paired_bp&quot;)
 plt.close(&quot;all&quot;)
 
-print(bp_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
+show_publication_table(bp_summary, caption=&quot;STAT 8100 bp summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;bp_summary&quot;, index=False)
 print(f&quot;Shapiro-Wilk on differences: W = {shapiro.statistic:.4f}, &quot;
       f&quot;p = {shapiro.pvalue:.4f}&quot;)
 print(f&quot;Paired t = {paired_test.statistic:.4f}, p = {paired_test.pvalue:.4g}&quot;)
@@ -2386,12 +2477,12 @@ plt.tight_layout()
 show_output(plt.gcf(), &quot;q6_anova_diagnostics&quot;)
 plt.close(&quot;all&quot;)
 
-print(hb_summary.to_string(index=False, float_format=lambda v: f&quot;{v:.3f}&quot;))
+show_publication_table(hb_summary, caption=&quot;STAT 8100 hb summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;hb_summary&quot;, index=False)
 print(f&quot;Levene p = {levene_hb.pvalue:.4f}&quot;)
 print(f&quot;One-way ANOVA: F({anova_df_between},{anova_df_within}) = &quot;
       f&quot;{anova.statistic:.3f}, p = {anova.pvalue:.4g}&quot;)
 print(&quot;\nTukey HSD (equal-variance assumption; multiplicity-adjusted):&quot;)
-print(tukey_df.to_string(index=False))
+show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;tukey_df&quot;, index=False)
 print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot;
       f&quot;{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}&quot;)
 print(f&quot;Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}&quot;)
@@ -2707,14 +2798,14 @@ show_output(plt.gcf(), &quot;q7a_education_anaemia&quot;)
 plt.close(&quot;all&quot;)
 
 print(&quot;Observed counts:&quot;)
-print(observed.to_string())
+show_publication_table(observed, caption=&quot;STAT 8100 observed&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;observed&quot;, index=True)
 print(&quot;\nRow percentages:&quot;)
-print(row_pct.round(1).to_string())
+show_publication_table(row_pct.round(1), caption=&quot;Q7a row percentages&quot;, note=&quot;Percentages are calculated within each row.&quot;, name=&quot;q7a_row_percentages&quot;, index=True)
 print(&quot;\nColumn percentages:&quot;)
-print(col_pct.round(1).to_string())
+show_publication_table(col_pct.round(1), caption=&quot;Q7a column percentages&quot;, note=&quot;Percentages are calculated within each column.&quot;, name=&quot;q7a_column_percentages&quot;, index=True)
 print(&quot;\nExpected counts:&quot;)
-print(pd.DataFrame(expected, index=observed.index,
-                   columns=observed.columns).round(2).to_string())
+show_publication_table(pd.DataFrame(expected, index=observed.index,
+                   columns=observed.columns).round(2), caption=&quot;Q7a expected counts&quot;, note=&quot;Expected cell counts under the null hypothesis of independence.&quot;, name=&quot;q7a_expected_counts&quot;, index=True)
 print(f&quot;\nChi-square = {chi2:.4f}, df = {chi_df}, p = {chi_p:.4g}&quot;)
 print(f&quot;Minimum expected count = {min_expected:.2f}&quot;)
 if mc_p is not None:
@@ -3025,7 +3116,7 @@ table = pd.DataFrame({
     &quot;denominator&quot;: [n1, n0],
     &quot;proportion&quot;: [p1, p0],
 })
-print(table.to_string(index=False, formatters={&quot;proportion&quot;: lambda v: f&quot;{v:.4f}&quot;}))
+show_publication_table(table, caption=&quot;STAT 8100 table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;table&quot;, index=False)
 print(f&quot;Difference = {p1 - p0:+.4f}&quot;)
 print(f&quot;Newcombe 95% CI = [{diff_ci[0]:.4f}, {diff_ci[1]:.4f}]&quot;)
 print(f&quot;Two-proportion z = {z_stat:.4f}, p = {z_p:.4g}&quot;)
@@ -3116,7 +3207,7 @@ plt.title(f&quot;Simple linear regression: birthweight ~ gest_age &quot;
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q8a_simple_regression&quot;)
 plt.close(&quot;all&quot;)
-print(simple_terms.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
+show_publication_table(simple_terms, caption=&quot;STAT 8100 simple terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;simple_terms&quot;, index=False)
 print(f&quot;R-squared = {model_simple.rsquared:.4f}; n = {int(model_simple.nobs)}&quot;)
 record(&quot;Q8a&quot;, {
     &quot;terms&quot;: simple_terms.to_dict(orient=&quot;records&quot;),
@@ -3220,7 +3311,7 @@ multi_terms = pd.DataFrame({
     &quot;ci_high&quot;: multi_ci.iloc[:, 1].values,
     &quot;p_value&quot;: model_multi.pvalues.values,
 })
-print(multi_terms.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
+show_publication_table(multi_terms, caption=&quot;STAT 8100 multi terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;multi_terms&quot;, index=False)
 print(f&quot;R-squared = {model_multi.rsquared:.4f}, &quot;
       f&quot;adjusted R-squared = {model_multi.rsquared_adj:.4f}, &quot;
       f&quot;n = {int(model_multi.nobs)}&quot;)
@@ -3384,7 +3475,7 @@ print(f&quot;Durbin-Watson statistic = {durbin_watson(residuals):.4f} &quot;
       &quot;(descriptive only: ANC rows have no meaningful time order)&quot;)
 print(f&quot;Cook&#x27;s D warning threshold 4/n = {threshold:.5f}&quot;)
 print(&quot;Largest Cook&#x27;s D values (row index, value):&quot;)
-print(top_influential.round(5).to_string())
+show_publication_table(top_influential.round(5).rename_axis(&quot;row_index&quot;).reset_index(name=&quot;cooks_d&quot;), caption=&quot;Q8c largest Cook’s distance values&quot;, note=&quot;Influential observations are flagged for diagnostic review; they are not automatically excluded.&quot;, name=&quot;q8c_cooks_distance&quot;)
 record(&quot;Q8c&quot;, {
     &quot;durbin_watson&quot;: float(durbin_watson(residuals)),
     &quot;cooks_threshold&quot;: float(threshold),
@@ -3495,7 +3586,7 @@ formula_extended = formula_base + (
 model_extended = smf.ols(formula_extended, data=anc_model).fit()
 anova_models = sm.stats.anova_lm(model_multi, model_extended)
 print(&quot;Nested-model comparison (base vs + facility_type):&quot;)
-print(anova_models.to_string(float_format=lambda v: f&quot;{v:.6g}&quot;))
+show_publication_table(anova_models, caption=&quot;STAT 8100 anova models&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;anova_models&quot;, index=True)
 print(f&quot;AIC base = {model_multi.aic:.2f}&quot;)
 print(f&quot;AIC extended = {model_extended.aic:.2f}&quot;)
 print(f&quot;Adjusted R2 base = {model_multi.rsquared_adj:.4f}&quot;)
@@ -3601,9 +3692,9 @@ prediction_urban = model_extended.get_prediction(
     hypothetical_with_facility
 ).summary_frame(alpha=0.05)
 print(&quot;Model without facility type (Q8b):&quot;)
-print(prediction.to_string(index=False, float_format=lambda v: f&quot;{v:.2f}&quot;))
+show_publication_table(prediction, caption=&quot;STAT 8100 prediction&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;prediction&quot;, index=False)
 print(&quot;\nModel with facility type, assuming Urban (Q8d):&quot;)
-print(prediction_urban.to_string(index=False, float_format=lambda v: f&quot;{v:.2f}&quot;))
+show_publication_table(prediction_urban, caption=&quot;STAT 8100 prediction urban&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;prediction_urban&quot;, index=False)
 record(&quot;Q8e&quot;, {
     &quot;model_without_facility&quot;: prediction.iloc[0].to_dict(),
     &quot;model_with_facility_urban&quot;: prediction_urban.iloc[0].to_dict(),
@@ -3722,7 +3813,7 @@ plt.tight_layout()
 show_output(plt.gcf(), &quot;q9_logistic_probability&quot;)
 plt.close(&quot;all&quot;)
 
-print(logit_terms.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
+show_publication_table(logit_terms, caption=&quot;STAT 8100 logit terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;logit_terms&quot;, index=False)
 print(f&quot;Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}&quot;)
 for label, probability in zip([&quot;No anaemia&quot;, &quot;Anaemia&quot;], scenario_probabilities):
     print(f&quot;{label}: predicted probability = {probability:.4f}&quot;)
@@ -4453,7 +4544,7 @@ cox_terms = pd.DataFrame({
     &quot;hr_ci_high&quot;: np.exp(cox_ci[:, 1]),
     &quot;p_value&quot;: cox_model.pvalues,
 })
-print(cox_terms.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
+show_publication_table(cox_terms, caption=&quot;STAT 8100 cox terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;cox_terms&quot;, index=False)
 print(&quot;\nReference levels: anaemia = No anaemia; delivery_mode = Vaginal; &quot;
       &quot;age = per one-year increase.&quot;)
 record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
@@ -4585,7 +4676,7 @@ plt.tight_layout()
 show_output(plt.gcf(), &quot;q10f_schoenfeld&quot;)
 plt.close(&quot;all&quot;)
 
-print(ph_tests.to_string(index=False, float_format=lambda v: f&quot;{v:.5g}&quot;))
+show_publication_table(ph_tests, caption=&quot;STAT 8100 ph tests&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;ph_tests&quot;, index=False)
 print(&quot;This is a Schoenfeld-residual screening test using statsmodels 0.15; &quot;
       &quot;it is an approximate Python diagnostic, not a definitive proportional-hazards test.&quot;)
 record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
