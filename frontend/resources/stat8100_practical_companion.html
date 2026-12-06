@@ -950,27 +950,39 @@ else:
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q1a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
-try:
-    record
-except NameError as exc:
-    raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
-        &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
-    ) from exc
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required = {&quot;preterm&quot;, &quot;low_bw&quot;}
+missing_columns = required.difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-n_preterm = int(anc[&quot;preterm&quot;].notna().sum())
-n_lowbw = int(anc[&quot;low_bw&quot;].notna().sum())
-p_preterm = float(anc[&quot;preterm&quot;].mean())
-p_lowbw = float(anc[&quot;low_bw&quot;].mean())
-q1a_table = pd.DataFrame({
-    &quot;event&quot;: [&quot;Preterm delivery&quot;, &quot;Low birth weight&quot;],
-    &quot;count&quot;: [int(anc[&quot;preterm&quot;].sum()), int(anc[&quot;low_bw&quot;].sum())],
-    &quot;denominator&quot;: [n_preterm, n_lowbw],
-    &quot;sample_proportion&quot;: [p_preterm, p_lowbw],
-})
-show_publication_table(q1a_table, caption=&quot;STAT 8100 q1a table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q1a_table&quot;, index=False)
+q1a_rows = []
+for column, label in ((&quot;preterm&quot;, &quot;Preterm delivery&quot;), (&quot;low_bw&quot;, &quot;Low birth weight&quot;)):
+    values = pd.to_numeric(anc_data[column], errors=&quot;coerce&quot;).dropna()
+    invalid = sorted(set(values.unique()) - {0, 1})
+    if invalid:
+        raise ValueError(f&quot;{column} must contain only 0/1 values; found {invalid}.&quot;)
+    if values.empty:
+        raise ValueError(f&quot;No non-missing observations are available for {column}.&quot;)
+    q1a_rows.append({
+        &quot;event&quot;: label,
+        &quot;count&quot;: int(values.sum()),
+        &quot;denominator&quot;: int(values.size),
+        &quot;missing_excluded&quot;: int(anc_data[column].isna().sum()),
+        &quot;sample_proportion&quot;: float(values.mean()),
+    })
+
+q1a_table = pd.DataFrame(q1a_rows)
+show_publication_table(
+    q1a_table,
+    caption=&quot;STAT 8100 Q1a: marginal probabilities&quot;,
+    note=&quot;Each outcome uses its own non-missing denominator. These are sample proportions from the supplied teaching cohort.&quot;,
+    name=&quot;q1a_table&quot;,
+    index=False,
+)
 record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1037,37 +1049,77 @@ record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q1b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
-try:
-    record
-except NameError as exc:
-    raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
-        &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
-    ) from exc
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required = {&quot;preterm&quot;, &quot;low_bw&quot;}
+missing_columns = required.difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-preterm_group = anc.loc[anc[&quot;preterm&quot;] == 1, &quot;low_bw&quot;]
-term_group = anc.loc[anc[&quot;preterm&quot;] == 0, &quot;low_bw&quot;]
-p_lb_given_preterm = float(preterm_group.mean())
-p_lb_given_term = float(term_group.mean())
-q1b_table = pd.DataFrame({
-    &quot;stratum&quot;: [&quot;Preterm (preterm=1)&quot;, &quot;Term (preterm=0)&quot;],
-    &quot;low_bw_count&quot;: [int(preterm_group.sum()), int(term_group.sum())],
-    &quot;stratum_n&quot;: [int(preterm_group.size), int(term_group.size)],
-    &quot;P(low_bw | stratum)&quot;: [p_lb_given_preterm, p_lb_given_term],
-})
-contingency_q1 = pd.crosstab(anc[&quot;preterm&quot;], anc[&quot;low_bw&quot;], margins=True)
-show_publication_table(q1b_table, caption=&quot;STAT 8100 q1b table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q1b_table&quot;, index=False)
-print(&quot;\nContingency table (rows=preterm, columns=low_bw):&quot;)
-show_publication_table(contingency_q1, caption=&quot;STAT 8100 contingency q1&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;contingency_q1&quot;, index=True)
-print(f&quot;\nRisk difference = {p_lb_given_preterm - p_lb_given_term:+.4f}&quot;)
-print(f&quot;Risk ratio = {p_lb_given_preterm / p_lb_given_term:.3f}&quot;)
+paired_outcomes = anc_data[[&quot;preterm&quot;, &quot;low_bw&quot;]].apply(pd.to_numeric, errors=&quot;coerce&quot;)
+complete = paired_outcomes.dropna().copy()
+for column in (&quot;preterm&quot;, &quot;low_bw&quot;):
+    invalid = sorted(set(complete[column].unique()) - {0, 1})
+    if invalid:
+        raise ValueError(f&quot;{column} must contain only 0/1 values; found {invalid}.&quot;)
+if complete.empty:
+    raise ValueError(&quot;No complete preterm/low-birth-weight outcome pairs are available.&quot;)
+
+contingency_q1 = pd.crosstab(
+    complete[&quot;preterm&quot;], complete[&quot;low_bw&quot;]
+).reindex(index=[0, 1], columns=[0, 1], fill_value=0)
+contingency_q1.index = pd.Index([&quot;Term&quot;, &quot;Preterm&quot;], name=&quot;Gestational outcome&quot;)
+contingency_q1.columns = pd.Index([&quot;Normal birthweight&quot;, &quot;Low birthweight&quot;], name=&quot;Birthweight outcome&quot;)
+
+risk_term = float(complete.loc[complete[&quot;preterm&quot;] == 0, &quot;low_bw&quot;].mean()) if (complete[&quot;preterm&quot;] == 0).any() else None
+risk_preterm = float(complete.loc[complete[&quot;preterm&quot;] == 1, &quot;low_bw&quot;].mean()) if (complete[&quot;preterm&quot;] == 1).any() else None
+risk_difference = (risk_preterm - risk_term) if risk_preterm is not None and risk_term is not None else None
+risk_ratio = (
+    risk_preterm / risk_term
+    if risk_preterm is not None and risk_term is not None and risk_term &gt; 0
+    else None
+)
+
+q1b_table = pd.DataFrame([
+    {
+        &quot;group&quot;: &quot;Term&quot;,
+        &quot;low_bw_count&quot;: int(contingency_q1.loc[&quot;Term&quot;, &quot;Low birthweight&quot;]),
+        &quot;denominator&quot;: int((complete[&quot;preterm&quot;] == 0).sum()),
+        &quot;P(low birthweight | term)&quot;: risk_term,
+    },
+    {
+        &quot;group&quot;: &quot;Preterm&quot;,
+        &quot;low_bw_count&quot;: int(contingency_q1.loc[&quot;Preterm&quot;, &quot;Low birthweight&quot;]),
+        &quot;denominator&quot;: int((complete[&quot;preterm&quot;] == 1).sum()),
+        &quot;P(low birthweight | preterm)&quot;: risk_preterm,
+    },
+])
+show_publication_table(
+    q1b_table,
+    caption=&quot;STAT 8100 Q1b: conditional probabilities&quot;,
+    note=&quot;Conditional probabilities use complete pairs for preterm and low-birth-weight status.&quot;,
+    name=&quot;q1b_table&quot;,
+    index=False,
+)
+show_publication_table(
+    contingency_q1,
+    caption=&quot;STAT 8100 Q1b: 2 × 2 contingency table&quot;,
+    note=&quot;Rows are term/preterm status; columns are normal/low birthweight.&quot;,
+    name=&quot;contingency_q1&quot;,
+    index=True,
+)
+print(f&quot;Complete outcome pairs: {len(complete)} of {len(anc_data)}&quot;)
+print(f&quot;Risk difference (preterm minus term): {risk_difference if risk_difference is not None else 'Not estimable'}&quot;)
+print(f&quot;Risk ratio (preterm versus term): {risk_ratio if risk_ratio is not None else 'Not estimable'}&quot;)
 record(&quot;Q1b&quot;, {
-    &quot;table&quot;: q1b_table.to_dict(orient=&quot;records&quot;),
+    &quot;conditional_probabilities&quot;: q1b_table.to_dict(orient=&quot;records&quot;),
     &quot;contingency&quot;: contingency_q1.to_dict(),
-    &quot;risk_difference&quot;: p_lb_given_preterm - p_lb_given_term,
-    &quot;risk_ratio&quot;: p_lb_given_preterm / p_lb_given_term,
+    &quot;complete_pairs&quot;: int(len(complete)),
+    &quot;excluded_incomplete&quot;: int(len(anc_data) - len(complete)),
+    &quot;risk_difference&quot;: risk_difference,
+    &quot;risk_ratio&quot;: risk_ratio,
 })
 </code></pre></div>
         </section>
@@ -1207,32 +1259,40 @@ record(&quot;Q1b&quot;, {
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q2b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
-try:
-    record
-except NameError as exc:
-    raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
-        &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
-    ) from exc
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-require_data(&quot;anc&quot;)
-
+anc_data = require_data(&quot;anc&quot;).copy()
 desc_columns = [&quot;age&quot;, &quot;bmi&quot;, &quot;hb&quot;, &quot;gest_age&quot;, &quot;birthweight&quot;]
+missing_columns = set(desc_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required descriptive columns: {sorted(missing_columns)}&quot;)
+
 rows = []
 for column in desc_columns:
-    series = anc[column]
-    q1, q3 = series.quantile([0.25, 0.75])
+    series = pd.to_numeric(anc_data[column], errors=&quot;coerce&quot;)
+    valid = series.dropna()
+    q1, q3 = valid.quantile([0.25, 0.75]) if not valid.empty else (np.nan, np.nan)
     rows.append({
         &quot;variable&quot;: column,
-        &quot;n_non_missing&quot;: int(series.notna().sum()),
+        &quot;n_non_missing&quot;: int(valid.size),
         &quot;n_missing&quot;: int(series.isna().sum()),
-        &quot;mean&quot;: series.mean(),
-        &quot;sd&quot;: series.std(ddof=1),
-        &quot;median&quot;: series.median(),
-        &quot;IQR&quot;: q3 - q1,
+        &quot;mean&quot;: float(valid.mean()) if not valid.empty else None,
+        &quot;sd&quot;: float(valid.std(ddof=1)) if valid.size &gt;= 2 else None,
+        &quot;median&quot;: float(valid.median()) if not valid.empty else None,
+        &quot;Q1&quot;: float(q1) if pd.notna(q1) else None,
+        &quot;Q3&quot;: float(q3) if pd.notna(q3) else None,
+        &quot;IQR&quot;: float(q3 - q1) if pd.notna(q1) and pd.notna(q3) else None,
     })
+
 q2b_summary = pd.DataFrame(rows)
-show_publication_table(q2b_summary, caption=&quot;STAT 8100 q2b summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q2b_summary&quot;, index=False)
+show_publication_table(
+    q2b_summary,
+    caption=&quot;STAT 8100 Q2b: descriptive statistics&quot;,
+    note=&quot;Missing values are excluded separately for each variable; denominators are shown explicitly.&quot;,
+    name=&quot;q2b_summary&quot;,
+    index=False,
+)
 record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1332,44 +1392,56 @@ record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q2c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
-try:
-    record
-except NameError as exc:
-    raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
-        &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
-    ) from exc
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;, &quot;show_output&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-require_data(&quot;anc&quot;)
-
+anc_data = require_data(&quot;anc&quot;).copy()
 dist_columns = [&quot;birthweight&quot;, &quot;gest_age&quot;]
+missing_columns = set(dist_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required distribution columns: {sorted(missing_columns)}&quot;)
+
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
 dist_rows = []
 for axis, column in zip(axes, dist_columns):
-    values = anc[column].dropna()
-    sns.histplot(values, kde=True, bins=24, ax=axis, color=&quot;#0b4f8a&quot;)
-    axis.axvline(values.mean(), color=&quot;#d97706&quot;, linestyle=&quot;--&quot;, label=&quot;Mean&quot;)
-    axis.axvline(values.median(), color=&quot;#166534&quot;, linestyle=&quot;:&quot;, label=&quot;Median&quot;)
+    values = pd.to_numeric(anc_data[column], errors=&quot;coerce&quot;).dropna()
+    if values.empty:
+        axis.text(0.5, 0.5, &quot;No non-missing observations&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, transform=axis.transAxes)
+        axis.set_title(f&quot;Distribution of {column}&quot;)
+        continue
+
+    sns.histplot(values, kde=bool(values.size &gt;= 3 and values.nunique() &gt; 1), bins=24, ax=axis)
+    axis.axvline(values.mean(), linestyle=&quot;--&quot;, label=&quot;Mean&quot;)
+    axis.axvline(values.median(), linestyle=&quot;:&quot;, label=&quot;Median&quot;)
     axis.set_title(f&quot;Distribution of {column}&quot;)
     axis.legend(fontsize=8)
+
     q1, q3 = values.quantile([0.25, 0.75])
     iqr = q3 - q1
     low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
     dist_rows.append({
         &quot;variable&quot;: column,
         &quot;n&quot;: int(values.size),
-        &quot;mean&quot;: values.mean(),
-        &quot;median&quot;: values.median(),
-        &quot;sd&quot;: values.std(ddof=1),
-        &quot;skewness&quot;: values.skew(),
+        &quot;missing&quot;: int(anc_data[column].isna().sum()),
+        &quot;mean&quot;: float(values.mean()),
+        &quot;median&quot;: float(values.median()),
+        &quot;sd&quot;: float(values.std(ddof=1)) if values.size &gt;= 2 else None,
+        &quot;skewness&quot;: float(values.skew()) if values.size &gt;= 3 and values.nunique() &gt; 1 else None,
         &quot;iqr_outliers_low&quot;: int((values &lt; low).sum()),
         &quot;iqr_outliers_high&quot;: int((values &gt; high).sum()),
     })
+
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q2c_distributions&quot;)
 plt.close(&quot;all&quot;)
 q2c_summary = pd.DataFrame(dist_rows)
-show_publication_table(q2c_summary, caption=&quot;STAT 8100 q2c summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q2c_summary&quot;, index=False)
+show_publication_table(
+    q2c_summary,
+    caption=&quot;STAT 8100 Q2c: distribution summaries&quot;,
+    note=&quot;The histogram shows shape; the table reports centre, spread, missingness and the 1.5 × IQR outlier rule.&quot;,
+    name=&quot;q2c_summary&quot;,
+    index=False,
+)
 record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1444,34 +1516,47 @@ record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q2d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
-try:
-    record
-except NameError as exc:
-    raise RuntimeError(
-        &quot;Run the &#x27;Reusable setup&#x27; cell before this cell. It creates &quot;
-        &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
-    ) from exc
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_output&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required = {&quot;gest_age&quot;, &quot;birthweight&quot;}
+missing_columns = required.difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing correlation columns: {sorted(missing_columns)}&quot;)
 
-corr_data = anc[[&quot;gest_age&quot;, &quot;birthweight&quot;]].dropna()
+corr_data = anc_data[[&quot;gest_age&quot;, &quot;birthweight&quot;]].apply(pd.to_numeric, errors=&quot;coerce&quot;).dropna()
+if len(corr_data) &lt; 4:
+    raise ValueError(f&quot;At least four complete gestational-age/birthweight pairs are required; found {len(corr_data)}.&quot;)
+if corr_data[&quot;gest_age&quot;].nunique() &lt; 2 or corr_data[&quot;birthweight&quot;].nunique() &lt; 2:
+    raise ValueError(&quot;Pearson and Spearman correlations cannot be calculated because one variable is constant.&quot;)
+
 pearson = st.pearsonr(corr_data[&quot;gest_age&quot;], corr_data[&quot;birthweight&quot;])
 spearman = st.spearmanr(corr_data[&quot;gest_age&quot;], corr_data[&quot;birthweight&quot;])
 pearson_ci = pearson.confidence_interval(confidence_level=0.95)
+
+fig, ax = plt.subplots(figsize=(7, 4.8))
 sns.regplot(
-    data=corr_data, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
+    data=corr_data,
+    x=&quot;gest_age&quot;,
+    y=&quot;birthweight&quot;,
     scatter_kws={&quot;alpha&quot;: 0.55, &quot;s&quot;: 24},
-    line_kws={&quot;color&quot;: &quot;#d97706&quot;}, ax=None,
+    line_kws={&quot;color&quot;: &quot;#d97706&quot;},
+    ax=ax,
 )
-plt.title(&quot;Gestational age vs birthweight (simulated teaching data)&quot;)
+ax.set_title(&quot;Gestational age vs birthweight (simulated teaching data)&quot;)
+ax.set_xlabel(&quot;Gestational age (weeks)&quot;)
+ax.set_ylabel(&quot;Birthweight (g)&quot;)
 plt.tight_layout()
-show_output(plt.gcf(), &quot;q2d_correlation&quot;)
-plt.close(&quot;all&quot;)
-print(f&quot;Pearson r  = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, &quot;
-      f&quot;95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]&quot;)
+show_output(fig, &quot;q2d_correlation&quot;)
+plt.close(fig)
+
+print(f&quot;Complete pairs: {len(corr_data)}&quot;)
+print(f&quot;Pearson r = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, 95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]&quot;)
 print(f&quot;Spearman rho = {spearman.statistic:.4f}, p = {spearman.pvalue:.4g}&quot;)
 record(&quot;Q2d&quot;, {
     &quot;n&quot;: int(len(corr_data)),
+    &quot;missing_pairs_excluded&quot;: int(len(anc_data) - len(corr_data)),
     &quot;pearson_r&quot;: float(pearson.statistic),
     &quot;pearson_p&quot;: float(pearson.pvalue),
     &quot;pearson_ci&quot;: [float(pearson_ci.low), float(pearson_ci.high)],
