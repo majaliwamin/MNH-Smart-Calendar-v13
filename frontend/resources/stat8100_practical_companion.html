@@ -1087,13 +1087,13 @@ q1b_table = pd.DataFrame([
         &quot;group&quot;: &quot;Term&quot;,
         &quot;low_bw_count&quot;: int(contingency_q1.loc[&quot;Term&quot;, &quot;Low birthweight&quot;]),
         &quot;denominator&quot;: int((complete[&quot;preterm&quot;] == 0).sum()),
-        &quot;P(low birthweight | term)&quot;: risk_term,
+        &quot;conditional_probability&quot;: risk_term,
     },
     {
         &quot;group&quot;: &quot;Preterm&quot;,
         &quot;low_bw_count&quot;: int(contingency_q1.loc[&quot;Preterm&quot;, &quot;Low birthweight&quot;]),
         &quot;denominator&quot;: int((complete[&quot;preterm&quot;] == 1).sum()),
-        &quot;P(low birthweight | preterm)&quot;: risk_preterm,
+        &quot;conditional_probability&quot;: risk_preterm,
     },
 ])
 show_publication_table(
