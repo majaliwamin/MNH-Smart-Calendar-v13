@@ -538,80 +538,13 @@ CODE["setup"] = dedent(r'''
         return matches[0] if len(matches) == 1 else None
 
 
-    def resolve_data_paths():
-        """Find the complete bundled set, otherwise accept any one or more CSVs."""
-        env_dir = os.environ.get("MNH_DATA_DIR")
-        candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
-        here = Path.cwd().resolve()
-        for _ in range(7):
-            candidates.extend([here / "frontend" / "resources" / "samples",
-                               here / "resources" / "samples", here / "samples", here])
-            here = here.parent
-        discovered = {}
-        for folder in candidates:
-            if not folder.is_dir():
-                continue
-            for path in folder.glob("*.csv"):
-                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-                if key and key not in discovered:
-                    discovered[key] = path.resolve()
-            if len(discovered) == len(DATA_FILES):
-                break
-        # Do not return the bundled set yet: offer the user a choice first.
-
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-            root = tk.Tk()
-            root.withdraw()
-            root.attributes("-topmost", True)
-            root.update()
-            selected = filedialog.askopenfilenames(
-                parent=root,
-                title="Select one or more CSV files for your analysis",
-                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
-            )
-            root.attributes("-topmost", False)
-            root.destroy()
-        except Exception:
-            selected = ()
-
-        if selected:
-            chosen = {}
-            for item in selected:
-                path = Path(item).expanduser().resolve()
-                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-                if key is None:
-                    raise ValueError(
-                        f"Cannot identify '{path.name}' as an ANC, paired blood-pressure, "
-                        "or postpartum-survival teaching dataset. Check its filename and columns."
-                    )
-                if key in chosen:
-                    raise ValueError(
-                        f"More than one file was selected for {key!r}: "
-                        f"'{chosen[key].name}' and '{path.name}'. Select one file per dataset type."
-                    )
-                chosen[key] = path
-            discovered = chosen
-        if not discovered:
-            raise FileNotFoundError(
-                "No recognised dataset was loaded. Rerun setup and select one or "
-                "more CSV files. You may upload just the dataset required by your "
-                "question, or select multiple datasets for combined analyses."
-            )
-        return discovered
-
-
-    def load_csv(key, path):
-        """Read a CSV while preserving the literal education level 'None'."""
-        frame = pd.read_csv(
-            path, keep_default_na=False,
-            na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
-        )
+    def prepare_frame(key, frame):
+        """Validate and standardise a DataFrame already loaded by the shared uploader."""
+        frame = frame.copy()
         missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
         if missing:
             raise ValueError(
-                f"{Path(path).name} is missing required {key} dataset columns: "
+                f"{DATA_FILES[key]} is missing required {key} dataset columns: "
                 f"{', '.join(missing)}."
             )
         for column in frame.select_dtypes(include=["object", "string"]).columns:
@@ -622,20 +555,35 @@ CODE["setup"] = dedent(r'''
         return frame
 
 
-    _resolved_paths = resolve_data_paths()
-    DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
-    DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
-    dataframes = {}
-    for key, path in DATA_PATHS.items():
-        name = Path(path).name
-        if name in dataframes:
-            name = f"{key}:{name}"
-        dataframes[name] = DATASETS[key]
+    # The shared CSV uploader owns file selection and loading. This setup cell
+    # only registers its in-memory DataFrames; it never opens a dialog or reads files.
+    _uploaded_frames = globals().get("dataframes")
+    if not isinstance(_uploaded_frames, dict):
+        _uploaded_frames = {}
+    DATASETS = {}
+    DATA_PATHS = {}
+    for _uploaded_name, _uploaded_frame in _uploaded_frames.items():
+        if not isinstance(_uploaded_frame, pd.DataFrame):
+            continue
+        _dataset_key = _identify_dataset(_uploaded_name, _uploaded_frame.columns)
+        if _dataset_key is None:
+            _dataset_key = _identify_dataset("uploaded.csv", _uploaded_frame.columns)
+        if _dataset_key is None:
+            continue
+        if _dataset_key in DATASETS:
+            raise ValueError(
+                f"More than one uploaded file matches the {_dataset_key} dataset. "
+                "Upload only one file per dataset type."
+            )
+        DATASETS[_dataset_key] = prepare_frame(_dataset_key, _uploaded_frame)
+        DATA_PATHS[_dataset_key] = Path(_uploaded_name)
+
     anc = DATASETS.get("anc")
     bp = DATASETS.get("bp")
     surv = DATASETS.get("survival")
-    df = next(iter(dataframes.values())) if dataframes else None
-    DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
+    df = globals().get("df")
+    RESULTS = {}
+    PROGRESS = set()
 
 
     def require_data(key):
@@ -644,8 +592,9 @@ CODE["setup"] = dedent(r'''
             loaded = ", ".join(Path(path).name for path in DATA_PATHS.values()) or "none"
             raise RuntimeError(
                 f"This question requires {expected}, which is not loaded. "
-                f"Currently loaded: {loaded}. Rerun Reusable setup and select "
-                "the required file; one or multiple CSV files are accepted."
+                f"Currently registered: {loaded}. Run the shared CSV uploader "
+                "first, then rerun Reusable setup. Upload only the dataset needed "
+                "for this question or multiple datasets for combined analyses."
             )
         return DATASETS[key]
 
@@ -700,11 +649,10 @@ CODE["setup"] = dedent(r'''
         show_progress()
 
 
-    print("DATA_DIR:", DATA_DIR)
-    for key, path in DATA_PATHS.items():
-        print(f"  {DATA_FILES[key]}: {path}")
     loaded_shapes = ", ".join(f"{key}={frame.shape}" for key, frame in DATASETS.items())
-    print("Teaching datasets loaded:", loaded_shapes or "none")
+    print("Datasets registered from the shared uploader:", loaded_shapes or "none")
+    if not DATASETS:
+        print("No uploaded datasets found. Run the shared CSV uploader, then rerun this setup cell.")
     show_progress()
 ''').strip() + "\n"
 
@@ -712,13 +660,12 @@ CODE["audit"] = dedent(r'''
     import hashlib
 
     audit_rows = []
-    for key, path in DATA_PATHS.items():
-        frame = DATASETS[key]
+    for key, frame in DATASETS.items():
         audit_rows.append({
             "dataset": DATA_FILES[key],
             "rows": int(frame.shape[0]),
             "columns": int(frame.shape[1]),
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest().upper(),
+            "sha256": hashlib.sha256(frame.to_csv(index=False).encode("utf-8")).hexdigest().upper(),
             "missing_cells": int(frame.isna().sum().sum()),
             "duplicate_rows": int(frame.duplicated().sum()),
         })
