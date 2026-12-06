@@ -1049,8 +1049,8 @@ CODE["q7a"] = dedent(r'''
     print("\nColumn percentages:")
     show_publication_table(col_pct.round(1), caption="Q7a column percentages", note="Percentages are calculated within each column.", name="q7a_column_percentages", index=True)
     print("\nExpected counts:")
-    print(pd.DataFrame(expected, index=observed.index,
-                       columns=observed.columns).round(2).to_string())
+    show_publication_table(pd.DataFrame(expected, index=observed.index,
+                       columns=observed.columns).round(2), caption="Q7a expected counts", note="Expected cell counts under the null hypothesis of independence.", name="q7a_expected_counts", index=True)
     print(f"\nChi-square = {chi2:.4f}, df = {chi_df}, p = {chi_p:.4g}")
     print(f"Minimum expected count = {min_expected:.2f}")
     if mc_p is not None:
