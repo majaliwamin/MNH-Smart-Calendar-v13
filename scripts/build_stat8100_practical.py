@@ -920,7 +920,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
   }}
   document.querySelectorAll('.copy-code').forEach(btn=>btn.addEventListener('click',async()=>{{
     const code=btn.closest('.code-wrap').querySelector('pre code');
-    await copyText(code.textContent,btn,{JS_LABELS['copy_cell']});
+    const label=btn.textContent;
+    await copyText(code.textContent,btn,label);
   }}));
     const themeKey='mnh-stat8100-theme-v1';
   let theme='dark';
