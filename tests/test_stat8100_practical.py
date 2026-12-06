@@ -861,3 +861,33 @@ def test_worked_reports_use_correct_statistical_direction_and_wording(monkeypatc
 
     assert "still needed" in reporting.work_report("Q2d", results)["text"]
     assert "Q8d" in reporting.work_report("Q3d", results)["teach"]
+
+
+def test_publication_table_renderer_and_question_outputs():
+    module = _code_cells_module()
+    setup = module.CODE["setup"]
+    assert "def show_publication_table(" in setup
+    assert "border-top:2px solid currentColor" in setup
+    assert "border-bottom:2px solid currentColor" in setup
+    assert "border-left:0!important" in setup
+    assert "border-right:0!important" in setup
+    for action in ("Copy Table", "Export Word", "Export CSV", "Export HTML"):
+        assert action in setup
+    assert "application/msword" in setup
+    assert "text/csv;charset=utf-8" in setup
+    assert "text/html;charset=utf-8" in setup
+
+    # Representative descriptive, crosstab, regression and survival outputs
+    # all use the same renderer; statistical calculations remain in their cells.
+    for key, token in (
+        ("q1a", "q1a_table"),
+        ("q1b", "q1b_table"),
+        ("q2b", "q2b_summary"),
+        ("q7a", "q7a_expected_counts"),
+        ("q8a", "simple_terms"),
+        ("q9", "logit_terms"),
+        ("q10e", "cox_terms"),
+        ("q10f", "ph_tests"),
+    ):
+        assert "show_publication_table(" in module.CODE[key]
+        assert token in module.CODE[key]
