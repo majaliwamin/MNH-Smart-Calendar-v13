@@ -797,16 +797,40 @@ CODE["q1a"] = dedent(r'''
     
 ''').strip() + "\n"
 
-CODE["q1b"] = dedent(r'''    q1b_table = pd.DataFrame({
+CODE["q1b"] = dedent(r'''
+    anc_data = require_data("anc").copy()
+    required_columns = ["preterm", "low_bw"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q1b dataset is missing required columns: {sorted(missing_columns)}")
+
+    complete = anc_data[required_columns].apply(pd.to_numeric, errors="coerce").dropna()
+    for column in required_columns:
+        invalid = ~complete[column].isin([0, 1])
+        if invalid.any():
+            raise ValueError(f"Q1b column {column!r} must contain only 0/1 after excluding missing values.")
+        complete[column] = complete[column].astype(int)
+    if complete.empty:
+        raise ValueError("No complete preterm/low-birthweight pairs are available.")
+
+    contingency_q1 = pd.crosstab(
+        complete["preterm"].map({0: "Term", 1: "Preterm"}),
+        complete["low_bw"].map({0: "Normal birthweight", 1: "Low birthweight"}),
+        margins=True,
+    )
+    n_preterm = int((complete["preterm"] == 1).sum())
+    n_term = int((complete["preterm"] == 0).sum())
+    low_preterm = int(complete.loc[complete["preterm"] == 1, "low_bw"].sum())
+    low_term = int(complete.loc[complete["preterm"] == 0, "low_bw"].sum())
+    risk_preterm = low_preterm / n_preterm if n_preterm else None
+    risk_term = low_term / n_term if n_term else None
+    risk_difference = (risk_preterm - risk_term) if risk_preterm is not None and risk_term is not None else None
+    risk_ratio = (risk_preterm / risk_term) if risk_preterm is not None and risk_term not in (None, 0) else None
+
+    q1b_table = pd.DataFrame({
         "stratum": ["Preterm (preterm=1)", "Term (preterm=0)"],
-        "low_bw_count": [
-            int(complete.loc[complete["preterm"] == 1, "low_bw"].sum()),
-            int(complete.loc[complete["preterm"] == 0, "low_bw"].sum()),
-        ],
-        "stratum_n": [
-            int((complete["preterm"] == 1).sum()),
-            int((complete["preterm"] == 0).sum()),
-        ],
+        "low_bw_count": [low_preterm, low_term],
+        "stratum_n": [n_preterm, n_term],
         "P(low_bw | stratum)": [risk_preterm, risk_term],
     })
     show_publication_table(
@@ -832,7 +856,6 @@ CODE["q1b"] = dedent(r'''    q1b_table = pd.DataFrame({
         "risk_difference": risk_difference,
         "risk_ratio": risk_ratio,
     })
-    
 ''').strip() + "\n"
 
 CODE["q2b"] = dedent(r'''
@@ -1027,8 +1050,8 @@ CODE["q3b"] = dedent(r'''
     anaemia = anc_data["anaemia"].dropna().astype(int)
     events = int(anaemia.sum())
     denominator = int(anaemia.size)
-if denominator == 0:
-    raise ValueError("No non-missing anaemia observations are available.")
+    if denominator == 0:
+        raise ValueError("No non-missing anaemia observations are available.")
     prevalence = events / denominator
     wilson_ci = proportion_confint(events, denominator, alpha=0.05, method="wilson")
     print(f"Anaemia events: {events}")
@@ -1368,8 +1391,8 @@ CODE["q7b"] = dedent(r'''
     anaemia_complete = anc_data["anaemia"].dropna().astype(int)
     x = int(anaemia_complete.sum())
     n = int(anaemia_complete.size)
-if n == 0:
-    raise ValueError("No non-missing anaemia observations are available for the binomial test.")
+    if n == 0:
+        raise ValueError("No non-missing anaemia observations are available for the binomial test.")
     p_hat = x / n
     exact = st.binomtest(x, n, p=0.30, alternative="two-sided")
     wilson = proportion_confint(x, n, alpha=0.05, method="wilson")
@@ -1722,8 +1745,8 @@ CODE["q10a"] = dedent(r'''
     
     
     n_surv = int(survival_data.shape[0])
-if n_surv == 0:
-    raise ValueError("The postpartum survival dataset contains no observations.")
+    if n_surv == 0:
+        raise ValueError("The postpartum survival dataset contains no observations.")
     events = int(survival_data["readmitted"].sum())
     censored = int(n_surv - events)
     censoring_proportion = censored / n_surv
@@ -1837,8 +1860,8 @@ CODE["q10c"] = dedent(r'''
     
     
     strata = ["Anaemia", "No anaemia"]
-if any(not (survival_data["anaemia"] == group).any() for group in strata):
-    raise ValueError("Both anaemia strata must be represented for the Kaplan-Meier and log-rank comparison.")
+    if any(not (survival_data["anaemia"] == group).any() for group in strata):
+        raise ValueError("Both anaemia strata must be represented for the Kaplan-Meier and log-rank comparison.")
     km_by_group = {
         group: SurvfuncRight(
             survival_data.loc[survival_data["anaemia"] == group, "time_days"],
@@ -2008,8 +2031,8 @@ CODE["q10f"] = dedent(r'''
     schoenfeld["time_days"] = survival_data["time_days"].to_numpy()
     plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
     if len(plot_data) < 3 or (plot_data["time_days"] <= 0).any():
-    raise ValueError("At least three Schoenfeld residual rows with positive follow-up times are required.")
-plot_data["log_time"] = np.log(plot_data["time_days"])
+        raise ValueError("At least three Schoenfeld residual rows with positive follow-up times are required.")
+    plot_data["log_time"] = np.log(plot_data["time_days"])
     
     ph_rows = []
     for term in cox_design.columns:
