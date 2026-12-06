@@ -136,7 +136,7 @@
       "year": 2012
     }
   ],
-  "build": "2026.12.06-code-edit-v2",
+  "build": "2026.12.06-resource-cloud-v1",
   "datasets": {
     "anc_cohort.csv": {
       "columns": [
@@ -2026,11 +2026,11 @@
   "sources": {
     "glossary": {
       "path": "frontend/resources/python-statistical-tests-glossary.html",
-      "sha256": "769e20e341080661dda1e1669385adc2e041b55ad3a18e7064fb66a4c3e0c9c3"
+      "sha256": "d4e3cd88d669fee7eb4d8bab70365093075b3c0b55e9520f251157911709a7e5"
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
-      "sha256": "0d2357e14fa77b93a979aab9c4cc7d43ca0c097408317adf9aff53bbd0dc526c"
+      "sha256": "d1e6f15de7e5304914050d1bf86258e6c340e5df25459fc6f15fb627c583e8a8"
     }
   },
   "visual_recipes": [
