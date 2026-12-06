@@ -1039,6 +1039,16 @@ def _resource_code_table(connection):
         editor_identity TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (page, block_id)
     )""")
+    connection.execute("""CREATE TABLE IF NOT EXISTS resource_code_revisions (
+        page TEXT NOT NULL,
+        block_id TEXT NOT NULL,
+        revision INTEGER NOT NULL,
+        code TEXT NOT NULL,
+        updated_at BIGINT NOT NULL,
+        editor_identity TEXT NOT NULL DEFAULT '',
+        action TEXT NOT NULL DEFAULT 'save',
+        PRIMARY KEY (page, block_id, revision)
+    )""")
 
 
 def _resource_code_password(candidate):
@@ -1086,6 +1096,27 @@ def get_resource_code_page(page: str):
     except Exception as exc:
         logger.exception("Resource code page read failed page=%s", page)
         raise HTTPException(503, "Shared resource code is temporarily unavailable.") from exc
+
+
+@router.get("/resource-code/{page}/{block_id}/history")
+def get_resource_code_history(page: str, block_id: str):
+    page, block_id = _resource_code_identity(page, block_id)
+    try:
+        with database() as connection:
+            _resource_code_table(connection)
+            rows = connection.execute(
+                "SELECT revision,code,updated_at,editor_identity,action "
+                "FROM resource_code_revisions WHERE page=? AND block_id=? ORDER BY revision",
+                (page, block_id)
+            ).fetchall()
+            return {"page": page, "block_id": block_id, "history": [
+                {"revision": int(row["revision"]), "code": row["code"],
+                 "updated_at": int(row["updated_at"]), "editor_identity": row["editor_identity"] or "",
+                 "action": row["action"]} for row in rows
+            ]}
+    except Exception as exc:
+        logger.exception("Resource code history read failed page=%s block=%s", page, block_id)
+        raise HTTPException(503, "Resource code history is temporarily unavailable.") from exc
 
 
 @router.get("/resource-code/{page}/{block_id}")
@@ -1147,7 +1178,13 @@ def put_resource_code(page: str, block_id: str, payload: dict = Body(...)):
                     "VALUES(?,?,?,?,1,?,?) ON CONFLICT(page,block_id) DO NOTHING",
                     (page, block_id, original, code, now, identity)
                 )
-                if getattr(inserted, "rowcount", 0) != 1:
+                if getattr(inserted, "rowcount", 0) == 1:
+                    connection.execute(
+                        "INSERT INTO resource_code_revisions(page,block_id,revision,code,updated_at,editor_identity,action) "
+                        "VALUES(?,?,?,?,?,?,?)",
+                        (page, block_id, 1, code, now, identity, action)
+                    )
+                else:
                     latest = connection.execute(
                         "SELECT original_code,current_code,revision,updated_at,editor_identity "
                         "FROM resource_code WHERE page=? AND block_id=?", (page, block_id)
@@ -1175,6 +1212,11 @@ def put_resource_code(page: str, block_id: str, payload: dict = Body(...)):
                 ).fetchone()
                 raise HTTPException(409, "A newer cloud version was saved by another user.",
                                     headers={"X-MNH-Current-Revision": str(latest["revision"] if latest else 0)})
+            connection.execute(
+                "INSERT INTO resource_code_revisions(page,block_id,revision,code,updated_at,editor_identity,action) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (page, block_id, next_revision, code, now, identity, action)
+            )
             return {"ok": True, "exists": True, "revision": next_revision, "updated_at": now,
                     "current_code": code, "original_code": original}
     except HTTPException:
