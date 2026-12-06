@@ -136,7 +136,7 @@
       "year": 2012
     }
   ],
-  "build": "2026.11.26-exams-deeplink-v3",
+  "build": "2026.12.06-code-edit-v2",
   "datasets": {
     "anc_cohort.csv": {
       "columns": [
@@ -2026,11 +2026,11 @@
   "sources": {
     "glossary": {
       "path": "frontend/resources/python-statistical-tests-glossary.html",
-      "sha256": "b55c29fd8e6424ed043f1a79c545b4b6f11417d129484e634c8b54f3d46a1169"
+      "sha256": "769e20e341080661dda1e1669385adc2e041b55ad3a18e7064fb66a4c3e0c9c3"
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
-      "sha256": "e50d3af06b5c9af0f16717870c51d7024f5ec8e34973b7c6f36d349afdc3f908"
+      "sha256": "0d2357e14fa77b93a979aab9c4cc7d43ca0c097408317adf9aff53bbd0dc526c"
     }
   },
   "visual_recipes": [

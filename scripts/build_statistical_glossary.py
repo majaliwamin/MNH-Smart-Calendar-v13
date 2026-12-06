@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-BUILD = "2026.12.05-stat-symbol-reader-v7"
-EXTENSION_GUARD_QUERY = "2026.12.05-stat-symbol-reader-v7"
+BUILD = "2026.12.06-code-edit-v2"
+EXTENSION_GUARD_QUERY = "2026.12.06-code-edit-v2"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
 CRARA_KNOWLEDGE_OUTPUT = ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json"
@@ -2726,6 +2726,7 @@ footer{{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;pad
   }});
 }})();
 </script>
+<script src="./js/code-edit.js?v={BUILD}"></script>
 </body>
 </html>
 """

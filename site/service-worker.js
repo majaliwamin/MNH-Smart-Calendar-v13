@@ -2,7 +2,7 @@
 
 // Bump BUILD whenever the front end changes. It must match BUILD_ID in backend/app/config.py
 // and window.MNH_BUILD in index.html. Old caches are deleted on activation.
-const BUILD = "2026.12.05-stat-symbol-reader-v7";
+const BUILD = "2026.12.06-code-edit-v2";
 const CACHE_NAME = "mnh-calendar-shell-" + BUILD;
 // KaTeX splits symbols across many font faces. Caching only the fonts used by
 // the first online render leaves Greek, operator, size and script glyphs blank
@@ -44,6 +44,7 @@ const APP_FILES = [
   "./resources/stat8100_practical_companion.html",
   "./resources/hypothesis-testing-lab.html",
   "./resources/js/hypothesis-learning-centre.js",
+  "./resources/js/code-edit.js",
   "./resources/chi-square-test-lab.html",
   "./resources/data/statistical-tables.json",
   "./resources/crara-classroom/index.html",

@@ -273,7 +273,7 @@ def test_ai_health_reports_status_without_credentials(ai_db):
     assert response.status_code == 200
     body = response.json()
     assert body["ok"] is True
-    assert body["build"] == "2026.12.05-stat-symbol-reader-v7"
+    assert body["build"] == "2026.12.06-code-edit-v2"
     assert "provider_count" in body
     assert "api_key" not in response.text
 
