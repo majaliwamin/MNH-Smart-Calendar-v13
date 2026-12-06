@@ -195,7 +195,7 @@
       "print len range int float str bool list dict set tuple sum min max abs round sorted enumerate zip isinstance type open super input map filter any all pandas numpy";
     var keyword = new RegExp("^(?:" + keywords.split(/\\s+/).join("|") + ")$", isSql ? "i" : "");
     var builtin = new RegExp("^(?:" + builtins.split(/\\s+/).join("|") + ")$", isSql ? "i" : "");
-    var tokenPattern = /#[^\\n]*|--[^\\n]*|\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/|(?:[furbFURB]{0,2})(?:\"\\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?''')|\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b|[A-Za-z_$][\\w$]*|[-+*/%=<>!&|^~]+/g;
+    var tokenPattern = /#[^\n]*|--[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?:[furbFURB]{0,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[A-Za-z_$][\w$]*|[-+*/%=<>!&|^~]+/g;
     var fragment = document.createDocumentFragment();
     var last = 0, match;
     while ((match = tokenPattern.exec(source)) !== null) {
