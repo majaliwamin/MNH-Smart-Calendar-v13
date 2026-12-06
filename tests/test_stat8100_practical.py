@@ -160,7 +160,7 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
         1
         for cell in code_cells
         for output in cell.get("outputs", [])
-        if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
+        if "mnh_pub_table_" in "".join(output.get("data", {}).get("text/html", ""))
     )
     assert action_outputs == images + 2
     action_js = [
@@ -263,7 +263,7 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     q2c_source = _source(q2c)
     assert q2c["cell_type"] == "code"
     assert 'show_output(plt.gcf(), "q2c_distributions")' in q2c_source
-    assert "print(q2c_summary.to_string(" in q2c_source
+    assert "show_publication_table(q2c_summary," in q2c_source
     q2c_data = [output.get("data", {}) for output in q2c.get("outputs", [])]
     assert "mnh_stat8100_output_" in "".join(
         "".join(data.get("text/html", [])) for data in q2c_data
