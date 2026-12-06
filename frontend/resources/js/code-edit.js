@@ -223,7 +223,7 @@
       if (!line.length) lineNode.appendChild(document.createTextNode(" "));
     }
     for (var i = 0; i < lines.length; i++) {
-      var lineNode = document.createElement("span");
+      var lineNode = document.createElement("div");
       lineNode.className = "mnh-code-line";
       lineNode.setAttribute("data-line", String(i + 1));
       addLineTokens(lines[i], lineNode);
