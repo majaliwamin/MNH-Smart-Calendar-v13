@@ -1027,6 +1027,8 @@ CODE["q3b"] = dedent(r'''
     anaemia = anc_data["anaemia"].dropna().astype(int)
     events = int(anaemia.sum())
     denominator = int(anaemia.size)
+if denominator == 0:
+    raise ValueError("No non-missing anaemia observations are available.")
     prevalence = events / denominator
     wilson_ci = proportion_confint(events, denominator, alpha=0.05, method="wilson")
     print(f"Anaemia events: {events}")
@@ -1160,8 +1162,8 @@ CODE["q5"] = dedent(r'''
     paired = bp_data[["id", "sbp_booking", "sbp_36wk"]].copy()
     paired[["sbp_booking", "sbp_36wk"]] = paired[["sbp_booking", "sbp_36wk"]].apply(pd.to_numeric, errors="coerce")
     paired = paired.dropna(subset=["sbp_booking", "sbp_36wk"]).copy()
-    if len(paired) < 2:
-        raise ValueError(f"At least two complete paired blood-pressure observations are required; found {len(paired)}.")
+    if len(paired) < 3:
+        raise ValueError(f"At least three complete paired blood-pressure observations are required; found {len(paired)}.")
     paired["diff_36wk_minus_booking"] = paired["sbp_36wk"] - paired["sbp_booking"]
     diff = paired["diff_36wk_minus_booking"]
     bp_summary = pd.DataFrame({
@@ -1366,6 +1368,8 @@ CODE["q7b"] = dedent(r'''
     anaemia_complete = anc_data["anaemia"].dropna().astype(int)
     x = int(anaemia_complete.sum())
     n = int(anaemia_complete.size)
+if n == 0:
+    raise ValueError("No non-missing anaemia observations are available for the binomial test.")
     p_hat = x / n
     exact = st.binomtest(x, n, p=0.30, alternative="two-sided")
     wilson = proportion_confint(x, n, alpha=0.05, method="wilson")
@@ -1718,6 +1722,8 @@ CODE["q10a"] = dedent(r'''
     
     
     n_surv = int(survival_data.shape[0])
+if n_surv == 0:
+    raise ValueError("The postpartum survival dataset contains no observations.")
     events = int(survival_data["readmitted"].sum())
     censored = int(n_surv - events)
     censoring_proportion = censored / n_surv
@@ -1831,6 +1837,8 @@ CODE["q10c"] = dedent(r'''
     
     
     strata = ["Anaemia", "No anaemia"]
+if any(not (survival_data["anaemia"] == group).any() for group in strata):
+    raise ValueError("Both anaemia strata must be represented for the Kaplan-Meier and log-rank comparison.")
     km_by_group = {
         group: SurvfuncRight(
             survival_data.loc[survival_data["anaemia"] == group, "time_days"],
@@ -1999,7 +2007,9 @@ CODE["q10f"] = dedent(r'''
     )
     schoenfeld["time_days"] = survival_data["time_days"].to_numpy()
     plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
-    plot_data["log_time"] = np.log(plot_data["time_days"])
+    if len(plot_data) < 3 or (plot_data["time_days"] <= 0).any():
+    raise ValueError("At least three Schoenfeld residual rows with positive follow-up times are required.")
+plot_data["log_time"] = np.log(plot_data["time_days"])
     
     ph_rows = []
     for term in cox_design.columns:
