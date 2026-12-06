@@ -104,13 +104,18 @@ def main():
         client.execute()
 
         errors = [
-            output.get("ename", "Error")
+            {
+                "cell": cell.get("metadata", {}).get("id", cell.get("execution_count")),
+                "ename": output.get("ename", "Error"),
+                "evalue": output.get("evalue", ""),
+                "traceback": output.get("traceback", [])[-5:],
+            }
             for cell in notebook.cells
             for output in cell.get("outputs", [])
             if output.get("output_type") == "error"
         ]
         if errors:
-            raise RuntimeError(f"Notebook execution produced errors: {errors}")
+            raise RuntimeError(f"Notebook execution produced errors: {json.dumps(errors, ensure_ascii=False)}")
 
         code_cells = [cell for cell in notebook.cells if cell.get("cell_type") == "code"]
         marker_cells = []
