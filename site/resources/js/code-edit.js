@@ -185,6 +185,20 @@
     style.textContent = ".mnh-code-edit-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;margin:6px 0 0;border:1px solid rgba(120,140,170,.55);border-radius:7px;background:rgba(127,140,160,.10);color:inherit;font:600 12px/1.35 system-ui,sans-serif}.mnh-code-edit-bar button{cursor:pointer;border:1px solid rgba(127,140,160,.8);border-radius:6px;padding:6px 9px;background:rgba(127,140,160,.12);color:inherit;font:inherit}.mnh-code-edit-button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0}.mnh-code-edit-icon{display:block;width:16px;height:16px;pointer-events:none}.mnh-code-edit-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.mnh-code-edit-bar button:disabled{opacity:.45;cursor:not-allowed}.mnh-code-edit-status{margin-left:auto;font-size:11.5px}.mnh-code-edit-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,20,.68);font:15px/1.5 system-ui,sans-serif}.mnh-code-edit-card{width:min(440px,100%);background:#fff;color:#172033;border:1px solid #c7d2e0;border-radius:14px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.mnh-code-edit-card h2{margin:0 0 8px;font-size:1.2rem}.mnh-code-edit-card p{margin:0 0 12px}.mnh-code-edit-card label{display:block;margin-bottom:6px;font-weight:700}.mnh-code-edit-card input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #8fa1b8;border-radius:8px;font:inherit}.mnh-code-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.mnh-code-edit-actions button{cursor:pointer;border:1px solid #6f8198;border-radius:8px;padding:8px 13px;background:#eef3f9;color:#172033;font:700 14px/1.2 system-ui,sans-serif}.mnh-code-edit-actions button[type=submit]{background:#0b5d7a;color:#fff}.mnh-code-edit-modal-open,.mnh-code-edit-modal-open body{overflow:hidden}.mnh-code-edit-badge{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%}[data-mnh-code-editing=true]{display:block;min-width:100%;box-sizing:border-box;outline:2px solid #0b7a5a;outline-offset:2px;cursor:text;background:rgba(20,150,105,.07)}@media(max-width:640px){.mnh-code-edit-bar button{min-height:40px;touch-action:manipulation}.mnh-code-edit-status{width:100%;margin-left:0}}";
     document.head.appendChild(style);
   }
+  function extensionFor(el) {
+    var page = pageKey();
+    if (/python-command-library\\.html$/i.test(page)) {
+      var card = el.closest ? el.closest(".c") : null;
+      return card && card.getAttribute("data-exec-type") === "terminal" ? "txt" : "py";
+    }
+    if (/python-jupyter-windows-setup-simulation\\.html$/i.test(page)) {
+      var command = el.closest ? el.closest(".cmd") : null;
+      var badge = command ? command.querySelector(".badge") : null;
+      return badge && /powershell|\\bps\\b/i.test(badge.textContent || "") ? "ps1" : "py";
+    }
+    var first = String(textOf(el) || "").split("\\n")[0].trim();
+    return /^(?:python\\s+-m\\s+(?:pip|jupyter)|py\\s+-m\\s+pip|pip\\s+install|conda\\s+install|jupyter\\s+)/i.test(first) ? "txt" : "py";
+  }
   function download(el, id) {
     var blob = new Blob([textOf(el)], { type: "text/plain;charset=utf-8" });
     var url = URL.createObjectURL(blob), a = document.createElement("a");
