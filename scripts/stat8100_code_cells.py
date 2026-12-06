@@ -59,13 +59,14 @@ CODE["setup"] = dedent(r'''
 
     def show_publication_table(frame, caption, note="", name="table", index=False):
         """Render a publication-style three-rule table with four working actions."""
+        global _output_actions
         if not isinstance(frame, pd.DataFrame):
             frame = pd.DataFrame(frame)
         _output_actions += 1
         uid = "mnh_pub_table_%d" % _output_actions
         table_html = frame.to_html(index=index, border=0, escape=True,
                                    classes="mnh-publication-table")
-        caption_html = "<caption>" + _html.escape(str(caption)) + "</caption>"
+        caption_html = "<h4 style=\"margin:4px 0 8px\">" + _html.escape(str(caption)) + "</h4>"
         note_html = ('<p class="mnh-table-note"><strong>Note.</strong> ' +
                      _html.escape(str(note)) + '</p>') if note else ""
         style = """
@@ -649,9 +650,7 @@ CODE["q1a"] = dedent(r'''
         "denominator": [n_preterm, n_lowbw],
         "sample_proportion": [p_preterm, p_lowbw],
     })
-    print(q1a_table.to_string(index=False, formatters={
-        "sample_proportion": lambda v: f"{v:.4f}"
-    }))
+    show_publication_table(q1a_table, caption="STAT 8100 q1a table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q1a_table")
     record("Q1a", q1a_table.to_dict(orient="records"))
 ''').strip() + "\n"
 
@@ -667,11 +666,9 @@ CODE["q1b"] = dedent(r'''
         "P(low_bw | stratum)": [p_lb_given_preterm, p_lb_given_term],
     })
     contingency_q1 = pd.crosstab(anc["preterm"], anc["low_bw"], margins=True)
-    print(q1b_table.to_string(index=False, formatters={
-        "P(low_bw | stratum)": lambda v: f"{v:.4f}"
-    }))
+    show_publication_table(q1b_table, caption="STAT 8100 q1b table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q1b_table")
     print("\nContingency table (rows=preterm, columns=low_bw):")
-    print(contingency_q1.to_string())
+    show_publication_table(contingency_q1, caption="STAT 8100 contingency q1", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="contingency_q1")
     print(f"\nRisk difference = {p_lb_given_preterm - p_lb_given_term:+.4f}")
     print(f"Risk ratio = {p_lb_given_preterm / p_lb_given_term:.3f}")
     record("Q1b", {
@@ -698,7 +695,7 @@ CODE["q2b"] = dedent(r'''
             "IQR": q3 - q1,
         })
     q2b_summary = pd.DataFrame(rows)
-    print(q2b_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(q2b_summary, caption="STAT 8100 q2b summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q2b_summary")
     record("Q2b", q2b_summary.to_dict(orient="records"))
 ''').strip() + "\n"
 
@@ -730,7 +727,7 @@ CODE["q2c"] = dedent(r'''
     show_output(plt.gcf(), "q2c_distributions")
     plt.close("all")
     q2c_summary = pd.DataFrame(dist_rows)
-    print(q2c_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(q2c_summary, caption="STAT 8100 q2c summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q2c_summary")
     record("Q2c", q2c_summary.to_dict(orient="records"))
 ''').strip() + "\n"
 
@@ -778,7 +775,7 @@ CODE["q3a"] = dedent(r'''
         "value": [mean_bw, sd_bw, n, df_bw, se_bw, t_crit,
                   manual_ci[0], manual_ci[1], scipy_ci[0], scipy_ci[1]],
     })
-    print(steps.to_string(index=False, float_format=lambda v: f"{v:.6f}"))
+    show_publication_table(steps, caption="STAT 8100 steps", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="steps")
     print(f"Manual and SciPy endpoints agree to <1e-9: "
           f"{np.allclose(manual_ci, scipy_ci, atol=1e-9)}")
     record("Q3a", {
@@ -822,7 +819,7 @@ CODE["q3d"] = dedent(r'''
             "ci_low": ci_f[0], "ci_high": ci_f[1],
         })
     facility_summary = pd.DataFrame(facility_rows)
-    print(facility_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(facility_summary, caption="STAT 8100 facility summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="facility_summary")
 
     # Plot the same deterministic t intervals shown in the table. Seaborn's
     # errorbar=("ci", 95) is a bootstrap interval and would not match them.
@@ -873,7 +870,7 @@ CODE["q4"] = dedent(r'''
     show_output(plt.gcf(), "q4_iptp3_comparison")
     plt.close("all")
 
-    print(group_summary.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(group_summary, caption="STAT 8100 group summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="group_summary")
     print(f"Levene p = {levene.pvalue:.4f}")
     print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, "
           f"p = {welch.pvalue:.4g}")
@@ -925,7 +922,7 @@ CODE["q5"] = dedent(r'''
     show_output(plt.gcf(), "q5_paired_bp")
     plt.close("all")
 
-    print(bp_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(bp_summary, caption="STAT 8100 bp summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="bp_summary")
     print(f"Shapiro-Wilk on differences: W = {shapiro.statistic:.4f}, "
           f"p = {shapiro.pvalue:.4f}")
     print(f"Paired t = {paired_test.statistic:.4f}, p = {paired_test.pvalue:.4g}")
@@ -988,12 +985,12 @@ CODE["q6"] = dedent(r'''
     show_output(plt.gcf(), "q6_anova_diagnostics")
     plt.close("all")
 
-    print(hb_summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    show_publication_table(hb_summary, caption="STAT 8100 hb summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="hb_summary")
     print(f"Levene p = {levene_hb.pvalue:.4f}")
     print(f"One-way ANOVA: F({anova_df_between},{anova_df_within}) = "
           f"{anova.statistic:.3f}, p = {anova.pvalue:.4g}")
     print("\nTukey HSD (equal-variance assumption; multiplicity-adjusted):")
-    print(tukey_df.to_string(index=False))
+    show_publication_table(tukey_df, caption="STAT 8100 tukey df", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="tukey_df")
     print(f"\nAlexander-Govern test for unequal variances: A = "
           f"{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}")
     print(f"Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}")
@@ -1046,7 +1043,7 @@ CODE["q7a"] = dedent(r'''
     plt.close("all")
 
     print("Observed counts:")
-    print(observed.to_string())
+    show_publication_table(observed, caption="STAT 8100 observed", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="observed")
     print("\nRow percentages:")
     print(row_pct.round(1).to_string())
     print("\nColumn percentages:")
@@ -1106,7 +1103,7 @@ CODE["q7c"] = dedent(r'''
         "denominator": [n1, n0],
         "proportion": [p1, p0],
     })
-    print(table.to_string(index=False, formatters={"proportion": lambda v: f"{v:.4f}"}))
+    show_publication_table(table, caption="STAT 8100 table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="table")
     print(f"Difference = {p1 - p0:+.4f}")
     print(f"Newcombe 95% CI = [{diff_ci[0]:.4f}, {diff_ci[1]:.4f}]")
     print(f"Two-proportion z = {z_stat:.4f}, p = {z_p:.4g}")
@@ -1138,7 +1135,7 @@ CODE["q8a"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q8a_simple_regression")
     plt.close("all")
-    print(simple_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(simple_terms, caption="STAT 8100 simple terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="simple_terms")
     print(f"R-squared = {model_simple.rsquared:.4f}; n = {int(model_simple.nobs)}")
     record("Q8a", {
         "terms": simple_terms.to_dict(orient="records"),
@@ -1162,7 +1159,7 @@ CODE["q8b"] = dedent(r'''
         "ci_high": multi_ci.iloc[:, 1].values,
         "p_value": model_multi.pvalues.values,
     })
-    print(multi_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(multi_terms, caption="STAT 8100 multi terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="multi_terms")
     print(f"R-squared = {model_multi.rsquared:.4f}, "
           f"adjusted R-squared = {model_multi.rsquared_adj:.4f}, "
           f"n = {int(model_multi.nobs)}")
@@ -1229,7 +1226,7 @@ CODE["q8d"] = dedent(r'''
     model_extended = smf.ols(formula_extended, data=anc_model).fit()
     anova_models = sm.stats.anova_lm(model_multi, model_extended)
     print("Nested-model comparison (base vs + facility_type):")
-    print(anova_models.to_string(float_format=lambda v: f"{v:.6g}"))
+    show_publication_table(anova_models, caption="STAT 8100 anova models", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="anova_models")
     print(f"AIC base = {model_multi.aic:.2f}")
     print(f"AIC extended = {model_extended.aic:.2f}")
     print(f"Adjusted R2 base = {model_multi.rsquared_adj:.4f}")
@@ -1258,9 +1255,9 @@ CODE["q8e"] = dedent(r'''
         hypothetical_with_facility
     ).summary_frame(alpha=0.05)
     print("Model without facility type (Q8b):")
-    print(prediction.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(prediction, caption="STAT 8100 prediction", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="prediction")
     print("\nModel with facility type, assuming Urban (Q8d):")
-    print(prediction_urban.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    show_publication_table(prediction_urban, caption="STAT 8100 prediction urban", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="prediction_urban")
     record("Q8e", {
         "model_without_facility": prediction.iloc[0].to_dict(),
         "model_with_facility_urban": prediction_urban.iloc[0].to_dict(),
@@ -1303,7 +1300,7 @@ CODE["q9"] = dedent(r'''
     show_output(plt.gcf(), "q9_logistic_probability")
     plt.close("all")
 
-    print(logit_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(logit_terms, caption="STAT 8100 logit terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="logit_terms")
     print(f"Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}")
     for label, probability in zip(["No anaemia", "Anaemia"], scenario_probabilities):
         print(f"{label}: predicted probability = {probability:.4f}")
@@ -1526,7 +1523,7 @@ CODE["q10e"] = dedent(r'''
         "hr_ci_high": np.exp(cox_ci[:, 1]),
         "p_value": cox_model.pvalues,
     })
-    print(cox_terms.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(cox_terms, caption="STAT 8100 cox terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="cox_terms")
     print("\nReference levels: anaemia = No anaemia; delivery_mode = Vaginal; "
           "age = per one-year increase.")
     record("Q10e", cox_terms.to_dict(orient="records"))
@@ -1565,7 +1562,7 @@ CODE["q10f"] = dedent(r'''
     show_output(plt.gcf(), "q10f_schoenfeld")
     plt.close("all")
 
-    print(ph_tests.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    show_publication_table(ph_tests, caption="STAT 8100 ph tests", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="ph_tests")
     print("This is a Schoenfeld-residual screening test using statsmodels 0.15; "
           "it is an approximate Python diagnostic, not a definitive proportional-hazards test.")
     record("Q10f", ph_tests.to_dict(orient="records"))
