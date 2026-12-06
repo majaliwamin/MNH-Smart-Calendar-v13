@@ -122,5 +122,14 @@ def test_frontend_keeps_local_edits_as_migration_backup_not_authority():
     assert "Review Local Edit" in source
     assert "mnh.codeedit.backup.v1" in source
     assert "fetchPageCloud" in source
-    assert "Unsaved draft is protected" in source
+    assert "unsaved draft is protected" in source
     assert 'var PASSWORD =' not in source
+
+def test_each_cloud_revision_is_recoverable(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    assert save(client, "print('revision 1')", revision=0).status_code == 200
+    assert save(client, "print('revision 2')", revision=1).status_code == 200
+    history = client.get(f"{URL}/history")
+    assert history.status_code == 200
+    assert [item["revision"] for item in history.json()["history"]] == [1, 2]
+    assert history.json()["history"][0]["code"] == "print('revision 1')"
