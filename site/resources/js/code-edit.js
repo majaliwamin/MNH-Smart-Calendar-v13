@@ -287,7 +287,8 @@
             action: "restore", editor_identity: editorIdentity()
           }).then(function (data) {
             revision = Number(data.revision || 0); cloudBlocks[id] = data; dirty = false; pendingCloud = null;
-            applyCode(el, original); setBadge(state, "saved", "Original restored in cloud");
+            original = data.original_code || data.current_code || original;
+          applyCode(el, data.current_code || original); setBadge(state, "saved", "Original restored in cloud");
             setStatus(status, "Canonical original restored · revision " + revision);
             localRemove(storageKey(id)); localSet(backupKey(id), original);
             if (unlocked) save.disabled = false;
@@ -352,6 +353,7 @@
         if (!dirty && !pendingCloud) setStatus(status, "Read-only · canonical resource version");
         return;
       }
+      if (!firstCloudApply && typeof data.original_code === "string") original = data.original_code;
       var incomingRevision = Number(data.revision || 0);
       if (dirty && incomingRevision > revision) {
         pendingCloud = data; review.hidden = false;
