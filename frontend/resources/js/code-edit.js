@@ -171,6 +171,56 @@
     node.textContent = state === "saved" ? "✓" : state === "editing" ? "✎" : "▣";
     node.title = label; node.setAttribute("aria-label", label); node.setAttribute("data-state", state);
   }
+  function highlightCode(pre) {
+    if (!pre) return;
+    var code = pre.querySelector && pre.querySelector("code");
+    if (!code) {
+      code = document.createElement("code");
+      code.textContent = pre.textContent || "";
+      pre.textContent = "";
+      pre.appendChild(code);
+    }
+    var source = code.textContent || "";
+    if (!source.trim()) return;
+    var langClass = ((code.className || "") + " " + (pre.className || "")).toLowerCase();
+    var isR = /language-r|lang-r|r-code/.test(langClass);
+    var isSql = /language-sql|lang-sql/.test(langClass);
+    var keywords = isR
+      ? "if else repeat while function for in next break TRUE FALSE NULL NA NaN Inf return library require data.frame tibble mutate filter select summarise group_by ggplot aes"
+      : isSql
+      ? "SELECT FROM WHERE AND OR NOT NULL AS JOIN LEFT RIGHT INNER OUTER ON GROUP BY ORDER HAVING COUNT SUM AVG MIN MAX DISTINCT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE PRIMARY KEY"
+      : "and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield False None True";
+    var builtins = isR ? "c seq mean median sd var sum min max range length table factor as.factor as.numeric as.character read.csv read.table glm lm summary plot hist library require" :
+      isSql ? "COUNT SUM AVG MIN MAX COALESCE CAST ROUND" :
+      "print len range int float str bool list dict set tuple sum min max abs round sorted enumerate zip isinstance type open super input map filter any all pandas numpy";
+    var keyword = new RegExp("^(?:" + keywords.split(/\\s+/).join("|") + ")$", isSql ? "i" : "");
+    var builtin = new RegExp("^(?:" + builtins.split(/\\s+/).join("|") + ")$", isSql ? "i" : "");
+    var tokenPattern = /#[^\\n]*|--[^\\n]*|\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/|(?:[furbFURB]{0,2})(?:\"\\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?''')|\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b|[A-Za-z_$][\\w$]*|[-+*/%=<>!&|^~]+/g;
+    var fragment = document.createDocumentFragment();
+    var last = 0, match;
+    while ((match = tokenPattern.exec(source)) !== null) {
+      if (match.index > last) fragment.appendChild(document.createTextNode(source.slice(last, match.index)));
+      var token = match[0], cls = "";
+      if (/^(#|--|\\/\\/|\\/\\*)/.test(token)) cls = "tok-comment";
+      else if (/^(?:[furbFURB]{0,2})(?:\"|'|''')/.test(token)) cls = "tok-string";
+      else if (/^\\d/.test(token)) cls = "tok-number";
+      else if (keyword.test(token)) cls = "tok-keyword";
+      else if (builtin.test(token)) cls = "tok-builtin";
+      else if (/^[A-Za-z_$][\\w$]*$/.test(token)) {
+        var rest = source.slice(tokenPattern.lastIndex);
+        cls = /^\\s*\\(/.test(rest) ? "tok-function" : "tok-variable";
+      } else cls = "tok-operator";
+      var span = document.createElement("span");
+      span.className = cls;
+      span.textContent = token;
+      fragment.appendChild(span);
+      last = tokenPattern.lastIndex;
+    }
+    if (last < source.length) fragment.appendChild(document.createTextNode(source.slice(last)));
+    code.replaceChildren(fragment);
+    pre.setAttribute("data-mnh-highlighted", "1");
+  }
+  window.highlightCode = highlightCode;
   function rehighlight(el) {
     var pre = el.tagName === "PRE" ? el : (el.closest ? el.closest("pre") : null);
     if (pre && typeof window.highlightCode === "function") {
@@ -442,7 +492,7 @@ style.textContent += ".mnh-code-theme-controls{display:inline-flex;gap:4px;align
     var nodes = document.querySelectorAll(selector);
     for (var n = 0; n < nodes.length; n++) {
       if (nodes[n].getAttribute("data-mnh-code-edit") === "1") continue;
-      nodes[n].setAttribute("data-mnh-code-edit", "1"); setup(nodes[n], n);
+      nodes[n].setAttribute("data-mnh-code-edit", "1"); rehighlight(nodes[n]); setup(nodes[n], n);
     }
     refreshAll();
     window.setInterval(refreshAll, POLL_MS);
