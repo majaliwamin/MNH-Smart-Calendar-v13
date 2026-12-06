@@ -760,127 +760,290 @@ CODE["audit"] = dedent(r'''
 ''').strip() + "\n"
 
 CODE["q1a"] = dedent(r'''
-    n_preterm = int(anc["preterm"].notna().sum())
-    n_lowbw = int(anc["low_bw"].notna().sum())
-    p_preterm = float(anc["preterm"].mean())
-    p_lowbw = float(anc["low_bw"].mean())
-    q1a_table = pd.DataFrame({
-        "event": ["Preterm delivery", "Low birth weight"],
-        "count": [int(anc["preterm"].sum()), int(anc["low_bw"].sum())],
-        "denominator": [n_preterm, n_lowbw],
-        "sample_proportion": [p_preterm, p_lowbw],
-    })
-    show_publication_table(q1a_table, caption="STAT 8100 q1a table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q1a_table", index=False)
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    if not all(name in globals() for name in ("DATASETS", "require_data", "record", "show_publication_table")):
+        raise RuntimeError("Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.")
+    
+    anc_data = require_data("anc").copy()
+    required = {"preterm", "low_bw"}
+    missing_columns = required.difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"ANC dataset is missing required columns: {sorted(missing_columns)}")
+    
+    q1a_rows = []
+    for column, label in (("preterm", "Preterm delivery"), ("low_bw", "Low birth weight")):
+        values = pd.to_numeric(anc_data[column], errors="coerce").dropna()
+        invalid = sorted(set(values.unique()) - {0, 1})
+        if invalid:
+            raise ValueError(f"{column} must contain only 0/1 values; found {invalid}.")
+        if values.empty:
+            raise ValueError(f"No non-missing observations are available for {column}.")
+        q1a_rows.append({
+            "event": label,
+            "count": int(values.sum()),
+            "denominator": int(values.size),
+            "missing_excluded": int(anc_data[column].isna().sum()),
+            "sample_proportion": float(values.mean()),
+        })
+    
+    q1a_table = pd.DataFrame(q1a_rows)
+    show_publication_table(
+        q1a_table,
+        caption="STAT 8100 Q1a: marginal probabilities",
+        note="Each outcome uses its own non-missing denominator. These are sample proportions from the supplied teaching cohort.",
+        name="q1a_table",
+        index=False,
+    )
     record("Q1a", q1a_table.to_dict(orient="records"))
+    
 ''').strip() + "\n"
 
 CODE["q1b"] = dedent(r'''
-    preterm_group = anc.loc[anc["preterm"] == 1, "low_bw"]
-    term_group = anc.loc[anc["preterm"] == 0, "low_bw"]
-    p_lb_given_preterm = float(preterm_group.mean())
-    p_lb_given_term = float(term_group.mean())
-    q1b_table = pd.DataFrame({
-        "stratum": ["Preterm (preterm=1)", "Term (preterm=0)"],
-        "low_bw_count": [int(preterm_group.sum()), int(term_group.sum())],
-        "stratum_n": [int(preterm_group.size), int(term_group.size)],
-        "P(low_bw | stratum)": [p_lb_given_preterm, p_lb_given_term],
-    })
-    contingency_q1 = pd.crosstab(anc["preterm"], anc["low_bw"], margins=True)
-    show_publication_table(q1b_table, caption="STAT 8100 q1b table", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q1b_table", index=False)
-    print("\nContingency table (rows=preterm, columns=low_bw):")
-    show_publication_table(contingency_q1, caption="STAT 8100 contingency q1", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="contingency_q1", index=True)
-    print(f"\nRisk difference = {p_lb_given_preterm - p_lb_given_term:+.4f}")
-    print(f"Risk ratio = {p_lb_given_preterm / p_lb_given_term:.3f}")
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    if not all(name in globals() for name in ("DATASETS", "require_data", "record", "show_publication_table")):
+        raise RuntimeError("Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.")
+    
+    anc_data = require_data("anc").copy()
+    required = {"preterm", "low_bw"}
+    missing_columns = required.difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"ANC dataset is missing required columns: {sorted(missing_columns)}")
+    
+    paired_outcomes = anc_data[["preterm", "low_bw"]].apply(pd.to_numeric, errors="coerce")
+    complete = paired_outcomes.dropna().copy()
+    for column in ("preterm", "low_bw"):
+        invalid = sorted(set(complete[column].unique()) - {0, 1})
+        if invalid:
+            raise ValueError(f"{column} must contain only 0/1 values; found {invalid}.")
+    if complete.empty:
+        raise ValueError("No complete preterm/low-birth-weight outcome pairs are available.")
+    
+    contingency_q1 = pd.crosstab(
+        complete["preterm"], complete["low_bw"]
+    ).reindex(index=[0, 1], columns=[0, 1], fill_value=0)
+    contingency_q1.index = pd.Index(["Term", "Preterm"], name="Gestational outcome")
+    contingency_q1.columns = pd.Index(["Normal birthweight", "Low birthweight"], name="Birthweight outcome")
+    
+    risk_term = float(complete.loc[complete["preterm"] == 0, "low_bw"].mean()) if (complete["preterm"] == 0).any() else None
+    risk_preterm = float(complete.loc[complete["preterm"] == 1, "low_bw"].mean()) if (complete["preterm"] == 1).any() else None
+    risk_difference = (risk_preterm - risk_term) if risk_preterm is not None and risk_term is not None else None
+    risk_ratio = (
+        risk_preterm / risk_term
+        if risk_preterm is not None and risk_term is not None and risk_term > 0
+        else None
+    )
+    
+    q1b_table = pd.DataFrame([
+        {
+            "group": "Term",
+            "low_bw_count": int(contingency_q1.loc["Term", "Low birthweight"]),
+            "denominator": int((complete["preterm"] == 0).sum()),
+            "conditional_probability": risk_term,
+        },
+        {
+            "group": "Preterm",
+            "low_bw_count": int(contingency_q1.loc["Preterm", "Low birthweight"]),
+            "denominator": int((complete["preterm"] == 1).sum()),
+            "conditional_probability": risk_preterm,
+        },
+    ])
+    show_publication_table(
+        q1b_table,
+        caption="STAT 8100 Q1b: conditional probabilities",
+        note="Conditional probabilities use complete pairs for preterm and low-birth-weight status.",
+        name="q1b_table",
+        index=False,
+    )
+    show_publication_table(
+        contingency_q1,
+        caption="STAT 8100 Q1b: 2 × 2 contingency table",
+        note="Rows are term/preterm status; columns are normal/low birthweight.",
+        name="contingency_q1",
+        index=True,
+    )
+    print(f"Complete outcome pairs: {len(complete)} of {len(anc_data)}")
+    print(f"Risk difference (preterm minus term): {risk_difference if risk_difference is not None else 'Not estimable'}")
+    print(f"Risk ratio (preterm versus term): {risk_ratio if risk_ratio is not None else 'Not estimable'}")
     record("Q1b", {
-        "table": q1b_table.to_dict(orient="records"),
+        "conditional_probabilities": q1b_table.to_dict(orient="records"),
         "contingency": contingency_q1.to_dict(),
-        "risk_difference": p_lb_given_preterm - p_lb_given_term,
-        "risk_ratio": p_lb_given_preterm / p_lb_given_term,
+        "complete_pairs": int(len(complete)),
+        "excluded_incomplete": int(len(anc_data) - len(complete)),
+        "risk_difference": risk_difference,
+        "risk_ratio": risk_ratio,
     })
+    
 ''').strip() + "\n"
 
 CODE["q2b"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    if not all(name in globals() for name in ("DATASETS", "require_data", "record", "show_publication_table")):
+        raise RuntimeError("Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.")
+    
+    anc_data = require_data("anc").copy()
     desc_columns = ["age", "bmi", "hb", "gest_age", "birthweight"]
+    missing_columns = set(desc_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"ANC dataset is missing required descriptive columns: {sorted(missing_columns)}")
+    
     rows = []
     for column in desc_columns:
-        series = anc[column]
-        q1, q3 = series.quantile([0.25, 0.75])
+        series = pd.to_numeric(anc_data[column], errors="coerce")
+        valid = series.dropna()
+        q1, q3 = valid.quantile([0.25, 0.75]) if not valid.empty else (np.nan, np.nan)
         rows.append({
             "variable": column,
-            "n_non_missing": int(series.notna().sum()),
+            "n_non_missing": int(valid.size),
             "n_missing": int(series.isna().sum()),
-            "mean": series.mean(),
-            "sd": series.std(ddof=1),
-            "median": series.median(),
-            "IQR": q3 - q1,
+            "mean": float(valid.mean()) if not valid.empty else None,
+            "sd": float(valid.std(ddof=1)) if valid.size >= 2 else None,
+            "median": float(valid.median()) if not valid.empty else None,
+            "Q1": float(q1) if pd.notna(q1) else None,
+            "Q3": float(q3) if pd.notna(q3) else None,
+            "IQR": float(q3 - q1) if pd.notna(q1) and pd.notna(q3) else None,
         })
+    
     q2b_summary = pd.DataFrame(rows)
-    show_publication_table(q2b_summary, caption="STAT 8100 q2b summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q2b_summary", index=False)
+    show_publication_table(
+        q2b_summary,
+        caption="STAT 8100 Q2b: descriptive statistics",
+        note="Missing values are excluded separately for each variable; denominators are shown explicitly.",
+        name="q2b_summary",
+        index=False,
+    )
     record("Q2b", q2b_summary.to_dict(orient="records"))
+    
 ''').strip() + "\n"
 
 CODE["q2c"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    if not all(name in globals() for name in ("DATASETS", "require_data", "record", "show_publication_table", "show_output")):
+        raise RuntimeError("Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.")
+    
+    anc_data = require_data("anc").copy()
     dist_columns = ["birthweight", "gest_age"]
+    missing_columns = set(dist_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"ANC dataset is missing required distribution columns: {sorted(missing_columns)}")
+    
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     dist_rows = []
     for axis, column in zip(axes, dist_columns):
-        values = anc[column].dropna()
-        sns.histplot(values, kde=True, bins=24, ax=axis, color="#0b4f8a")
-        axis.axvline(values.mean(), color="#d97706", linestyle="--", label="Mean")
-        axis.axvline(values.median(), color="#166534", linestyle=":", label="Median")
+        values = pd.to_numeric(anc_data[column], errors="coerce").dropna()
+        if values.empty:
+            axis.text(0.5, 0.5, "No non-missing observations", ha="center", va="center", transform=axis.transAxes)
+            axis.set_title(f"Distribution of {column}")
+            continue
+    
+        sns.histplot(values, kde=bool(values.size >= 3 and values.nunique() > 1), bins=24, ax=axis)
+        axis.axvline(values.mean(), linestyle="--", label="Mean")
+        axis.axvline(values.median(), linestyle=":", label="Median")
         axis.set_title(f"Distribution of {column}")
         axis.legend(fontsize=8)
+    
         q1, q3 = values.quantile([0.25, 0.75])
         iqr = q3 - q1
         low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
         dist_rows.append({
             "variable": column,
             "n": int(values.size),
-            "mean": values.mean(),
-            "median": values.median(),
-            "sd": values.std(ddof=1),
-            "skewness": values.skew(),
+            "missing": int(anc_data[column].isna().sum()),
+            "mean": float(values.mean()),
+            "median": float(values.median()),
+            "sd": float(values.std(ddof=1)) if values.size >= 2 else None,
+            "skewness": float(values.skew()) if values.size >= 3 and values.nunique() > 1 else None,
             "iqr_outliers_low": int((values < low).sum()),
             "iqr_outliers_high": int((values > high).sum()),
         })
+    
     plt.tight_layout()
     show_output(plt.gcf(), "q2c_distributions")
     plt.close("all")
     q2c_summary = pd.DataFrame(dist_rows)
-    show_publication_table(q2c_summary, caption="STAT 8100 q2c summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="q2c_summary", index=False)
+    show_publication_table(
+        q2c_summary,
+        caption="STAT 8100 Q2c: distribution summaries",
+        note="The histogram shows shape; the table reports centre, spread, missingness and the 1.5 × IQR outlier rule.",
+        name="q2c_summary",
+        index=False,
+    )
     record("Q2c", q2c_summary.to_dict(orient="records"))
+    
 ''').strip() + "\n"
 
 CODE["q2d"] = dedent(r'''
-    corr_data = anc[["gest_age", "birthweight"]].dropna()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    if not all(name in globals() for name in ("DATASETS", "require_data", "record", "show_output")):
+        raise RuntimeError("Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.")
+    
+    anc_data = require_data("anc").copy()
+    required = {"gest_age", "birthweight"}
+    missing_columns = required.difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"ANC dataset is missing correlation columns: {sorted(missing_columns)}")
+    
+    corr_data = anc_data[["gest_age", "birthweight"]].apply(pd.to_numeric, errors="coerce").dropna()
+    if len(corr_data) < 4:
+        raise ValueError(f"At least four complete gestational-age/birthweight pairs are required; found {len(corr_data)}.")
+    if corr_data["gest_age"].nunique() < 2 or corr_data["birthweight"].nunique() < 2:
+        raise ValueError("Pearson and Spearman correlations cannot be calculated because one variable is constant.")
+    
     pearson = st.pearsonr(corr_data["gest_age"], corr_data["birthweight"])
     spearman = st.spearmanr(corr_data["gest_age"], corr_data["birthweight"])
     pearson_ci = pearson.confidence_interval(confidence_level=0.95)
+    
+    fig, ax = plt.subplots(figsize=(7, 4.8))
     sns.regplot(
-        data=corr_data, x="gest_age", y="birthweight",
+        data=corr_data,
+        x="gest_age",
+        y="birthweight",
         scatter_kws={"alpha": 0.55, "s": 24},
-        line_kws={"color": "#d97706"}, ax=None,
+        line_kws={"color": "#d97706"},
+        ax=ax,
     )
-    plt.title("Gestational age vs birthweight (simulated teaching data)")
+    ax.set_title("Gestational age vs birthweight (simulated teaching data)")
+    ax.set_xlabel("Gestational age (weeks)")
+    ax.set_ylabel("Birthweight (g)")
     plt.tight_layout()
-    show_output(plt.gcf(), "q2d_correlation")
-    plt.close("all")
-    print(f"Pearson r  = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, "
-          f"95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]")
+    show_output(fig, "q2d_correlation")
+    plt.close(fig)
+    
+    print(f"Complete pairs: {len(corr_data)}")
+    print(f"Pearson r = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, 95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]")
     print(f"Spearman rho = {spearman.statistic:.4f}, p = {spearman.pvalue:.4g}")
     record("Q2d", {
         "n": int(len(corr_data)),
+        "missing_pairs_excluded": int(len(anc_data) - len(corr_data)),
         "pearson_r": float(pearson.statistic),
         "pearson_p": float(pearson.pvalue),
         "pearson_ci": [float(pearson_ci.low), float(pearson_ci.high)],
         "spearman_rho": float(spearman.statistic),
         "spearman_p": float(spearman.pvalue),
     })
+    
 ''').strip() + "\n"
 
 CODE["q3a"] = dedent(r'''
-    bw = anc["birthweight"].dropna()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["birthweight"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q3A dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    bw = anc_data["birthweight"].dropna()
     n = int(bw.size)
+    if n < 2:
+        raise ValueError(f"At least two non-missing birthweight observations are required; found {n}.")
     mean_bw = float(bw.mean())
     sd_bw = float(bw.std(ddof=1))
     se_bw = sd_bw / np.sqrt(n)
@@ -903,10 +1066,27 @@ CODE["q3a"] = dedent(r'''
         "t_critical": t_crit, "ci": [float(manual_ci[0]), float(manual_ci[1])],
         "scipy_ci": [float(scipy_ci[0]), float(scipy_ci[1])],
     })
+    
 ''').strip() + "\n"
 
 CODE["q3b"] = dedent(r'''
-    anaemia = anc["anaemia"].dropna().astype(int)
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["anaemia"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q3B dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    anaemia = anc_data["anaemia"].dropna().astype(int)
     events = int(anaemia.sum())
     denominator = int(anaemia.size)
     prevalence = events / denominator
@@ -915,21 +1095,40 @@ CODE["q3b"] = dedent(r'''
     print(f"Eligible non-missing denominator: {denominator}")
     print(f"Prevalence: {prevalence:.4f} ({prevalence * 100:.2f}%)")
     print(f"Wilson 95% CI: [{wilson_ci[0]:.4f}, {wilson_ci[1]:.4f}]")
-    print(f"Records excluded from denominator: {int(anc['anaemia'].isna().sum())}")
+    print(f"Records excluded from denominator: {int(anc_data['anaemia'].isna().sum())}")
     record("Q3b", {
         "events": events, "denominator": denominator,
         "prevalence": float(prevalence),
         "ci": [float(wilson_ci[0]), float(wilson_ci[1])],
-        "missing_excluded": int(anc["anaemia"].isna().sum()),
+        "missing_excluded": int(anc_data["anaemia"].isna().sum()),
     })
+    
 ''').strip() + "\n"
 
 CODE["q3d"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["facility_type","birthweight"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q3D dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
     facility_order = ["Urban", "Peri-urban", "Rural"]
     facility_rows = []
     for facility in facility_order:
-        values = anc.loc[anc["facility_type"] == facility, "birthweight"].dropna()
+        values = anc_data.loc[anc_data["facility_type"] == facility, "birthweight"].dropna()
         n_f = int(values.size)
+        if n_f < 2:
+            raise ValueError(f"Facility {facility!r} has fewer than two non-missing birthweight observations.")
         mean_f = float(values.mean())
         sd_f = float(values.std(ddof=1))
         se_f = sd_f / np.sqrt(n_f)
@@ -940,7 +1139,7 @@ CODE["q3d"] = dedent(r'''
         })
     facility_summary = pd.DataFrame(facility_rows)
     show_publication_table(facility_summary, caption="STAT 8100 facility summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="facility_summary", index=False)
-
+    
     # Plot the same deterministic t intervals shown in the table. Seaborn's
     # errorbar=("ci", 95) is a bootstrap interval and would not match them.
     x_positions = np.arange(len(facility_order))
@@ -960,11 +1159,30 @@ CODE["q3d"] = dedent(r'''
     show_output(plt.gcf(), "q3d_facility_ci")
     plt.close("all")
     record("Q3d", facility_summary.to_dict(orient="records"))
+    
 ''').strip() + "\n"
 
 CODE["q4"] = dedent(r'''
-    yes = anc.loc[anc["iptp3"] == "Yes", "birthweight"].dropna()
-    no = anc.loc[anc["iptp3"] == "No", "birthweight"].dropna()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["iptp3","birthweight"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q4 dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    yes = anc_data.loc[anc_data["iptp3"] == "Yes", "birthweight"].dropna()
+    no = anc_data.loc[anc_data["iptp3"] == "No", "birthweight"].dropna()
+    if yes.size < 2 or no.size < 2:
+        raise ValueError(f"Both IPTp3 groups need at least two non-missing birthweight values; Yes={yes.size}, No={no.size}.")
     group_summary = pd.DataFrame({
         "iptp3": ["Yes", "No"],
         "n": [int(yes.size), int(no.size)],
@@ -978,9 +1196,9 @@ CODE["q4"] = dedent(r'''
     mean_diff = yes.mean() - no.mean()
     mann = st.mannwhitneyu(yes, no, alternative="two-sided")
     rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
-
+    
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-    sns.boxplot(data=anc, x="iptp3", y="birthweight", order=["No", "Yes"], ax=axes[0])
+    sns.boxplot(data=anc_data, x="iptp3", y="birthweight", order=["No", "Yes"], ax=axes[0])
     axes[0].set_title("Birthweight by IPTp3 status")
     sns.histplot(yes, kde=True, color="#166534", label="IPTp3 Yes", ax=axes[1])
     sns.histplot(no, kde=True, color="#b45309", label="IPTp3 No", ax=axes[1])
@@ -989,7 +1207,7 @@ CODE["q4"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q4_iptp3_comparison")
     plt.close("all")
-
+    
     show_publication_table(group_summary, caption="STAT 8100 group summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="group_summary", index=False)
     print(f"Levene p = {levene.pvalue:.4f}")
     print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, "
@@ -1008,10 +1226,31 @@ CODE["q4"] = dedent(r'''
         "mann_whitney_p": float(mann.pvalue),
         "rank_biserial": float(rank_biserial),
     })
+    
 ''').strip() + "\n"
 
 CODE["q5"] = dedent(r'''
-    paired = bp.copy()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    bp_data = require_data("bp").copy()
+    required_columns = ["id","sbp_booking","sbp_36wk"]
+    missing_columns = set(required_columns).difference(bp_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q5 dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    paired = bp_data[["id", "sbp_booking", "sbp_36wk"]].copy()
+    paired[["sbp_booking", "sbp_36wk"]] = paired[["sbp_booking", "sbp_36wk"]].apply(pd.to_numeric, errors="coerce")
+    paired = paired.dropna(subset=["sbp_booking", "sbp_36wk"]).copy()
+    if len(paired) < 2:
+        raise ValueError(f"At least two complete paired blood-pressure observations are required; found {len(paired)}.")
     paired["diff_36wk_minus_booking"] = paired["sbp_36wk"] - paired["sbp_booking"]
     diff = paired["diff_36wk_minus_booking"]
     bp_summary = pd.DataFrame({
@@ -1028,7 +1267,7 @@ CODE["q5"] = dedent(r'''
     wrong_independent = st.ttest_ind(
         paired["sbp_36wk"], paired["sbp_booking"], equal_var=False
     )
-
+    
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     sns.histplot(diff, kde=True, bins=16, ax=axes[0], color="#0b4f8a")
     axes[0].axvline(0, color="#dc2626", linestyle="--")
@@ -1041,7 +1280,7 @@ CODE["q5"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q5_paired_bp")
     plt.close("all")
-
+    
     show_publication_table(bp_summary, caption="STAT 8100 bp summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="bp_summary", index=False)
     print(f"Shapiro-Wilk on differences: W = {shapiro.statistic:.4f}, "
           f"p = {shapiro.pvalue:.4f}")
@@ -1059,12 +1298,31 @@ CODE["q5"] = dedent(r'''
         "incorrect_independent_t": float(wrong_independent.statistic),
         "incorrect_independent_p": float(wrong_independent.pvalue),
     })
+    
 ''').strip() + "\n"
 
 CODE["q6"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["facility_type","hb"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q6 dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
     facility_order = ["Urban", "Peri-urban", "Rural"]
-    hb_groups = [anc.loc[anc["facility_type"] == f, "hb"].dropna()
+    hb_groups = [anc_data.loc[anc_data["facility_type"] == f, "hb"].dropna()
                  for f in facility_order]
+    if any(group.size < 2 for group in hb_groups):
+        raise ValueError("Each facility group needs at least two non-missing haemoglobin observations for ANOVA.")
     hb_summary = pd.DataFrame({
         "facility_type": facility_order,
         "n": [int(g.size) for g in hb_groups],
@@ -1075,10 +1333,10 @@ CODE["q6"] = dedent(r'''
     levene_hb = st.levene(*hb_groups, center="median")
     anova = st.f_oneway(*hb_groups)
     anova_df_between = len(hb_groups) - 1
-    anova_df_within = int(anc["hb"].notna().sum()) - len(hb_groups)
+    anova_df_within = int(anc_data["hb"].notna().sum()) - len(hb_groups)
     tukey = pairwise_tukeyhsd(
-        anc["hb"].dropna(),
-        anc.loc[anc["hb"].notna(), "facility_type"],
+        anc_data["hb"].dropna(),
+        anc_data.loc[anc_data["hb"].notna(), "facility_type"],
         alpha=0.05,
     )
     tukey_data = tukey.summary().data
@@ -1087,8 +1345,8 @@ CODE["q6"] = dedent(r'''
     # alternative and treat classical ANOVA/Tukey as assumption-dependent.
     alex_govern = st.alexandergovern(*hb_groups)
     kruskal = st.kruskal(*hb_groups)
-
-    temp = anc.loc[anc["hb"].notna(), ["facility_type", "hb"]].copy()
+    
+    temp = anc_data.loc[anc_data["hb"].notna(), ["facility_type", "hb"]].copy()
     temp["residual"] = temp["hb"] - temp.groupby("facility_type")["hb"].transform("mean")
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
     sns.boxplot(data=temp, x="facility_type", y="hb", order=facility_order, ax=axes[0])
@@ -1104,7 +1362,7 @@ CODE["q6"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q6_anova_diagnostics")
     plt.close("all")
-
+    
     show_publication_table(hb_summary, caption="STAT 8100 hb summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="hb_summary", index=False)
     print(f"Levene p = {levene_hb.pvalue:.4f}")
     print(f"One-way ANOVA: F({anova_df_between},{anova_df_within}) = "
@@ -1125,18 +1383,35 @@ CODE["q6"] = dedent(r'''
         "alexander_govern_p": float(alex_govern.pvalue),
         "kruskal_h": float(kruskal.statistic), "kruskal_p": float(kruskal.pvalue),
     })
+    
 ''').strip() + "\n"
 
 CODE["q7a"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["education","anaemia"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q7A dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
     edu_order = ["None", "Primary", "Secondary+"]
-    edu = anc.dropna(subset=["education", "anaemia"]).copy()
+    edu = anc_data.dropna(subset=["education", "anaemia"]).copy()
     edu["education"] = pd.Categorical(edu["education"], categories=edu_order, ordered=True)
     observed = pd.crosstab(edu["education"], edu["anaemia"])
     row_pct = pd.crosstab(edu["education"], edu["anaemia"], normalize="index") * 100
     col_pct = pd.crosstab(edu["education"], edu["anaemia"], normalize="columns") * 100
     chi2, chi_p, chi_df, expected = st.chi2_contingency(observed)
     min_expected = float(expected.min())
-
+    
     # Deterministic Monte Carlo alternative, used only if expected counts are inadequate.
     mc_p = None
     if min_expected < 5:
@@ -1152,7 +1427,7 @@ CODE["q7a"] = dedent(r'''
             sim_stat = st.chi2_contingency(simulated)[0]
             exceed += int(sim_stat >= statistic)
         mc_p = (exceed + 1) / (replicates + 1)
-
+    
     observed.plot(kind="bar", stacked=True, figsize=(7.5, 4.2), color=["#94a3b8", "#0b4f8a"])
     plt.title("Anaemia by education category (simulated teaching data)")
     plt.xlabel("Education")
@@ -1161,7 +1436,7 @@ CODE["q7a"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q7a_education_anaemia")
     plt.close("all")
-
+    
     print("Observed counts:")
     show_publication_table(observed, caption="STAT 8100 observed", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="observed", index=True)
     print("\nRow percentages:")
@@ -1184,10 +1459,27 @@ CODE["q7a"] = dedent(r'''
         "min_expected": min_expected,
         "monte_carlo_p": mc_p,
     })
+    
 ''').strip() + "\n"
 
 CODE["q7b"] = dedent(r'''
-    anaemia_complete = anc["anaemia"].dropna().astype(int)
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["anaemia"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q7B dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    anaemia_complete = anc_data["anaemia"].dropna().astype(int)
     x = int(anaemia_complete.sum())
     n = int(anaemia_complete.size)
     p_hat = x / n
@@ -1202,13 +1494,32 @@ CODE["q7b"] = dedent(r'''
         "exact_p": float(exact.pvalue),
         "ci": [float(wilson[0]), float(wilson[1])],
     })
+    
 ''').strip() + "\n"
 
 CODE["q7c"] = dedent(r'''
-    sub = anc.dropna(subset=["anaemia"]).copy()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["anaemia","preterm"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q7C dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    sub = anc_data.dropna(subset=["anaemia", "preterm"]).copy()
     sub["anaemia"] = sub["anaemia"].astype(int)
     exposed = sub.loc[sub["anaemia"] == 1, "preterm"]
     unexposed = sub.loc[sub["anaemia"] == 0, "preterm"]
+    if exposed.empty or unexposed.empty:
+        raise ValueError("Both anaemia groups must contain complete preterm observations.")
     x1, n1 = int(exposed.sum()), int(exposed.size)
     x0, n0 = int(unexposed.sum()), int(unexposed.size)
     p1, p0 = x1 / n1, x0 / n0
@@ -1234,10 +1545,27 @@ CODE["q7c"] = dedent(r'''
         "ci": [float(diff_ci[0]), float(diff_ci[1])],
         "z": float(z_stat), "z_p": float(z_p), "fisher_p": float(fisher.pvalue),
     })
+    
 ''').strip() + "\n"
 
 CODE["q8a"] = dedent(r'''
-    model_simple = smf.ols("birthweight ~ gest_age", data=anc).fit()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["birthweight","gest_age"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q8A dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    model_simple = smf.ols("birthweight ~ gest_age", data=anc_data).fit()
     simple_ci = model_simple.conf_int()
     simple_terms = pd.DataFrame({
         "term": model_simple.params.index,
@@ -1247,7 +1575,7 @@ CODE["q8a"] = dedent(r'''
         "ci_high": simple_ci.iloc[:, 1].values,
         "p_value": model_simple.pvalues.values,
     })
-    sns.regplot(data=anc, x="gest_age", y="birthweight",
+    sns.regplot(data=anc_data, x="gest_age", y="birthweight",
                 scatter_kws={"alpha": 0.5, "s": 24},
                 line_kws={"color": "#d97706"})
     plt.title(f"Simple linear regression: birthweight ~ gest_age "
@@ -1261,10 +1589,27 @@ CODE["q8a"] = dedent(r'''
         "terms": simple_terms.to_dict(orient="records"),
         "r_squared": float(model_simple.rsquared), "n": int(model_simple.nobs),
     })
+    
 ''').strip() + "\n"
 
 CODE["q8b"] = dedent(r'''
-    anc_model = anc.dropna(subset=["bmi"]).copy()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["birthweight","gest_age","bmi","iptp3","anc_visits"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q8B dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    anc_model = anc_data.dropna(subset=["bmi"]).copy()
     formula_base = (
         "birthweight ~ gest_age + bmi + "
         "C(iptp3, Treatment(reference='No')) + anc_visits"
@@ -1283,17 +1628,38 @@ CODE["q8b"] = dedent(r'''
     print(f"R-squared = {model_multi.rsquared:.4f}, "
           f"adjusted R-squared = {model_multi.rsquared_adj:.4f}, "
           f"n = {int(model_multi.nobs)}")
-    print("Records excluded for missing BMI:", int(anc["bmi"].isna().sum()))
+    print("Records excluded for missing BMI:", int(anc_data["bmi"].isna().sum()))
     record("Q8b", {
         "terms": multi_terms.to_dict(orient="records"),
         "r_squared": float(model_multi.rsquared),
         "adj_r_squared": float(model_multi.rsquared_adj),
         "n": int(model_multi.nobs),
-        "missing_bmi_excluded": int(anc["bmi"].isna().sum()),
+        "missing_bmi_excluded": int(anc_data["bmi"].isna().sum()),
     })
+    
 ''').strip() + "\n"
 
 CODE["q8c"] = dedent(r'''
+    _required_cells = ('q8b',)
+    _required_names = ('model_multi', 'anc_model')
+    _missing = [name for name in _required_names if name not in globals()]
+    if _missing:
+        raise RuntimeError(
+            "Run prerequisite code cell(s) " + ", ".join(_required_cells)
+            + " before this cell. Missing objects: " + ", ".join(_missing)
+        )
+    
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    
     influence = model_multi.get_influence()
     fitted = model_multi.fittedvalues
     residuals = model_multi.resid
@@ -1304,7 +1670,7 @@ CODE["q8c"] = dedent(r'''
     cooks = pd.Series(influence.cooks_distance[0], index=fitted.index)
     top_influential = cooks.sort_values(ascending=False).head(5)
     threshold = 4 / int(model_multi.nobs)
-
+    
     fig, axes = plt.subplots(2, 2, figsize=(12, 9))
     sns.scatterplot(x=fitted, y=residuals, alpha=0.65, ax=axes[0, 0])
     axes[0, 0].axhline(0, color="#dc2626", linestyle="--")
@@ -1323,7 +1689,7 @@ CODE["q8c"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q8c_regression_diagnostics")
     plt.close("all")
-
+    
     print(f"Durbin-Watson statistic = {durbin_watson(residuals):.4f} "
           "(descriptive only: ANC rows have no meaningful time order)")
     print(f"Cook's D warning threshold 4/n = {threshold:.5f}")
@@ -1337,9 +1703,30 @@ CODE["q8c"] = dedent(r'''
             for index, value in top_influential.items()
         ],
     })
+    
 ''').strip() + "\n"
 
 CODE["q8d"] = dedent(r'''
+    _required_cells = ('q8b',)
+    _required_names = ('model_multi', 'anc_model', 'formula_base')
+    _missing = [name for name in _required_names if name not in globals()]
+    if _missing:
+        raise RuntimeError(
+            "Run prerequisite code cell(s) " + ", ".join(_required_cells)
+            + " before this cell. Missing objects: " + ", ".join(_missing)
+        )
+    
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    
     formula_extended = formula_base + (
         " + C(facility_type, Treatment(reference='Urban'))"
     )
@@ -1362,9 +1749,30 @@ CODE["q8d"] = dedent(r'''
         "adj_r2_extended": float(model_extended.rsquared_adj),
         "n": int(model_multi.nobs),
     })
+    
 ''').strip() + "\n"
 
 CODE["q8e"] = dedent(r'''
+    _required_cells = ('q8b', 'q8d')
+    _required_names = ('model_multi', 'model_extended')
+    _missing = [name for name in _required_names if name not in globals()]
+    if _missing:
+        raise RuntimeError(
+            "Run prerequisite code cell(s) " + ", ".join(_required_cells)
+            + " before this cell. Missing objects: " + ", ".join(_missing)
+        )
+    
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    
     hypothetical = pd.DataFrame({
         "gest_age": [39.0], "bmi": [22.0], "iptp3": ["Yes"], "anc_visits": [5],
     })
@@ -1382,10 +1790,27 @@ CODE["q8e"] = dedent(r'''
         "model_without_facility": prediction.iloc[0].to_dict(),
         "model_with_facility_urban": prediction_urban.iloc[0].to_dict(),
     })
+    
 ''').strip() + "\n"
 
 CODE["q9"] = dedent(r'''
-    logit_df = anc.dropna(subset=["anaemia"]).copy()
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    anc_data = require_data("anc").copy()
+    required_columns = ["preterm","age","anaemia","anc_visits"]
+    missing_columns = set(required_columns).difference(anc_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q9 dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    logit_df = anc_data.dropna(subset=["anaemia"]).copy()
     logit_df["anaemia"] = logit_df["anaemia"].astype(int)
     model_logit = smf.logit(
         "preterm ~ age + anaemia + anc_visits", data=logit_df
@@ -1404,7 +1829,7 @@ CODE["q9"] = dedent(r'''
         "age": [25.0, 25.0], "anaemia": [0, 1], "anc_visits": [4.0, 4.0],
     })
     scenario_probabilities = model_logit.predict(scenarios)
-
+    
     visits_grid = np.arange(1, 11, dtype=float)
     curve = pd.DataFrame({
         "anc_visits": np.tile(visits_grid, 2),
@@ -1419,7 +1844,7 @@ CODE["q9"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q9_logistic_probability")
     plt.close("all")
-
+    
     show_publication_table(logit_terms, caption="STAT 8100 logit terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="logit_terms", index=False)
     print(f"Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}")
     for label, probability in zip(["No anaemia", "Anaemia"], scenario_probabilities):
@@ -1433,14 +1858,31 @@ CODE["q9"] = dedent(r'''
             "anaemia": float(scenario_probabilities.iloc[1]),
         },
     })
+    
 ''').strip() + "\n"
 
 CODE["q10a"] = dedent(r'''
-    n_surv = int(surv.shape[0])
-    events = int(surv["readmitted"].sum())
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    survival_data = require_data("survival").copy()
+    required_columns = ["readmitted","time_days"]
+    missing_columns = set(required_columns).difference(survival_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q10A dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    n_surv = int(survival_data.shape[0])
+    events = int(survival_data["readmitted"].sum())
     censored = int(n_surv - events)
     censoring_proportion = censored / n_surv
-    median_follow_up = float(surv["time_days"].median())
+    median_follow_up = float(survival_data["time_days"].median())
     print(f"Participants: {n_surv}")
     print(f"Readmission events: {events}")
     print(f"Censored: {censored} ({censoring_proportion * 100:.1f}%)")
@@ -1451,20 +1893,37 @@ CODE["q10a"] = dedent(r'''
         "censoring_proportion": float(censoring_proportion),
         "median_observed_follow_up": median_follow_up,
     })
+    
 ''').strip() + "\n"
 
 CODE["q10b"] = dedent(r'''
-    km_all = SurvfuncRight(surv["time_days"], surv["readmitted"])
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    survival_data = require_data("survival").copy()
+    required_columns = ["readmitted","time_days"]
+    missing_columns = set(required_columns).difference(survival_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q10B dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    km_all = SurvfuncRight(survival_data["time_days"], survival_data["readmitted"])
     km_times = km_all.surv_times
     km_probs = km_all.surv_prob
     km_se = km_all.surv_prob_se
-
-
+    
+    
     def km_survival_at(time_point):
         idx = int(np.searchsorted(km_times, time_point, side="right")) - 1
         return 1.0 if idx < 0 else float(km_probs[idx]), idx
-
-
+    
+    
     def km_loglog_ci(time_point):
         probability, idx = km_survival_at(time_point)
         if idx < 0:
@@ -1475,8 +1934,8 @@ CODE["q10b"] = dedent(r'''
         factor = 1.96 * se / (probability * np.log(probability))
         return (float(probability ** np.exp(-factor)),
                 float(probability ** np.exp(factor)))
-
-
+    
+    
     s90, _ = km_survival_at(90)
     s180, _ = km_survival_at(180)
     ci90 = km_loglog_ci(90)
@@ -1488,7 +1947,7 @@ CODE["q10b"] = dedent(r'''
     except Exception as exc:  # pragma: no cover - depends on follow-up
         median_survival = None
         median_ci = None
-
+    
     lower = np.array([km_loglog_ci(float(t))[0] for t in km_times])
     upper = np.array([km_loglog_ci(float(t))[1] for t in km_times])
     fig, (ax, risk_ax) = plt.subplots(
@@ -1504,9 +1963,9 @@ CODE["q10b"] = dedent(r'''
     ax.set_ylabel("Survival probability")
     ax.set_title("Kaplan-Meier estimate of post-partum readmission-free survival")
     ax.legend(loc="lower left")
-
+    
     risk_times = [0, 90, 180, 270, 365]
-    at_risk = [int((surv["time_days"] >= t).sum()) for t in risk_times]
+    at_risk = [int((survival_data["time_days"] >= t).sum()) for t in risk_times]
     risk_ax.set_axis_off()
     table = risk_ax.table(
         cellText=[["t (days)"] + [str(t) for t in risk_times],
@@ -1519,7 +1978,7 @@ CODE["q10b"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q10b_kaplan_meier")
     plt.close("all")
-
+    
     print(f"Survival at 90 days: {s90:.4f} (95% CI {ci90[0]:.4f} to {ci90[1]:.4f})")
     print(f"Survival at 180 days: {s180:.4f} (95% CI {ci180[0]:.4f} to {ci180[1]:.4f})")
     print(f"Median survival: {median_survival}")
@@ -1530,39 +1989,58 @@ CODE["q10b"] = dedent(r'''
         "median_survival": median_survival, "median_ci": median_ci,
         "number_at_risk": dict(zip([str(t) for t in risk_times], at_risk)),
     })
+    
 ''').strip() + "\n"
 
 CODE["q10c"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    survival_data = require_data("survival").copy()
+    required_columns = ["readmitted","time_days","anaemia"]
+    missing_columns = set(required_columns).difference(survival_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q10C dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
     strata = ["Anaemia", "No anaemia"]
     km_by_group = {
         group: SurvfuncRight(
-            surv.loc[surv["anaemia"] == group, "time_days"],
-            surv.loc[surv["anaemia"] == group, "readmitted"],
+            survival_data.loc[survival_data["anaemia"] == group, "time_days"],
+            survival_data.loc[survival_data["anaemia"] == group, "readmitted"],
         )
         for group in strata
     }
-
+    
     # Standard two-group log-rank test.
-    event_times = np.sort(surv.loc[surv["readmitted"] == 1, "time_days"].unique())
+    event_times = np.sort(survival_data.loc[survival_data["readmitted"] == 1, "time_days"].unique())
     observed = expected = variance = 0.0
     for time_point in event_times:
-        at_risk_all = int((surv["time_days"] >= time_point).sum())
-        at_risk_a = int(((surv["time_days"] >= time_point) &
-                         (surv["anaemia"] == "Anaemia")).sum())
-        events_all = int(((surv["time_days"] == time_point) &
-                          (surv["readmitted"] == 1)).sum())
-        events_a = int(((surv["time_days"] == time_point) &
-                        (surv["readmitted"] == 1) &
-                        (surv["anaemia"] == "Anaemia")).sum())
+        at_risk_all = int((survival_data["time_days"] >= time_point).sum())
+        at_risk_a = int(((survival_data["time_days"] >= time_point) &
+                         (survival_data["anaemia"] == "Anaemia")).sum())
+        events_all = int(((survival_data["time_days"] == time_point) &
+                          (survival_data["readmitted"] == 1)).sum())
+        events_a = int(((survival_data["time_days"] == time_point) &
+                        (survival_data["readmitted"] == 1) &
+                        (survival_data["anaemia"] == "Anaemia")).sum())
         proportion = at_risk_a / at_risk_all
         observed += events_a
         expected += events_all * proportion
         if at_risk_all > 1:
             variance += (events_all * proportion * (1 - proportion) *
                          (at_risk_all - events_all) / (at_risk_all - 1))
+    if variance <= 0:
+        raise ValueError("The log-rank variance is zero; a two-group log-rank statistic is not estimable.")
     logrank_chi2 = (observed - expected) ** 2 / variance
     logrank_p = float(st.chi2.sf(logrank_chi2, df=1))
-
+    
     fig, ax = plt.subplots(figsize=(9, 5.2))
     colors = {"Anaemia": "#b45309", "No anaemia": "#0b4f8a"}
     for group in strata:
@@ -1576,12 +2054,12 @@ CODE["q10c"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q10c_km_by_anaemia")
     plt.close("all")
-
+    
     print(f"Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}")
     for group in strata:
         km = km_by_group[group]
         idx90 = int(np.searchsorted(km.surv_times, 90, side="right")) - 1
-        n_group = int((surv["anaemia"] == group).sum())
+        n_group = int((survival_data["anaemia"] == group).sum())
         if idx90 >= 0:
             print(f"{group}: n = {n_group}, S(90) = {km.surv_prob[idx90]:.4f}")
         else:
@@ -1595,10 +2073,30 @@ CODE["q10c"] = dedent(r'''
             for group in strata
         },
     })
+    
 ''').strip() + "\n"
 
 CODE["q10d"] = dedent(r'''
-    total_person_time = float(surv["time_days"].sum())
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    survival_data = require_data("survival").copy()
+    required_columns = ["readmitted","time_days"]
+    missing_columns = set(required_columns).difference(survival_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q10D dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
+    events = int(survival_data["readmitted"].sum())
+    total_person_time = float(survival_data["time_days"].sum())
+    if total_person_time <= 0:
+        raise ValueError("Total observed person-time must be greater than zero.")
     rate = events / total_person_time
     rate_per_1000 = rate * 1000
     rate_ci = (
@@ -1621,18 +2119,35 @@ CODE["q10d"] = dedent(r'''
         "exponential_s90": exponential_s90,
         "exponential_s180": exponential_s180,
     })
+    
 ''').strip() + "\n"
 
 CODE["q10e"] = dedent(r'''
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    survival_data = require_data("survival").copy()
+    required_columns = ["time_days","readmitted","anaemia","delivery_mode","age"]
+    missing_columns = set(required_columns).difference(survival_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q10E dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
     cox_design = pd.DataFrame({
-        "anaemia": (surv["anaemia"] == "Anaemia").astype(float),
-        "caesarean": (surv["delivery_mode"] == "Caesarean").astype(float),
-        "age": surv["age"].astype(float),
+        "anaemia": (survival_data["anaemia"] == "Anaemia").astype(float),
+        "caesarean": (survival_data["delivery_mode"] == "Caesarean").astype(float),
+        "age": survival_data["age"].astype(float),
     })
     cox_model = PHReg(
-        endog=surv["time_days"].to_numpy(dtype=float),
+        endog=survival_data["time_days"].to_numpy(dtype=float),
         exog=cox_design.to_numpy(dtype=float),
-        status=surv["readmitted"].to_numpy(dtype=int),
+        status=survival_data["readmitted"].to_numpy(dtype=int),
     ).fit()
     cox_ci = cox_model.conf_int()
     cox_terms = pd.DataFrame({
@@ -1647,16 +2162,42 @@ CODE["q10e"] = dedent(r'''
     print("\nReference levels: anaemia = No anaemia; delivery_mode = Vaginal; "
           "age = per one-year increase.")
     record("Q10e", cox_terms.to_dict(orient="records"))
+    
 ''').strip() + "\n"
 
 CODE["q10f"] = dedent(r'''
+    _required_cells = ('q10e',)
+    _required_names = ('cox_model', 'cox_design')
+    _missing = [name for name in _required_names if name not in globals()]
+    if _missing:
+        raise RuntimeError(
+            "Run prerequisite code cell(s) " + ", ".join(_required_cells)
+            + " before this cell. Missing objects: " + ", ".join(_missing)
+        )
+    
+    # Prerequisite: run the "Reusable setup" cell once in this kernel.
+    try:
+        record
+    except NameError as exc:
+        raise RuntimeError(
+            "Run the 'Reusable setup' cell before this cell. It creates "
+            "the selected datasets, RESULTS and record(); this question cell reuses them."
+        ) from exc
+    
+    survival_data = require_data("survival").copy()
+    required_columns = ["time_days","readmitted","anaemia","delivery_mode","age"]
+    missing_columns = set(required_columns).difference(survival_data.columns)
+    if missing_columns:
+        raise ValueError(f"Q10F dataset is missing required columns: {sorted(missing_columns)}")
+    
+    
     schoenfeld = pd.DataFrame(
         cox_model.schoenfeld_residuals, columns=cox_design.columns
     )
-    schoenfeld["time_days"] = surv["time_days"].to_numpy()
+    schoenfeld["time_days"] = survival_data["time_days"].to_numpy()
     plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
     plot_data["log_time"] = np.log(plot_data["time_days"])
-
+    
     ph_rows = []
     for term in cox_design.columns:
         rho, p_value = st.spearmanr(plot_data[term], plot_data["log_time"])
@@ -1669,7 +2210,7 @@ CODE["q10f"] = dedent(r'''
     reject, p_holm, _, _ = multipletests(ph_tests["p_value"], method="holm")
     ph_tests["p_holm"] = p_holm
     ph_tests["flag_ph_concern"] = reject
-
+    
     fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 3.8))
     for axis, term in zip(np.atleast_1d(axes), cox_design.columns):
         axis.scatter(plot_data["log_time"], plot_data[term], alpha=0.5, s=18)
@@ -1681,11 +2222,12 @@ CODE["q10f"] = dedent(r'''
     plt.tight_layout()
     show_output(plt.gcf(), "q10f_schoenfeld")
     plt.close("all")
-
+    
     show_publication_table(ph_tests, caption="STAT 8100 ph tests", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="ph_tests", index=False)
     print("This is a Schoenfeld-residual screening test using statsmodels 0.15; "
           "it is an approximate Python diagnostic, not a definitive proportional-hazards test.")
     record("Q10f", ph_tests.to_dict(orient="records"))
+    
 ''').strip() + "\n"
 
 CODE["results"] = dedent(r'''
