@@ -416,7 +416,8 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert "Copy cell" in q1a
     assert "Copy setup + cell" not in q1a
     assert "Copy cell only" not in q1a
-    assert "wrap.dataset.prereqs" in companion
+    assert "await copyText(code.textContent,btn" in companion
+    assert "setupCode=" not in companion
     assert "wrap.querySelector('pre code')" in companion
     assert "class=\"verified-output\"" in q1a
     assert "<h4>Interpretation guidance</h4>" in q1a
@@ -667,21 +668,15 @@ def test_setup_accepts_one_uploader_frame_without_opening_a_picker(monkeypatch):
         namespace["require_data"]("bp")
 
 
-def test_copy_buttons_use_real_newlines_and_prerequisite_chain():
+def test_copy_cell_button_copies_only_the_selected_question_cell():
     companion = COMPANION.read_text(encoding="utf-8")
-    assert "String.fromCharCode(10,10)" in companion
-    assert "'\\\\n\\\\n'" not in companion
     assert "function fallbackCopy(text)" in companion
     assert "document.execCommand('copy')" in companion
-    assert "(wrap.dataset.prereqs||'').split(' ')" in companion
-    for key, prerequisites in (
-        ("q8c", "q8b"),
-        ("q8d", "q8b"),
-        ("q8e", "q8b q8d"),
-        ("q10d", "q10a"),
-        ("q10f", "q10e"),
-    ):
-        assert f'data-cell="{key}" data-requires-setup="true" data-prereqs="{prerequisites}"' in companion
+    assert "await copyText(code.textContent,btn" in companion
+    assert "setupCode=" not in companion
+    assert "cellSeparator" not in companion
+    assert "Copy setup + cell" not in companion
+    assert "Copy cell only" not in companion
 
 
 def test_code_window_is_dark_and_high_contrast_in_both_themes():
