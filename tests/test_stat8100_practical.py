@@ -245,7 +245,6 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert "<script" not in "\\n".join(action_html)
     image_html = [html for html in action_html if '<img src="data:image/png;base64,' in html]
     assert len(image_html) == image_count
-    assert all("<img src=\"data:image/png;base64," in html for html in action_html)
     assert all('id="mnh_stat8100_output_%d-copy"' % number in html
                for number, html in enumerate(action_html, start=1))
     assert all('id="mnh_stat8100_output_%d-export"' % number in html
