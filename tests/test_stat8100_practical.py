@@ -413,9 +413,10 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     q1a = _card(companion, "Q1a")
     assert "language-python" in q1a
     assert 'data-requires-setup="true"' in q1a
-    assert "Copy setup + cell" in q1a
-    assert "Copy cell only" in q1a
-    assert "setupCode=document.querySelector('.code-wrap[data-cell=\"setup\"] pre code')" in companion
+    assert "Copy cell" in q1a
+    assert "Copy setup + cell" not in q1a
+    assert "Copy cell only" not in q1a
+    assert "wrap.dataset.prereqs" in companion
     assert "wrap.querySelector('pre code')" in companion
     assert "class=\"verified-output\"" in q1a
     assert "<h4>Interpretation guidance</h4>" in q1a
@@ -637,6 +638,7 @@ def test_setup_registers_uploader_dataframes_without_loading_files(monkeypatch):
 
 def test_setup_registers_single_or_multiple_uploader_frames(monkeypatch):
     module = _code_cells_module(monkeypatch)
+    pd = pytest.importorskip("pandas")
     frames = {
         "anc_cohort.csv": pd.read_csv(SAMPLES / "anc_cohort.csv", keep_default_na=False),
         "bp_paired.csv": pd.read_csv(SAMPLES / "bp_paired.csv"),
@@ -652,6 +654,7 @@ def test_setup_registers_single_or_multiple_uploader_frames(monkeypatch):
 
 def test_setup_accepts_one_uploader_frame_without_opening_a_picker(monkeypatch):
     module = _code_cells_module(monkeypatch)
+    pd = pytest.importorskip("pandas")
     frame = pd.read_csv(SAMPLES / "anc_cohort.csv", keep_default_na=False)
     namespace = {"__name__": "__main__", "dataframes": {"anc_cohort.csv": frame}, "df": frame}
     with contextlib.redirect_stdout(io.StringIO()):
@@ -709,7 +712,13 @@ def test_runtime_replay_reproduces_the_committed_verified_results(monkeypatch):
     monkeypatch.setenv("MNH_DATA_DIR", str(SAMPLES))
     monkeypatch.chdir(ROOT)
 
-    namespace = {"__name__": "__main__"}
+    pd = pytest.importorskip("pandas")
+    frames = {
+        "anc_cohort.csv": pd.read_csv(SAMPLES / "anc_cohort.csv", keep_default_na=False),
+        "bp_paired.csv": pd.read_csv(SAMPLES / "bp_paired.csv", keep_default_na=False),
+        "postpartum_survival.csv": pd.read_csv(SAMPLES / "postpartum_survival.csv", keep_default_na=False),
+    }
+    namespace = {"__name__": "__main__", "dataframes": frames, "df": next(iter(frames.values()))}
     streams = []
     marker = "MNH_VERIFIED_RESULTS_JSON:"
     with warnings.catch_warnings():
