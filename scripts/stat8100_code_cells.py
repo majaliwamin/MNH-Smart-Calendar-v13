@@ -410,6 +410,15 @@ CODE["setup"] = dedent(r'''
         "bp": ["sbp_booking", "sbp_36wk"],
         "survival": ["time_days", "readmitted", "age"],
     }
+    REQUIRED_COLUMNS = {
+        "anc": {
+            "id", "age", "education", "facility_type", "parity", "bmi",
+            "anc_visits", "iptp3", "hb", "anaemia", "gest_age", "preterm",
+            "birthweight", "low_bw",
+        },
+        "bp": {"id", "sbp_booking", "sbp_36wk"},
+        "survival": {"id", "time_days", "readmitted", "anaemia", "delivery_mode", "age"},
+    }
     QUESTION_IDS = [f"Q{i}" for i in range(1, 11)]
 
 
@@ -504,6 +513,12 @@ CODE["setup"] = dedent(r'''
             path, keep_default_na=False,
             na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
         )
+        missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
+        if missing:
+            raise ValueError(
+                f"{Path(path).name} is missing required {key} dataset columns: "
+                f"{', '.join(missing)}."
+            )
         for column in frame.select_dtypes(include=["object", "string"]).columns:
             frame[column] = frame[column].str.strip()
         for column in NUMERIC_COLUMNS.get(key, []):
@@ -515,7 +530,12 @@ CODE["setup"] = dedent(r'''
     _resolved_paths = resolve_data_paths()
     DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
     DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
-    dataframes = {Path(path).name: DATASETS[key] for key, path in DATA_PATHS.items()}
+    dataframes = {}
+    for key, path in DATA_PATHS.items():
+        name = Path(path).name
+        if name in dataframes:
+            name = f"{key}:{name}"
+        dataframes[name] = DATASETS[key]
     anc = DATASETS.get("anc")
     bp = DATASETS.get("bp")
     surv = DATASETS.get("survival")
