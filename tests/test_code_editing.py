@@ -39,7 +39,7 @@ def test_frontend_and_static_site_share_cloud_controller():
     assert "fetchPageCloud" in front
     assert "mnh.codeedit.backup.v1" in front
     assert "Review Local Edit" in front
-    assert "resource code is authoritative" in front.lower()
+    assert "central cloud storage is authoritative" in front.lower()
     for label in ("Enable Editing", "Save Changes", "Copy Code", "Download Code", "Restore Original"):
         assert label in front
 
