@@ -269,7 +269,10 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert 'actionButton("📋 Copy code", "Copy this code cell", "cell-copy"' in sources
     assert 'actionButton("⇩ Export code", "Export this code cell as .py", "cell-export"' in sources
     assert "function scan()" in sources
-    assert "MutationObserver" not in sources
+    assert "MutationObserver" in sources
+    assert "function questionOutputActions(cell)" in sources
+    assert "Copy complete output" in sources
+    assert "Export complete output" in sources
     assert "setInterval" not in sources
 
     # Q2(c) is the concrete case the reader reported: its figure, printed
@@ -401,7 +404,7 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
         flags=re.S,
     )
     assert len(code_blocks) == 27
-    assert companion.count('<button class="copy-code"') == 28
+    assert companion.count('<button class="copy-code"') == 27
     assert companion.count('data-requires-setup="true"') == 26
     assert companion.count('<button class="copy-cell-only"') == 26
     assert all("language-python" not in _card(companion, qid) for qid in ("Q2a", "Q3c"))
