@@ -180,7 +180,496 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
 
     <section class="panel" id="setup-cell">
       <h2>Reusable setup cell</h2>
-      <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>DATA_FILES = {&quot;anc&quot;: &quot;anc_cohort.csv&quot;, &quot;bp&quot;: &quot;bp_paired.csv&quot;, &quot;survival&quot;: &quot;postpartum_survival.csv&quot;}
+      <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code># Reusable setup — run this once before any question.
+from pathlib import Path
+import html as _html
+import json
+import math
+import os
+import warnings
+import base64
+import io
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import scipy.stats as st
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+from statsmodels.stats.proportion import (
+    proportion_confint,
+    proportions_ztest,
+    confint_proportions_2indep,
+)
+from statsmodels.stats.stattools import durbin_watson
+from statsmodels.stats.multitest import multipletests
+from statsmodels.duration.survfunc import SurvfuncRight
+from statsmodels.duration.hazard_regression import PHReg
+
+# Matplotlib&#x27;s inline backend is the Jupyter default; no IPython-only magic
+# is needed, so this cell also parses and runs under plain Python.
+# Clean paper-style output: no automatic background grid. Individual cells
+# still add a light grid where a scale genuinely needs it.
+sns.set_theme(style=&quot;ticks&quot;, context=&quot;notebook&quot;)
+plt.rcParams[&quot;figure.dpi&quot;] = 110
+pd.set_option(&quot;display.max_columns&quot;, 50)
+pd.set_option(&quot;display.width&quot;, 130)
+warnings.filterwarnings(&quot;ignore&quot;, category=FutureWarning)
+
+# JupyterLab does not execute &lt;script&gt; tags inserted into HTML output. The
+# button markup therefore stays in HTML while the handlers are delivered as
+# a separate application/javascript output, which JupyterLab evaluates.
+_output_actions = 0
+try:
+    get_ipython()
+    _IN_NOTEBOOK = True
+except NameError:
+    _IN_NOTEBOOK = False
+
+def show_publication_table(frame, caption, note=&quot;&quot;, name=&quot;table&quot;, index=False):
+    &quot;&quot;&quot;Render a publication-style three-rule table with four working actions.&quot;&quot;&quot;
+    global _output_actions
+    if not isinstance(frame, pd.DataFrame):
+        frame = pd.DataFrame(frame)
+    _output_actions += 1
+    uid = &quot;mnh_pub_table_%d&quot; % _output_actions
+    table_html = frame.to_html(index=index, border=0, escape=True,
+                               classes=&quot;mnh-publication-table&quot;)
+    caption_html = &quot;&lt;h4 style=\&quot;margin:4px 0 8px\&quot;&gt;&quot; + _html.escape(str(caption)) + &quot;&lt;/h4&gt;&quot;
+    note_html = (&#x27;&lt;p class=&quot;mnh-table-note&quot;&gt;&lt;strong&gt;Note.&lt;/strong&gt; &#x27; +
+                 _html.escape(str(note)) + &#x27;&lt;/p&gt;&#x27;) if note else &quot;&quot;
+    style = &quot;&quot;&quot;
+    &lt;style&gt;
+    .mnh-publication-wrap{width:100%;overflow-x:auto;color:inherit}
+    .mnh-publication-table{border-collapse:collapse;width:100%;font-size:13px;
+      font-family:Arial,sans-serif;border-top:2px solid currentColor;
+      border-bottom:2px solid currentColor}
+    .mnh-publication-table caption{text-align:left;font-weight:700;padding:5px 0 8px}
+    .mnh-publication-table thead th{border-bottom:1px solid currentColor;font-weight:700}
+    .mnh-publication-table th,.mnh-publication-table td{border-left:0!important;
+      border-right:0!important;padding:6px 9px;text-align:right;white-space:normal}
+    .mnh-publication-table th:first-child,.mnh-publication-table td:first-child{text-align:left}
+    .mnh-publication-table tbody tr{border:0}
+    .mnh-table-note{font-size:12px;margin:7px 0 0;line-height:1.45}
+    .mnh-pub-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+    .mnh-pub-actions button{border:0;border-radius:5px;padding:6px 10px;
+      color:#fff;background:#245b86;cursor:pointer;font-size:12px}
+    .mnh-pub-actions button:first-child{background:#187342}
+    &lt;/style&gt;
+    &quot;&quot;&quot;
+    controls = (&#x27;&lt;div class=&quot;mnh-pub-actions&quot; id=&quot;&#x27; + uid + &#x27;-actions&quot;&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-copy&quot;&gt;Copy Table&lt;/button&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-word&quot;&gt;Export Word&lt;/button&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-csv&quot;&gt;Export CSV&lt;/button&gt;&#x27; +
+        &#x27;&lt;button type=&quot;button&quot; id=&quot;&#x27; + uid + &#x27;-html&quot;&gt;Export HTML&lt;/button&gt;&lt;/div&gt;&#x27;)
+    html_doc = (&#x27;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&#x27; + style +
+                &#x27;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;mnh-publication-wrap&quot;&gt;&#x27; +
+                caption_html + table_html + note_html + &#x27;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;&#x27;)
+    # The .doc export is Word-compatible HTML, requiring no extra package.
+    csv_text = frame.to_csv(index=index)
+    copy_text = frame.to_csv(index=index, sep=&quot;\t&quot;)
+    bundle = {&quot;text/plain&quot;: copy_text,
+              &quot;text/html&quot;: style + controls + &#x27;&lt;div class=&quot;mnh-publication-wrap&quot;&gt;&#x27; +
+                           caption_html + table_html + note_html + &#x27;&lt;/div&gt;&#x27;}
+    if _IN_NOTEBOOK:
+        display(bundle, raw=True)
+        js = &quot;&quot;&quot;
+        (function(){
+          var id=__ID__;
+          function download(text,name,type){
+            var blob=new Blob([text],{type:type});
+            var url=URL.createObjectURL(blob),a=document.createElement(&#x27;a&#x27;);
+            a.href=url;a.download=name;document.body.appendChild(a);a.click();
+            a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+          }
+          function bind(){
+            var root=document.getElementById(id+&#x27;-actions&#x27;);
+            if(!root){setTimeout(bind,50);return;}
+            var table=root.parentNode.querySelector(&#x27;table&#x27;);
+            var wrap=root.parentNode.querySelector(&#x27;.mnh-publication-wrap&#x27;);
+            var csv=__CSV__,html=__HTML__,word=__WORD__;
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-copy&#x27;).onclick=function(){
+              var text=table.innerText;
+              if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){
+                navigator.clipboard.writeText(text).then(function(){this.textContent=&#x27;Copied&#x27;;}.bind(this));
+              }else{this.textContent=&#x27;Clipboard unavailable&#x27;;}
+            };
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-word&#x27;).onclick=function(){
+              download(word,&#x27;__NAME__.doc&#x27;,&#x27;application/msword&#x27;);this.textContent=&#x27;Exported&#x27;;
+            };
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-csv&#x27;).onclick=function(){
+              download(csv,&#x27;__NAME__.csv&#x27;,&#x27;text/csv;charset=utf-8&#x27;);this.textContent=&#x27;Exported&#x27;;
+            };
+            root.querySelector(&#x27;#&#x27;+id+&#x27;-html&#x27;).onclick=function(){
+              download(html,&#x27;__NAME__.html&#x27;,&#x27;text/html;charset=utf-8&#x27;);this.textContent=&#x27;Exported&#x27;;
+            };
+          }bind();
+        })();
+        &quot;&quot;&quot;.replace(&quot;__ID__&quot;,json.dumps(uid)).replace(&quot;__CSV__&quot;,json.dumps(csv_text))
+        js=js.replace(&quot;__HTML__&quot;,json.dumps(html_doc)).replace(&quot;__WORD__&quot;,json.dumps(html_doc))
+        js=js.replace(&quot;__NAME__&quot;,_html.escape(str(name),quote=True))
+        display({&quot;application/javascript&quot;:js},raw=True)
+    else:
+        print(html_doc)
+    return frame
+
+def show_output(obj, name=&quot;result&quot;):
+    &quot;&quot;&quot;Display figures/text with native Copy and Export; render DataFrames as publication tables.&quot;&quot;&quot;
+    if isinstance(obj, pd.DataFrame):
+        return show_publication_table(
+            obj,
+            caption=name.replace(&quot;_&quot;, &quot; &quot;).title(),
+            note=&quot;Values are shown as calculated; interpret alongside the analysis and missing-data rules.&quot;,
+            name=name,
+        )
+    global _output_actions
+    _output_actions += 1
+    uid = &quot;mnh_stat8100_output_%d&quot; % _output_actions
+    png_bytes = None
+
+    if hasattr(obj, &quot;to_csv&quot;) and hasattr(obj, &quot;to_html&quot;):
+        copy_text = obj.to_string()
+        export_text = obj.to_csv()
+        export_name = name + &quot;.csv&quot;
+        mime = &quot;text/csv;charset=utf-8&quot;
+        view = obj.to_html(classes=&quot;mnh-table&quot;, border=0, escape=True)
+        style = (
+            &quot;&lt;style&gt;.mnh-table{border-collapse:collapse;width:100%;font-size:13px}&quot;
+            &quot;.mnh-table th,.mnh-table td{padding:4px 8px;text-align:right;border-bottom:1px solid #ddd}&quot;
+            &quot;.mnh-table th{border-top:2px solid #222;border-bottom:1px solid #222}&quot;
+            &quot;.mnh-table th:first-child,.mnh-table td:first-child{text-align:left}&lt;/style&gt;&quot;
+        )
+        plain_text = copy_text
+    elif hasattr(obj, &quot;savefig&quot;):
+        buffer = io.BytesIO()
+        obj.savefig(buffer, format=&quot;png&quot;, bbox_inches=&quot;tight&quot;)
+        png_bytes = buffer.getvalue()
+        image_url = &quot;data:image/png;base64,&quot; + base64.b64encode(png_bytes).decode(&quot;ascii&quot;)
+        copy_text = image_url
+        export_text = image_url
+        export_name = name + &quot;.png&quot;
+        mime = &quot;image/png&quot;
+        view = (&#x27;&lt;img src=&quot;&#x27; + image_url + &#x27;&quot; alt=&quot;&#x27; +
+                _html.escape(name, quote=True) +
+                &#x27;&quot; style=&quot;max-width:100%;height:auto&quot;&gt;&#x27;)
+        style = &quot;&quot;
+        plain_text = &quot;Figure: &quot; + name
+    else:
+        copy_text = str(obj)
+        export_text = copy_text
+        export_name = name + &quot;.txt&quot;
+        mime = &quot;text/plain;charset=utf-8&quot;
+        view = &quot;&lt;pre&gt;&quot; + _html.escape(copy_text) + &quot;&lt;/pre&gt;&quot;
+        style = &quot;&quot;
+        plain_text = copy_text
+
+    def esc(value):
+        return value.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;)
+
+    controls = (
+        &#x27;&lt;div id=&quot;&#x27; + uid + &#x27;-actions&quot; style=&quot;display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px&quot;&gt;&#x27;
+        &#x27;&lt;button id=&quot;&#x27; + uid + &#x27;-copy&quot; type=&quot;button&quot; title=&quot;Copy output&quot; &#x27;
+        &#x27;style=&quot;background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer&quot;&gt;&#x27;
+        &#x27;&amp;#128203; Copy&lt;/button&gt;&#x27;
+        &#x27;&lt;button id=&quot;&#x27; + uid + &#x27;-export&quot; type=&quot;button&quot; title=&quot;Export output&quot; &#x27;
+        &#x27;style=&quot;background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer&quot;&gt;&#x27;
+        &#x27;&amp;#8681; Export&lt;/button&gt;&#x27;
+        &#x27;&lt;/div&gt;&#x27;
+    )
+    hidden = (
+        &#x27;&lt;pre id=&quot;&#x27; + uid + &#x27;-copy-text&quot; style=&quot;display:none&quot;&gt;&#x27; + esc(copy_text) + &#x27;&lt;/pre&gt;&#x27;
+        &#x27;&lt;pre id=&quot;&#x27; + uid + &#x27;-export-text&quot; style=&quot;display:none&quot;&gt;&#x27; + esc(export_text) + &#x27;&lt;/pre&gt;&#x27;
+    )
+    actions_js = &quot;&quot;&quot;
+    (function () {
+        var uid = &quot;__UID__&quot;;
+        var fileName = __FILE__;
+        var mime = &quot;__MIME__&quot;;
+        function attach() {
+            var copyButton = document.getElementById(uid + &quot;-copy&quot;);
+            var exportButton = document.getElementById(uid + &quot;-export&quot;);
+            var copyNode = document.getElementById(uid + &quot;-copy-text&quot;);
+            var exportNode = document.getElementById(uid + &quot;-export-text&quot;);
+            if (!copyButton || !exportButton || !copyNode || !exportNode) {
+                window.setTimeout(attach, 50);
+                return;
+            }
+            var copyText = copyNode.textContent;
+            var exportText = exportNode.textContent;
+            function label(button, text) { button.textContent = text; }
+            function fallbackCopy(text) {
+                if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(text).then(function () { label(copyButton, &quot;Copied&quot;); });
+                }
+                label(copyButton, &quot;Copy blocked&quot;);
+            }
+            copyButton.onclick = function () {
+                if (copyText.indexOf(&quot;data:image/png;base64,&quot;) === 0) {
+                    if (window.ClipboardItem &amp;&amp; navigator.clipboard.write) {
+                        fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                            return navigator.clipboard.write([new ClipboardItem({&quot;image/png&quot;: blob})]);
+                        }).then(function () { label(copyButton, &quot;Copied&quot;); }).catch(function () { fallbackCopy(copyText); });
+                    } else {
+                        fallbackCopy(copyText);
+                    }
+                } else {
+                    fallbackCopy(copyText);
+                }
+            };
+            exportButton.onclick = function () {
+                var link = document.createElement(&quot;a&quot;);
+                link.download = fileName;
+                var url = &quot;&quot;;
+                if (exportText.indexOf(&quot;data:image/png;base64,&quot;) === 0) {
+                    link.href = exportText;
+                } else {
+                    var blob = new Blob([exportText], {type: mime});
+                    url = URL.createObjectURL(blob);
+                    link.href = url;
+                }
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                if (url) { window.setTimeout(function () { URL.revokeObjectURL(url); }, 0); }
+                label(exportButton, &quot;Exported&quot;);
+            };
+        }
+        attach();
+    })();
+    &quot;&quot;&quot;.replace(&quot;__UID__&quot;, uid).replace(&quot;__FILE__&quot;, json.dumps(export_name)).replace(&quot;__MIME__&quot;, mime)
+
+    bundle = {
+        &quot;text/plain&quot;: plain_text,
+        &quot;text/html&quot;: style + controls + view + hidden,
+    }
+    if png_bytes is not None:
+        # Keep the real PNG in the notebook record while JupyterLab renders
+        # the HTML bundle that carries the two action buttons.
+        bundle[&quot;image/png&quot;] = png_bytes
+
+    if _IN_NOTEBOOK:
+        display(bundle, raw=True)
+        display({&quot;application/javascript&quot;: actions_js}, raw=True)
+    else:
+        print(&quot;Displayed &quot; + name + &quot; — open the notebook in JupyterLab to use Copy and Export.&quot;)
+    return obj
+
+# Give every remaining output and every code cell its own action buttons.
+# show_output() covers figures and tables it renders directly; this
+# bootstrap catches printed tables/text, code cell sources and any output
+# added later. Handlers are delivered as application/javascript because
+# JupyterLab never executes &lt;script&gt; tags placed in HTML output.
+_GLOBAL_ACTIONS_HTML = r&quot;&quot;&quot;
+&lt;div data-mnh-bootstrap=&quot;1&quot; style=&quot;padding:8px 10px;border:1px solid #286;background:#eef8f1;color:#174b2c;border-radius:6px;font-size:13px&quot;&gt;
+  All code cells and outputs now have &lt;strong&gt;Copy&lt;/strong&gt; and &lt;strong&gt;Export&lt;/strong&gt; buttons. The buttons appear at the top-right of each code cell and output block, including printed tables and text.
+&lt;/div&gt;
+&quot;&quot;&quot;
+_GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
+(function () {
+  &quot;use strict&quot;;
+  if (window.__mnhNotebookActionsReady) { return; }
+  window.__mnhNotebookActionsReady = true;
+  var seq = 0;
+
+  function pad(value) {
+    var text = String(value);
+    while (text.length &lt; 3) { text = &quot;0&quot; + text; }
+    return text;
+  }
+  function setLabel(button, text) { button.textContent = text; }
+  function legacyCopy(text, button) {
+    var area = document.createElement(&quot;textarea&quot;);
+    area.value = text;
+    area.style.position = &quot;fixed&quot;;
+    area.style.opacity = &quot;0&quot;;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand(&quot;copy&quot;); setLabel(button, &quot;✓ Copied&quot;); }
+    catch (_) { setLabel(button, &quot;Copy blocked&quot;); }
+    document.body.removeChild(area);
+  }
+  function copyText(text, button) {
+    if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { setLabel(button, &quot;✓ Copied&quot;); },
+        function () { legacyCopy(text, button); }
+      );
+    } else {
+      legacyCopy(text, button);
+    }
+  }
+  function copyImage(url, button) {
+    if (window.ClipboardItem &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.write) {
+      fetch(url).then(function (response) { return response.blob(); })
+        .then(function (blob) { return navigator.clipboard.write([new ClipboardItem({&quot;image/png&quot;: blob})]); })
+        .then(function () { setLabel(button, &quot;✓ Copied&quot;); })
+        .catch(function () { copyText(url, button); });
+    } else {
+      copyText(url, button);
+    }
+  }
+  function download(content, name, mime, isUrl) {
+    var link = document.createElement(&quot;a&quot;);
+    link.download = name;
+    if (isUrl) {
+      link.href = content;
+    } else {
+      var url = URL.createObjectURL(new Blob([content], {type: mime}));
+      link.href = url;
+    }
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    if (!isUrl) { window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 0); }
+  }
+  function actionButton(text, title, kind, handler) {
+    var button = document.createElement(&quot;button&quot;);
+    button.type = &quot;button&quot;;
+    button.textContent = text;
+    button.title = title;
+    button.setAttribute(&quot;data-mnh-action&quot;, kind);
+    button.style.cssText = &quot;background:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer&quot;;
+    button.addEventListener(&quot;click&quot;, handler);
+    return button;
+  }
+  function csvCell(value) {
+    var text = value === null || value === undefined ? &quot;&quot; : String(value);
+    return /[&quot;,\n]/.test(text) ? &#x27;&quot;&#x27; + text.replace(/&quot;/g, &#x27;&quot;&quot;&#x27;) + &#x27;&quot;&#x27; : text;
+  }
+  function tableData(table) {
+    var rows = [].map.call(table.querySelectorAll(&quot;tr&quot;), function (row) {
+      return [].map.call(row.querySelectorAll(&quot;th,td&quot;), function (cell) {
+        return (cell.textContent || &quot;&quot;).trim();
+      });
+    });
+    return {
+      tsv: rows.map(function (row) { return row.join(&quot;\t&quot;); }).join(&quot;\n&quot;),
+      csv: rows.map(function (row) { return row.map(csvCell).join(&quot;,&quot;); }).join(&quot;\n&quot;)
+    };
+  }
+  function outputInfo(output) {
+    var table = output.querySelector(&quot;table&quot;);
+    if (table) {
+      var data = tableData(table);
+      return {kind: &quot;table&quot;, copy: data.tsv, export: data.csv, ext: &quot;csv&quot;, mime: &quot;text/csv;charset=utf-8&quot;};
+    }
+    var image = output.querySelector(&#x27;img[src^=&quot;data:image/png;base64,&quot;]&#x27;);
+    if (image) {
+      var url = image.getAttribute(&quot;src&quot;);
+      return {kind: &quot;image&quot;, copy: url, export: url, ext: &quot;png&quot;, mime: &quot;image/png&quot;, isUrl: true};
+    }
+    var text = (output.textContent || &quot;&quot;).replace(/\u00a0/g, &quot; &quot;).trim();
+    return {kind: &quot;text&quot;, copy: text, export: text, ext: &quot;txt&quot;, mime: &quot;text/plain;charset=utf-8&quot;};
+  }
+  function wireFigure(output) {
+    var copyButton = output.querySelector(&#x27;button[data-jupyter-id$=&quot;-copy&quot;]&#x27;);
+    var exportButton = output.querySelector(&#x27;button[data-jupyter-id$=&quot;-export&quot;]&#x27;);
+    if (!copyButton || !exportButton) { return; }
+    var image = output.querySelector(&#x27;img[src^=&quot;data:image/png;base64,&quot;]&#x27;);
+    var table = output.querySelector(&quot;table&quot;);
+    var copyValue;
+    var exportValue;
+    var ext;
+    var mime;
+    if (image) {
+      copyValue = image.getAttribute(&quot;src&quot;);
+      exportValue = copyValue;
+      ext = &quot;png&quot;;
+      mime = &quot;image/png&quot;;
+    } else if (table) {
+      var data = tableData(table);
+      copyValue = data.tsv;
+      exportValue = data.csv;
+      ext = &quot;csv&quot;;
+      mime = &quot;text/csv;charset=utf-8&quot;;
+    } else {
+      copyValue = (output.textContent || &quot;&quot;).trim();
+      exportValue = copyValue;
+      ext = &quot;txt&quot;;
+      mime = &quot;text/plain;charset=utf-8&quot;;
+    }
+    var isUrl = !!image;
+    seq += 1;
+    output.setAttribute(&quot;data-mnh-actions&quot;, &quot;1&quot;);
+    copyButton.onclick = function () {
+      if (isUrl) { copyImage(copyValue, copyButton); }
+      else { copyText(copyValue, copyButton); }
+    };
+    exportButton.onclick = function () {
+      download(exportValue, &quot;mnh_output_&quot; + pad(seq) + &quot;.&quot; + ext, mime, isUrl);
+      setLabel(exportButton, &quot;✓ Exported&quot;);
+    };
+  }
+  function addOutputActions(output) {
+    if (output.getAttribute(&quot;data-mnh-actions&quot;) === &quot;1&quot;) { return; }
+    if ((output.textContent || &quot;&quot;).indexOf(&quot;All code cells and outputs now have&quot;) &gt;= 0) { return; }
+    if (output.querySelector(&quot;.mnh-pub-actions&quot;)) { output.setAttribute(&quot;data-mnh-actions&quot;, &quot;1&quot;); return; }
+    if (output.querySelector(&#x27;button[data-jupyter-id^=&quot;mnh_stat8100_output_&quot;]&#x27;)) {
+      wireFigure(output);
+      return;
+    }
+    var info = outputInfo(output);
+    if (!info.copy) { return; }
+    seq += 1;
+    output.setAttribute(&quot;data-mnh-actions&quot;, &quot;1&quot;);
+    var head = document.createElement(&quot;div&quot;);
+    head.setAttribute(&quot;data-mnh-output-actions&quot;, &quot;1&quot;);
+    head.style.cssText = &quot;display:flex;justify-content:flex-end;gap:6px;margin:6px 0&quot;;
+    var copy = actionButton(&quot;📋 Copy&quot;, &quot;Copy output&quot;, &quot;output-copy&quot;, function () {
+      if (info.kind === &quot;image&quot;) { copyImage(info.copy, copy); }
+      else { copyText(info.copy, copy); }
+    });
+    var exportButton = actionButton(&quot;⇩ Export&quot;, &quot;Export output&quot;, &quot;output-export&quot;, function () {
+      download(info.export, &quot;mnh_output_&quot; + pad(seq) + &quot;.&quot; + info.ext, info.mime, !!info.isUrl);
+      setLabel(exportButton, &quot;✓ Exported&quot;);
+    });
+    head.appendChild(copy);
+    head.appendChild(exportButton);
+    output.insertBefore(head, output.firstChild);
+  }
+  function addCellActions(cell) {
+    if (!cell.classList || !cell.classList.contains(&quot;jp-CodeCell&quot;)) { return; }
+    var input = cell.querySelector(&quot;.jp-InputArea&quot;);
+    if (!input || input.querySelector(&quot;[data-mnh-cell-actions]&quot;)) { return; }
+    var editor = cell.querySelector(&quot;.cm-content&quot;);
+    if (!editor) { return; }
+    var index = cell.getAttribute(&quot;data-windowed-list-index&quot;) || &quot;0&quot;;
+    input.setAttribute(&quot;data-mnh-cell-actions&quot;, &quot;1&quot;);
+    var bar = document.createElement(&quot;div&quot;);
+    bar.setAttribute(&quot;data-mnh-cell-bar&quot;, &quot;1&quot;);
+    bar.style.cssText = &quot;display:flex;justify-content:flex-end;gap:6px;padding:0 8px 5px&quot;;
+    var copy = actionButton(&quot;📋 Copy code&quot;, &quot;Copy this code cell&quot;, &quot;cell-copy&quot;, function () {
+      copyText(editor.innerText || editor.textContent || &quot;&quot;, copy);
+    });
+    var exportButton = actionButton(&quot;⇩ Export code&quot;, &quot;Export this code cell as .py&quot;, &quot;cell-export&quot;, function () {
+      download(editor.innerText || editor.textContent || &quot;&quot;, &quot;mnh_code_cell_&quot; + pad(Number(index)) + &quot;.py&quot;, &quot;text/x-python;charset=utf-8&quot;, false);
+      setLabel(exportButton, &quot;✓ Exported&quot;);
+    });
+    bar.appendChild(copy);
+    bar.appendChild(exportButton);
+    input.insertBefore(bar, input.firstChild);
+  }
+  function scan() {
+    [].forEach.call(document.querySelectorAll(&quot;.jp-OutputArea-output&quot;), addOutputActions);
+    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), addCellActions);
+  }
+  // Run one deterministic pass. JupyterLab re-renders cell content on its
+  // own, so observing its DOM would create a re-render loop here.
+  scan();
+})();
+&quot;&quot;&quot;
+if _IN_NOTEBOOK:
+    display({&quot;text/plain&quot;: &quot;All code cells and outputs have Copy/Export buttons.&quot;,
+             &quot;text/html&quot;: _GLOBAL_ACTIONS_HTML}, raw=True)
+    display({&quot;application/javascript&quot;: _GLOBAL_ACTIONS_JS}, raw=True)
+
+DATA_FILES = {
+    &quot;anc&quot;: &quot;anc_cohort.csv&quot;,
+    &quot;bp&quot;: &quot;bp_paired.csv&quot;,
+    &quot;survival&quot;: &quot;postpartum_survival.csv&quot;,
+}
 NUMERIC_COLUMNS = {
     &quot;anc&quot;: [&quot;age&quot;, &quot;parity&quot;, &quot;bmi&quot;, &quot;anc_visits&quot;, &quot;hb&quot;, &quot;anaemia&quot;, &quot;preterm&quot;, &quot;gest_age&quot;, &quot;birthweight&quot;, &quot;low_bw&quot;],
     &quot;bp&quot;: [&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;],
@@ -195,6 +684,7 @@ QUESTION_IDS = [f&quot;Q{i}&quot; for i in range(1, 11)]
 
 
 def _stat8100_registry():
+    &quot;&quot;&quot;Return the one persistent registry shared by the uploader and every question.&quot;&quot;&quot;
     registry = globals().get(&quot;STAT8100_DATASETS&quot;)
     if not isinstance(registry, dict):
         registry = {}
@@ -228,10 +718,14 @@ def _identify_dataset(path, columns):
 
 
 def prepare_frame(key, frame):
+    &quot;&quot;&quot;Validate and standardise a dataset loaded by the shared Dataset Manager.&quot;&quot;&quot;
     frame = frame.copy()
     missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
     if missing:
-        raise ValueError(f&quot;{DATA_FILES[key]} is missing required {key} dataset columns: {&#x27;, &#x27;.join(missing)}.&quot;)
+        raise ValueError(
+            f&quot;{DATA_FILES[key]} is missing required {key} dataset columns: &quot;
+            f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+        )
     for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
         frame[column] = frame[column].str.strip()
     for column in NUMERIC_COLUMNS.get(key, []):
@@ -241,6 +735,7 @@ def prepare_frame(key, frame):
 
 
 def refresh_stat8100_datasets():
+    &quot;&quot;&quot;Synchronise the live upload registry into the names used by question cells.&quot;&quot;&quot;
     registry = _stat8100_registry()
     candidates = {key: [] for key in DATA_FILES}
     errors = {key: [] for key in DATA_FILES}
@@ -251,7 +746,9 @@ def refresh_stat8100_datasets():
         if dataset_key is None:
             continue
         try:
-            candidates[dataset_key].append((str(uploaded_name), prepare_frame(dataset_key, uploaded_frame)))
+            candidates[dataset_key].append(
+                (str(uploaded_name), prepare_frame(dataset_key, uploaded_frame))
+            )
         except Exception as exc:
             errors[dataset_key].append((str(uploaded_name), str(exc)))
 
@@ -262,7 +759,9 @@ def refresh_stat8100_datasets():
         elif len(matches) &gt; 1:
             ambiguities[key] = [name for name, _ in matches]
         elif errors[key]:
-            ambiguities[key] = [f&quot;{name} (invalid: {message})&quot; for name, message in errors[key]]
+            ambiguities[key] = [
+                f&quot;{name} (invalid: {message})&quot; for name, message in errors[key]
+            ]
 
     globals()[&quot;DATASETS&quot;] = datasets
     globals()[&quot;DATA_PATHS&quot;] = {key: Path(name) for key, name in paths.items()}
@@ -274,6 +773,7 @@ def refresh_stat8100_datasets():
 
 
 def require_data(key):
+    &quot;&quot;&quot;Get a current dataset; refresh first so uploads made after setup are visible.&quot;&quot;&quot;
     if key not in DATA_FILES:
         raise KeyError(f&quot;Unknown STAT 8100 dataset key: {key!r}.&quot;)
     refresh_stat8100_datasets()
@@ -293,17 +793,82 @@ def require_data(key):
     return DATASETS[key]
 
 
+# The uploader and all question cells share this registry for the lifetime of the kernel.
 _stat8100_registry()
 refresh_stat8100_datasets()
 RESULTS = {}
 PROGRESS = set()
 
 
+def require_data(key):
+    if key not in DATASETS:
+        expected = DATA_FILES.get(key, key)
+        loaded = &quot;, &quot;.join(Path(path).name for path in DATA_PATHS.values()) or &quot;none&quot;
+        raise RuntimeError(
+            f&quot;This question requires {expected}, which is not loaded. &quot;
+            f&quot;Currently registered: {loaded}. Run the shared CSV uploader &quot;
+            &quot;first, then rerun Reusable setup. Upload only the dataset needed &quot;
+            &quot;for this question or multiple datasets for combined analyses.&quot;
+        )
+    return DATASETS[key]
+
+
+RESULTS = {}
+PROGRESS = set()
+
+
+def _clean_nan(value):
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    return value
+
+
+def jsonable(obj):
+    &quot;&quot;&quot;Convert pandas/numpy results into JSON-safe plain Python values.&quot;&quot;&quot;
+    if obj is pd.NA or obj is pd.NaT:
+        return None
+    if isinstance(obj, dict):
+        return {str(k): jsonable(_clean_nan(v)) for k, v in obj.items()}
+    if isinstance(obj, (set, frozenset)):
+        return [jsonable(_clean_nan(v)) for v in sorted(obj, key=repr)]
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(_clean_nan(v)) for v in obj]
+    if isinstance(obj, pd.DataFrame):
+        return jsonable(obj.to_dict(orient=&quot;records&quot;))
+    if isinstance(obj, pd.Series):
+        return jsonable(obj.to_dict())
+    if isinstance(obj, np.ndarray):
+        return jsonable(obj.tolist())
+    if isinstance(obj, np.generic):
+        return jsonable(obj.item())
+    if isinstance(obj, complex):
+        raise ValueError(&quot;Complex results are not JSON-serialisable.&quot;)
+    return _clean_nan(obj)
+
+
+def record(key, value):
+    &quot;&quot;&quot;Store a verified result for the companion&#x27;s output panel.&quot;&quot;&quot;
+    RESULTS[key] = jsonable(value)
+    return RESULTS[key]
+
+
+def show_progress():
+    bar = &quot;&quot;.join(&quot;■&quot; if q in PROGRESS else &quot;□&quot; for q in QUESTION_IDS)
+    done = sum(q in PROGRESS for q in QUESTION_IDS)
+    print(f&quot;Progress: {bar}  {done}/10 questions covered&quot;)
+
+
+def mark_done(question_id):
+    PROGRESS.add(question_id)
+    show_progress()
+
+
 loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, frame in DATASETS.items())
-print(&quot;Datasets registered from the shared Dataset Manager:&quot;, loaded_shapes or &quot;none&quot;)
+print(&quot;Datasets registered from the shared uploader:&quot;, loaded_shapes or &quot;none&quot;)
 if not DATASETS:
-    print(&quot;No recognised datasets are registered yet. Run the Dataset Manager; question cells refresh automatically.&quot;)
-show_progress()</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
+    print(&quot;No uploaded datasets found. Run the shared CSV uploader, then rerun this setup cell.&quot;)
+show_progress()
+</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
 from pathlib import Path
 import html as _html
 import json
