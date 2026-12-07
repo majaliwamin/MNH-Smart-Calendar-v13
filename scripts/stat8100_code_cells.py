@@ -21,6 +21,7 @@ CODE["setup"] = dedent(r'''
 
     import numpy as np
     import pandas as pd
+    from IPython.display import display
     import matplotlib.pyplot as plt
     import seaborn as sns
     import scipy.stats as st
@@ -519,7 +520,7 @@ CODE["setup"] = dedent(r'''
 
     def _identify_dataset(path, columns):
         """Identify the known teaching dataset from its filename or columns."""
-        filename = Path(path).name.lower()
+        filename = Path(path).stem.lower()
         aliases = {
             "anc": {"anc_cohort", "anc", "antenatal"},
             "bp": {"bp_paired", "bp", "blood_pressure"},
@@ -673,8 +674,13 @@ CODE["setup"] = dedent(r'''
     dataframes = {}
     DATASET_METADATA = {}
 
-    for selected_key, path in _resolved_paths.items():
-        path = Path(path).expanduser().resolve()
+    _unique_selected_paths = list(dict.fromkeys(
+        Path(path).expanduser().resolve() for path in _resolved_paths.values()
+    ))
+    for path in _unique_selected_paths:
+        selected_keys = [key for key, value in _resolved_paths.items()
+                         if Path(value).expanduser().resolve() == path]
+        selected_key = selected_keys[0] if selected_keys else path.stem
         sheets = [None]
         if path.suffix.lower() in {".xlsx", ".xls"}:
             try:
