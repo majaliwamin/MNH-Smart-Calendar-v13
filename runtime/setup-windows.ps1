@@ -62,6 +62,15 @@ if (-not (Test-Path $Python)) { throw "MNH Jupyter environment is missing. Run s
 Set-Content -Path $Launcher -Value $LauncherContent -Encoding UTF8
 Copy-Item (Join-Path $PSScriptRoot "mnh_lab.py") (Join-Path $RuntimeRoot "mnh_lab.py") -Force
 Copy-Item (Join-Path $PSScriptRoot "mnh_assistant.py") (Join-Path $RuntimeRoot "mnh_assistant.py") -Force
+Copy-Item (Join-Path $PSScriptRoot "mnh_dashboard.py") (Join-Path $RuntimeRoot "mnh_dashboard.py") -Force
+
+# Enable the dashboard as a same-process, authenticated Jupyter Server extension.
+$ConfigDir = Join-Path $RuntimeRoot "jupyter-config"
+New-Item -ItemType Directory -Force -Path $ConfigDir | Out-Null
+$ServerConfig = @'
+c.ServerApp.jpserver_extensions = {"mnh_dashboard": True}
+'@
+Set-Content -Path (Join-Path $ConfigDir "jupyter_server_config.py") -Value $ServerConfig -Encoding UTF8
 
 # Load the assistant automatically in each MNH kernel, using a private IPython profile.
 $StartupDir = Join-Path $RuntimeRoot "ipython\profile_default\startup"
