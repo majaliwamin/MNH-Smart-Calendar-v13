@@ -52,11 +52,19 @@ def test_canonical_loader_supports_multiple_files_and_clickable_links():
 def test_loader_is_duplicated_in_every_data_loading_resource_and_static_mirror():
     code = _canonical_code()
     for name in RESOURCE_NAMES:
-        code_id = "cmd-csv-selector" if name.startswith("python-jupyter") else "multi-csv-loader"
         for base in ("frontend", "site"):
             path = ROOT / base / "resources" / name
             markup = path.read_text(encoding="utf-8", newline="")
-            assert _embedded_code(markup, code_id) == code.strip("\n"), path
+            if name == "stat8100_practical_companion.html":
+                # STAT 8100 now embeds the uploader in its one initialization cell;
+                # it must not show a second, disconnected uploader code block.
+                assert "filedialog.askopenfilenames(" in markup, path
+                assert "STAT8100_DATASETS" in markup, path
+                assert 'data-cell="setup"' in markup, path
+                assert "multi-csv-loader" not in markup, path
+            else:
+                code_id = "cmd-csv-selector" if name.startswith("python-jupyter") else "multi-csv-loader"
+                assert _embedded_code(markup, code_id) == code.strip("\n"), path
             assert "filedialog.askopenfilename(" not in markup, path
             assert "Select one or more CSV files" in markup, path
             assert "dataframes" in markup, path
@@ -93,11 +101,13 @@ def test_static_loader_mirrors_keep_relative_asset_paths():
         assert 'fetch("/resources/' not in markup, name
 
 
-def test_stat8100_notebook_includes_the_multiple_file_loader():
+def test_stat8100_notebook_uses_one_initialization_and_upload_cell():
     name = "stat8100_biostatistics_epidemiology_practical.ipynb"
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" / name).read_text(
             encoding="utf-8", newline=""
         )
         assert "filedialog.askopenfilenames(" in notebook, base
-        assert "Load your own CSV file" in notebook, base
+        assert "STAT8100_DATASETS" in notebook, base
+        assert "Reusable setup and dataset upload" in notebook, base
+        assert "Load your own CSV file" not in notebook, base
