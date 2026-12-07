@@ -33,7 +33,7 @@
   }, true);
 })();
 </script>
-<script>window.MNH_PREVIOUS_BUILD="2026.12.07-q10e-neonatal-cox-guide-v1";window.MNH_BUILD="2026.12.07-code-theme-icons-pwa-v1";</script>
+<script>window.MNH_PREVIOUS_BUILD="2026.12.07-q10e-neonatal-cox-guide-v1";window.MNH_BUILD="2026.12.07-pwa-auto-activation-v2";</script>
 <script>
 (function () {
   "use strict";
@@ -607,23 +607,68 @@
   // active fetch-handling worker before it will fire beforeinstallprompt on
   // Android, so this must not wait for the load event or a page reload.
   if (!("serviceWorker" in navigator)) return;
-  const workerUrl = "/service-worker.js?v=2026.12.07-code-theme-icons-pwa-v1";
+  const workerUrl = "/service-worker.js?v=2026.12.07-pwa-auto-activation-v2";
   const registerOptions = { scope: "/", updateViaCache: "none" };
-  const registerWorker = function () {
+  let hadController = !!navigator.serviceWorker.controller;
+  let reloadQueued = false;
+
+  function reloadAfterControllerChange() {
+    if (!hadController || reloadQueued) return;
+    reloadQueued = true;
+    // The new worker is now controlling this page. Reload once so the document
+    // and its scripts are fetched under the new controller, not the old shell.
+    try {
+      const key = "mnh_pwa_controller_reload_build";
+      if (sessionStorage.getItem(key) === window.MNH_BUILD) return;
+      sessionStorage.setItem(key, window.MNH_BUILD || "updated");
+    } catch (_) {}
+    window.location.reload();
+  }
+
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController) {
+      hadController = true;
+      return; // First installation: no older controlled page to replace.
+    }
+    reloadAfterControllerChange();
+  });
+
+  function watchRegistration(registration) {
+    if (!registration) return;
+    registration.addEventListener("updatefound", function () {
+      const installing = registration.installing;
+      if (!installing) return;
+      installing.addEventListener("statechange", function () {
+        if (installing.state === "installed" && navigator.serviceWorker.controller) {
+          // Request immediate activation if a browser leaves the update waiting.
+          if (registration.waiting) registration.waiting.postMessage("SKIP_WAITING");
+        }
+      });
+    });
+    registration.update().catch(function (error) {
+      console.warn("MNH Calendar service-worker update check failed:", error);
+    });
+  }
+
+  function registerWorker() {
     navigator.serviceWorker.register(workerUrl, registerOptions)
-      .then(function (registration) { return registration.update(); })
+      .then(watchRegistration)
       .catch(function (error) {
         console.warn("MNH Calendar service-worker registration failed:", error);
       });
-  };
-  const refreshWorker = function () {
-    navigator.serviceWorker.getRegistration().then(function (registration) {
-      if (registration) return registration.update();
-      return navigator.serviceWorker.register(workerUrl, registerOptions);
-    }).catch(function (error) {
-      console.warn("MNH Calendar service-worker update check failed:", error);
-    });
-  };
+  }
+
+  function refreshWorker() {
+    navigator.serviceWorker.getRegistration("/")
+      .then(function (registration) {
+        if (registration) watchRegistration(registration);
+        else registerWorker();
+      })
+      .catch(function (error) {
+        console.warn("MNH Calendar service-worker refresh failed:", error);
+      });
+  }
+
   registerWorker();
   window.addEventListener("load", refreshWorker, { once: true });
   window.addEventListener("pageshow", refreshWorker);
@@ -631,6 +676,8 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) refreshWorker();
   });
+  // Also check periodically while the installed PWA remains open.
+  window.setInterval(refreshWorker, 6 * 60 * 60 * 1000);
 })();
 </script>
 

@@ -2,7 +2,7 @@
 
 // Bump BUILD whenever the front end changes. It must match BUILD_ID in backend/app/config.py
 // and window.MNH_BUILD in index.html. Old caches are deleted on activation.
-const BUILD = "2026.12.07-code-theme-icons-pwa-v1";
+const BUILD = "2026.12.07-pwa-auto-activation-v2";
 const CACHE_NAME = "mnh-calendar-shell-" + BUILD;
 // KaTeX splits symbols across many font faces. Caching only the fonts used by
 // the first online render leaves Greek, operator, size and script glyphs blank
@@ -100,18 +100,33 @@ async function cacheResponse(key, response) {
 }
 
 self.addEventListener("install", (event) => {
-  // Offline fallback copy only; the network is always tried first (see fetch handler).
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => Promise.all(APP_FILES.map(async (path) => {
-        try {
-          const response = await fetch(path, { cache: "no-store" });
-          if (response.ok) await cache.put(path, response);
-        } catch (_) {}
-      })))
-      .then(() => self.skipWaiting()),
-  );
+  // Build a fresh cache before activation. Essential shell files must succeed;
+  // optional offline assets are best-effort so one missing document cannot
+  // prevent the installed app from receiving an update.
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const essential = new Set(["/", "/index.html", "/css/app.css", "/js/app.js"]);
+    const outcomes = await Promise.all(APP_FILES.map(async (path) => {
+      try {
+        const response = await fetch(path, {
+          cache: "reload",
+          credentials: "same-origin"
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        await cache.put(path, response);
+        return { path, ok: true };
+      } catch (error) {
+        return { path, ok: false, error };
+      }
+    }));
+    const missing = outcomes.filter((item) => essential.has(item.path) && !item.ok);
+    if (missing.length) {
+      await caches.delete(CACHE_NAME);
+      throw new Error("MNH PWA update aborted; essential shell files failed: " +
+        missing.map((item) => item.path).join(", "));
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
