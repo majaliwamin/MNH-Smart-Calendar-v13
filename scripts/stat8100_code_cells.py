@@ -521,9 +521,9 @@ CODE["setup"] = dedent(r'''
         """Identify the known teaching dataset from its filename or columns."""
         filename = Path(path).name.lower()
         aliases = {
-            "anc": {"anc_cohort.csv", "anc.csv", "antenatal.csv"},
-            "bp": {"bp_paired.csv", "bp.csv", "blood_pressure.csv"},
-            "survival": {"postpartum_survival.csv", "survival.csv", "readmission.csv"},
+            "anc": {"anc_cohort", "anc", "antenatal"},
+            "bp": {"bp_paired", "bp", "blood_pressure"},
+            "survival": {"postpartum_survival", "survival", "readmission"},
         }
         for key, names in aliases.items():
             if filename in names:
@@ -539,7 +539,7 @@ CODE["setup"] = dedent(r'''
 
 
     def resolve_data_paths():
-        """Find the complete bundled set, otherwise accept any one or more CSVs."""
+        """Open one multi-select dialog for CSV/Excel files; fall back to bundled CSVs."""
         env_dir = os.environ.get("MNH_DATA_DIR")
         candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
         here = Path.cwd().resolve()
@@ -551,13 +551,15 @@ CODE["setup"] = dedent(r'''
         for folder in candidates:
             if not folder.is_dir():
                 continue
-            for path in folder.glob("*.csv"):
-                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+            for path in sorted(folder.glob("*.csv")):
+                try:
+                    key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+                except Exception:
+                    continue
                 if key and key not in discovered:
                     discovered[key] = path.resolve()
             if len(discovered) == len(DATA_FILES):
                 break
-        # Do not return the bundled set yet: offer the user a choice first.
 
         try:
             import tkinter as tk
@@ -569,7 +571,12 @@ CODE["setup"] = dedent(r'''
             selected = filedialog.askopenfilenames(
                 parent=root,
                 title="Select one or more CSV files for your analysis",
-                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
+                filetypes=[
+                    ("Supported data files", "*.csv *.xlsx *.xls"),
+                    ("CSV files", "*.csv"),
+                    ("Excel workbooks", "*.xlsx *.xls"),
+                    ("All files", "*.*"),
+                ],
             )
             root.attributes("-topmost", False)
             root.destroy()
@@ -580,40 +587,72 @@ CODE["setup"] = dedent(r'''
             chosen = {}
             for item in selected:
                 path = Path(item).expanduser().resolve()
-                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-                if key is None:
-                    raise ValueError(
-                        f"Cannot identify '{path.name}' as an ANC, paired blood-pressure, "
-                        "or postpartum-survival teaching dataset. Check its filename and columns."
-                    )
-                if key in chosen:
-                    raise ValueError(
-                        f"More than one file was selected for {key!r}: "
-                        f"'{chosen[key].name}' and '{path.name}'. Select one file per dataset type."
-                    )
-                chosen[key] = path
+                if path.suffix.lower() not in {".csv", ".xlsx", ".xls"}:
+                    raise ValueError(f"Unsupported file type: {path.name}. Select CSV or Excel files.")
+                if path.suffix.lower() == ".csv":
+                    columns = pd.read_csv(path, nrows=0).columns
+                    key = _identify_dataset(path, columns)
+                    if key and key in chosen:
+                        raise ValueError(
+                            f"More than one file was selected for {key!r}: "
+                            f"'{chosen[key].name}' and '{path.name}'. Select one file per dataset type."
+                        )
+                    chosen[key or path.stem] = path
+                else:
+                    try:
+                        workbook = pd.ExcelFile(path)
+                    except ImportError as exc:
+                        raise ImportError(
+                            "Excel upload requires openpyxl. Install it with: "
+                            "python -m pip install openpyxl"
+                        ) from exc
+                    for sheet in workbook.sheet_names:
+                        columns = pd.read_excel(workbook, sheet_name=sheet, nrows=0).columns
+                        key = _identify_dataset(path, columns)
+                        if key and key in chosen:
+                            raise ValueError(
+                                f"More than one selected sheet/file matches {key!r}. "
+                                "Select only one sheet for each recognised teaching dataset."
+                            )
+                        chosen[key or f"{path.stem}__{sheet}"] = path
             discovered = chosen
         if not discovered:
             raise FileNotFoundError(
-                "No recognised dataset was loaded. Rerun setup and select one or "
-                "more CSV files. You may upload just the dataset required by your "
-                "question, or select multiple datasets for combined analyses."
+                "No recognised teaching dataset was found. Select one or more CSV/Excel files, "
+                "or set MNH_DATA_DIR to a folder containing the teaching CSV files."
             )
         return discovered
 
 
-    def load_csv(key, path):
-        """Read a CSV while preserving the literal education level 'None'."""
-        frame = pd.read_csv(
-            path, keep_default_na=False,
-            na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
-        )
-        missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
-        if missing:
-            raise ValueError(
-                f"{Path(path).name} is missing required {key} dataset columns: "
-                f"{', '.join(missing)}."
+    def load_frame(path, key=None, sheet_name=None):
+        """Load CSV or Excel data, validate recognised teaching datasets and normalise values."""
+        path = Path(path)
+        if path.suffix.lower() == ".csv":
+            frame = pd.read_csv(
+                path, keep_default_na=False,
+                na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
             )
+        elif path.suffix.lower() in {".xlsx", ".xls"}:
+            try:
+                frame = pd.read_excel(
+                    path, sheet_name=sheet_name if sheet_name is not None else 0,
+                    keep_default_na=False,
+                    na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
+                )
+            except ImportError as exc:
+                raise ImportError(
+                    "Excel upload requires openpyxl. Install it with: "
+                    "python -m pip install openpyxl"
+                ) from exc
+        else:
+            raise ValueError(f"Unsupported data file: {path.name}")
+        if key in REQUIRED_COLUMNS:
+            missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
+            if missing:
+                raise ValueError(
+                    f"{path.name} is missing required {key} dataset columns: "
+                    f"{', '.join(missing)}."
+                )
         for column in frame.select_dtypes(include=["object", "string"]).columns:
             frame[column] = frame[column].str.strip()
         for column in NUMERIC_COLUMNS.get(key, []):
@@ -622,34 +661,111 @@ CODE["setup"] = dedent(r'''
         return frame
 
 
+    def load_csv(key, path):
+        """Compatibility wrapper for existing question code and tests."""
+        return load_frame(path, key=key)
+
+
     _resolved_paths = resolve_data_paths()
-    DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
-    DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
+    DATA_PATHS = {key: path for key, path in _resolved_paths.items() if key in DATA_FILES}
+    DATASETS = {}
+    STAT8100_DATASETS = {}
     dataframes = {}
-    for key, path in DATA_PATHS.items():
-        name = Path(path).name
-        if name in dataframes:
-            name = f"{key}:{name}"
-        dataframes[name] = DATASETS[key]
+    DATASET_METADATA = {}
+
+    for selected_key, path in _resolved_paths.items():
+        path = Path(path).expanduser().resolve()
+        sheets = [None]
+        if path.suffix.lower() in {".xlsx", ".xls"}:
+            try:
+                sheets = list(pd.ExcelFile(path).sheet_names)
+            except ImportError as exc:
+                raise ImportError(
+                    "Excel upload requires openpyxl. Install it with: "
+                    "python -m pip install openpyxl"
+                ) from exc
+        for sheet_name in sheets:
+            probe = (pd.read_csv(path, nrows=0).columns if path.suffix.lower() == ".csv"
+                     else pd.read_excel(path, sheet_name=sheet_name, nrows=0).columns)
+            canonical = _identify_dataset(path, probe)
+            if canonical is None and selected_key in DATA_FILES:
+                canonical = selected_key
+            frame = load_frame(path, key=canonical, sheet_name=sheet_name)
+            suffix = f"::{sheet_name}" if sheet_name is not None else ""
+            registry_key = f"{path.name}{suffix}"
+            if registry_key in STAT8100_DATASETS:
+                raise ValueError(f"Duplicate dataset registry key: {registry_key}")
+            STAT8100_DATASETS[registry_key] = frame
+            dataframes[registry_key] = frame
+            if canonical:
+                if canonical in DATASETS:
+                    raise ValueError(
+                        f"Multiple selected files/sheets map to {canonical!r}. "
+                        "Select one matching dataset for each teaching dataset type."
+                    )
+                DATASETS[canonical] = frame
+                DATA_PATHS[canonical] = path
+                dataframes.setdefault(canonical, frame)
+            DATASET_METADATA[registry_key] = {
+                "file": path.name,
+                "sheet": sheet_name,
+                "dataset_type": canonical or "general",
+                "rows": int(frame.shape[0]),
+                "columns": int(frame.shape[1]),
+                "missing_cells": int(frame.isna().sum().sum()),
+            }
+
     anc = DATASETS.get("anc")
     bp = DATASETS.get("bp")
     surv = DATASETS.get("survival")
-    df = next(iter(dataframes.values())) if dataframes else None
+    df = next(iter(STAT8100_DATASETS.values())) if STAT8100_DATASETS else None
     DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
 
 
     def require_data(key):
-        if key not in DATASETS:
-            expected = DATA_FILES.get(key, key)
-            loaded = ", ".join(Path(path).name for path in DATA_PATHS.values()) or "none"
-            raise RuntimeError(
-                f"This question requires {expected}, which is not loaded. "
-                f"Currently loaded: {loaded}. Rerun Reusable setup and select "
-                "the required file; one or multiple CSV files are accepted."
+        """Return a registered dataset by canonical alias, filename or registry key."""
+        aliases = {
+            "anc_cohort.csv": "anc", "anc.csv": "anc", "antenatal.csv": "anc",
+            "bp_paired.csv": "bp", "bp.csv": "bp", "blood_pressure.csv": "bp",
+            "postpartum_survival.csv": "survival", "survival.csv": "survival",
+            "readmission.csv": "survival", "surv": "survival",
+        }
+        lookup = aliases.get(str(key).strip().lower(), str(key).strip())
+        if lookup in DATASETS:
+            return DATASETS[lookup]
+        for registry_key, frame in STAT8100_DATASETS.items():
+            if registry_key.lower() == str(key).strip().lower():
+                return frame
+            if Path(registry_key.split("::", 1)[0]).stem.lower() == str(key).strip().lower():
+                return frame
+        expected = DATA_FILES.get(lookup, str(key))
+        loaded = ", ".join(STAT8100_DATASETS) or "none"
+        raise RuntimeError(
+            f"This question requires {expected}, which is not loaded. "
+            f"Currently registered: {loaded}. Rerun the initialization/upload cell "
+            "and select the required CSV or Excel file."
+        )
+
+
+    def preview_datasets(rows=6):
+        """Show a compact, per-file preview and data-quality summary."""
+        if not STAT8100_DATASETS:
+            print("No datasets are registered.")
+            return
+        for registry_key, frame in STAT8100_DATASETS.items():
+            meta = DATASET_METADATA[registry_key]
+            print(
+                f"{registry_key} | {meta['dataset_type']} | "
+                f"{meta['rows']} rows × {meta['columns']} columns | "
+                f"{meta['missing_cells']} missing cells"
             )
-        return DATASETS[key]
+            display(frame.head(rows))
+            missing = frame.isna().sum()
+            if missing.any():
+                display(missing[missing > 0].rename("missing").to_frame())
 
 
+    preview_datasets()
     RESULTS = {}
     PROGRESS = set()
 
