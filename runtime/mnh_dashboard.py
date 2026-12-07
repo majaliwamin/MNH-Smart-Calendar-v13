@@ -153,7 +153,7 @@ function niceDate(v){if(!v)return "Date unavailable";const d=new Date(v);return 
 function iconFor(t){return ({notebook:"▤",dataset:"▦",script:"</>",figure:"▧"})[t]||"▧"}
 async function refresh(){
  try{
-  const [overview,status,kernels,sessions]=await Promise.all([json("./mnh-dashboard/api/overview"),json("./api/status"),json("./api/kernels"),json("./api/sessions")]);
+  const [overview,status,kernels,sessions]=await Promise.all([json("/mnh-dashboard/api/overview"),json("./api/status"),json("./api/kernels"),json("./api/sessions")]);
   $("notebooks").textContent=overview.counts.notebooks;$("datasets").textContent=overview.counts.datasets;
   $("kernels").textContent=kernels.length;$("python").textContent="Python";
   $("serverDot").classList.add("ok");$("serverStatus").textContent="Local server connected";
