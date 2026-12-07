@@ -899,34 +899,67 @@ CODE["setup"] = dedent(r'''
             except Exception as exc:
                 print(f"Upload/validation failed: {type(exc).__name__}: {exc}")
 
-    try:
-        import ipywidgets as widgets
-        from IPython.display import display
-        _UPLOAD_WIDGET = widgets.FileUpload(
-            accept=".csv,.xlsx,.xls",
-            multiple=True,
-            description="Choose datasets",
-            style={"button_color": "#176b45"},
-            layout=widgets.Layout(width="100%"),
-        )
-        _UPLOAD_STATUS = widgets.Output()
-        _UPLOAD_WIDGET.observe(_on_dataset_upload, names="value")
-        display(widgets.VBox([
-            widgets.HTML(
-                "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
-                "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
-                "Files are identified by filename and column signatures, validated, "
-                "registered once, and previewed below. Then run any Q1–Q10 cell.</p>"
-            ),
-            _UPLOAD_WIDGET,
-            _UPLOAD_STATUS,
-        ]))
-    except ImportError as exc:
-        raise ImportError(
-            "The browser file picker requires ipywidgets. In this Jupyter environment, "
-            "install it with: python -m pip install ipywidgets"
-        ) from exc
+    def _register_local_paths(paths):
+        """Use local sample paths for automated verification and desktop Python."""
+        upload_items = []
+        original_paths = {}
+        for path in paths:
+            path = Path(path).expanduser().resolve()
+            upload_items.append({"name": path.name, "content": path.read_bytes()})
+            original_paths[path.name] = path
+        register_uploaded_files(upload_items)
+        for key, path in list(DATA_PATHS.items()):
+            DATA_PATHS[key] = original_paths.get(path.name, path)
+        return len(upload_items)
 
+    # CI and reproducibility runs may supply MNH_DATA_DIR. In a real Jupyter
+    # session, the normal path is the in-notebook browser uploader below.
+    _configured_dir = os.environ.get("MNH_DATA_DIR")
+    if _configured_dir and Path(_configured_dir).is_dir():
+        _local_files = sorted(
+            p for p in Path(_configured_dir).expanduser().resolve().iterdir()
+            if p.suffix.lower() in {".csv", ".xlsx", ".xls"}
+        )
+        if _local_files:
+            _register_local_paths(_local_files)
+            print(f"Automatically registered {len(STAT8100_DATASETS)} dataset(s) from MNH_DATA_DIR.")
+            preview_datasets()
+    elif _IN_NOTEBOOK:
+        try:
+            import ipywidgets as widgets
+            from IPython.display import display
+            _UPLOAD_WIDGET = widgets.FileUpload(
+                accept=".csv,.xlsx,.xls",
+                multiple=True,
+                description="Choose datasets",
+                style={"button_color": "#176b45"},
+                layout=widgets.Layout(width="100%"),
+            )
+            _UPLOAD_STATUS = widgets.Output()
+            _UPLOAD_WIDGET.observe(_on_dataset_upload, names="value")
+            display(widgets.VBox([
+                widgets.HTML(
+                    "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
+                    "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
+                    "Files are identified by filename and column signatures, validated, "
+                    "registered once, and previewed below. Then run any Q1–Q10 cell.</p>"
+                ),
+                _UPLOAD_WIDGET,
+                _UPLOAD_STATUS,
+            ]))
+        except ImportError as exc:
+            raise ImportError(
+                "The browser file picker requires ipywidgets. In this Jupyter environment, "
+                "install it with: python -m pip install ipywidgets"
+            ) from exc
+    else:
+        # Plain-Python execution remains supported for automated tests and
+        # desktop kernels that cannot render browser widgets.
+        _resolved_paths = resolve_data_paths()
+        if _resolved_paths:
+            _register_local_paths(list(dict.fromkeys(_resolved_paths.values())))
+        else:
+            print("No local datasets selected. Use this setup in JupyterLab to upload files.")
     RESULTS = {}
     PROGRESS = set()
     print("Shared STAT 8100 analysis environment initialised.")
