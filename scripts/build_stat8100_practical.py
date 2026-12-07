@@ -234,7 +234,7 @@ def build_notebook():
         "",
     ])))
 
-    cells.append(nbf.v4.new_markdown_cell("## Reusable setup and dataset upload"))
+    cells.append(nbf.v4.new_markdown_cell("## Initialise and upload datasets"))
     cells.append(nbf.v4.new_code_cell(CODE["setup"]))
     cells.append(nbf.v4.new_markdown_cell("## Dataset audit code"))
     cells.append(nbf.v4.new_code_cell(CODE["audit"]))
