@@ -725,7 +725,10 @@ CODE["setup"] = dedent(r'''
 
 
     _resolved_paths = resolve_data_paths()
-    DATA_PATHS = {key: path for key, path in _resolved_paths.items() if key in DATA_FILES}
+    DATA_PATHS = {}
+    for key in DATA_FILES:
+        if key in _resolved_paths:
+            DATA_PATHS[key] = _resolved_paths[key]
     DATASETS = {}
     STAT8100_DATASETS = {}
     dataframes = {}
