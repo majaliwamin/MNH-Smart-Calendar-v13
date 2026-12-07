@@ -635,7 +635,7 @@ def test_setup_supports_optional_single_or_multiple_dataset_selection(monkeypatc
     ):
         assert marker in setup, marker
     assert "for key, path in DATA_PATHS.items():" in module.CODE["audit"]
-    assert "one or more CSV files" in setup
+    assert "one or more CSV or Excel files" in setup
 
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" /
