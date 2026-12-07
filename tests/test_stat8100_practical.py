@@ -356,10 +356,22 @@ def test_verified_results_are_finite_and_use_transparent_denominators():
     assert (anova["anova_df_between"], anova["anova_df_within"]) == (2, 379)
     assert 0 <= anova["anova_p"] <= 1
     assert len(anova["tukey"]) == 3
+    assert len(anova["games_howell"]) == 3
+    assert all("p_adjusted" in row and "ci_low" in row and "ci_high" in row
+               for row in anova["games_howell"])
 
     assert "column_percent" in results["Q7a"]
-    assert len(results["Q10f"]) == 3
-    assert all("p_holm" in row and "flag_ph_concern" in row for row in results["Q10f"])
+    ph = results["Q10f"]
+    assert isinstance(ph, dict)
+    assert len(ph["predictor_tests"]) == 3
+    assert all("p_holm" in row and "flag_ph_concern" in row
+               for row in ph["predictor_tests"])
+    assert 0 <= ph["global_p"] <= 1
+    assert ph["residual_type"] == "scaled Schoenfeld"
+    assert ph["time_transform"] == "km"
+    assert "shapiro_yes_p" in results["Q4"] and "shapiro_no_p" in results["Q4"]
+    assert "prediction_curve_age_mean" in results["Q9"]
+    assert "km_exponential_max_abs_gap" in results["Q10d"]
 
 
 def test_html_companion_has_searchable_navigation_and_exact_layout():
