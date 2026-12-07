@@ -5,36 +5,37 @@
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
 
   const verbalize = (input) => {
-    let text = String(input || "").replace(/\\\\bar\\s*\\{\\s*x\\s*\\}/g, "x bar")
-      .replace(/\\\\overline\\s*\\{\\s*x\\s*\\}/g, "x bar")
-      .replace(/x[\\u0304\\u0305\\u00af]/g, "x bar")
-      .replace(/\\bx\\s*(?:[-‐‑‒–—]\\s*|\\s+)bar\\b/gi, "x bar")
-      .replace(/\\bx\\s*_\\s*bar\\b/gi, "x bar")
-      .replace(/\\\\sigma\\b|(?<![A-Za-z])σ(?![A-Za-z])/g, "sigma")
-      .replace(/\\\\mu\\b|(?<![A-Za-z])μ(?![A-Za-z])/g, "mu")
-      .replace(/\\\\alpha\\b|(?<![A-Za-z])α(?![A-Za-z])/g, "alpha")
-      .replace(/\\\\beta\\b|(?<![A-Za-z])β(?![A-Za-z])/g, "beta")
-      .replace(/\\\\theta\\b|(?<![A-Za-z])[θϑ](?![A-Za-z])/g, "theta")
-      .replace(/\\\\lambda\\b|(?<![A-Za-z])λ(?![A-Za-z])/g, "lambda")
-      .replace(/\\\\pi\\b|(?<![A-Za-z])π(?![A-Za-z])/g, "pi")
-      .replace(/\\\\chi\\b|(?<![A-Za-z])χ(?![A-Za-z])/g, "chi")
-      .replace(/\\\\rho\\b|(?<![A-Za-z])ρ(?![A-Za-z])/g, "rho")
-      .replace(/\\\\phi\\b|(?<![A-Za-z])[φϕ](?![A-Za-z])/g, "phi")
-      .replace(/\\\\omega\\b|(?<![A-Za-z])ω(?![A-Za-z])/g, "omega")
-      .replace(/\\\\leq?\\b|≤/g, " less than or equal to ")
-      .replace(/\\\\geq?\\b|≥/g, " greater than or equal to ")
-      .replace(/\\\\neq?\\b|≠/g, " not equal to ")
-      .replace(/\\\\approx\\b|≈/g, " approximately ")
-      .replace(/\\\\times\\b|×/g, " multiplied by ")
-      .replace(/\\\\cdot\\b|·/g, " times ")
-      .replace(/\\\\pm\\b|±/g, " plus or minus ")
-      .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, " square root of $1 ")
-      .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, "$1 divided by $2")
-      .replace(/\\s*\\^\\s*2\\b/g, " squared")
-      .replace(/\\s*\\^\\s*3\\b/g, " cubed")
-      .replace(/\\s*[_]\\s*/g, " subscript ")
+    let text = String(input || "")
+      .replace(/\\(?:bar|overline)\s*\{\s*x\s*\}/g, "x bar")
+      .replace(/x[\u0304\u0305\u00af]/g, "x bar")
+      .replace(/\bx\s*(?:[-‐‑‒–—]\s*|\s+)bar\b/gi, "x bar")
+      .replace(/\bx\s*_\s*bar\b/gi, "x bar")
+      .replace(/\\sigma\b|(?<![A-Za-z])σ(?![A-Za-z])/g, "sigma")
+      .replace(/\\mu\b|(?<![A-Za-z])μ(?![A-Za-z])/g, "mu")
+      .replace(/\\alpha\b|(?<![A-Za-z])α(?![A-Za-z])/g, "alpha")
+      .replace(/\\beta\b|(?<![A-Za-z])β(?![A-Za-z])/g, "beta")
+      .replace(/\\gamma\b|(?<![A-Za-z])γ(?![A-Za-z])/g, "gamma")
+      .replace(/\\theta\b|(?<![A-Za-z])[θϑ](?![A-Za-z])/g, "theta")
+      .replace(/\\lambda\b|(?<![A-Za-z])λ(?![A-Za-z])/g, "lambda")
+      .replace(/\\pi\b|(?<![A-Za-z])π(?![A-Za-z])/g, "pi")
+      .replace(/\\chi\b|(?<![A-Za-z])χ(?![A-Za-z])/g, "chi")
+      .replace(/\\rho\b|(?<![A-Za-z])ρ(?![A-Za-z])/g, "rho")
+      .replace(/\\phi\b|(?<![A-Za-z])[φϕ](?![A-Za-z])/g, "phi")
+      .replace(/\\omega\b|(?<![A-Za-z])ω(?![A-Za-z])/g, "omega")
+      .replace(/\\leq?\b|≤/g, " less than or equal to ")
+      .replace(/\\geq?\b|≥/g, " greater than or equal to ")
+      .replace(/\\neq?\b|≠/g, " not equal to ")
+      .replace(/\\approx\b|≈/g, " approximately ")
+      .replace(/\\times\b|×/g, " multiplied by ")
+      .replace(/\\cdot\b|·/g, " times ")
+      .replace(/\\pm\b|±/g, " plus or minus ")
+      .replace(/\\sqrt\s*\{([^{}]+)\}/g, " square root of $1 ")
+      .replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "$1 divided by $2")
+      .replace(/\s*\^\s*2\b/g, " squared")
+      .replace(/\s*\^\s*3\b/g, " cubed")
+      .replace(/\s*_\s*/g, " subscript ")
       .replace(/[{}]/g, " ")
-      .replace(/\\s+/g, " ").trim();
+      .replace(/\s+/g, " ").trim();
     return text;
   };
 
@@ -64,7 +65,7 @@
     const copy = main.cloneNode(true);
     copy.querySelectorAll("pre,code,script,style,button,input,select,textarea,.code-wrap,.verified-output,.card-actions,.search-row,.progress-line,nav,[aria-hidden='true']").forEach(node => node.remove());
     const raw = copy.innerText || copy.textContent || "";
-    return raw.split(/\\n+/).map(line => line.trim()).filter(Boolean).map(verbalize).filter(Boolean);
+    return raw.split(/\n+/).map(line => line.trim()).filter(Boolean).map(verbalize).filter(Boolean);
   }
 
   function speakNext() {
