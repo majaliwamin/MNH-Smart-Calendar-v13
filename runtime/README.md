@@ -19,7 +19,9 @@ scientific stack into a separate environment under
 `%LOCALAPPDATA%\MNHCalendar\jupyter-venv`; the calendar backend environment
 is not modified.
 
-Start the workspace:
+Setup also creates a Desktop shortcut named **MNH Statistical Computing Studio**. Double-click it to start JupyterLab; the PowerShell window stays open while the server runs.
+
+You can also start the workspace from PowerShell:
 
 ```powershell
 & "$env:LOCALAPPDATA\MNHCalendar\Start-MNH-JupyterLab.ps1"
