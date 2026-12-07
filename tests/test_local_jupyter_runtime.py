@@ -24,6 +24,9 @@ def test_launcher_is_a_real_jupyter_server_entrypoint():
     assert "--ServerApp.disable_check_xsrf=False" in source
     assert "--ServerApp.token={token}" in source
     assert "/api/status" in source
+    assert "/mnh-dashboard?token={token}" in source
+    assert "JUPYTER_CONFIG_DIR" in source
+    assert "PYTHONPATH" in source
 
 
 def test_workspace_defaults_to_documents_folder():
@@ -46,3 +49,5 @@ def test_windows_installer_keeps_runtime_separate_from_backend():
     assert 'CreateShortcut($ShortcutPath)' in installer
     assert 'MNH Statistical Computing Studio.lnk' in installer
     assert '$Shortcut.Save()' in installer
+    assert 'mnh_dashboard.py' in installer
+    assert 'jpserver_extensions' in installer
