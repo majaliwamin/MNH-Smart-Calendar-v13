@@ -637,7 +637,7 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             qid,
             "Scaled Schoenfeld residual diagnostics gave " + "; ".join(parts) + ". " + verdict + global_text,
             "Q10f output · postpartum_survival.csv",
-            "The Python code uses scaled Schoenfeld residuals and rank-time trend tests as a Grambsch–Therneau-style analogue; it is not an exact implementation of R survival::cox.zph(). Inspect the residual plots and consider time-varying effects or stratification when a violation is indicated.",
+            "The Python code uses scaled Schoenfeld residuals and Kaplan-Meier-time-transformed trend tests as a Grambsch–Therneau-style analogue; it is not an exact implementation of R survival::cox.zph(). Inspect the residual plots and consider time-varying effects or stratification when a violation is indicated.",
         )
 
     guide = GUIDES.get(qid, {})
