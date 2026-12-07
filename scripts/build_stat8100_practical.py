@@ -427,8 +427,8 @@ def _guide_html(qid, results):
         special_guide_html = (
             '<section class="card-section paired-guide-launch-section">'
             '<button type="button" class="paired-guide-launch" '
-            'data-open-paired-guide aria-haspopup="dialog">'
-            ('Special guide with example/s <span aria-hidden="true">↗</span></button>' if qid == "Q7" else 'Open special guide <span aria-hidden="true">↗</span></button>')
+            'data-open-paired-guide aria-haspopup="dialog">' +
+            ('Special guide with example/s <span aria-hidden="true">↗</span></button>' if qid == "Q7" else 'Open special guide <span aria-hidden="true">↗</span></button>') +
             '<div class="paired-guide-overlay" data-paired-guide-overlay hidden '
             'role="dialog" aria-modal="true" aria-label="' + html.escape(item["aria"]) + '">'
             '<div class="paired-guide-dialog"><header class="paired-guide-header">'
