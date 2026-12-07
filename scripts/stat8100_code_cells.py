@@ -1887,16 +1887,32 @@ CODE["q10c"] = dedent(r'''
     logrank_chi2 = (observed - expected) ** 2 / variance
     logrank_p = float(st.chi2.sf(logrank_chi2, df=1))
     
-    fig, ax = plt.subplots(figsize=(9, 5.2))
+    fig, (ax, risk_ax) = plt.subplots(
+        2, 1, figsize=(9, 6.5), sharex=True,
+        gridspec_kw={"height_ratios": [3, 1]},
+    )
     colors = {"Anaemia": "#b45309", "No anaemia": "#0b4f8a"}
+    risk_times = [0, 90, 180, 270, 365]
+    risk_rows = []
     for group in strata:
         km = km_by_group[group]
         ax.step(np.r_[0, km.surv_times], np.r_[1, km.surv_prob], where="post",
                 label=group, color=colors[group])
+        group_times = survival_data.loc[survival_data["anaemia"] == group, "time_days"]
+        risk_rows.append([group] + [str(int((group_times >= t).sum())) for t in risk_times])
     ax.set(title="Kaplan-Meier curves by anaemia status",
-           xlabel="Days post-partum", ylabel="Survival probability")
+           ylabel="Survival probability")
     ax.set_ylim(0, 1.02)
     ax.legend()
+    risk_ax.set_axis_off()
+    risk_table = risk_ax.table(
+        cellText=[["Anaemia group / day"] + [str(t) for t in risk_times]] + risk_rows,
+        cellLoc="center", loc="top",
+    )
+    risk_table.auto_set_font_size(False)
+    risk_table.set_fontsize(9)
+    risk_table.scale(1, 1.6)
+    risk_ax.set_xlabel("Days post-partum")
     plt.tight_layout()
     show_output(plt.gcf(), "q10c_km_by_anaemia")
     plt.close("all")
