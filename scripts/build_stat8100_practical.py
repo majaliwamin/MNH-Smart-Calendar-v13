@@ -7,7 +7,6 @@ import json
 import tempfile
 from pathlib import Path
 
-from multi_csv_loader import CODE as MULTI_CSV_CODE
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
 from stat8100_reporting import work_report, worked_template_examples
@@ -198,13 +197,13 @@ def build_notebook():
         f"**{BUILD_LABEL}**",
         "",
         "This notebook is a complete, executable navigation guide for Questions 1–10. "
-        "Run the reusable setup first, then select one or more CSV datasets according "
-        "to the question you want to analyse. Every code cell has been executed against "
-        "the bundled teaching datasets for verification; its output is preserved below the cell.",
+        "Run the reusable setup and dataset-upload cell once; it opens one file picker "
+        "for one or more CSV or Excel datasets, registers them and previews each file. "
+        "Every question then reuses the shared registry. Verified teaching outputs are preserved below the cells.",
         "",
         "## How to use this notebook",
         "",
-        "- Run **Reusable setup** once before any question code cell. Question cells reuse `anc`, `record()` and the other objects created there; running one alone now gives a clear prerequisite error.",
+        "- Run **Reusable setup and dataset upload** once before any question code cell. Select one or more CSV/Excel files; the shared registry recognises ANC, paired blood-pressure and survival datasets, validates their required columns, and previews every selected table. Question cells reuse `anc`, `bp`, `surv`, `require_data()` and `record()` without re-uploading.",
         "- Run **Dataset audit** once to reproduce the verification recorded below.",
         "- Every code cell and every output block has green **Copy** and blue **Export** buttons inside JupyterLab. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY; no output or question code is left without actions.",
         "- For each question, read the learning guide, run the listed code cell(s), inspect the output, then write your own interpretation and report.",
@@ -234,7 +233,7 @@ def build_notebook():
         "",
     ])))
 
-    cells.append(nbf.v4.new_markdown_cell("## Reusable setup"))
+    cells.append(nbf.v4.new_markdown_cell("## Reusable setup and dataset upload"))
     cells.append(nbf.v4.new_code_cell(CODE["setup"]))
     cells.append(nbf.v4.new_markdown_cell("## Dataset audit code"))
     cells.append(nbf.v4.new_code_cell(CODE["audit"]))
@@ -313,24 +312,6 @@ def build_notebook():
     cells.append(nbf.v4.new_code_cell(CODE["results"]))
 
     # Appended last so the executed question cells keep their established indices.
-    cells.append(nbf.v4.new_markdown_cell("\n".join([
-        "## Load your own CSV file",
-        "",
-        "Copy the cell below into a new Jupyter cell when you want to choose your "
-        "own CSV files. It is deliberately not executed during the verified build "
-        "because a Windows file dialog needs a person at the keyboard.",
-        "",
-        "- Select one CSV or several CSVs in the same file-picker operation.",
-        "- Every selected file gets a green clickable name, its first five rows "
-        "and an entry in `dataframes`.",
-        "- `df` stays as the first selected table so the verified question cells "
-        "keep working without changes.",
-        "",
-        "```python",
-        MULTI_CSV_CODE.rstrip("\n"),
-        "```",
-        "",
-    ])))
 
     notebook = nbf.v4.new_notebook(
         cells=cells,
@@ -778,14 +759,9 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     </section>
 
     <section class="panel" id="setup-cell">
-      <h2>Reusable setup cell</h2>
+      <h2>Initialize environment and upload datasets</h2>
+      <p class="muted">Run this single cell once. Choose one or more CSV/Excel files; each file or workbook sheet is registered, checked and previewed. All Q1–Q10 code cells then reuse the shared registry without another upload.</p>
       {_code_block('setup')}
-    </section>
-
-    <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      {_code_block('csv_picker', requires_setup=False, code_id='multi-csv-loader', source=MULTI_CSV_CODE)}
     </section>
 
     {''.join(cards)}
