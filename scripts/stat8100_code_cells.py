@@ -659,8 +659,7 @@ CODE["setup"] = dedent(r'''
                         workbook = pd.ExcelFile(path)
                     except ImportError as exc:
                         raise ImportError(
-                            "Excel upload requires openpyxl. Install it with: "
-                            "python -m pip install openpyxl"
+                            "Excel upload requires the openpyxl package in this Python environment."
                         ) from exc
                     for sheet in workbook.sheet_names:
                         columns = pd.read_excel(workbook, sheet_name=sheet, nrows=0).columns
@@ -697,8 +696,7 @@ CODE["setup"] = dedent(r'''
                 )
             except ImportError as exc:
                 raise ImportError(
-                    "Excel upload requires openpyxl. Install it with: "
-                    "python -m pip install openpyxl"
+                    "Excel upload requires the openpyxl package in this Python environment."
                 ) from exc
         else:
             raise ValueError(f"Unsupported data file: {path.name}")
@@ -745,8 +743,7 @@ CODE["setup"] = dedent(r'''
                 sheets = list(pd.ExcelFile(path).sheet_names)
             except ImportError as exc:
                 raise ImportError(
-                    "Excel upload requires openpyxl. Install it with: "
-                    "python -m pip install openpyxl"
+                    "Excel upload requires the openpyxl package in this Python environment."
                 ) from exc
         for sheet_name in sheets:
             probe = (pd.read_csv(path, nrows=0).columns if path.suffix.lower() == ".csv"
