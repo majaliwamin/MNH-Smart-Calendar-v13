@@ -77,7 +77,7 @@ def main() -> int:
     workspace.mkdir(parents=True, exist_ok=True)
     port = available_port(args.port)
     token = secrets.token_urlsafe(32)
-    url = f"http://127.0.0.1:{port}/lab?token={token}"
+    url = f"http://127.0.0.1:{port}/mnh-dashboard?token={token}"
 
     command = [
         sys.executable, "-m", "jupyter", "lab",
@@ -108,7 +108,7 @@ def main() -> int:
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1", "IPYTHONDIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "ipython")},
+            env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1", "IPYTHONDIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "ipython"), "JUPYTER_CONFIG_DIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "jupyter-config"), "PYTHONPATH": str(Path(__file__).resolve().parent) + os.pathsep + os.environ.get("PYTHONPATH", "")},
         )
         if not wait_until_ready(url, token, process, args.startup_timeout):
             process.terminate()
