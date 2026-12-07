@@ -36,12 +36,12 @@ if ($LASTEXITCODE -ne 0) { throw "The selected Python executable could not run: 
 Write-Host "Selected runtime: $SelectedVersion ($SelectedPython)" -ForegroundColor Green
 
 New-Item -ItemType Directory -Force -Path $RuntimeRoot | Out-Null
-if (-not (Test-Path (Join-Path $Venv "Scripts\\python.exe"))) {
+if (-not (Test-Path (Join-Path $Venv "Scripts\python.exe"))) {
     & $SelectedPython -m venv $Venv
     if ($LASTEXITCODE -ne 0) { throw "Could not create the dedicated virtual environment." }
 }
 
-$Python = Join-Path $Venv "Scripts\\python.exe"
+$Python = Join-Path $Venv "Scripts\python.exe"
 & $Python -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
 & $Python -m pip install -r $Requirements
@@ -53,7 +53,7 @@ $Launcher = Join-Path $RuntimeRoot "Start-MNH-JupyterLab.ps1"
 $LauncherContent = @'
 $ErrorActionPreference = "Stop"
 $RuntimeRoot = Join-Path $env:LOCALAPPDATA "MNHCalendar"
-$Python = Join-Path $RuntimeRoot "jupyter-venv\\Scripts\\python.exe"
+$Python = Join-Path $RuntimeRoot "jupyter-venv\\Scripts\python.exe"
 $Launcher = Join-Path $RuntimeRoot "mnh_lab.py"
 $Workspace = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "MNH-Statistical-Workspace"
 if (-not (Test-Path $Python)) { throw "MNH Jupyter environment is missing. Run setup-windows.ps1 again." }
