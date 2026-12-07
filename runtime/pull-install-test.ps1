@@ -1,6 +1,9 @@
+$RepositoryPath = (Get-Location).Path
+param([string]$RepositoryPath = (Get-Location).Path)
+
 $ErrorActionPreference = "Stop"
 
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$RepoRoot = (Resolve-Path $RepositoryPath).Path
 $RemoteBranch = "feature/local-jupyter-runtime"
 $WorktreePath = "$RepoRoot-jupyter-runtime-test"
 
