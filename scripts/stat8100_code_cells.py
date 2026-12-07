@@ -918,7 +918,10 @@ CODE["setup"] = dedent(r'''
             original_paths[path.name] = path
         register_uploaded_files(upload_items)
         for key, path in list(DATA_PATHS.items()):
-            DATA_PATHS[key] = original_paths.get(path.name, path)
+            expected_name = DATA_FILES.get(key, path.name)
+            DATA_PATHS[key] = original_paths.get(expected_name, path)
+        if original_paths:
+            DATA_DIR = next(iter(original_paths.values())).parent
         return len(upload_items)
 
     # CI and reproducibility runs may supply MNH_DATA_DIR. In a real Jupyter
