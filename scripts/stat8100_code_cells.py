@@ -509,8 +509,7 @@ CODE["setup"] = dedent(r'''
         });
         var exportButton = actionButton("⇩ Export complete output", "Export all narrative, tables and figures as a self-contained HTML file", "question-output-export", function () {
           var clone = area.cloneNode(true);
-          var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
-          if (toolbar) { toolbar.remove(); }
+          clone.querySelectorAll("[data-mnh-question-toolbar], [data-mnh-output-actions], .mnh-pub-actions").forEach(function(node) { node.remove(); });
           var title = cell.querySelector(".jp-InputArea .cm-content");
           title = title ? (title.innerText || title.textContent || "STAT 8100 question").split("\n")[0] : "STAT 8100 question output";
           var safeTitle = title.replace(/[<>]/g, "").slice(0,80);
