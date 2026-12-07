@@ -7,7 +7,6 @@ import json
 import tempfile
 from pathlib import Path
 
-from multi_csv_loader import CODE as MULTI_CSV_CODE
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
 from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML, Q10E_SPECIAL_GUIDE_HTML, Q7_CHI_SQUARE_SPECIAL_GUIDE_HTML
@@ -208,7 +207,7 @@ def build_notebook():
         "",
         "## How to use this notebook",
         "",
-        "- First run the shared CSV uploader cell at the end of this notebook to load one or more datasets. Then run **Reusable setup** once; it registers those in-memory DataFrames in `DATASETS` without opening files or reading from disk. Each question cell retrieves only the dataset it needs with `require_data()`.",
+        "- Run **Reusable setup** once. That single cell initialises the shared registry and displays the browser uploader; select one or more CSV or Excel datasets there. Once registered, run Q1–Q10 in any order without re-uploading.",
         "- Run **Dataset audit** once to reproduce the verification recorded below.",
         "- Every code cell and every output block has green **Copy** and blue **Export** buttons inside JupyterLab. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY; no output or question code is left without actions.",
         "- For each question, read the learning guide, run the listed code cell(s), inspect the output, then write your own interpretation and report.",
@@ -315,26 +314,6 @@ def build_notebook():
 
     cells.append(nbf.v4.new_markdown_cell("## Machine-readable verification record"))
     cells.append(nbf.v4.new_code_cell(CODE["results"]))
-
-    # Appended last so the executed question cells keep their established indices.
-    cells.append(nbf.v4.new_markdown_cell("\n".join([
-        "## Load your own CSV file",
-        "",
-        "Copy the cell below into a new Jupyter cell when you want to choose your "
-        "own CSV files. It is deliberately not executed during the verified build "
-        "because a Windows file dialog needs a person at the keyboard.",
-        "",
-        "- Select one CSV or several CSVs in the same file-picker operation.",
-        "- Every selected file gets a green clickable name, its first five rows "
-        "and an entry in `dataframes`.",
-        "- `df` stays as the first selected table so the verified question cells "
-        "keep working without changes.",
-        "",
-        "```python",
-        MULTI_CSV_CODE.rstrip("\n"),
-        "```",
-        "",
-    ])))
 
     notebook = nbf.v4.new_notebook(
         cells=cells,
@@ -801,7 +780,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> first copy and run the <a href="#multi-csv-loader">shared CSV uploader</a> in the same Jupyter kernel. Then run the <a href="#setup-cell">Reusable setup cell</a> once to register the uploaded DataFrames. The setup cell does not load files.</p>
+      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Initialise and upload datasets cell</a> once, select your CSV or Excel files in its browser uploader, then run Q1–Q10 in any order. The uploaded datasets remain registered in the same kernel.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -824,14 +803,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     </section>
 
     <section class="panel" id="setup-cell">
-      <h2>Reusable setup cell</h2>
+      <h2>Initialise and upload datasets</h2>
       {_code_block('setup')}
-    </section>
-
-    <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      {_code_block('csv_picker', requires_setup=False, code_id='multi-csv-loader', source=MULTI_CSV_CODE)}
     </section>
 
     {''.join(cards)}

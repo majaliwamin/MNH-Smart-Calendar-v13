@@ -65,7 +65,7 @@ DATA_HASHES = {
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
     "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
 }
-BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
+BUILD = "2026.12.07-pwa-auto-activation-v2"
 
 
 def _sha256(path: Path) -> str:
@@ -300,7 +300,10 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert 'actionButton("📋 Copy code", "Copy this code cell", "cell-copy"' in sources
     assert 'actionButton("⇩ Export code", "Export this code cell as .py", "cell-export"' in sources
     assert "function scan()" in sources
-    assert "MutationObserver" not in sources
+    assert "MutationObserver" in sources
+    assert "questionOutputActions" in sources
+    assert "Copy complete output" in sources
+    assert "Export complete output" in sources
     assert "setInterval" not in sources
 
     # Q2(c) is the concrete case the reader reported: its figure, printed
@@ -460,7 +463,7 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     # blocks are the shared setup and one optional special-guide demonstration.
     mapped_placements = sum(len(mapped) for mapped in QUESTION_CODE.values())
     assert len(code_blocks) == mapped_placements + 2
-    assert companion.count('<button class="copy-code"') == len(code_blocks) + 1
+    assert companion.count('<button class="copy-code"') == len(code_blocks)
     assert companion.count('data-requires-setup="true"') == mapped_placements
     assert companion.count('>Copy cell</button>') == mapped_placements
     assert 'Copy setup + cell' not in companion
@@ -699,11 +702,14 @@ def test_setup_registers_uploader_dataframes_without_loading_files(monkeypatch):
     for marker in (
         'globals().get("dataframes")',
         "prepare_frame(_dataset_key, _uploaded_frame)",
-        "Run the shared CSV uploader",
+        "widgets.FileUpload",
+        "register_uploaded_files",
+        "pd.read_csv(stream)",
+        "pd.read_excel(stream)",
     ):
         assert marker in setup, marker
-    for forbidden in ("filedialog", "resolve_data_paths", "pd.read_csv(", "read_bytes()"):
-        assert forbidden not in setup, forbidden
+    assert "io.BytesIO(raw)" in setup
+    assert "MutationObserver" in setup
     assert "frame.to_csv(index=False, lineterminator=chr(10))" in module.CODE["audit"]
 
 
