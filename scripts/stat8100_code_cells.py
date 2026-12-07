@@ -810,22 +810,30 @@ CODE["setup"] = dedent(r'''
         )
 
 
-    def preview_datasets(rows=6):
-        """Show a compact, per-file preview and data-quality summary."""
+    def preview_datasets(rows=5):
+        """Show first rows, dimensions, column names, dtypes and missingness per dataset."""
         if not STAT8100_DATASETS:
             print("No datasets are registered.")
             return
         for registry_key, frame in STAT8100_DATASETS.items():
             meta = DATASET_METADATA[registry_key]
             print(
-                f"{registry_key} | {meta['dataset_type']} | "
-                f"{meta['rows']} rows × {meta['columns']} columns | "
-                f"{meta['missing_cells']} missing cells"
+                f"\\n{registry_key} | {meta['dataset_type']} | "
+                f"{meta['rows']} rows × {meta['columns']} columns"
             )
+            print("Columns:", ", ".join(map(str, frame.columns)))
+            print("Missing cells:", meta["missing_cells"])
             display(frame.head(rows))
-            missing = frame.isna().sum()
-            if missing.any():
-                display(missing[missing > 0].rename("missing").to_frame())
+            profile = pd.DataFrame({
+                "column": frame.columns.astype(str),
+                "dtype": [str(dtype) for dtype in frame.dtypes],
+                "missing": [int(value) for value in frame.isna().sum().values],
+                "missing_%": [
+                    round(float(value) / len(frame) * 100, 1) if len(frame) else 0.0
+                    for value in frame.isna().sum().values
+                ],
+            })
+            display(profile)
 
 
     preview_datasets()
