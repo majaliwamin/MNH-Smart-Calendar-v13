@@ -202,7 +202,15 @@
     index = 0;
     active = chunks.length > 0;
     if (!active) { status.textContent = "No readable document text was found."; return; }
-    status.textContent = "Reading with " + selectVoiceForMode(voiceSelect.value).name + ". Code blocks are skipped.";
+    const selectedVoice = selectVoiceForMode(voiceSelect.value);
+    if (!selectedVoice) {
+      active = false;
+      status.textContent = voiceSelect.value === "en-GB"
+        ? "Cannot read: install or enable an English (United Kingdom) voice in your device settings."
+        : "Cannot read: install or enable an English (United States) female voice in your device settings.";
+      return;
+    }
+    status.textContent = "Reading with " + selectedVoice.name + " (" + selectedVoice.lang + "). Code blocks are skipped.";
     speakNext();
   });
   document.getElementById("brm-stop").addEventListener("click", () => {
