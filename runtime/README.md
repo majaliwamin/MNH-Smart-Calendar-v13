@@ -19,7 +19,7 @@ scientific stack into a separate environment under
 `%LOCALAPPDATA%\MNHCalendar\jupyter-venv`; the calendar backend environment
 is not modified.
 
-Setup also creates a Desktop shortcut named **MNH Statistical Computing Studio**. Double-click it to start JupyterLab; the PowerShell window stays open while the server runs.
+Setup also creates a Desktop shortcut named **MNH Statistical Computing Studio**. Double-click it to start the local Studio dashboard; the PowerShell window stays open while the server runs. The dashboard is served by the same authenticated Jupyter Server process.
 
 You can also start the workspace from PowerShell:
 
@@ -76,3 +76,18 @@ The local JupyterLab runtime and notebook-level error assistant are separate
 from the hosted calendar. The in-calendar paired-device handshake, dedicated
 statistical QA panel and a native JupyterLab toolbar extension remain future
 integration work. Do not represent those as completed by this launcher.
+
+
+## MNH Studio home dashboard
+
+The launcher opens a lightweight dashboard served by an authenticated
+Jupyter Server extension in the same process as JupyterLab. It reads workspace
+file metadata through the server ContentsManager and obtains kernel/session
+status from Jupyter's own APIs; it does not fabricate metrics or create a
+second Python server.
+
+The dashboard links into the genuine JupyterLab file browser and Launcher. It
+does not replace notebook execution or pretend to be a statistical analysis
+engine. The in-calendar paired-device handshake, dedicated statistical QA
+panel and a native JupyterLab toolbar extension remain future integration
+work. Do not represent those as completed by this launcher.
