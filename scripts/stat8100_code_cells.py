@@ -2039,44 +2039,85 @@ CODE["q10f"] = dedent(r'''
         raise ValueError(f"Q10F dataset is missing required columns: {sorted(missing_columns)}")
     
     
-    schoenfeld = pd.DataFrame(
-        cox_model.schoenfeld_residuals, columns=cox_design.columns
-    )
-    schoenfeld["time_days"] = survival_data["time_days"].to_numpy()
-    plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
-    if len(plot_data) < 3 or (plot_data["time_days"] <= 0).any():
-        raise ValueError("At least three Schoenfeld residual rows with positive follow-up times are required.")
-    plot_data["log_time"] = np.log(plot_data["time_days"])
-    
+    raw_schoenfeld = np.asarray(cox_model.schoenfeld_residuals, dtype=float)
+    if raw_schoenfeld.shape != (len(survival_data), len(cox_design.columns)):
+        raise ValueError(
+            "Unexpected Schoenfeld residual dimensions: "
+            f"{raw_schoenfeld.shape}; expected {(len(survival_data), len(cox_design.columns))}."
+        )
+    event_mask = survival_data["readmitted"].to_numpy(dtype=int) == 1
+    event_times = survival_data.loc[event_mask, "time_days"].to_numpy(dtype=float)
+    event_residuals = raw_schoenfeld[event_mask, :]
+    finite_rows = np.isfinite(event_residuals).all(axis=1) & np.isfinite(event_times)
+    event_times = event_times[finite_rows]
+    event_residuals = event_residuals[finite_rows, :]
+    if len(event_times) < 4 or (event_times <= 0).any():
+        raise ValueError("At least four event-time Schoenfeld residuals with positive follow-up times are required.")
+
+    # Grambsch–Therneau-style scaling and time-trend tests. The fitted
+    # coefficient covariance matrix scales the Schoenfeld residual vectors.
+    covariance = np.asarray(cox_model.cov_params(), dtype=float)
+    scaled_values = event_residuals @ covariance * len(event_times)
+    scaled = pd.DataFrame(scaled_values, columns=cox_design.columns)
+    scaled["time_days"] = event_times
+    scaled["time_rank"] = st.rankdata(event_times, method="average") / len(event_times)
+
     ph_rows = []
     for term in cox_design.columns:
-        rho, p_value = st.spearmanr(plot_data[term], plot_data["log_time"])
+        trend = sm.OLS(
+            scaled[term].to_numpy(),
+            sm.add_constant(scaled["time_rank"].to_numpy()),
+        ).fit()
+        statistic = float(trend.tvalues[1] ** 2)
+        p_value = float(st.chi2.sf(statistic, df=1))
+        rho, _ = st.spearmanr(scaled[term], scaled["time_rank"])
         ph_rows.append({
             "term": term,
-            "spearman_rho": float(rho),
-            "p_value": float(p_value),
+            "scaled_residual_time_slope": float(trend.params[1]),
+            "chi_square": statistic,
+            "df": 1,
+            "p_value": p_value,
+            "spearman_rho_descriptive": float(rho),
         })
     ph_tests = pd.DataFrame(ph_rows)
     reject, p_holm, _, _ = multipletests(ph_tests["p_value"], method="holm")
     ph_tests["p_holm"] = p_holm
     ph_tests["flag_ph_concern"] = reject
-    
-    fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 3.8))
+    global_stat = float(ph_tests["chi_square"].sum())
+    global_df = int(len(ph_tests))
+    global_p = float(st.chi2.sf(global_stat, global_df))
+
+    fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 4))
     for axis, term in zip(np.atleast_1d(axes), cox_design.columns):
-        axis.scatter(plot_data["log_time"], plot_data[term], alpha=0.5, s=18)
-        slope, intercept = np.polyfit(plot_data["log_time"], plot_data[term], 1)
-        x_line = np.linspace(plot_data["log_time"].min(),
-                             plot_data["log_time"].max(), 50)
-        axis.plot(x_line, intercept + slope * x_line, color="#dc2626")
-        axis.set(title=f"Schoenfeld: {term}", xlabel="log(time)", ylabel="Residual")
+        axis.scatter(scaled["time_rank"], scaled[term], alpha=0.55, s=18)
+        smooth = sm.nonparametric.lowess(
+            scaled[term].to_numpy(), scaled["time_rank"].to_numpy(),
+            frac=0.65, return_sorted=True,
+        )
+        axis.plot(smooth[:, 0], smooth[:, 1], color="#dc2626", linewidth=2)
+        axis.axhline(0, color="#64748b", linestyle="--", linewidth=1)
+        axis.set(title=f"Scaled Schoenfeld: {term}",
+                 xlabel="Rank-transformed event time", ylabel="Scaled residual")
     plt.tight_layout()
-    show_output(plt.gcf(), "q10f_schoenfeld")
+    show_output(plt.gcf(), "q10f_scaled_schoenfeld")
     plt.close("all")
-    
-    show_publication_table(ph_tests, caption="STAT 8100 ph tests", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="ph_tests", index=False)
-    print("This is a Schoenfeld-residual screening test using statsmodels 0.15; "
-          "it is an approximate Python diagnostic, not a definitive proportional-hazards test.")
-    record("Q10f", ph_tests.to_dict(orient="records"))
+
+    show_publication_table(
+        ph_tests, caption="STAT 8100 scaled Schoenfeld PH tests",
+        note="Each 1-df trend test assesses whether scaled Schoenfeld residuals vary systematically with rank-transformed event time; Holm adjustment controls the family-wise error across predictors.",
+        name="ph_tests", index=False,
+    )
+    print("Formal Python diagnostic: 1-df time-trend tests of scaled Schoenfeld residuals (rank-transformed event time); this is a Grambsch–Therneau-style analogue, not an exact implementation of R survival::cox.zph().")
+    print(f"Global PH trend test: chi-square({global_df}) = {global_stat:.3f}, p = {global_p:.4g}")
+    for row in ph_tests.itertuples(index=False):
+        print(f"{row.term}: Holm-adjusted p = {row.p_holm:.4g}; "
+              f"{'potential PH violation' if row.flag_ph_concern else 'no detected time trend'}")
+    record("Q10f", {
+        "predictor_tests": ph_tests.to_dict(orient="records"),
+        "global_chi_square": global_stat, "global_df": global_df,
+        "global_p": global_p, "residual_type": "scaled Schoenfeld",
+        "time_transform": "rank",
+    })
     
 ''').strip() + "\n"
 
