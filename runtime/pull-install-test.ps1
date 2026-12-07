@@ -19,7 +19,25 @@ Write-Host "Test worktree:     $WorktreePath"
 & git -C $RepoRoot rev-parse --show-toplevel *> $null
 if ($LASTEXITCODE -ne 0) { throw "Run this script from inside a valid MNH-Smart-Calendar-v13 Git checkout." }
 
-Invoke-Git @("fetch", "origin", $RemoteBranch)
+# GitHub occasionally resets HTTP/2 pack streams on slower connections.
+# Force HTTP/1.1 and retry transient fetch failures without touching the user's checkout.
+$FetchSucceeded = $false
+for ($Attempt = 1; $Attempt -le 4; $Attempt++) {
+    Write-Host "Fetching development branch (attempt $Attempt of 4)..." -ForegroundColor Yellow
+    & git -c http.version=HTTP/1.1 -C $RepoRoot fetch --no-tags origin $RemoteBranch
+    if ($LASTEXITCODE -eq 0) {
+        $FetchSucceeded = $true
+        break
+    }
+    if ($Attempt -lt 4) {
+        $Delay = $Attempt * 5
+        Write-Warning "Fetch was interrupted. Retrying in $Delay seconds..."
+        Start-Sleep -Seconds $Delay
+    }
+}
+if (-not $FetchSucceeded) {
+    throw "GitHub fetch failed after four attempts. The local checkout and files remain untouched; rerun this same installer once the connection is stable."
+}
 
 if (Test-Path $WorktreePath) {
     & git -C $WorktreePath rev-parse --is-inside-work-tree *> $null
