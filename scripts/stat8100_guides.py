@@ -966,7 +966,7 @@ add(
         "Report the two group curves, any estimable group medians and the log-rank results.",
         "Assuming crossing curves satisfy the log-rank assumptions without checking.",
     ),
-    "Stratified KM plot and log-rank output.",
+    "Stratified KM curves with a number-at-risk table at 0, 90, 180, 270 and 365 days, plus log-rank output.",
     "A small p-value suggests different readmission-free survival distributions between groups.",
     "Use the log-rank template and avoid causal wording.",
     "Claiming anaemia caused the difference based on an unadjusted curve comparison.",
