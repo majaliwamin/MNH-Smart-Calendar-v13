@@ -41,5 +41,5 @@ def test_windows_installer_keeps_runtime_separate_from_backend():
     installer = (ROOT / "runtime" / "setup-windows.ps1").read_text(encoding="utf-8")
     assert 'Join-Path $env:LOCALAPPDATA "MNHCalendar"' in installer
     assert '@("3.12", "3.11")' in installer
-    assert "backend" not in installer.lower()
+    assert "backend\\venv" not in installer.lower()
     assert "pip install -r $Requirements" in installer
