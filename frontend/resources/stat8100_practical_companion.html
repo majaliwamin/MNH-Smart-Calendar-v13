@@ -155,7 +155,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel. To use your own CSV files instead of the bundled simulated files, copy the optional <a href="#multi-csv-loader">multiple-file loader</a> into the same kernel first.</p>
+      <p class="muted"><strong>Before running question code:</strong> run the combined <a href="#setup-cell">initialization and dataset-upload cell</a> once in the same Jupyter kernel. Select one or more CSV/Excel files in its browser uploader; the shared registry validates and previews them. You do not need a separate uploader cell.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -178,7 +178,8 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
     </section>
 
     <section class="panel" id="setup-cell">
-      <h2>Reusable setup cell</h2>
+      <h2>Initialize environment and upload datasets</h2>
+      <p class="muted">Run this single cell once. Choose one or more CSV/Excel files; each file or workbook sheet is registered, checked and previewed. All Q1–Q10 code cells then reuse the shared registry without another upload.</p>
       <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>setup</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
 from pathlib import Path
 import html as _html
@@ -191,6 +192,7 @@ import io
 
 import numpy as np
 import pandas as pd
+from IPython.display import display
 import matplotlib.pyplot as plt
 import seaborn as sns
 import scipy.stats as st
@@ -602,6 +604,8 @@ _GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
     };
   }
   function addOutputActions(output) {
+    // Question code cells receive one toolbar for their complete output area.
+    if (output.closest &amp;&amp; output.closest(&quot;.jp-CodeCell&quot;)) { return; }
     if (output.getAttribute(&quot;data-mnh-actions&quot;) === &quot;1&quot;) { return; }
     if ((output.textContent || &quot;&quot;).indexOf(&quot;All code cells and outputs now have&quot;) &gt;= 0) { return; }
     if (output.querySelector(&quot;.mnh-pub-actions&quot;)) { output.setAttribute(&quot;data-mnh-actions&quot;, &quot;1&quot;); return; }
@@ -650,13 +654,66 @@ _GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
     bar.appendChild(exportButton);
     input.insertBefore(bar, input.firstChild);
   }
-  function scan() {
-    [].forEach.call(document.querySelectorAll(&quot;.jp-OutputArea-output&quot;), addOutputActions);
-    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), addCellActions);
+  function questionOutputActions(cell) {
+    var area = cell.querySelector(&quot;.jp-OutputArea&quot;);
+    if (!area || area.getAttribute(&quot;data-mnh-question-actions&quot;) === &quot;1&quot;) { return; }
+    var content = area.querySelector(&quot;.jp-OutputArea-child, .jp-OutputArea-output&quot;) || area;
+    if (!(content.textContent || &quot;&quot;).trim() &amp;&amp; !content.querySelector(&quot;img,svg,table,canvas&quot;)) { return; }
+    area.setAttribute(&quot;data-mnh-question-actions&quot;, &quot;1&quot;);
+    var bar = document.createElement(&quot;div&quot;);
+    bar.setAttribute(&quot;data-mnh-question-toolbar&quot;, &quot;1&quot;);
+    bar.style.cssText = &quot;display:flex;justify-content:flex-end;gap:7px;margin:0 0 8px;padding:5px 7px;border-bottom:1px solid #cbd5e1&quot;;
+    var copy = actionButton(&quot;📋 Copy complete output&quot;, &quot;Copy all text and tables from this question output&quot;, &quot;question-output-copy&quot;, function () {
+      var clone = area.cloneNode(true);
+      var toolbar = clone.querySelector(&quot;[data-mnh-question-toolbar]&quot;);
+      if (toolbar) { toolbar.remove(); }
+      var plain = (clone.innerText || clone.textContent || &quot;&quot;).trim();
+      var rich = &quot;&lt;html&gt;&lt;body&gt;&quot; + clone.innerHTML + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+      if (window.ClipboardItem &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.write) {
+        var item = new ClipboardItem({
+          &quot;text/html&quot;: new Blob([rich], {type:&quot;text/html&quot;}),
+          &quot;text/plain&quot;: new Blob([plain], {type:&quot;text/plain&quot;})
+        });
+        navigator.clipboard.write([item]).then(
+          function () { setLabel(copy, &quot;✓ Copied&quot;); },
+          function () { copyText(plain, copy); }
+        );
+      } else { copyText(plain, copy); }
+    });
+    var exportButton = actionButton(&quot;⇩ Export complete output&quot;, &quot;Export all narrative, tables and figures as a self-contained HTML file&quot;, &quot;question-output-export&quot;, function () {
+      var clone = area.cloneNode(true);
+      var toolbar = clone.querySelector(&quot;[data-mnh-question-toolbar]&quot;);
+      if (toolbar) { toolbar.remove(); }
+      var title = cell.querySelector(&quot;.jp-InputArea .cm-content&quot;);
+      title = title ? (title.innerText || title.textContent || &quot;STAT 8100 question&quot;).split(&quot;\\n&quot;)[0] : &quot;STAT 8100 question output&quot;;
+      var safeTitle = title.replace(/[&lt;&gt;]/g, &quot;&quot;).slice(0,80);
+      var documentHtml = &quot;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&lt;title&gt;&quot; +
+        safeTitle + &quot;&lt;/title&gt;&lt;style&gt;body{font:14px Arial,sans-serif;line-height:1.5;padding:24px;color:#172033}&quot; +
+        &quot;table{border-collapse:collapse;max-width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ccd3dc;text-align:left}&quot; +
+        &quot;img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;&quot; +
+        safeTitle + &quot;&lt;/h2&gt;&quot; + clone.innerHTML + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+      download(documentHtml, &quot;STAT8100_&quot; + safeTitle.replace(/[^a-z0-9]+/gi,&quot;_&quot;).slice(0,50) + &quot;_output.html&quot;,
+        &quot;text/html;charset=utf-8&quot;, false);
+      setLabel(exportButton, &quot;✓ Exported&quot;);
+    });
+    bar.appendChild(copy);
+    bar.appendChild(exportButton);
+    area.insertBefore(bar, area.firstChild);
   }
-  // Run one deterministic pass. JupyterLab re-renders cell content on its
-  // own, so observing its DOM would create a re-render loop here.
+  function scan() {
+    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), function(cell) {
+      addCellActions(cell);
+      questionOutputActions(cell);
+    });
+    [].forEach.call(document.querySelectorAll(&quot;.jp-OutputArea-output&quot;), addOutputActions);
+  }
   scan();
+  // Observe newly rendered cell outputs: question cells are often executed
+  // after setup, so a one-time scan would miss their output toolbar.
+  if (window.MutationObserver &amp;&amp; document.body) {
+    var observer = new MutationObserver(function() { scan(); });
+    observer.observe(document.body, {childList:true, subtree:true});
+  }
 })();
 &quot;&quot;&quot;
 if _IN_NOTEBOOK:
@@ -689,11 +746,11 @@ QUESTION_IDS = [f&quot;Q{i}&quot; for i in range(1, 11)]
 
 def _identify_dataset(path, columns):
     &quot;&quot;&quot;Identify the known teaching dataset from its filename or columns.&quot;&quot;&quot;
-    filename = Path(path).name.lower()
+    filename = Path(path).stem.lower()
     aliases = {
-        &quot;anc&quot;: {&quot;anc_cohort.csv&quot;, &quot;anc.csv&quot;, &quot;antenatal.csv&quot;},
-        &quot;bp&quot;: {&quot;bp_paired.csv&quot;, &quot;bp.csv&quot;, &quot;blood_pressure.csv&quot;},
-        &quot;survival&quot;: {&quot;postpartum_survival.csv&quot;, &quot;survival.csv&quot;, &quot;readmission.csv&quot;},
+        &quot;anc&quot;: {&quot;anc_cohort&quot;, &quot;anc&quot;, &quot;antenatal&quot;},
+        &quot;bp&quot;: {&quot;bp_paired&quot;, &quot;bp&quot;, &quot;blood_pressure&quot;},
+        &quot;survival&quot;: {&quot;postpartum_survival&quot;, &quot;survival&quot;, &quot;readmission&quot;},
     }
     for key, names in aliases.items():
         if filename in names:
@@ -709,7 +766,7 @@ def _identify_dataset(path, columns):
 
 
 def resolve_data_paths():
-    &quot;&quot;&quot;Find the complete bundled set, otherwise accept any one or more CSVs.&quot;&quot;&quot;
+    &quot;&quot;&quot;Open one multi-select dialog for CSV/Excel files; fall back to bundled CSVs.&quot;&quot;&quot;
     env_dir = os.environ.get(&quot;MNH_DATA_DIR&quot;)
     candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
     here = Path.cwd().resolve()
@@ -721,13 +778,15 @@ def resolve_data_paths():
     for folder in candidates:
         if not folder.is_dir():
             continue
-        for path in folder.glob(&quot;*.csv&quot;):
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+        for path in sorted(folder.glob(&quot;*.csv&quot;)):
+            try:
+                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+            except Exception:
+                continue
             if key and key not in discovered:
                 discovered[key] = path.resolve()
         if len(discovered) == len(DATA_FILES):
             break
-    # Do not return the bundled set yet: offer the user a choice first.
 
     try:
         import tkinter as tk
@@ -739,7 +798,12 @@ def resolve_data_paths():
         selected = filedialog.askopenfilenames(
             parent=root,
             title=&quot;Select one or more CSV files for your analysis&quot;,
-            filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;), (&quot;All files&quot;, &quot;*.*&quot;)],
+            filetypes=[
+                (&quot;Supported data files&quot;, &quot;*.csv *.xlsx *.xls&quot;),
+                (&quot;CSV files&quot;, &quot;*.csv&quot;),
+                (&quot;Excel workbooks&quot;, &quot;*.xlsx *.xls&quot;),
+                (&quot;All files&quot;, &quot;*.*&quot;),
+            ],
         )
         root.attributes(&quot;-topmost&quot;, False)
         root.destroy()
@@ -750,40 +814,70 @@ def resolve_data_paths():
         chosen = {}
         for item in selected:
             path = Path(item).expanduser().resolve()
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-            if key is None:
-                raise ValueError(
-                    f&quot;Cannot identify &#x27;{path.name}&#x27; as an ANC, paired blood-pressure, &quot;
-                    &quot;or postpartum-survival teaching dataset. Check its filename and columns.&quot;
-                )
-            if key in chosen:
-                raise ValueError(
-                    f&quot;More than one file was selected for {key!r}: &quot;
-                    f&quot;&#x27;{chosen[key].name}&#x27; and &#x27;{path.name}&#x27;. Select one file per dataset type.&quot;
-                )
-            chosen[key] = path
+            if path.suffix.lower() not in {&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;}:
+                raise ValueError(f&quot;Unsupported file type: {path.name}. Select CSV or Excel files.&quot;)
+            if path.suffix.lower() == &quot;.csv&quot;:
+                columns = pd.read_csv(path, nrows=0).columns
+                key = _identify_dataset(path, columns)
+                if key and key in chosen:
+                    raise ValueError(
+                        f&quot;More than one file was selected for {key!r}: &quot;
+                        f&quot;&#x27;{chosen[key].name}&#x27; and &#x27;{path.name}&#x27;. Select one file per dataset type.&quot;
+                    )
+                chosen[key or path.stem] = path
+            else:
+                try:
+                    workbook = pd.ExcelFile(path)
+                except ImportError as exc:
+                    raise ImportError(
+                        &quot;Excel upload requires openpyxl. Ensure openpyxl is installed in the active Jupyter kernel.&quot;
+                    ) from exc
+                for sheet in workbook.sheet_names:
+                    columns = pd.read_excel(workbook, sheet_name=sheet, nrows=0).columns
+                    key = _identify_dataset(path, columns)
+                    if key and key in chosen:
+                        raise ValueError(
+                            f&quot;More than one selected sheet/file matches {key!r}. &quot;
+                            &quot;Select only one sheet for each recognised teaching dataset.&quot;
+                        )
+                    chosen[key or f&quot;{path.stem}__{sheet}&quot;] = path
         discovered = chosen
     if not discovered:
         raise FileNotFoundError(
-            &quot;No recognised dataset was loaded. Rerun setup and select one or &quot;
-            &quot;more CSV files. You may upload just the dataset required by your &quot;
-            &quot;question, or select multiple datasets for combined analyses.&quot;
+            &quot;No recognised teaching dataset was found. Select one or more CSV/Excel files, &quot;
+            &quot;or set MNH_DATA_DIR to a folder containing the teaching CSV files.&quot;
         )
     return discovered
 
 
-def load_csv(key, path):
-    &quot;&quot;&quot;Read a CSV while preserving the literal education level &#x27;None&#x27;.&quot;&quot;&quot;
-    frame = pd.read_csv(
-        path, keep_default_na=False,
-        na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
-    )
-    missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
-    if missing:
-        raise ValueError(
-            f&quot;{Path(path).name} is missing required {key} dataset columns: &quot;
-            f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+def load_frame(path, key=None, sheet_name=None):
+    &quot;&quot;&quot;Load CSV or Excel data, validate recognised teaching datasets and normalise values.&quot;&quot;&quot;
+    path = Path(path)
+    if path.suffix.lower() == &quot;.csv&quot;:
+        frame = pd.read_csv(
+            path, keep_default_na=False,
+            na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
         )
+    elif path.suffix.lower() in {&quot;.xlsx&quot;, &quot;.xls&quot;}:
+        try:
+            frame = pd.read_excel(
+                path, sheet_name=sheet_name if sheet_name is not None else 0,
+                keep_default_na=False,
+                na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
+            )
+        except ImportError as exc:
+            raise ImportError(
+                &quot;Excel upload requires openpyxl. Ensure openpyxl is installed in the active Jupyter kernel.&quot;
+            ) from exc
+    else:
+        raise ValueError(f&quot;Unsupported data file: {path.name}&quot;)
+    if key in REQUIRED_COLUMNS:
+        missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
+        if missing:
+            raise ValueError(
+                f&quot;{path.name} is missing required {key} dataset columns: &quot;
+                f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+            )
     for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
         frame[column] = frame[column].str.strip()
     for column in NUMERIC_COLUMNS.get(key, []):
@@ -792,34 +886,264 @@ def load_csv(key, path):
     return frame
 
 
-_resolved_paths = resolve_data_paths()
-DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
-DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
-dataframes = {}
-for key, path in DATA_PATHS.items():
-    name = Path(path).name
-    if name in dataframes:
-        name = f&quot;{key}:{name}&quot;
-    dataframes[name] = DATASETS[key]
-anc = DATASETS.get(&quot;anc&quot;)
-bp = DATASETS.get(&quot;bp&quot;)
-surv = DATASETS.get(&quot;survival&quot;)
-df = next(iter(dataframes.values())) if dataframes else None
-DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
+def load_csv(key, path):
+    &quot;&quot;&quot;Compatibility wrapper for existing question code and tests.&quot;&quot;&quot;
+    return load_frame(path, key=key)
 
+
+# One shared registry is initialized before the browser upload control appears.
+# Uploads are read into memory-backed DataFrames; question cells never need to
+# reopen files or know where the browser stored them.
+DATA_PATHS = {}
+DATASETS = {}
+STAT8100_DATASETS = {}
+dataframes = {}
+DATASET_METADATA = {}
+DATA_DIR = Path.cwd()
+anc = bp = surv = df = None
+_UPLOAD_WIDGET = None
+_UPLOAD_STATUS = None
+
+def _normalise_upload_items(value):
+    &quot;&quot;&quot;Support ipywidgets 7 (dict) and 8 (tuple of file dictionaries).&quot;&quot;&quot;
+    if isinstance(value, dict):
+        return list(value.values())
+    if isinstance(value, (tuple, list)):
+        return list(value)
+    return []
+
+def register_uploaded_files(upload_items):
+    &quot;&quot;&quot;Validate, identify and register all selected CSV/Excel files atomically.&quot;&quot;&quot;
+    global anc, bp, surv, df, DATA_DIR
+    items = _normalise_upload_items(upload_items)
+    if not items:
+        raise ValueError(&quot;Choose at least one CSV or Excel file before continuing.&quot;)
+
+    staged = []
+    seen_types = set()
+    for item in items:
+        filename = str(item.get(&quot;name&quot;) or item.get(&quot;metadata&quot;, {}).get(&quot;name&quot;) or &quot;upload.csv&quot;)
+        suffix = Path(filename).suffix.lower()
+        if suffix not in {&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;}:
+            raise ValueError(f&quot;Unsupported file type: {filename}. Upload CSV or Excel files.&quot;)
+        raw = item.get(&quot;content&quot;, b&quot;&quot;)
+        if hasattr(raw, &quot;tobytes&quot;):
+            raw = raw.tobytes()
+        raw = bytes(raw)
+        if not raw:
+            raise ValueError(f&quot;{filename} is empty or could not be read.&quot;)
+
+        # Use a temporary path only as a compatibility bridge to the existing
+        # validated CSV/Excel loader. The registered DataFrame remains in memory.
+        import tempfile
+        temp_dir = Path(tempfile.gettempdir()) / &quot;stat8100_uploads&quot;
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        safe_name = Path(filename).name
+        temp_path = temp_dir / safe_name
+        counter = 2
+        while temp_path.exists():
+            temp_path = temp_dir / f&quot;{Path(safe_name).stem}_{counter}{suffix}&quot;
+            counter += 1
+        temp_path.write_bytes(raw)
+
+        if suffix == &quot;.csv&quot;:
+            columns = pd.read_csv(temp_path, nrows=0).columns
+            sheet_names = [None]
+        else:
+            try:
+                sheet_names = list(pd.ExcelFile(temp_path).sheet_names)
+            except ImportError as exc:
+                raise ImportError(
+                    &quot;Excel upload requires openpyxl. Ensure openpyxl is installed in the active Jupyter kernel.&quot;
+                ) from exc
+            columns = pd.read_excel(temp_path, sheet_name=sheet_names[0], nrows=0).columns
+
+        canonical = _identify_dataset(temp_path.with_name(filename), columns)
+        if canonical and canonical in seen_types:
+            raise ValueError(
+                f&quot;More than one uploaded file identifies as {canonical!r}. &quot;
+                &quot;Upload only one file for each recognised teaching dataset.&quot;
+            )
+        if canonical:
+            seen_types.add(canonical)
+
+        for sheet_name in sheet_names:
+            sheet_columns = columns if sheet_name is None else pd.read_excel(
+                temp_path, sheet_name=sheet_name, nrows=0
+            ).columns
+            sheet_type = _identify_dataset(temp_path.with_name(filename), sheet_columns)
+            frame = load_frame(temp_path, key=sheet_type, sheet_name=sheet_name)
+            registry_key = Path(filename).name
+            if sheet_name is not None:
+                registry_key += f&quot;::{sheet_name}&quot;
+            staged.append((registry_key, filename, sheet_name, sheet_type, temp_path, frame))
+
+    # Reject duplicate canonical types and registry names before mutating
+    # the live registry, so a failed upload never leaves a half-updated state.
+    staged_keys = [row[0] for row in staged]
+    if len(staged_keys) != len(set(staged_keys)):
+        raise ValueError(&quot;Two uploaded files/sheets have the same registry name. Rename one file or sheet and upload again.&quot;)
+    staged_types = [row[3] for row in staged if row[3]]
+    if len(staged_types) != len(set(staged_types)):
+        raise ValueError(&quot;More than one uploaded file/sheet maps to the same teaching dataset type.&quot;)
+
+    # Commit only after every selected file has loaded and validated successfully.
+    DATASETS.clear()
+    STAT8100_DATASETS.clear()
+    dataframes.clear()
+    DATA_PATHS.clear()
+    DATASET_METADATA.clear()
+    for registry_key, filename, sheet_name, canonical, path_obj, frame in staged:
+        if registry_key in STAT8100_DATASETS:
+            raise ValueError(f&quot;Duplicate dataset registry key: {registry_key}&quot;)
+        STAT8100_DATASETS[registry_key] = frame
+        dataframes[registry_key] = frame
+        if canonical:
+            if canonical in DATASETS:
+                raise ValueError(f&quot;Multiple uploads identify as {canonical!r}.&quot;)
+            DATASETS[canonical] = frame
+            DATA_PATHS[canonical] = path_obj
+            dataframes.setdefault(canonical, frame)
+        DATASET_METADATA[registry_key] = {
+            &quot;file&quot;: filename,
+            &quot;sheet&quot;: sheet_name,
+            &quot;dataset_type&quot;: canonical or &quot;general&quot;,
+            &quot;rows&quot;: int(frame.shape[0]),
+            &quot;columns&quot;: int(frame.shape[1]),
+            &quot;missing_cells&quot;: int(frame.isna().sum().sum()),
+        }
+
+    anc = DATASETS.get(&quot;anc&quot;)
+    bp = DATASETS.get(&quot;bp&quot;)
+    surv = DATASETS.get(&quot;survival&quot;)
+    df = next(iter(STAT8100_DATASETS.values())) if STAT8100_DATASETS else None
+    DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
+    return len(staged)
 
 def require_data(key):
-    if key not in DATASETS:
-        expected = DATA_FILES.get(key, key)
-        loaded = &quot;, &quot;.join(Path(path).name for path in DATA_PATHS.values()) or &quot;none&quot;
-        raise RuntimeError(
-            f&quot;This question requires {expected}, which is not loaded. &quot;
-            f&quot;Currently loaded: {loaded}. Rerun Reusable setup and select &quot;
-            &quot;the required file; one or multiple CSV files are accepted.&quot;
+    &quot;&quot;&quot;Return a registered dataset by canonical alias, filename or registry key.&quot;&quot;&quot;
+    aliases = {
+        &quot;anc_cohort.csv&quot;: &quot;anc&quot;, &quot;anc.csv&quot;: &quot;anc&quot;, &quot;antenatal.csv&quot;: &quot;anc&quot;,
+        &quot;bp_paired.csv&quot;: &quot;bp&quot;, &quot;bp.csv&quot;: &quot;bp&quot;, &quot;blood_pressure.csv&quot;: &quot;bp&quot;,
+        &quot;postpartum_survival.csv&quot;: &quot;survival&quot;, &quot;survival.csv&quot;: &quot;survival&quot;,
+        &quot;readmission.csv&quot;: &quot;survival&quot;, &quot;surv&quot;: &quot;survival&quot;,
+    }
+    lookup = aliases.get(str(key).strip().lower(), str(key).strip())
+    if lookup in DATASETS:
+        return DATASETS[lookup]
+    for registry_key, frame in STAT8100_DATASETS.items():
+        if registry_key.lower() == str(key).strip().lower():
+            return frame
+        if Path(registry_key.split(&quot;::&quot;, 1)[0]).stem.lower() == str(key).strip().lower():
+            return frame
+    expected = DATA_FILES.get(lookup, str(key))
+    loaded = &quot;, &quot;.join(STAT8100_DATASETS) or &quot;none&quot;
+    raise RuntimeError(
+        f&quot;This question requires {expected}, which is not loaded. &quot;
+        &quot;Use the upload control in the first cell and select the required CSV/Excel file. &quot;
+        f&quot;Currently registered: {loaded}.&quot;
+    )
+
+def preview_datasets(rows=6):
+    &quot;&quot;&quot;Show a compact preview and data-quality summary for every registered file.&quot;&quot;&quot;
+    if not STAT8100_DATASETS:
+        print(&quot;No datasets are registered yet. Upload one or more files above.&quot;)
+        return
+    for registry_key, frame in STAT8100_DATASETS.items():
+        meta = DATASET_METADATA[registry_key]
+        print(
+            f&quot;{registry_key} | {meta[&#x27;dataset_type&#x27;]} | &quot;
+            f&quot;{meta[&#x27;rows&#x27;]} rows × {meta[&#x27;columns&#x27;]} columns | &quot;
+            f&quot;{meta[&#x27;missing_cells&#x27;]} missing cells&quot;
         )
-    return DATASETS[key]
+        display(frame.head(rows))
+        missing = frame.isna().sum()
+        if missing.any():
+            display(missing[missing &gt; 0].rename(&quot;missing&quot;).to_frame())
 
+def _on_dataset_upload(change):
+    &quot;&quot;&quot;Widget callback: register uploads, refresh aliases, preview and report errors.&quot;&quot;&quot;
+    if change.get(&quot;name&quot;) != &quot;value&quot; or not change.get(&quot;new&quot;):
+        return
+    from IPython.display import clear_output
+    with _UPLOAD_STATUS:
+        clear_output(wait=True)
+        try:
+            count = register_uploaded_files(change[&quot;new&quot;])
+            print(f&quot;Successfully registered {count} dataset sheet(s).&quot;)
+            print(&quot;Available aliases:&quot;, &quot;, &quot;.join(DATASETS) or &quot;general datasets only&quot;)
+            preview_datasets()
+        except Exception as exc:
+            print(f&quot;Upload/validation failed: {type(exc).__name__}: {exc}&quot;)
 
+def _register_local_paths(paths):
+    &quot;&quot;&quot;Use local sample paths for automated verification and desktop Python.&quot;&quot;&quot;
+    upload_items = []
+    original_paths = {}
+    for path in paths:
+        path = Path(path).expanduser().resolve()
+        upload_items.append({&quot;name&quot;: path.name, &quot;content&quot;: path.read_bytes()})
+        original_paths[path.name] = path
+    register_uploaded_files(upload_items)
+    for key, path in list(DATA_PATHS.items()):
+        expected_name = DATA_FILES.get(key, path.name)
+        DATA_PATHS[key] = original_paths.get(expected_name, path)
+    if original_paths:
+        DATA_DIR = next(iter(original_paths.values())).parent
+    return len(upload_items)
+
+# CI and reproducibility runs may supply MNH_DATA_DIR. In a real Jupyter
+# session, the normal path is the in-notebook browser uploader below.
+_configured_dir = os.environ.get(&quot;MNH_DATA_DIR&quot;)
+if _configured_dir and Path(_configured_dir).is_dir():
+    _local_files = sorted(
+        p for p in Path(_configured_dir).expanduser().resolve().iterdir()
+        if p.suffix.lower() in {&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;}
+    )
+    if _local_files:
+        _register_local_paths(_local_files)
+        print(f&quot;Automatically registered {len(STAT8100_DATASETS)} dataset(s) from MNH_DATA_DIR.&quot;)
+        preview_datasets()
+elif _IN_NOTEBOOK:
+    try:
+        import ipywidgets as widgets
+        from IPython.display import display
+        _UPLOAD_WIDGET = widgets.FileUpload(
+            accept=&quot;.csv,.xlsx,.xls&quot;,
+            multiple=True,
+            description=&quot;Choose datasets&quot;,
+            style={&quot;button_color&quot;: &quot;#176b45&quot;},
+            layout=widgets.Layout(width=&quot;100%&quot;),
+        )
+        _UPLOAD_STATUS = widgets.Output()
+        _UPLOAD_WIDGET.observe(_on_dataset_upload, names=&quot;value&quot;)
+        display(widgets.VBox([
+            widgets.HTML(
+                &quot;&lt;h3 style=&#x27;margin:0&#x27;&gt;STAT 8100 · Initialise and upload datasets&lt;/h3&gt;&quot;
+                &quot;&lt;p style=&#x27;margin:4px 0 8px&#x27;&gt;Select one or more CSV or Excel files. &quot;
+                &quot;Files are identified by filename and column signatures, validated, &quot;
+                &quot;registered once, and previewed below. Then run any Q1–Q10 cell.&lt;/p&gt;&quot;
+            ),
+            _UPLOAD_WIDGET,
+            _UPLOAD_STATUS,
+        ]))
+    except ImportError as exc:
+        raise ImportError(
+            &quot;The browser file picker requires ipywidgets. Enable the ipywidgets &quot;
+            &quot;package in this Jupyter environment, then rerun the initialization cell.&quot;
+        ) from exc
+else:
+    # Plain-Python execution remains supported for automated tests and
+    # desktop kernels that cannot render browser widgets.
+    _resolved_paths = resolve_data_paths()
+    if _resolved_paths:
+        _register_local_paths(list(dict.fromkeys(_resolved_paths.values())))
+    else:
+        print(&quot;No local datasets selected. Use this setup in JupyterLab to upload files.&quot;)
+RESULTS = {}
+PROGRESS = set()
+print(&quot;Shared STAT 8100 analysis environment initialised.&quot;)
+print(&quot;Next: select your dataset files in the uploader above. Then run Q1–Q10 in any order.&quot;)
 RESULTS = {}
 PROGRESS = set()
 
@@ -877,54 +1201,6 @@ loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, fr
 print(&quot;Teaching datasets loaded:&quot;, loaded_shapes or &quot;none&quot;)
 show_progress()
 </code></pre></div>
-    </section>
-
-    <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
-import pandas as pd
-import tkinter as tk
-from tkinter import filedialog
-from IPython.display import HTML, display
-
-root = tk.Tk()
-root.withdraw()
-root.attributes(&quot;-topmost&quot;, True)
-root.update()
-
-files = filedialog.askopenfilenames(
-    parent=root,
-    title=&quot;Select one or more CSV files&quot;,
-    filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;)]
-)
-
-root.attributes(&quot;-topmost&quot;, False)
-root.destroy()
-
-if files:
-    dataframes = {}
-    for file in files:
-        selected_file_name = os.path.basename(file)
-        link = os.path.relpath(file).replace(&quot;\\&quot;, &quot;/&quot;)
-        key = selected_file_name
-        duplicate_number = 2
-        while key in dataframes:
-            key = f&quot;{selected_file_name} ({duplicate_number})&quot;
-            duplicate_number += 1
-        display(HTML(
-            f&#x27;File selected in this cell: &#x27;
-            f&#x27;&lt;a href=&quot;{link}&quot; style=&quot;color:#1b8a3a;font-weight:700;text-decoration:none;&quot;&gt;{selected_file_name}&lt;/a&gt;&#x27;
-        ))
-        dataframes[key] = pd.read_csv(file)
-        display(dataframes[key].head())
-    first_file = next(iter(dataframes))
-    df = dataframes[first_file]
-    print(f&quot;Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.&quot;)
-else:
-    dataframes = {}
-    df = None
-    print(&quot;No file selected.&quot;)</code></pre></div>
     </section>
 
     <h2 class="question-heading" id="section-Q1">Q1. Probability and probability distributions</h2>
