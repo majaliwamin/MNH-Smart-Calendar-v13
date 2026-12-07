@@ -43,17 +43,57 @@
 
   const wrapper = document.createElement("div");
   wrapper.className = "brm-reader-controls";
-  wrapper.innerHTML = '<button type="button" class="brm-reader-button" id="brm-unlock">Unlock BRM reader</button><span id="brm-reader-status" role="status" aria-live="polite">BRM reader is password protected.</span><span id="brm-playback" hidden><button type="button" class="brm-reader-button" id="brm-read-all">▶ Read practical (BRM)</button> <button type="button" class="brm-reader-button brm-reader-stop" id="brm-stop">■ Stop</button></span>';
+  wrapper.innerHTML = '<button type="button" class="brm-reader-button" id="brm-unlock">Unlock BRM reader</button><span id="brm-reader-status" role="status" aria-live="polite">BRM reader is password protected.</span><span id="brm-playback" hidden><label class="brm-voice-label" for="brm-voice">Reader voice</label><select id="brm-voice" class="brm-voice-select"><option value="en-GB">British English</option><option value="en-US-female">American English — female</option></select><button type="button" class="brm-reader-button" id="brm-read-all">▶ Read practical</button> <button type="button" class="brm-reader-button brm-reader-stop" id="brm-stop">■ Stop</button></span>';
   headerActions.insertAdjacentElement("afterend", wrapper);
 
   const style = document.createElement("style");
-  style.textContent = '.brm-reader-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}.brm-reader-button{border:1px solid #ffffff88;border-radius:8px;padding:9px 13px;background:#fff;color:#082f6b;font-weight:700;cursor:pointer}.brm-reader-stop{background:#e8eef6;color:#24364b}.brm-reader-button:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}#brm-reader-status{font-size:.82rem;color:#e7f0fb}.brm-password-overlay{position:fixed;inset:0;z-index:20000;background:#071426cc;display:grid;place-items:center;padding:18px}.brm-password-card{width:min(420px,100%);background:#fff;color:#14243a;border-radius:14px;padding:22px;box-shadow:0 18px 60px #0006}.brm-password-card h2{margin:0 0 8px;font-size:1.2rem}.brm-password-card p{margin:0 0 14px}.brm-password-card input{display:block;width:100%;padding:11px;border:1px solid #9aaabd;border-radius:8px;margin:7px 0 15px}.brm-password-actions{display:flex;gap:9px;justify-content:flex-end}.brm-password-actions button{padding:9px 13px;border:0;border-radius:8px;cursor:pointer;font-weight:700}.brm-password-actions button[type=submit]{background:#082f6b;color:#fff}';
+  style.textContent = '.brm-reader-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}.brm-reader-button{border:1px solid #ffffff88;border-radius:8px;padding:9px 13px;background:#fff;color:#082f6b;font-weight:700;cursor:pointer}.brm-reader-stop{background:#e8eef6;color:#24364b}.brm-reader-button:focus-visible,.brm-voice-select:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}.brm-voice-label{font-size:.85rem;color:#e7f0fb;font-weight:700}.brm-voice-select{padding:9px 11px;border-radius:8px;border:1px solid #ffffff88;background:#fff;color:#082f6b;font-weight:600;max-width:100%}#brm-reader-status{font-size:.82rem;color:#e7f0fb}.brm-password-overlay{position:fixed;inset:0;z-index:20000;background:#071426cc;display:grid;place-items:center;padding:18px}.brm-password-card{width:min(420px,100%);background:#fff;color:#14243a;border-radius:14px;padding:22px;box-shadow:0 18px 60px #0006}.brm-password-card h2{margin:0 0 8px;font-size:1.2rem}.brm-password-card p{margin:0 0 14px}.brm-password-card input{display:block;width:100%;padding:11px;border:1px solid #9aaabd;border-radius:8px;margin:7px 0 15px}.brm-password-actions{display:flex;gap:9px;justify-content:flex-end}.brm-password-actions button{padding:9px 13px;border:0;border-radius:8px;cursor:pointer;font-weight:700}.brm-password-actions button[type=submit]{background:#082f6b;color:#fff}';
   document.head.appendChild(style);
 
   const status = document.getElementById("brm-reader-status");
   const playback = document.getElementById("brm-playback");
   const unlockButton = document.getElementById("brm-unlock");
   let chunks = [], index = 0, active = false, unlocked = false;
+  let availableVoices = [];
+  const voiceSelect = document.getElementById("brm-voice");
+
+  function isAmericanFemale(voice) {
+    if (!/^en[-_]US$/i.test(voice.lang || "")) return false;
+    const name = (voice.name || "").toLowerCase();
+    return /female|samantha|ava|jenny|aria|zira|michelle|karen|susan|lisa|allison|victoria|joanna|kendra|kimberly|salli|ivy|june|nicky|zoe|tessa|monica|natasha/.test(name);
+  }
+
+  function selectVoiceForMode(mode) {
+    const english = availableVoices.filter(voice => /^en[-_]/i.test(voice.lang || ""));
+    if (mode === "en-GB") {
+      return english.find(voice => /^en[-_]GB$/i.test(voice.lang || "") && /female|hazel|sonia|libby|maisie|serena|kate|amy|olivia|emily/i.test(voice.name || ""))
+        || english.find(voice => /^en[-_]GB$/i.test(voice.lang || ""))
+        || null;
+    }
+    return english.find(isAmericanFemale) || null;
+  }
+
+  function refreshVoiceAvailability() {
+    availableVoices = window.speechSynthesis.getVoices();
+    if (!availableVoices.length) return;
+    const current = voiceSelect.value;
+    const selected = selectVoiceForMode(current);
+    if (!selected) {
+      status.textContent = current === "en-GB"
+        ? "No British English voice is installed in this browser/device."
+        : "No identifiable American female voice is installed in this browser/device.";
+    }
+  }
+
+  voiceSelect.addEventListener("change", () => {
+    window.speechSynthesis.cancel();
+    active = false;
+    refreshVoiceAvailability();
+    const voice = selectVoiceForMode(voiceSelect.value);
+    if (voice) status.textContent = "Selected voice: " + voice.name + " (" + voice.lang + ").";
+  });
+  window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceAvailability);
+  refreshVoiceAvailability();
 
   function apiBase() {
     const meta = document.querySelector('meta[name="mnh-api-base-url"]');
@@ -137,7 +177,17 @@
       status.textContent = index >= chunks.length ? "Reading complete." : "Reader stopped.";
       return;
     }
+    const chosenVoice = selectVoiceForMode(voiceSelect.value);
+    if (!chosenVoice) {
+      active = false;
+      status.textContent = voiceSelect.value === "en-GB"
+        ? "Cannot read: install or enable an English (United Kingdom) voice in your device settings."
+        : "Cannot read: install or enable an English (United States) female voice in your device settings.";
+      return;
+    }
     const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+    utterance.voice = chosenVoice;
+    utterance.lang = chosenVoice.lang;
     utterance.rate = 0.94;
     utterance.pitch = 1;
     utterance.onend = speakNext;
@@ -152,7 +202,7 @@
     index = 0;
     active = chunks.length > 0;
     if (!active) { status.textContent = "No readable document text was found."; return; }
-    status.textContent = "BRM is reading the practical. Code blocks are skipped.";
+    status.textContent = "Reading with " + selectVoiceForMode(voiceSelect.value).name + ". Code blocks are skipped.";
     speakNext();
   });
   document.getElementById("brm-stop").addEventListener("click", () => {
