@@ -3021,3 +3021,226 @@ body.resources-view .resource-reader-download,body.resources-view .resource-read
  .resource-card-icon{width:42px;height:42px;flex-basis:42px}
  .resource-card-title{font-size:.98rem}
 }
+
+
+/* =====================================================================
+   MNH WHITE + RED THEME REFINEMENT — 2026-12-07
+   Scoped visual refinement only. Other themes and application behaviour
+   are intentionally untouched.
+   ===================================================================== */
+
+/* White: cool, quiet academic canvas with stronger timetable hierarchy. */
+body[data-theme="white"]{
+  color-scheme:light;
+  --page:#f3f6fa;
+  --panel:#ffffff;
+  --head:#e8eef6;
+  --line:#d1dce8;
+  --gold:#28547f;
+  --accent:#28547f;
+  --on-accent:#ffffff;
+  --accentText:#ffffff;
+  --text:#1b2b40;
+  --muted:#596b80;
+  --field:#f8fafc;
+  --control:#ffffff;
+  --controlText:#1b2b40;
+  --tab:#edf2f8;
+  --tab-line:#d1dce8;
+  --tab-active:#28547f;
+  --on-tab-active:#ffffff;
+  --head-bg:#e5edf6;
+  --head-text:#233d59;
+  --head-date:#45698d;
+  --time-bg:#edf2f8;
+  --cell-bg:#ffffff;
+  --cell-empty:#f8fafc;
+  --grid-line:#c8d4e1;
+  --lunch-bg:#e9eff6;
+  --lunch-text:#435c77;
+  --head-shade:#e5edf6;
+  --gridline:#c8d4e1;
+}
+body[data-theme="white"]{
+  background:var(--page)!important;
+}
+body[data-theme="white"] #view-weekly,
+body[data-theme="white"] #view-dashboard,
+body[data-theme="white"] #view-workspace,
+body[data-theme="white"] #view-analytics{
+  background:var(--page)!important;
+}
+body[data-theme="white"] #view-weekly table{
+  background:#fff!important;
+  border:1px solid #c8d4e1!important;
+  box-shadow:0 5px 18px rgba(28,49,74,.055);
+}
+body[data-theme="white"] #view-weekly thead th.daycell,
+body[data-theme="white"] #view-weekly thead th.corner{
+  background:#e5edf6!important;
+  color:#233d59!important;
+}
+body[data-theme="white"] #view-weekly thead th.daycell .day{
+  color:#233d59!important;
+}
+body[data-theme="white"] #view-weekly thead th.daycell .date{
+  color:#45698d!important;
+}
+body[data-theme="white"] #view-weekly tbody th.time{
+  background:#edf2f8!important;
+  color:#29435f!important;
+}
+body[data-theme="white"] #view-weekly tbody td{
+  background:#fff!important;
+}
+body[data-theme="white"] #view-weekly tbody td .activity.empty-activity{
+  background:#f8fafc!important;
+  color:#58718d!important;
+  border:1px dashed #c5d2e0!important;
+}
+body[data-theme="white"] #view-weekly tbody td .activity:not(.empty-activity){
+  border-radius:8px;
+  box-shadow:0 1px 3px rgba(28,49,74,.08);
+}
+body[data-theme="white"] .card,
+body[data-theme="white"] .cards>div,
+body[data-theme="white"] .dialog-card,
+body[data-theme="white"] .menu-panel,
+body[data-theme="white"] body>.menu-panel,
+body[data-theme="white"] .bell-panel{
+  border-color:#d1dce8!important;
+  box-shadow:0 8px 24px rgba(28,49,74,.075);
+}
+body[data-theme="white"] .dialog-card,
+body[data-theme="white"] .menu-panel,
+body[data-theme="white"] body>.menu-panel,
+body[data-theme="white"] .bell-panel{
+  background:#fff!important;
+  color:#1b2b40!important;
+}
+body[data-theme="white"] .menu-nav{
+  color:#29435f!important;
+}
+body[data-theme="white"] .menu-nav:hover,
+body[data-theme="white"] .menu-nav.active{
+  background:#edf3fa!important;
+  border-color:#d1dce8!important;
+  color:#214d78!important;
+}
+body[data-theme="white"] input,
+body[data-theme="white"] select,
+body[data-theme="white"] textarea{
+  accent-color:#28547f;
+}
+body[data-theme="white"] :focus-visible{
+  outline:2px solid #28547f;
+  outline-offset:2px;
+}
+
+/* Red: restrained burgundy identity, soft rose rails, and calm ivory cells. */
+body[data-theme="red"]{
+  color-scheme:light;
+  --page:#fbf6f5;
+  --panel:#ffffff;
+  --head:#f4e7e7;
+  --line:#e2c9ca;
+  --gold:#963744;
+  --accent:#963744;
+  --on-accent:#ffffff;
+  --accentText:#ffffff;
+  --text:#302126;
+  --muted:#70565b;
+  --field:#fff9f8;
+  --control:#ffffff;
+  --controlText:#302126;
+  --tab:#f8eded;
+  --tab-line:#e2c9ca;
+  --tab-active:#963744;
+  --on-tab-active:#ffffff;
+  --head-bg:#762b35;
+  --head-text:#fff9f8;
+  --head-date:#f5dadd;
+  --time-bg:#f3e7e8;
+  --cell-bg:#fffdfc;
+  --cell-empty:#fff8f7;
+  --grid-line:#dfc2c5;
+  --lunch-bg:#f2e5e6;
+  --lunch-text:#70434b;
+  --head-shade:#762b35;
+  --gridline:#dfc2c5;
+}
+body[data-theme="red"]{
+  background:var(--page)!important;
+}
+body[data-theme="red"] #view-weekly,
+body[data-theme="red"] #view-dashboard,
+body[data-theme="red"] #view-workspace,
+body[data-theme="red"] #view-analytics{
+  background:var(--page)!important;
+}
+body[data-theme="red"] #view-weekly table{
+  background:#fffdfc!important;
+  border:1px solid #dfc2c5!important;
+  box-shadow:0 5px 18px rgba(89,30,39,.06);
+}
+body[data-theme="red"] #view-weekly thead th.daycell,
+body[data-theme="red"] #view-weekly thead th.corner{
+  background:#762b35!important;
+  color:#fff9f8!important;
+}
+body[data-theme="red"] #view-weekly thead th.daycell .day{
+  color:#fff9f8!important;
+}
+body[data-theme="red"] #view-weekly thead th.daycell .date{
+  color:#f5dadd!important;
+}
+body[data-theme="red"] #view-weekly tbody th.time{
+  background:#f3e7e8!important;
+  color:#673640!important;
+}
+body[data-theme="red"] #view-weekly tbody td{
+  background:#fffdfc!important;
+}
+body[data-theme="red"] #view-weekly tbody td .activity.empty-activity{
+  background:#fff8f7!important;
+  color:#94535d!important;
+  border:1px dashed #dfc2c5!important;
+}
+body[data-theme="red"] #view-weekly tbody td .activity:not(.empty-activity){
+  border-radius:8px;
+  box-shadow:0 1px 3px rgba(89,30,39,.08);
+}
+body[data-theme="red"] .card,
+body[data-theme="red"] .cards>div,
+body[data-theme="red"] .dialog-card,
+body[data-theme="red"] .menu-panel,
+body[data-theme="red"] body>.menu-panel,
+body[data-theme="red"] .bell-panel{
+  border-color:#e2c9ca!important;
+  box-shadow:0 8px 24px rgba(89,30,39,.075);
+}
+body[data-theme="red"] .dialog-card,
+body[data-theme="red"] .menu-panel,
+body[data-theme="red"] body>.menu-panel,
+body[data-theme="red"] .bell-panel{
+  background:#fffdfc!important;
+  color:#302126!important;
+}
+body[data-theme="red"] .menu-nav{
+  color:#673640!important;
+}
+body[data-theme="red"] .menu-nav:hover,
+body[data-theme="red"] .menu-nav.active{
+  background:#f8eded!important;
+  border-color:#e2c9ca!important;
+  color:#873b49!important;
+}
+body[data-theme="red"] input,
+body[data-theme="red"] select,
+body[data-theme="red"] textarea{
+  accent-color:#963744;
+}
+body[data-theme="red"] :focus-visible{
+  outline:2px solid #963744;
+  outline-offset:2px;
+}
