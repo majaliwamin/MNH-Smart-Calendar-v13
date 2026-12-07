@@ -108,7 +108,7 @@ def main() -> int:
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1"},
+            env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1", "IPYTHONDIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "ipython")},
         )
         if not wait_until_ready(url, token, process, args.startup_timeout):
             process.terminate()
