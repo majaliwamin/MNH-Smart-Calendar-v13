@@ -961,8 +961,8 @@ CODE["setup"] = dedent(r'''
             ]))
         except ImportError as exc:
             raise ImportError(
-                "The browser file picker requires ipywidgets. In this Jupyter environment, "
-                "install it with: python -m pip install ipywidgets"
+                "The browser file picker requires ipywidgets. Enable the ipywidgets "
+                "package in this Jupyter environment, then rerun the initialization cell."
             ) from exc
     else:
         # Plain-Python execution remains supported for automated tests and
