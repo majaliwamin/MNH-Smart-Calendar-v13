@@ -88,7 +88,7 @@ def main() -> int:
     WORKSPACE.mkdir(parents=True, exist_ok=True)
     with LOG.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
-            [str(PYTHON), str(LAUNCHER), "--workspace", str(WORKSPACE), "--no-browser"],
+            [str(PYTHON), "-u", str(LAUNCHER), "--workspace", str(WORKSPACE), "--no-browser"],
             stdout=log, stderr=subprocess.STDOUT,
             env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1"},
         )
