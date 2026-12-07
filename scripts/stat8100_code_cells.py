@@ -570,7 +570,7 @@ CODE["setup"] = dedent(r'''
     QUESTION_IDS = [f"Q{i}" for i in range(1, 11)]
 
 
-    def _identify_dataset(path, columns):
+    def _identify_dataset(path, columns, use_filename=True):
         """Identify the known teaching dataset from its filename or columns."""
         filename = Path(path).stem.lower()
         aliases = {
@@ -587,9 +587,10 @@ CODE["setup"] = dedent(r'''
         matches = [key for key, required in signatures.items() if required.issubset(columns)]
         if len(matches) == 1:
             return matches[0]
-        for key, names in aliases.items():
-            if filename in names:
-                return key
+        if use_filename:
+            for key, names in aliases.items():
+                if filename in names:
+                    return key
         return None
 
 
@@ -663,7 +664,7 @@ CODE["setup"] = dedent(r'''
                         ) from exc
                     for sheet in workbook.sheet_names:
                         columns = pd.read_excel(workbook, sheet_name=sheet, nrows=0).columns
-                        key = _identify_dataset(path, columns)
+                        key = _identify_dataset(path, columns, use_filename=(len(workbook.sheet_names) == 1))
                         if key and key in chosen:
                             raise ValueError(
                                 f"More than one selected sheet/file matches {key!r}. "
@@ -750,14 +751,19 @@ CODE["setup"] = dedent(r'''
         for sheet_name in sheets:
             probe = (pd.read_csv(path, nrows=0).columns if path.suffix.lower() == ".csv"
                      else pd.read_excel(path, sheet_name=sheet_name, nrows=0).columns)
-            canonical = _identify_dataset(path, probe)
+            canonical = _identify_dataset(
+                path, probe, use_filename=(path.suffix.lower() == ".csv" or len(sheets) == 1)
+            )
             if canonical is None and path.suffix.lower() == ".csv" and selected_key in DATA_FILES:
                 canonical = selected_key
             frame = load_frame(path, key=canonical, sheet_name=sheet_name)
             suffix = f"::{sheet_name}" if sheet_name is not None else ""
-            registry_key = f"{path.name}{suffix}"
-            if registry_key in STAT8100_DATASETS:
-                raise ValueError(f"Duplicate dataset registry key: {registry_key}")
+            registry_base = f"{path.name}{suffix}"
+            registry_key = registry_base
+            duplicate_number = 2
+            while registry_key in STAT8100_DATASETS:
+                registry_key = f"{registry_base} ({duplicate_number})"
+                duplicate_number += 1
             STAT8100_DATASETS[registry_key] = frame
             dataframes[registry_key] = frame
             if canonical:
