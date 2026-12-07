@@ -178,7 +178,8 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
     </section>
 
     <section class="panel" id="setup-cell">
-      <h2>Reusable setup cell</h2>
+      <h2>Initialize environment and upload datasets</h2>
+      <p class="muted">Run this single cell once. Choose one or more CSV/Excel files; use Ctrl-click for separate files or Shift-click for a range. Each file or workbook sheet is registered, checked and previewed. All Q1–Q10 code cells then reuse the shared registry without another upload.</p>
       <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>setup</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
 from pathlib import Path
 import html as _html
@@ -191,6 +192,7 @@ import io
 
 import numpy as np
 import pandas as pd
+from IPython.display import display
 import matplotlib.pyplot as plt
 import seaborn as sns
 import scipy.stats as st
@@ -602,6 +604,8 @@ _GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
     };
   }
   function addOutputActions(output) {
+    // Question code cells receive one toolbar for their complete output area.
+    if (output.closest &amp;&amp; output.closest(&quot;.jp-CodeCell&quot;)) { return; }
     if (output.getAttribute(&quot;data-mnh-actions&quot;) === &quot;1&quot;) { return; }
     if ((output.textContent || &quot;&quot;).indexOf(&quot;All code cells and outputs now have&quot;) &gt;= 0) { return; }
     if (output.querySelector(&quot;.mnh-pub-actions&quot;)) { output.setAttribute(&quot;data-mnh-actions&quot;, &quot;1&quot;); return; }
@@ -650,13 +654,63 @@ _GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
     bar.appendChild(exportButton);
     input.insertBefore(bar, input.firstChild);
   }
-  function scan() {
-    [].forEach.call(document.querySelectorAll(&quot;.jp-OutputArea-output&quot;), addOutputActions);
-    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), addCellActions);
+  function questionOutputActions(cell) {
+    var area = cell.querySelector(&quot;.jp-OutputArea&quot;);
+    if (!area || area.getAttribute(&quot;data-mnh-question-actions&quot;) === &quot;1&quot;) { return; }
+    if (!(area.textContent || &quot;&quot;).trim() &amp;&amp; !area.querySelector(&quot;img,svg,table,canvas&quot;)) { return; }
+    area.setAttribute(&quot;data-mnh-question-actions&quot;, &quot;1&quot;);
+    var bar = document.createElement(&quot;div&quot;);
+    bar.setAttribute(&quot;data-mnh-question-toolbar&quot;, &quot;1&quot;);
+    bar.style.cssText = &quot;display:flex;justify-content:flex-end;gap:7px;margin:0 0 8px;padding:5px 7px;border-bottom:1px solid #cbd5e1&quot;;
+    var copy = actionButton(&quot;📋 Copy complete output&quot;, &quot;Copy all text and tables from this question output&quot;, &quot;question-output-copy&quot;, function () {
+      var clone = area.cloneNode(true);
+      clone.querySelectorAll(&quot;[data-mnh-question-toolbar], [data-mnh-output-actions], .mnh-pub-actions&quot;).forEach(function(node) { node.remove(); });
+      var plain = (clone.innerText || clone.textContent || &quot;&quot;).trim();
+      var rich = &quot;&lt;html&gt;&lt;body&gt;&quot; + clone.innerHTML + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+      if (window.ClipboardItem &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.write) {
+        var item = new ClipboardItem({
+          &quot;text/html&quot;: new Blob([rich], {type:&quot;text/html&quot;}),
+          &quot;text/plain&quot;: new Blob([plain], {type:&quot;text/plain&quot;})
+        });
+        navigator.clipboard.write([item]).then(
+          function () { setLabel(copy, &quot;✓ Copied&quot;); },
+          function () { copyText(plain, copy); }
+        );
+      } else { copyText(plain, copy); }
+    });
+    var exportButton = actionButton(&quot;⇩ Export complete output&quot;, &quot;Export all narrative, tables and figures as a self-contained HTML file&quot;, &quot;question-output-export&quot;, function () {
+      var clone = area.cloneNode(true);
+      clone.querySelectorAll(&quot;[data-mnh-question-toolbar], [data-mnh-output-actions], .mnh-pub-actions&quot;).forEach(function(node) { node.remove(); });
+      var title = cell.querySelector(&quot;.jp-InputArea .cm-content&quot;);
+      title = title ? (title.innerText || title.textContent || &quot;STAT 8100 question&quot;).split(&quot;\n&quot;)[0] : &quot;STAT 8100 question output&quot;;
+      var safeTitle = title.replace(/[&lt;&gt;]/g, &quot;&quot;).slice(0,80);
+      var documentHtml = &quot;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&lt;title&gt;&quot; +
+        safeTitle + &quot;&lt;/title&gt;&lt;style&gt;body{font:14px Arial,sans-serif;line-height:1.5;padding:24px;color:#172033}&quot; +
+        &quot;table{border-collapse:collapse;max-width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ccd3dc;text-align:left}&quot; +
+        &quot;img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;&quot; +
+        safeTitle + &quot;&lt;/h2&gt;&quot; + clone.innerHTML + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+      download(documentHtml, &quot;STAT8100_&quot; + safeTitle.replace(/[^a-z0-9]+/gi,&quot;_&quot;).slice(0,50) + &quot;_output.html&quot;,
+        &quot;text/html;charset=utf-8&quot;, false);
+      setLabel(exportButton, &quot;✓ Exported&quot;);
+    });
+    bar.appendChild(copy);
+    bar.appendChild(exportButton);
+    area.insertBefore(bar, area.firstChild);
   }
-  // Run one deterministic pass. JupyterLab re-renders cell content on its
-  // own, so observing its DOM would create a re-render loop here.
+  function scan() {
+    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), function(cell) {
+      addCellActions(cell);
+      questionOutputActions(cell);
+    });
+    [].forEach.call(document.querySelectorAll(&quot;.jp-OutputArea-output&quot;), addOutputActions);
+  }
   scan();
+  // Observe newly rendered cell outputs: question cells are often executed
+  // after setup, so a one-time scan would miss their output toolbar.
+  if (window.MutationObserver &amp;&amp; document.body) {
+    var observer = new MutationObserver(function() { scan(); });
+    observer.observe(document.body, {childList:true, subtree:true});
+  }
 })();
 &quot;&quot;&quot;
 if _IN_NOTEBOOK:
@@ -687,17 +741,14 @@ REQUIRED_COLUMNS = {
 QUESTION_IDS = [f&quot;Q{i}&quot; for i in range(1, 11)]
 
 
-def _identify_dataset(path, columns):
+def _identify_dataset(path, columns, use_filename=True):
     &quot;&quot;&quot;Identify the known teaching dataset from its filename or columns.&quot;&quot;&quot;
-    filename = Path(path).name.lower()
+    filename = Path(path).stem.lower()
     aliases = {
-        &quot;anc&quot;: {&quot;anc_cohort.csv&quot;, &quot;anc.csv&quot;, &quot;antenatal.csv&quot;},
-        &quot;bp&quot;: {&quot;bp_paired.csv&quot;, &quot;bp.csv&quot;, &quot;blood_pressure.csv&quot;},
-        &quot;survival&quot;: {&quot;postpartum_survival.csv&quot;, &quot;survival.csv&quot;, &quot;readmission.csv&quot;},
+        &quot;anc&quot;: {&quot;anc_cohort&quot;, &quot;anc&quot;, &quot;antenatal&quot;},
+        &quot;bp&quot;: {&quot;bp_paired&quot;, &quot;bp&quot;, &quot;blood_pressure&quot;},
+        &quot;survival&quot;: {&quot;postpartum_survival&quot;, &quot;survival&quot;, &quot;readmission&quot;},
     }
-    for key, names in aliases.items():
-        if filename in names:
-            return key
     columns = set(columns)
     signatures = {
         &quot;anc&quot;: {&quot;birthweight&quot;, &quot;gest_age&quot;, &quot;iptp3&quot;, &quot;preterm&quot;, &quot;low_bw&quot;},
@@ -705,11 +756,17 @@ def _identify_dataset(path, columns):
         &quot;survival&quot;: {&quot;time_days&quot;, &quot;readmitted&quot;, &quot;delivery_mode&quot;},
     }
     matches = [key for key, required in signatures.items() if required.issubset(columns)]
-    return matches[0] if len(matches) == 1 else None
+    if len(matches) == 1:
+        return matches[0]
+    if use_filename:
+        for key, names in aliases.items():
+            if filename in names:
+                return key
+    return None
 
 
 def resolve_data_paths():
-    &quot;&quot;&quot;Find the complete bundled set, otherwise accept any one or more CSVs.&quot;&quot;&quot;
+    &quot;&quot;&quot;Open one multi-select dialog for CSV/Excel files; fall back to bundled CSVs.&quot;&quot;&quot;
     env_dir = os.environ.get(&quot;MNH_DATA_DIR&quot;)
     candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
     here = Path.cwd().resolve()
@@ -721,13 +778,15 @@ def resolve_data_paths():
     for folder in candidates:
         if not folder.is_dir():
             continue
-        for path in folder.glob(&quot;*.csv&quot;):
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+        for path in sorted(folder.glob(&quot;*.csv&quot;)):
+            try:
+                key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
+            except Exception:
+                continue
             if key and key not in discovered:
                 discovered[key] = path.resolve()
         if len(discovered) == len(DATA_FILES):
             break
-    # Do not return the bundled set yet: offer the user a choice first.
 
     try:
         import tkinter as tk
@@ -739,7 +798,12 @@ def resolve_data_paths():
         selected = filedialog.askopenfilenames(
             parent=root,
             title=&quot;Select one or more CSV files for your analysis&quot;,
-            filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;), (&quot;All files&quot;, &quot;*.*&quot;)],
+            filetypes=[
+                (&quot;Supported data files&quot;, &quot;*.csv *.xlsx *.xls&quot;),
+                (&quot;CSV files&quot;, &quot;*.csv&quot;),
+                (&quot;Excel workbooks&quot;, &quot;*.xlsx *.xls&quot;),
+                (&quot;All files&quot;, &quot;*.*&quot;),
+            ],
         )
         root.attributes(&quot;-topmost&quot;, False)
         root.destroy()
@@ -750,40 +814,70 @@ def resolve_data_paths():
         chosen = {}
         for item in selected:
             path = Path(item).expanduser().resolve()
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-            if key is None:
-                raise ValueError(
-                    f&quot;Cannot identify &#x27;{path.name}&#x27; as an ANC, paired blood-pressure, &quot;
-                    &quot;or postpartum-survival teaching dataset. Check its filename and columns.&quot;
-                )
-            if key in chosen:
-                raise ValueError(
-                    f&quot;More than one file was selected for {key!r}: &quot;
-                    f&quot;&#x27;{chosen[key].name}&#x27; and &#x27;{path.name}&#x27;. Select one file per dataset type.&quot;
-                )
-            chosen[key] = path
+            if path.suffix.lower() not in {&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;}:
+                raise ValueError(f&quot;Unsupported file type: {path.name}. Select CSV or Excel files.&quot;)
+            if path.suffix.lower() == &quot;.csv&quot;:
+                columns = pd.read_csv(path, nrows=0).columns
+                key = _identify_dataset(path, columns)
+                if key and key in chosen:
+                    raise ValueError(
+                        f&quot;More than one file was selected for {key!r}: &quot;
+                        f&quot;&#x27;{chosen[key].name}&#x27; and &#x27;{path.name}&#x27;. Select one file per dataset type.&quot;
+                    )
+                chosen[key or path.stem] = path
+            else:
+                try:
+                    workbook = pd.ExcelFile(path)
+                except ImportError as exc:
+                    raise ImportError(
+                        &quot;Excel upload requires the openpyxl package in this Python environment.&quot;
+                    ) from exc
+                for sheet in workbook.sheet_names:
+                    columns = pd.read_excel(workbook, sheet_name=sheet, nrows=0).columns
+                    key = _identify_dataset(path, columns, use_filename=(len(workbook.sheet_names) == 1))
+                    if key and key in chosen:
+                        raise ValueError(
+                            f&quot;More than one selected sheet/file matches {key!r}. &quot;
+                            &quot;Select only one sheet for each recognised teaching dataset.&quot;
+                        )
+                    chosen[key or f&quot;{path.stem}__{sheet}&quot;] = path
         discovered = chosen
     if not discovered:
         raise FileNotFoundError(
-            &quot;No recognised dataset was loaded. Rerun setup and select one or &quot;
-            &quot;more CSV files. You may upload just the dataset required by your &quot;
-            &quot;question, or select multiple datasets for combined analyses.&quot;
+            &quot;No recognised teaching dataset was found. Select one or more CSV/Excel files, &quot;
+            &quot;or set MNH_DATA_DIR to a folder containing the teaching CSV files.&quot;
         )
     return discovered
 
 
-def load_csv(key, path):
-    &quot;&quot;&quot;Read a CSV while preserving the literal education level &#x27;None&#x27;.&quot;&quot;&quot;
-    frame = pd.read_csv(
-        path, keep_default_na=False,
-        na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
-    )
-    missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
-    if missing:
-        raise ValueError(
-            f&quot;{Path(path).name} is missing required {key} dataset columns: &quot;
-            f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+def load_frame(path, key=None, sheet_name=None):
+    &quot;&quot;&quot;Load CSV or Excel data, validate recognised teaching datasets and normalise values.&quot;&quot;&quot;
+    path = Path(path)
+    if path.suffix.lower() == &quot;.csv&quot;:
+        frame = pd.read_csv(
+            path, keep_default_na=False,
+            na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
         )
+    elif path.suffix.lower() in {&quot;.xlsx&quot;, &quot;.xls&quot;}:
+        try:
+            frame = pd.read_excel(
+                path, sheet_name=sheet_name if sheet_name is not None else 0,
+                keep_default_na=False,
+                na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
+            )
+        except ImportError as exc:
+            raise ImportError(
+                &quot;Excel upload requires the openpyxl package in this Python environment.&quot;
+            ) from exc
+    else:
+        raise ValueError(f&quot;Unsupported data file: {path.name}&quot;)
+    if key in REQUIRED_COLUMNS:
+        missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
+        if missing:
+            raise ValueError(
+                f&quot;{path.name} is missing required {key} dataset columns: &quot;
+                f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+            )
     for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
         frame[column] = frame[column].str.strip()
     for column in NUMERIC_COLUMNS.get(key, []):
@@ -792,34 +886,131 @@ def load_csv(key, path):
     return frame
 
 
+def load_csv(key, path):
+    &quot;&quot;&quot;Compatibility wrapper for existing question code and tests.&quot;&quot;&quot;
+    return load_frame(path, key=key)
+
+
 _resolved_paths = resolve_data_paths()
-DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
-DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
+DATA_PATHS = {}
+for key in DATA_FILES:
+    if key in _resolved_paths:
+        DATA_PATHS[key] = _resolved_paths[key]
+DATASETS = {}
+STAT8100_DATASETS = {}
 dataframes = {}
-for key, path in DATA_PATHS.items():
-    name = Path(path).name
-    if name in dataframes:
-        name = f&quot;{key}:{name}&quot;
-    dataframes[name] = DATASETS[key]
+DATASET_METADATA = {}
+
+_unique_selected_paths = list(dict.fromkeys(
+    Path(path).expanduser().resolve() for path in _resolved_paths.values()
+))
+for path in _unique_selected_paths:
+    selected_keys = [key for key, value in _resolved_paths.items()
+                     if Path(value).expanduser().resolve() == path]
+    selected_key = selected_keys[0] if selected_keys else path.stem
+    sheets = [None]
+    if path.suffix.lower() in {&quot;.xlsx&quot;, &quot;.xls&quot;}:
+        try:
+            sheets = list(pd.ExcelFile(path).sheet_names)
+        except ImportError as exc:
+            raise ImportError(
+                &quot;Excel upload requires the openpyxl package in this Python environment.&quot;
+            ) from exc
+    for sheet_name in sheets:
+        probe = (pd.read_csv(path, nrows=0).columns if path.suffix.lower() == &quot;.csv&quot;
+                 else pd.read_excel(path, sheet_name=sheet_name, nrows=0).columns)
+        canonical = _identify_dataset(
+            path, probe, use_filename=(path.suffix.lower() == &quot;.csv&quot; or len(sheets) == 1)
+        )
+        if canonical is None and path.suffix.lower() == &quot;.csv&quot; and selected_key in DATA_FILES:
+            canonical = selected_key
+        frame = load_frame(path, key=canonical, sheet_name=sheet_name)
+        suffix = f&quot;::{sheet_name}&quot; if sheet_name is not None else &quot;&quot;
+        registry_base = f&quot;{path.name}{suffix}&quot;
+        registry_key = registry_base
+        duplicate_number = 2
+        while registry_key in STAT8100_DATASETS:
+            registry_key = f&quot;{registry_base} ({duplicate_number})&quot;
+            duplicate_number += 1
+        STAT8100_DATASETS[registry_key] = frame
+        dataframes[registry_key] = frame
+        if canonical:
+            if canonical in DATASETS:
+                raise ValueError(
+                    f&quot;Multiple selected files/sheets map to {canonical!r}. &quot;
+                    &quot;Select one matching dataset for each teaching dataset type.&quot;
+                )
+            DATASETS[canonical] = frame
+            DATA_PATHS[canonical] = path
+            dataframes.setdefault(canonical, frame)
+        DATASET_METADATA[registry_key] = {
+            &quot;file&quot;: path.name,
+            &quot;sheet&quot;: sheet_name,
+            &quot;dataset_type&quot;: canonical or &quot;general&quot;,
+            &quot;rows&quot;: int(frame.shape[0]),
+            &quot;columns&quot;: int(frame.shape[1]),
+            &quot;missing_cells&quot;: int(frame.isna().sum().sum()),
+        }
+
 anc = DATASETS.get(&quot;anc&quot;)
 bp = DATASETS.get(&quot;bp&quot;)
 surv = DATASETS.get(&quot;survival&quot;)
-df = next(iter(dataframes.values())) if dataframes else None
+df = next(iter(STAT8100_DATASETS.values())) if STAT8100_DATASETS else None
 DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
 
 
 def require_data(key):
-    if key not in DATASETS:
-        expected = DATA_FILES.get(key, key)
-        loaded = &quot;, &quot;.join(Path(path).name for path in DATA_PATHS.values()) or &quot;none&quot;
-        raise RuntimeError(
-            f&quot;This question requires {expected}, which is not loaded. &quot;
-            f&quot;Currently loaded: {loaded}. Rerun Reusable setup and select &quot;
-            &quot;the required file; one or multiple CSV files are accepted.&quot;
+    &quot;&quot;&quot;Return a registered dataset by canonical alias, filename or registry key.&quot;&quot;&quot;
+    aliases = {
+        &quot;anc_cohort.csv&quot;: &quot;anc&quot;, &quot;anc.csv&quot;: &quot;anc&quot;, &quot;antenatal.csv&quot;: &quot;anc&quot;,
+        &quot;bp_paired.csv&quot;: &quot;bp&quot;, &quot;bp.csv&quot;: &quot;bp&quot;, &quot;blood_pressure.csv&quot;: &quot;bp&quot;,
+        &quot;postpartum_survival.csv&quot;: &quot;survival&quot;, &quot;survival.csv&quot;: &quot;survival&quot;,
+        &quot;readmission.csv&quot;: &quot;survival&quot;, &quot;surv&quot;: &quot;survival&quot;,
+    }
+    lookup = aliases.get(str(key).strip().lower(), str(key).strip())
+    if lookup in DATASETS:
+        return DATASETS[lookup]
+    for registry_key, frame in STAT8100_DATASETS.items():
+        if registry_key.lower() == str(key).strip().lower():
+            return frame
+        if Path(registry_key.split(&quot;::&quot;, 1)[0]).stem.lower() == str(key).strip().lower():
+            return frame
+    expected = DATA_FILES.get(lookup, str(key))
+    loaded = &quot;, &quot;.join(STAT8100_DATASETS) or &quot;none&quot;
+    raise RuntimeError(
+        f&quot;This question requires {expected}, which is not loaded. &quot;
+        f&quot;Currently registered: {loaded}. Rerun the initialization/upload cell &quot;
+        &quot;and select the required CSV or Excel file.&quot;
+    )
+
+
+def preview_datasets(rows=5):
+    &quot;&quot;&quot;Show first rows, dimensions, column names, dtypes and missingness per dataset.&quot;&quot;&quot;
+    if not STAT8100_DATASETS:
+        print(&quot;No datasets are registered.&quot;)
+        return
+    for registry_key, frame in STAT8100_DATASETS.items():
+        meta = DATASET_METADATA[registry_key]
+        print(
+            f&quot;\n{registry_key} | {meta[&#x27;dataset_type&#x27;]} | &quot;
+            f&quot;{meta[&#x27;rows&#x27;]} rows × {meta[&#x27;columns&#x27;]} columns&quot;
         )
-    return DATASETS[key]
+        print(&quot;Columns:&quot;, &quot;, &quot;.join(map(str, frame.columns)))
+        print(&quot;Missing cells:&quot;, meta[&quot;missing_cells&quot;])
+        display(frame.head(rows))
+        profile = pd.DataFrame({
+            &quot;column&quot;: frame.columns.astype(str),
+            &quot;dtype&quot;: [str(dtype) for dtype in frame.dtypes],
+            &quot;missing&quot;: [int(value) for value in frame.isna().sum().values],
+            &quot;missing_%&quot;: [
+                round(float(value) / len(frame) * 100, 1) if len(frame) else 0.0
+                for value in frame.isna().sum().values
+            ],
+        })
+        display(profile)
 
 
+preview_datasets()
 RESULTS = {}
 PROGRESS = set()
 
@@ -877,54 +1068,6 @@ loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, fr
 print(&quot;Teaching datasets loaded:&quot;, loaded_shapes or &quot;none&quot;)
 show_progress()
 </code></pre></div>
-    </section>
-
-    <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
-import pandas as pd
-import tkinter as tk
-from tkinter import filedialog
-from IPython.display import HTML, display
-
-root = tk.Tk()
-root.withdraw()
-root.attributes(&quot;-topmost&quot;, True)
-root.update()
-
-files = filedialog.askopenfilenames(
-    parent=root,
-    title=&quot;Select one or more CSV files&quot;,
-    filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;)]
-)
-
-root.attributes(&quot;-topmost&quot;, False)
-root.destroy()
-
-if files:
-    dataframes = {}
-    for file in files:
-        selected_file_name = os.path.basename(file)
-        link = os.path.relpath(file).replace(&quot;\\&quot;, &quot;/&quot;)
-        key = selected_file_name
-        duplicate_number = 2
-        while key in dataframes:
-            key = f&quot;{selected_file_name} ({duplicate_number})&quot;
-            duplicate_number += 1
-        display(HTML(
-            f&#x27;File selected in this cell: &#x27;
-            f&#x27;&lt;a href=&quot;{link}&quot; style=&quot;color:#1b8a3a;font-weight:700;text-decoration:none;&quot;&gt;{selected_file_name}&lt;/a&gt;&#x27;
-        ))
-        dataframes[key] = pd.read_csv(file)
-        display(dataframes[key].head())
-    first_file = next(iter(dataframes))
-    df = dataframes[first_file]
-    print(f&quot;Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.&quot;)
-else:
-    dataframes = {}
-    df = None
-    print(&quot;No file selected.&quot;)</code></pre></div>
     </section>
 
     <h2 class="question-heading" id="section-Q1">Q1. Probability and probability distributions</h2>
@@ -3217,22 +3360,22 @@ record(&quot;Q8a&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;n&quot;: 400,
-  &quot;r_squared&quot;: 0.13301465083528163,
+  &quot;r_squared&quot;: 0.1330146508352814,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1153.7936793341626,
-      &quot;ci_low&quot;: -122.4117528730369,
-      &quot;coefficient&quot;: 515.6909632305628,
-      &quot;p_value&quot;: 0.11289920188664401,
-      &quot;std_error&quot;: 324.57855366427486,
+      &quot;ci_high&quot;: 1153.7936793341619,
+      &quot;ci_low&quot;: -122.41175287303668,
+      &quot;coefficient&quot;: 515.6909632305626,
+      &quot;p_value&quot;: 0.11289920188664387,
+      &quot;std_error&quot;: 324.57855366427464,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
       &quot;ci_high&quot;: 82.15859290136163,
-      &quot;ci_low&quot;: 49.12864504854386,
-      &quot;coefficient&quot;: 65.64361897495274,
-      &quot;p_value&quot;: 4.9808701391473213e-14,
-      &quot;std_error&quot;: 8.400538370325181,
+      &quot;ci_low&quot;: 49.12864504854388,
+      &quot;coefficient&quot;: 65.64361897495276,
+      &quot;p_value&quot;: 4.9808701391471775e-14,
+      &quot;std_error&quot;: 8.40053837032518,
       &quot;term&quot;: &quot;gest_age&quot;
     }
   ]
@@ -3326,49 +3469,49 @@ record(&quot;Q8b&quot;, {
 </code></pre></div>
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
-  &quot;adj_r_squared&quot;: 0.1743151850938215,
+  &quot;adj_r_squared&quot;: 0.17431518509382127,
   &quot;missing_bmi_excluded&quot;: 10,
   &quot;n&quot;: 390,
-  &quot;r_squared&quot;: 0.18280551738077444,
+  &quot;r_squared&quot;: 0.18280551738077422,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1005.5632007846111,
-      &quot;ci_low&quot;: -346.3499391540395,
-      &quot;coefficient&quot;: 329.6066308152858,
-      &quot;p_value&quot;: 0.3383005287250518,
-      &quot;std_error&quot;: 343.79795672550966,
+      &quot;ci_high&quot;: 1005.5632007846127,
+      &quot;ci_low&quot;: -346.3499391540381,
+      &quot;coefficient&quot;: 329.6066308152873,
+      &quot;p_value&quot;: 0.33830052872504973,
+      &quot;std_error&quot;: 343.7979567255097,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
-      &quot;ci_high&quot;: 259.86111304746714,
-      &quot;ci_low&quot;: 94.45542247304495,
-      &quot;coefficient&quot;: 177.15826776025605,
-      &quot;p_value&quot;: 3.1594234986170024e-05,
+      &quot;ci_high&quot;: 259.8611130474666,
+      &quot;ci_low&quot;: 94.45542247304435,
+      &quot;coefficient&quot;: 177.15826776025546,
+      &quot;p_value&quot;: 3.1594234986171854e-05,
       &quot;std_error&quot;: 42.06345568387538,
       &quot;term&quot;: &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;))[T.Yes]&quot;
     },
     {
-      &quot;ci_high&quot;: 74.02935111034509,
+      &quot;ci_high&quot;: 74.02935111034513,
       &quot;ci_low&quot;: 40.76725237978259,
-      &quot;coefficient&quot;: 57.39830174506384,
-      &quot;p_value&quot;: 4.376291231125636e-11,
-      &quot;std_error&quot;: 8.458710284070836,
+      &quot;coefficient&quot;: 57.39830174506386,
+      &quot;p_value&quot;: 4.3762912311257486e-11,
+      &quot;std_error&quot;: 8.458710284070845,
       &quot;term&quot;: &quot;gest_age&quot;
     },
     {
-      &quot;ci_high&quot;: 22.551852971831156,
-      &quot;ci_low&quot;: 1.7642412953426074,
-      &quot;coefficient&quot;: 12.158047133586882,
-      &quot;p_value&quot;: 0.021989435488299493,
-      &quot;std_error&quot;: 5.286388754165395,
+      &quot;ci_high&quot;: 22.551852971831153,
+      &quot;ci_low&quot;: 1.7642412953425861,
+      &quot;coefficient&quot;: 12.15804713358687,
+      &quot;p_value&quot;: 0.021989435488299725,
+      &quot;std_error&quot;: 5.286388754165399,
       &quot;term&quot;: &quot;bmi&quot;
     },
     {
-      &quot;ci_high&quot;: 44.766486664537474,
-      &quot;ci_low&quot;: 2.463838503931541,
-      &quot;coefficient&quot;: 23.615162584234508,
-      &quot;p_value&quot;: 0.02874749660933778,
-      &quot;std_error&quot;: 10.757765104904921,
+      &quot;ci_high&quot;: 44.7664866645374,
+      &quot;ci_low&quot;: 2.4638385039315054,
+      &quot;coefficient&quot;: 23.615162584234454,
+      &quot;p_value&quot;: 0.028747496609338,
+      &quot;std_error&quot;: 10.757765104904912,
       &quot;term&quot;: &quot;anc_visits&quot;
     }
   ]
@@ -3488,26 +3631,26 @@ record(&quot;Q8c&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;cooks_threshold&quot;: 0.010256410256410256,
-  &quot;durbin_watson&quot;: 1.9872089311707541,
+  &quot;durbin_watson&quot;: 1.9872089311707537,
   &quot;top_cooks&quot;: [
     {
-      &quot;cooks_d&quot;: 0.04901411191795738,
+      &quot;cooks_d&quot;: 0.04901411191795754,
       &quot;row_index&quot;: &quot;243&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.045236316586789505,
+      &quot;cooks_d&quot;: 0.04523631658678972,
       &quot;row_index&quot;: &quot;365&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.04294372042068007,
+      &quot;cooks_d&quot;: 0.042943720420679905,
       &quot;row_index&quot;: &quot;399&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.03775538313179754,
+      &quot;cooks_d&quot;: 0.03775538313179759,
       &quot;row_index&quot;: &quot;158&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.03737324620835488,
+      &quot;cooks_d&quot;: 0.037373246208355033,
       &quot;row_index&quot;: &quot;100&quot;
     }
   ]
@@ -3605,14 +3748,14 @@ record(&quot;Q8d&quot;, {
 </code></pre></div>
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
-  &quot;adj_r2_base&quot;: 0.1743151850938215,
-  &quot;adj_r2_extended&quot;: 0.17792318336691126,
+  &quot;adj_r2_base&quot;: 0.17431518509382127,
+  &quot;adj_r2_extended&quot;: 0.17792318336691115,
   &quot;aic_base&quot;: 5786.759247579495,
   &quot;aic_extended&quot;: 5787.02007413781,
   &quot;df_diff&quot;: 2,
-  &quot;f_statistic&quot;: 1.844859815429876,
+  &quot;f_statistic&quot;: 1.8448598154298994,
   &quot;n&quot;: 390,
-  &quot;p_value&quot;: 0.15944917874152859
+  &quot;p_value&quot;: 0.15944917874152495
 }</pre></section>
         <section class="card-section two-col">
           <div>
@@ -3703,20 +3846,20 @@ record(&quot;Q8e&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;model_with_facility_urban&quot;: {
-    &quot;mean&quot;: 3175.033131939953,
-    &quot;mean_ci_lower&quot;: 3102.6903561212916,
-    &quot;mean_ci_upper&quot;: 3247.375907758614,
-    &quot;mean_se&quot;: 36.79361969226899,
-    &quot;obs_ci_lower&quot;: 2385.2729431910498,
-    &quot;obs_ci_upper&quot;: 3964.793320688856
+    &quot;mean&quot;: 3175.0331319399515,
+    &quot;mean_ci_lower&quot;: 3102.6903561212866,
+    &quot;mean_ci_upper&quot;: 3247.3759077586164,
+    &quot;mean_se&quot;: 36.79361969227096,
+    &quot;obs_ci_lower&quot;: 2385.272943191048,
+    &quot;obs_ci_upper&quot;: 3964.793320688855
   },
   &quot;model_without_facility&quot;: {
-    &quot;mean&quot;: 3130.851516493116,
-    &quot;mean_ci_lower&quot;: 3078.5735023159514,
-    &quot;mean_ci_upper&quot;: 3183.1295306702805,
-    &quot;mean_se&quot;: 26.58909648084638,
-    &quot;obs_ci_lower&quot;: 2340.968815843882,
-    &quot;obs_ci_upper&quot;: 3920.7342171423497
+    &quot;mean&quot;: 3130.851516493117,
+    &quot;mean_ci_lower&quot;: 3078.573502315947,
+    &quot;mean_ci_upper&quot;: 3183.129530670287,
+    &quot;mean_se&quot;: 26.58909648084926,
+    &quot;obs_ci_lower&quot;: 2340.9688158438826,
+    &quot;obs_ci_upper&quot;: 3920.734217142351
   }
 }</pre></section>
         <section class="card-section two-col">
@@ -4552,27 +4695,27 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">[
   {
-    &quot;coefficient&quot;: 0.6386730247741897,
-    &quot;hazard_ratio&quot;: 1.8939659651453182,
-    &quot;hr_ci_high&quot;: 2.485838807576844,
-    &quot;hr_ci_low&quot;: 1.4430167660893074,
-    &quot;p_value&quot;: 4.160840042411131e-06,
+    &quot;coefficient&quot;: 0.6386730247741907,
+    &quot;hazard_ratio&quot;: 1.8939659651453202,
+    &quot;hr_ci_high&quot;: 2.485838807576846,
+    &quot;hr_ci_low&quot;: 1.4430167660893087,
+    &quot;p_value&quot;: 4.160840042410993e-06,
     &quot;term&quot;: &quot;anaemia&quot;
   },
   {
-    &quot;coefficient&quot;: 0.4523878494130524,
-    &quot;hazard_ratio&quot;: 1.5720615535033595,
-    &quot;hr_ci_high&quot;: 2.1013613778432236,
-    &quot;hr_ci_low&quot;: 1.1760840158487855,
-    &quot;p_value&quot;: 0.0022477535129053865,
+    &quot;coefficient&quot;: 0.45238784941305304,
+    &quot;hazard_ratio&quot;: 1.5720615535033604,
+    &quot;hr_ci_high&quot;: 2.101361377843225,
+    &quot;hr_ci_low&quot;: 1.1760840158487864,
+    &quot;p_value&quot;: 0.002247753512905354,
     &quot;term&quot;: &quot;caesarean&quot;
   },
   {
-    &quot;coefficient&quot;: 0.019581413484567753,
-    &quot;hazard_ratio&quot;: 1.0197743868674463,
-    &quot;hr_ci_high&quot;: 1.0424955121736947,
-    &quot;hr_ci_low&quot;: 0.9975484670840551,
-    &quot;p_value&quot;: 0.08157016853329746,
+    &quot;coefficient&quot;: 0.019581413484568173,
+    &quot;hazard_ratio&quot;: 1.0197743868674467,
+    &quot;hr_ci_high&quot;: 1.042495512173695,
+    &quot;hr_ci_low&quot;: 0.9975484670840558,
+    &quot;p_value&quot;: 0.08157016853328729,
     &quot;term&quot;: &quot;age&quot;
   }
 ]</pre></section>
@@ -4751,7 +4894,7 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
   </main>
 </div>
 <footer>STAT 8100 companion · generated from the same verified code cells as the delivered Jupyter notebook.</footer>
-<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741897, "hazard_ratio": 1.8939659651453182, "hr_ci_high": 2.485838807576844, "hr_ci_low": 1.4430167660893074, "p_value": 4.160840042411131e-06, "term": "anaemia"}, {"coefficient": 0.4523878494130524, "hazard_ratio": 1.5720615535033595, "hr_ci_high": 2.1013613778432236, "hr_ci_low": 1.1760840158487855, "p_value": 0.0022477535129053865, "term": "caesarean"}, {"coefficient": 0.019581413484567753, "hazard_ratio": 1.0197743868674463, "hr_ci_high": 1.0424955121736947, "hr_ci_low": 0.9975484670840551, "p_value": 0.08157016853329746, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"0": {"0": 324, "1": 33, "All": 357}, "1": {"0": 29, "1": 14, "All": 43}, "All": {"0": 353, "1": 47, "All": 400}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659687, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.13301465083528163, "terms": [{"ci_high": 1153.7936793341626, "ci_low": -122.4117528730369, "coefficient": 515.6909632305628, "p_value": 0.11289920188664401, "std_error": 324.57855366427486, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854386, "coefficient": 65.64361897495274, "p_value": 4.9808701391473213e-14, "std_error": 8.400538370325181, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.1743151850938215, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077444, "terms": [{"ci_high": 1005.5632007846111, "ci_low": -346.3499391540395, "coefficient": 329.6066308152858, "p_value": 0.3383005287250518, "std_error": 343.79795672550966, "term": "Intercept"}, {"ci_high": 259.86111304746714, "ci_low": 94.45542247304495, "coefficient": 177.15826776025605, "p_value": 3.1594234986170024e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034509, "ci_low": 40.76725237978259, "coefficient": 57.39830174506384, "p_value": 4.376291231125636e-11, "std_error": 8.458710284070836, "term": "gest_age"}, {"ci_high": 22.551852971831156, "ci_low": 1.7642412953426074, "coefficient": 12.158047133586882, "p_value": 0.021989435488299493, "std_error": 5.286388754165395, "term": "bmi"}, {"ci_high": 44.766486664537474, "ci_low": 2.463838503931541, "coefficient": 23.615162584234508, "p_value": 0.02874749660933778, "std_error": 10.757765104904921, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707541, "top_cooks": [{"cooks_d": 0.04901411191795738, "row_index": "243"}, {"cooks_d": 0.045236316586789505, "row_index": "365"}, {"cooks_d": 0.04294372042068007, "row_index": "399"}, {"cooks_d": 0.03775538313179754, "row_index": "158"}, {"cooks_d": 0.03737324620835488, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.1743151850938215, "adj_r2_extended": 0.17792318336691126, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.844859815429876, "n": 390, "p_value": 0.15944917874152859}, "Q8e": {"model_with_facility_urban": {"mean": 3175.033131939953, "mean_ci_lower": 3102.6903561212916, "mean_ci_upper": 3247.375907758614, "mean_se": 36.79361969226899, "obs_ci_lower": 2385.2729431910498, "obs_ci_upper": 3964.793320688856}, "model_without_facility": {"mean": 3130.851516493116, "mean_ci_lower": 3078.5735023159514, "mean_ci_upper": 3183.1295306702805, "mean_se": 26.58909648084638, "obs_ci_lower": 2340.968815843882, "obs_ci_upper": 3920.7342171423497}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250425, "odds_ratio": 0.26568333440816816, "or_ci_high": 1.4941625479041707, "or_ci_low": 0.04724227245640326, "p_value": 0.13252137579011466, "std_error": 0.881146820253403, "term": "Intercept"}, {"coefficient": -0.0024444422509003996, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306564, "or_ci_low": 0.9464706732376074, "p_value": 0.9273857112802629, "std_error": 0.026822355617716544, "term": "age"}, {"coefficient": 0.7886745683766331, "odds_ratio": 2.200477909528209, "or_ci_high": 4.09264005456809, "or_ci_low": 1.1831245762541507, "p_value": 0.01273441527047747, "std_error": 0.3165954519817381, "term": "anaemia"}, {"coefficient": -0.18324236394819335, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.990389310549662, "or_ci_low": 0.6998931785027265, "p_value": 0.03854572565879247, "std_error": 0.08856550178656866, "term": "anc_visits"}]}}</script>
+<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741907, "hazard_ratio": 1.8939659651453202, "hr_ci_high": 2.485838807576846, "hr_ci_low": 1.4430167660893087, "p_value": 4.160840042410993e-06, "term": "anaemia"}, {"coefficient": 0.45238784941305304, "hazard_ratio": 1.5720615535033604, "hr_ci_high": 2.101361377843225, "hr_ci_low": 1.1760840158487864, "p_value": 0.002247753512905354, "term": "caesarean"}, {"coefficient": 0.019581413484568173, "hazard_ratio": 1.0197743868674467, "hr_ci_high": 1.042495512173695, "hr_ci_low": 0.9975484670840558, "p_value": 0.08157016853328729, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"0": {"0": 324, "1": 33, "All": 357}, "1": {"0": 29, "1": 14, "All": 43}, "All": {"0": 353, "1": 47, "All": 400}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659687, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.1330146508352814, "terms": [{"ci_high": 1153.7936793341619, "ci_low": -122.41175287303668, "coefficient": 515.6909632305626, "p_value": 0.11289920188664387, "std_error": 324.57855366427464, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854388, "coefficient": 65.64361897495276, "p_value": 4.9808701391471775e-14, "std_error": 8.40053837032518, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846127, "ci_low": -346.3499391540381, "coefficient": 329.6066308152873, "p_value": 0.33830052872504973, "std_error": 343.7979567255097, "term": "Intercept"}, {"ci_high": 259.8611130474666, "ci_low": 94.45542247304435, "coefficient": 177.15826776025546, "p_value": 3.1594234986171854e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034513, "ci_low": 40.76725237978259, "coefficient": 57.39830174506386, "p_value": 4.3762912311257486e-11, "std_error": 8.458710284070845, "term": "gest_age"}, {"ci_high": 22.551852971831153, "ci_low": 1.7642412953425861, "coefficient": 12.15804713358687, "p_value": 0.021989435488299725, "std_error": 5.286388754165399, "term": "bmi"}, {"ci_high": 44.7664866645374, "ci_low": 2.4638385039315054, "coefficient": 23.615162584234454, "p_value": 0.028747496609338, "std_error": 10.757765104904912, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707537, "top_cooks": [{"cooks_d": 0.04901411191795754, "row_index": "243"}, {"cooks_d": 0.04523631658678972, "row_index": "365"}, {"cooks_d": 0.042943720420679905, "row_index": "399"}, {"cooks_d": 0.03775538313179759, "row_index": "158"}, {"cooks_d": 0.037373246208355033, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.0331319399515, "mean_ci_lower": 3102.6903561212866, "mean_ci_upper": 3247.3759077586164, "mean_se": 36.79361969227096, "obs_ci_lower": 2385.272943191048, "obs_ci_upper": 3964.793320688855}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.573502315947, "mean_ci_upper": 3183.129530670287, "mean_se": 26.58909648084926, "obs_ci_lower": 2340.9688158438826, "obs_ci_upper": 3920.734217142351}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250423, "odds_ratio": 0.2656833344081682, "or_ci_high": 1.4941625479041734, "or_ci_low": 0.047242272456403195, "p_value": 0.13252137579011505, "std_error": 0.8811468202534039, "term": "Intercept"}, {"coefficient": -0.0024444422509004135, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306568, "or_ci_low": 0.946470673237607, "p_value": 0.927385711280263, "std_error": 0.02682235561771672, "term": "age"}, {"coefficient": 0.7886745683766332, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541513, "p_value": 0.012734415270477414, "std_error": 0.3165954519817379, "term": "anaemia"}, {"coefficient": -0.18324236394819332, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496605, "or_ci_low": 0.6998931785027275, "p_value": 0.038545725658790796, "std_error": 0.0885655017865679, "term": "anc_visits"}]}}</script>
 <script>
 (function(){
   const cards=[...document.querySelectorAll('.question-card')];
