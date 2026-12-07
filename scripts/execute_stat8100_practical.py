@@ -54,6 +54,27 @@ def _same_value(left, right) -> bool:
     return left == right
 
 
+def _comparison_view(payload: dict) -> dict:
+    """Project fresh results onto the legacy keys that must remain unchanged.
+
+    These approved changes add diagnostics to Q4/Q6/Q9/Q10d and replace the
+    approximate Q10f screen with scaled Schoenfeld diagnostics. All unrelated
+    previously verified estimates remain under strict numerical comparison.
+    """
+    view = json.loads(json.dumps(payload))
+    view.pop("Q10f", None)  # Diagnostic method and result schema intentionally changed.
+    for group, key in (
+        ("Q4", "shapiro_yes_p"),
+        ("Q4", "shapiro_no_p"),
+        ("Q6", "games_howell"),
+        ("Q9", "prediction_curve_age_mean"),
+        ("Q10d", "km_exponential_max_abs_gap"),
+    ):
+        if isinstance(view.get(group), dict):
+            view[group].pop(key, None)
+    return view
+
+
 def _install_temporary_kernel(temp_dir: str) -> None:
     """Pin the notebook kernel to the interpreter running this script."""
     spec_dir = Path(temp_dir) / "kernels" / KERNEL_NAME
@@ -159,8 +180,8 @@ def main():
         if seed_results:
             # The audit hash now fingerprints the uploaded in-memory table,
             # not the original path bytes. Compare every other verified result.
-            comparable = json.loads(json.dumps(results))
-            seed_comparable = json.loads(json.dumps(seed_results))
+            comparable = _comparison_view(results)
+            seed_comparable = _comparison_view(seed_results)
             for payload in (comparable, seed_comparable):
                 audit = payload.get("Audit", {}).get("datasets", [])
                 for row in audit:
