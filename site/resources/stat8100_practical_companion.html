@@ -972,7 +972,6 @@ record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
           <p>In the simulated ANC cohort (n=400), 47/400 (0.1175) preterm delivery and 43/400 (0.1075) low birth weight. These are observed sample proportions from the recorded outcome flags, not known population probabilities.</p>
           <p class="muted"><strong>Verified source:</strong> Q1a output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Both outcome flags are complete for every record here. Do not switch to the smaller anaemia denominator used later.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1124,7 +1123,6 @@ record(&quot;Q1b&quot;, {
           <p>Low birth weight occurred in 14/47 (0.2979) preterm and 29/353 (0.0822) term births, compared with the marginal 43/400 = 0.1075. The risk difference is 0.2157 and the risk ratio is 3.63, so the events are not independent in these simulated data.</p>
           <p class="muted"><strong>Verified source:</strong> Q1a and Q1b outputs · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Compare conditional with marginal proportions. Similarity in a sample is not proof of independence, and dependence is not causation.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1175,7 +1173,6 @@ record(&quot;Q1b&quot;, {
           <p>facility_type is nominal: Peri-urban (n=133), Rural (n=113), Urban (n=154) have no intrinsic order. Education is ordinal: None (n=55), Primary (n=212), Secondary+ (n=133), an ordered attainment with unequal gaps. anc_visits is ratio: a whole-number count with a meaningful zero (no visits). bmi is ratio: a measured quantity with a meaningful zero and interpretable ratios. birthweight is ratio: a measured mass with a meaningful zero and interpretable ratios. None of these five variables is interval.</p>
           <p class="muted"><strong>Verified source:</strong> Dataset audit and column definitions · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The literal education category &#x27;None&#x27; is data, not a missing-value marker. Scale determines which summaries and plots are meaningful.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <p class="setup-note">Use only the four options given in the question: nominal, ordinal, interval, ratio.</p><section class="card-section"><h4>Measurement-scale classification table (verified against the supplied file)</h4><div style="overflow:auto"><table><thead><tr><th>Variable</th><th>Scale</th><th>Why</th><th>Verified evidence</th></tr></thead><tbody><tr><td>facility_type</td><td>Nominal</td><td>Three unordered categories.</td><td>Peri-urban (n=133), Rural (n=113), Urban (n=154)</td></tr><tr><td>education</td><td>Ordinal</td><td>Ordered attainment, but gaps are not numeric distances.</td><td>None (n=55), Primary (n=212), Secondary+ (n=133)</td></tr><tr><td>anc_visits</td><td>Ratio</td><td>Count with equal one-visit steps and a meaningful zero (no visits).</td><td>Non-negative whole-number count in the 400-row ANC file.</td></tr><tr><td>bmi</td><td>Ratio</td><td>Measured kg/m² quantity with a meaningful zero and interpretable ratios.</td><td>10 missing values; summarise on 390 evaluable records.</td></tr><tr><td>birthweight</td><td>Ratio</td><td>Measured mass with a meaningful zero and interpretable ratios.</td><td>Complete for all 400 records.</td></tr></tbody></table></div></section>
         <section class="card-section">
@@ -1316,7 +1313,6 @@ record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
           <p>Haemoglobin used 382 non-missing values (mean 11.49 g/dL, SD 1.42, median 11.50, IQR 1.97); 18 records were missing. BMI had 10 missing values, whereas birthweight used all 400 records (mean 3,046.89 g, SD 442.44).</p>
           <p class="muted"><strong>Verified source:</strong> Q2b output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report n beside each summary. The differing denominators explain why later anaemia analyses use fewer than the full cohort.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1448,7 +1444,6 @@ record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
           <p>Birthweight was approximately symmetric (mean 3,046.89 g versus median 3,040.50 g; skewness -0.31) with 5 low and 1 high IQR outliers. Gestational age was left-skewed (mean 38.56 weeks versus median 39.20; skewness -1.94) with 36 low IQR outliers, consistent with the preterm tail.</p>
           <p class="muted"><strong>Verified source:</strong> Q2c output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Describe shape, centre, spread and outliers before choosing later methods. Inspect flagged outliers rather than deleting them without a reason.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1565,7 +1560,6 @@ record(&quot;Q2d&quot;, {
           <p>Gestational age and birthweight showed a positive association (Pearson r=0.365, 95% CI 0.277 to 0.447, p&lt;0.0001; Spearman rho=0.331, p&lt;0.0001; n=400). The rank-based estimate is close to the Pearson estimate, which is reassuring, but the scatterplot and influence diagnostics are still needed before ruling out influential points.</p>
           <p class="muted"><strong>Verified source:</strong> Q2c and Q2d outputs · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report both coefficients and inspect the scatterplot first. An observational association is not evidence that gestational age causes birthweight.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1673,7 +1667,6 @@ record(&quot;Q3a&quot;, {
           <p>Mean birthweight was 3,046.89 g (SD 442.44, n=400, df=399); SE = SD/sqrt(n) = 22.12 g and the critical t value is 1.966. The 95% t interval was 3,003.40 to 3,090.38 g, matching the SciPy endpoints 3,003.40 to 3,090.38 g.</p>
           <p class="muted"><strong>Verified source:</strong> Q3a output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The interval targets the population mean, not the range of individual births. A 95% procedure has long-run coverage under its assumptions.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1767,7 +1760,6 @@ record(&quot;Q3b&quot;, {
           <p>Anaemia prevalence was 139/382 = 0.3639 (36.39%), with 18 records excluded because anaemia was missing. The 95% Wilson interval was 31.72% to 41.33%.</p>
           <p class="muted"><strong>Verified source:</strong> Q3b output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State the evaluable denominator and exclusions. The interval describes prevalence, not an individual woman&#x27;s probability of anaemia.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1818,7 +1810,6 @@ record(&quot;Q3b&quot;, {
           <p>The Q3a interval for mean birthweight is 3,003.40 to 3,090.38 g (width 86.98 g; n=400), while the Q3b interval for anaemia prevalence is 31.72% to 41.33% (n=382). A 95% confidence level is a long-run property of the interval procedure. Other things equal, four times the sample size divides the standard error, and therefore approximately the interval width, by two.</p>
           <p class="muted"><strong>Verified source:</strong> Q3a and Q3b outputs · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Do not say there is a 95% probability that the fixed parameter lies in this one interval. The two intervals also have different denominators and answer different questions.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1947,7 +1938,6 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
           <p>Mean birthweight was Urban 3,110.44 g (n=154, 95% CI 3,038.47 to 3,182.41); Peri-urban 2,989.60 g (n=133, 95% CI 2,915.44 to 3,063.77); Rural 3,027.72 g (n=113, 95% CI 2,946.90 to 3,108.53). These separate intervals show precision within each facility group; overlap alone is not a formal test of equal means.</p>
           <p class="muted"><strong>Verified source:</strong> Q3d output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A formal comparison requires a model-based approach such as the birthweight model in Q8d. Unequal subgroup sample sizes make interval widths hard to compare informally.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1998,7 +1988,6 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
           <p>Work through the State the null and alternative hypotheses for comparing birthweight by IPTp3 status. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Reporting only a p-value without hypotheses.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2112,7 +2101,6 @@ record(&quot;Q4&quot;, {
           <p>Work through the Check two-sample t-test assumptions (independence, normality, equal variances) with plots and formal tests where appropriate. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Using pooled t-test despite unequal variances.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2163,7 +2151,6 @@ record(&quot;Q4&quot;, {
           <p>Work through the Carry out the appropriate t-test. Report the difference in means, its 95% confidence interval and the p-value. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Omitting units or test type.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2214,7 +2201,6 @@ record(&quot;Q4&quot;, {
           <p>Work through the Repeat the comparison with a Wilcoxon rank-sum test. Do the conclusions agree? and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Treating Wilcoxon as interchangeable with t-test.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2301,7 +2287,6 @@ record(&quot;Q4&quot;, {
           <p>Work through the Explain why a paired test, not a two-sample test, is appropriate here. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Using a two-sample test on paired data.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2420,7 +2405,6 @@ record(&quot;Q5&quot;, {
           <p>Work through the Calculate within-woman SBP change from booking to 36 weeks and check that its distribution is suitable for a paired t-test. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Testing the wrong normality target.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2471,7 +2455,6 @@ record(&quot;Q5&quot;, {
           <p>Work through the Test whether mean blood pressure changed between the two visits. Report the mean change with a 95% confidence interval and interpret it. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Interpreting without clinical/statistical context.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2522,7 +2505,6 @@ record(&quot;Q5&quot;, {
           <p>Work through the Run the (inappropriate) two-sample t-test on the same data. How do the results differ, and why? and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Accepting the independent test for paired data.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2654,7 +2636,6 @@ record(&quot;Q6&quot;, {
           <p>Box/violin plot by facility type should be inspected before tests. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Use the plot to assess spread/outliers; do not draw formal conclusions from it alone.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2705,7 +2686,6 @@ record(&quot;Q6&quot;, {
           <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Check Levene and residuals before trusting equal-variance ANOVA; report F(df1,df2) and p with assumption context.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2756,7 +2736,6 @@ record(&quot;Q6&quot;, {
           <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Tukey controls family-wise error for pairwise comparisons; report adjusted differences with CIs and adjusted p-values.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2807,7 +2786,6 @@ record(&quot;Q6&quot;, {
           <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Kruskal-Wallis is a rank-based sensitivity check; compare its conclusion with ANOVA when Levene suggests variance heterogeneity.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2858,7 +2836,6 @@ record(&quot;Q6&quot;, {
           <p>Separate pairwise t-tests inflate family-wise Type I error. Tukey HSD adjusts pairwise CIs/p-values for multiple comparisons. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> With three groups there are three pairwise comparisons; Tukey addresses multiplicity.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3037,7 +3014,6 @@ record(&quot;Q7a&quot;, {
           <p>By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p>
           <p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report counts and row percentages; table is descriptive before chi-square inference.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3098,7 +3074,6 @@ record(&quot;Q7a&quot;, {
           <p>By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p>
           <p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Check expected counts before trusting chi-square approximation; association is not causation.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3205,7 +3180,6 @@ record(&quot;Q7b&quot;, {
           <p>Anaemia prevalence was 139/382 = 36.39% (95% CI 31.72% to 41.33%; exact binomial p=0.0073) against H0: p=0.30.</p>
           <p class="muted"><strong>Verified source:</strong> Q7b output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State H0/H1 and report estimate, CI and p-value; the 30% value is a hypothesis, not a clinical target.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3303,7 +3277,6 @@ record(&quot;Q7c&quot;, {
           <p>Preterm delivery occurred in Anaemia 25/139 (17.99%) and No anaemia 22/243 (9.05%), a risk difference of 8.93% (95% CI 1.97% to 16.75%; z=2.56, p=0.0106; Fisher p=0.0146).</p>
           <p class="muted"><strong>Verified source:</strong> Q7c output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report both proportions, difference CI and p-value; keep interpretation non-causal.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3415,7 +3388,6 @@ record(&quot;Q8a&quot;, {
           <p>In the simple linear model, each additional week of gestational age was associated with 65.64 g higher mean birthweight (95% CI 49.13 to 82.16, p&lt;0.0001); n=400 and R-squared=0.133. The intercept (515.69 g at zero weeks) is outside the observed range.</p>
           <p class="muted"><strong>Verified source:</strong> Q8a output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Interpret the slope in grams per week with its interval. R-squared describes explained variation, not causation or individual prediction accuracy.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3556,7 +3528,6 @@ record(&quot;Q8b&quot;, {
           <p>In the adjusted model (n=390 after excluding 10 records with missing BMI), estimated mean birthweight differences were IPTp3 Yes versus No: 177.16 g (95% CI 94.46 to 259.86, p&lt;0.0001); per additional week of gestational age: 57.40 g (95% CI 40.77 to 74.03, p&lt;0.0001); per unit of BMI: 12.16 g (95% CI 1.76 to 22.55, p=0.0220); per additional ANC visit: 23.62 g (95% CI 2.46 to 44.77, p=0.0287). R-squared=0.183 and adjusted R-squared=0.174.</p>
           <p class="muted"><strong>Verified source:</strong> Q8b output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Name the reference level &#x27;IPTp3 No&#x27; and the complete-case denominator. Coefficients are conditional associations from observational data.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3695,7 +3666,6 @@ record(&quot;Q8c&quot;, {
           <p>For the Q8b model, Durbin-Watson=1.99 is descriptive only because ANC rows have no meaningful time order; independence rests on one row per woman and the study design. The largest Cook&#x27;s distance was 0.049 at row index 243 against a 4/n screening threshold of 0.0103. The residual-versus-fitted, scale-location, Q-Q and influence plots must also be described in words because the numbers alone do not check linearity or normality.</p>
           <p class="muted"><strong>Verified source:</strong> Q8c output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Cook&#x27;s distance is a screen, not an automatic deletion rule. State what each plot shows and justify any decision about influential records.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3797,7 +3767,6 @@ record(&quot;Q8d&quot;, {
           <p>Adding facility type to the Q8b model gives mixed, weak evidence of improvement on the same complete cases (n=390): nested F with 2 numerator degrees of freedom=1.84, p=0.1594; AIC 5,787.02 versus 5,786.76 (change 0.26); adjusted R-squared 0.178 versus 0.174 (change 0.004).</p>
           <p class="muted"><strong>Verified source:</strong> Q8d output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Compare nested models only on the same sample, and weigh the block test, AIC and complexity together. A better fit is not a causal facility effect.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3902,7 +3871,6 @@ record(&quot;Q8e&quot;, {
           <p>For the hypothetical profile (gest_age 39 weeks, BMI 22, IPTp3 Yes, 5 ANC visits), the base model predicted mean birthweight 3,130.85 g (95% CI 3,078.57 to 3,183.13) and an individual prediction interval 2,340.97 to 3,920.73 g. With facility type added and Urban specified, the corresponding values were 3,175.03 g (mean CI 3,102.69 to 3,247.38) and 2,385.27 to 3,964.79 g.</p>
           <p class="muted"><strong>Verified source:</strong> Q8e output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A prediction interval is wider than the mean-response interval because it includes residual variation for one new observation. State which model generated each number.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4017,7 +3985,6 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report adjusted ORs with 95% CIs and p-values; OR is not a risk ratio.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4068,7 +4035,6 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Interpret OR as adjusted odds: anaemia OR&gt;1 means higher odds of preterm holding age and ANC visits constant; OR differs from RR because preterm is not rare.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4119,7 +4085,6 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report predicted probabilities for the specified covariate profile; predictions are model-based.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4170,7 +4135,6 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%. The prediction plot holds age at its mean and varies anc_visits by anaemia status.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State which covariates were held constant in the plot.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4260,7 +4224,6 @@ record(&quot;Q10a&quot;, {
           <p>The survival file contains 500 women, with 209 readmission events and 291 censored observations (58.2%). Median observed follow-up was 119 days; that is a property of observation time, not an estimate of median readmission-free survival.</p>
           <p class="muted"><strong>Verified source:</strong> Q10a output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Censored women contribute person-time up to their last observed time. Do not treat them as event-free at the end of study.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4426,7 +4389,6 @@ record(&quot;Q10b&quot;, {
           <p>Kaplan-Meier estimated readmission-free survival as 0.7637 at 90 days (95% CI 0.7225 to 0.7996) and 0.5894 at 180 days (95% CI 0.5377 to 0.6374). Median survival was 233 days (95% CI 202 to 260); 313 women remained at risk at day 90 and 152 at day 180.</p>
           <p class="muted"><strong>Verified source:</strong> Q10b output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Median observed follow-up and median survival are different quantities. Numbers at risk show where the tail of the curve is least precise.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4570,7 +4532,6 @@ record(&quot;Q10c&quot;, {
           <p>Kaplan-Meier curves differed by anaemia status (log-rank chi-square=22.57, df=1, p&lt;0.0001); median readmission-free survival was Anaemia 169 days; No anaemia 311 days. The test compares the entire observed curve history, not only the medians.</p>
           <p class="muted"><strong>Verified source:</strong> Q10c output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The log-rank test is unadjusted and observational. Q10e adds covariates and Q10f checks the proportional-hazards assumption.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4674,7 +4635,6 @@ record(&quot;Q10d&quot;, {
           <p>There were 209 readmissions over 68,841 person-days, giving a rate of 3.036 per 1,000 person-days (95% CI 2.638 to 3.477). Under the constant-hazard exponential model, S(90)=0.7609 and S(180)=0.5790; compare these with the non-parametric Kaplan-Meier estimates before relying on the model.</p>
           <p class="muted"><strong>Verified source:</strong> Q10b and Q10d outputs · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The rate is events per person-time, not events per person. A close match at two times supports descriptive agreement but does not prove a constant hazard.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4789,7 +4749,6 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
           <p>In the Cox model, adjusted hazard ratios were anaemia HR 1.894 (95% CI 1.443 to 2.486, p&lt;0.0001) — higher hazard at fixed covariates; caesarean HR 1.572 (95% CI 1.176 to 2.101, p=0.0022) — higher hazard at fixed covariates; age HR 1.020 (95% CI 0.998 to 1.042, p=0.0816) — no clear change in hazard at fixed covariates (analysis of 500 women and 209 events). Reference levels are anaemia = No anaemia, delivery_mode = Vaginal and age = per one-year increase. Q10f&#x27;s Schoenfeld screen flags a time trend for anaemia and caesarean, so constant hazard ratios for those terms should be treated cautiously.</p>
           <p class="muted"><strong>Verified source:</strong> Q10a, Q10e and Q10f outputs · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A hazard ratio is a relative instantaneous event rate, not a risk ratio. The age point estimate is above 1 but its interval includes 1 and p&gt;0.05, so it is not clear evidence at the 5% level.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4925,7 +4884,6 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
           <p>The Schoenfeld-residual screen gave anaemia: Spearman rho=0.424, raw p&lt;0.0001, Holm p&lt;0.0001 (concern); caesarean: Spearman rho=0.501, raw p&lt;0.0001, Holm p&lt;0.0001 (concern); age: Spearman rho=-0.023, raw p=0.7358, Holm p=0.7358 (no flagged concern). A time trend remains for anaemia, caesarean after adjustment, so constant hazard ratios are questionable for those terms.</p>
           <p class="muted"><strong>Verified source:</strong> Q10f output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> This is an approximate statsmodels screening test in Python, not a definitive proportional-hazards test. A violation suggests time-varying effects or stratification.</p>
-          <p><a href="#reporting-templates">Compare with the reporting templates</a></p>
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
