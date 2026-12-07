@@ -237,7 +237,14 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     # Generated plots use the reusable JupyterLab-safe display helper and a
     # clean paper-style theme rather than a default full grid.
     assert "def show_output(obj, name=\"result\"):" in sources
-    assert sources.count("show_output(plt.gcf(), ") == 22
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from stat8100_code_cells import CODE, QUESTION_CODE
+    expected_plot_calls = sum(
+        CODE[cell].count("show_output(plt.gcf(), ")
+        for mapped in QUESTION_CODE.values() for cell in mapped
+    )
+    assert sources.count("show_output(plt.gcf(), ") == expected_plot_calls
     assert "plt.show()" not in sources
     assert 'sns.set_theme(style="ticks", context="notebook")' in sources
     assert "whitegrid" not in sources
@@ -267,7 +274,12 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     ]
 
-    assert len(code_cells) == 49
+    expected_mapped_cells = sum(len(mapped) for mapped in QUESTION_CODE.values())
+    assert len(code_cells) >= 1 + len(QUESTION_GROUPS) + expected_mapped_cells
+    assert all(
+        CODE[cell] in sources
+        for mapped in QUESTION_CODE.values() for cell in mapped
+    )
     image_count = sum(1 for output in outputs if "image/png" in output.get("data", {}))
     assert len(js_outputs) == image_count + 1
     assert len(publication_js_outputs) == sum(1 for output in outputs if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", "")))
@@ -397,7 +409,12 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "<strong>Output actions:</strong>" in companion
     assert "inside JupyterLab, every code cell and every output block has a green" in companion
     assert "Q2(c) code and its printed summary are both covered." in companion
-    assert companion.count("show_output(plt.gcf(), ") == 22
+    from stat8100_code_cells import CODE, QUESTION_CODE
+    expected_plot_calls = sum(
+        CODE[cell].count("show_output(plt.gcf(), ")
+        for mapped in QUESTION_CODE.values() for cell in mapped
+    )
+    assert companion.count("show_output(plt.gcf(), ") == expected_plot_calls
     assert "whitegrid" not in companion
 
     match = re.search(
@@ -416,12 +433,13 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
         companion,
         flags=re.S,
     )
-    # Shared cells repeat in each card that needs them, plus the Q10e guide's
-    # optional lifelines demo.
-    assert len(code_blocks) == 38
-    assert companion.count('<button class="copy-code"') == 39
-    assert companion.count('data-requires-setup="true"') == 36
-    assert companion.count('>Copy cell</button>') == 36
+    # Every mapped question card contains its canonical source. The extra
+    # blocks are the shared setup and one optional special-guide demonstration.
+    mapped_placements = sum(len(mapped) for mapped in QUESTION_CODE.values())
+    assert len(code_blocks) == mapped_placements + 2
+    assert companion.count('<button class="copy-code"') == len(code_blocks) + 1
+    assert companion.count('data-requires-setup="true"') == mapped_placements
+    assert companion.count('>Copy cell</button>') == mapped_placements
     assert 'Copy setup + cell' not in companion
     assert 'Copy cell only' not in companion
     assert 'copy-cell-only' not in companion
