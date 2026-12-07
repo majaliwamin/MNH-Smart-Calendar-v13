@@ -10,7 +10,7 @@ from pathlib import Path
 from multi_csv_loader import CODE as MULTI_CSV_CODE
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
-from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML
+from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML, Q10E_SPECIAL_GUIDE_HTML
 from stat8100_reporting import work_report, worked_template_examples
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,6 +180,8 @@ def guide_markdown(qid, results):
         ])
     if qid == "Q5a":
         lines.extend(["", Q5A_SPECIAL_GUIDE_HTML, ""])
+    elif qid == "Q10e":
+        lines.extend(["", Q10E_SPECIAL_GUIDE_HTML, ""])
     lines.append(f"**Common mistakes.** {guide['common_mistakes']}")
     lines.append("")
     return "\n".join(lines)
@@ -400,21 +402,35 @@ def _guide_html(qid, results):
     report = work_report(qid, results)
     learned = "".join(f"<li>{html.escape(point)}</li>" for point in guide["learning"])
     special_guide_html = ""
-    if qid == "Q5a":
-        guide_content = Q5A_SPECIAL_GUIDE_HTML.replace(' id="q5a-special-guide"', "")
+    special_guides = {
+        "Q5a": {
+            "content": Q5A_SPECIAL_GUIDE_HTML.replace(' id="q5a-special-guide"', ""),
+            "eyebrow": "STAT 8100 · Q5a",
+            "heading": "Special guide: Understanding paired data",
+            "aria": "Special guide: Understanding paired data",
+        },
+        "Q10e": {
+            "content": Q10E_SPECIAL_GUIDE_HTML,
+            "eyebrow": "STAT 8100 · Q10e",
+            "heading": "Special guide: Cox regression for 28-day neonatal mortality",
+            "aria": "Special guide: Cox regression for 28-day neonatal mortality",
+        },
+    }
+    if qid in special_guides:
+        item = special_guides[qid]
         special_guide_html = (
             '<section class="card-section paired-guide-launch-section">'
             '<button type="button" class="paired-guide-launch" '
             'data-open-paired-guide aria-haspopup="dialog">'
             'Open special guide <span aria-hidden="true">↗</span></button>'
             '<div class="paired-guide-overlay" data-paired-guide-overlay hidden '
-            'role="dialog" aria-modal="true" aria-label="Special guide: Understanding paired data">'
+            'role="dialog" aria-modal="true" aria-label="' + html.escape(item["aria"]) + '">'
             '<div class="paired-guide-dialog"><header class="paired-guide-header">'
-            '<div><p class="paired-guide-eyebrow">STAT 8100 · Q5a</p>'
-            '<h2>Special guide: Understanding paired data</h2></div>'
+            '<div><p class="paired-guide-eyebrow">' + html.escape(item["eyebrow"]) + '</p>'
+            '<h2>' + html.escape(item["heading"]) + '</h2></div>'
             '<button type="button" class="paired-guide-close" data-close-paired-guide '
             'aria-label="Close special guide">Close ✕</button></header>'
-            '<div class="paired-guide-content">' + guide_content + '</div></div></div></section>'
+            '<div class="paired-guide-content">' + item["content"] + '</div></div></div></section>'
         )
     concept_table = ""
     if qid == "Q2a":
