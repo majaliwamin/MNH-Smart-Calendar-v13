@@ -2097,7 +2097,7 @@ CODE["q10f"] = dedent(r'''
         ).fit()
         statistic = float(trend.tvalues[1] ** 2)
         p_value = float(st.chi2.sf(statistic, df=1))
-        rho, _ = st.spearmanr(scaled[term], scaled["time_transform"])
+        rho, spearman_p = st.spearmanr(scaled[term], scaled["time_transform"])
         ph_rows.append({
             "term": term,
             "scaled_residual_time_slope": float(trend.params[1]),
@@ -2105,11 +2105,23 @@ CODE["q10f"] = dedent(r'''
             "df": 1,
             "p_value": p_value,
             "spearman_rho_descriptive": float(rho),
+            "spearman_p": float(spearman_p),
         })
     ph_tests = pd.DataFrame(ph_rows)
-    reject, p_holm, _, _ = multipletests(ph_tests["p_value"], method="holm")
-    ph_tests["p_holm"] = p_holm
-    ph_tests["flag_ph_concern"] = reject
+    # Holm-adjust the primary linear trend tests and the supplementary
+    # monotonic-rank screens together (six tests for three predictors).
+    n_predictors = len(ph_tests)
+    all_p = np.r_[ph_tests["p_value"].to_numpy(),
+                  ph_tests["spearman_p"].to_numpy()]
+    reject_all, p_holm_all, _, _ = multipletests(all_p, method="holm")
+    ph_tests["p_linear_holm"] = p_holm_all[:n_predictors]
+    ph_tests["p_spearman_holm"] = p_holm_all[n_predictors:]
+    ph_tests["p_holm"] = np.minimum(
+        ph_tests["p_linear_holm"], ph_tests["p_spearman_holm"]
+    )
+    ph_tests["flag_ph_concern"] = (
+        reject_all[:n_predictors] | reject_all[n_predictors:]
+    )
     # Joint multivariate Wald test for a common time trend across all
     # covariates. This preserves covariance between predictor-specific slopes.
     trend_design = sm.add_constant(scaled["time_transform"].to_numpy())
