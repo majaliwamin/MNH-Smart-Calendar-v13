@@ -887,7 +887,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     if(overlay._pairedGuideTrigger) overlay._pairedGuideTrigger.focus();
   }
   document.querySelectorAll('[data-open-paired-guide]').forEach(trigger=>{
-    const overlay=trigger.parentElement.querySelector('[data-paired-guide-overlay]');
+    const overlay=trigger.closest('.question-card')?.querySelector('[data-paired-guide-overlay]');
     trigger.addEventListener('click',()=>openPairedGuide(overlay,trigger));
     const close=overlay&&overlay.querySelector('[data-close-paired-guide]');
     if(close) close.addEventListener('click',()=>closePairedGuide(overlay));
