@@ -33,3 +33,273 @@ Q5A_SPECIAL_GUIDE_HTML = r'''<section class="card-section paired-special-guide">
 <p>In the ANC example, each pregnant woman is measured at booking and at 36 weeks. In the MUST example, each at-risk student is measured at the beginning and end of the semester. In both designs, each participant acts as their own comparison.</p>
 <p><strong>Remember:</strong> same participant measured twice = paired data; different unrelated participants in each group = independent data.</p>
 </section>'''
+
+
+Q10E_SPECIAL_GUIDE_HTML = r'''<section class="card-section cox-special-guide">
+<h4>Special guide: Cox regression for 28-day neonatal mortality</h4>
+<h5>The question it answers</h5>
+<p>Imagine following 1,000 newborns at a hospital in Southern Malawi during their first 28 days. You want to know which factors are associated with a higher or lower rate of death, while also taking account of <strong>when</strong> death occurs. Does the event happen on day 3 or day 20? Cox regression uses both the event indicator and the observed follow-up time.</p>
+<p>This is a hypothetical teaching scenario. The code below generates simulated data; it does not contain real Malawi neonatal outcomes or estimate local mortality.</p>
+<h5>Why not just count deaths?</h5>
+<ol>
+<li><strong>Timing matters.</strong> A death on day 1 and a death on day 27 contribute different follow-up histories.</li>
+<li><strong>Follow-up may be incomplete.</strong> If a family cannot be contacted after day 10, the infant's outcome after day 10 is unknown. That observation is censored at the last known follow-up time; it is not automatically a death or a confirmed 28-day survivor. Cox regression can use the known time at risk, provided the censoring process is appropriately non-informative after accounting for the model.</li>
+</ol>
+<h5>What is the hazard?</h5>
+<p>The <strong>hazard</strong> is the instantaneous event rate at a particular time among infants who have remained alive and under observation up to that time. It is not the same as the cumulative probability of dying over all 28 days.</p>
+<h5>The core idea: baseline hazard multiplied by exposure effects</h5>
+<p>The Cox model allows the baseline hazard to vary over time without specifying its exact shape. Each covariate multiplies that baseline hazard by an estimated factor. This is why the model is called <strong>semi-parametric</strong>.</p>
+<h5>Hazard ratio (HR): how to interpret it</h5>
+<table><thead><tr><th>HR</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>1.0</td><td>No difference in the instantaneous hazard, conditional on the model.</td></tr>
+<tr><td>2.0</td><td>Twice the instantaneous hazard at a given time.</td></tr>
+<tr><td>0.5</td><td>Half the instantaneous hazard at a given time.</td></tr>
+</tbody></table>
+<p><strong>Illustrative interpretation of the simulated model:</strong> if low birth weight has an adjusted HR near 2.7, infants with low birth weight have about 2.7 times the instantaneous hazard of death compared with infants without low birth weight, at the same time and holding the other included factors constant. If kangaroo mother care (KMC) has an adjusted HR near 0.5, the estimated instantaneous hazard is about half as high among infants recorded as receiving KMC, conditional on the other model variables.</p>
+<p>The data-generating coefficients in this demonstration are set to 1.0 for low birth weight, 0.5 for home delivery, 0.4 for maternal HIV and −0.7 for KMC. Their corresponding underlying hazard multipliers are exp(coefficient): approximately 2.72, 1.65, 1.49 and 0.50. Fitted estimates from a finite simulated sample will vary around these values.</p>
+<h5>Two important cautions</h5>
+<ol>
+<li><strong>HR is not “times more likely to die”.</strong> An HR of 2.7 describes the instantaneous hazard ratio, not a 2.7-fold increase in the overall 28-day probability of death.</li>
+<li><strong>Read the confidence interval.</strong> An HR of 1.6 with a 95% CI of 1.1–2.3 is compatible with a range of effect sizes. If the interval includes 1.0, the data are compatible with no hazard difference at the 5% level, subject to the model and sampling assumptions.</li>
+</ol>
+<h5>The proportional hazards assumption</h5>
+<p>The model assumes each covariate's hazard ratio is constant over follow-up. For example, an HR of 2.7 for low birth weight is assumed to apply at day 2 and day 20. If the association is much stronger in the first few days and weaker later, this assumption may be violated. Use Schoenfeld-residual-based diagnostics, including the test below and the model's <code>check_assumptions</code> output. A non-significant test is not proof that the assumption is true; consider plots, study knowledge and statistical power. If the assumption is not plausible, possible approaches include stratification, time-varying effects or splitting follow-up into clinically justified periods.</p>
+<h5>Other assumptions and design considerations</h5>
+<ul>
+<li><strong>Censoring is non-informative, conditional on the model:</strong> infants lost to follow-up should not have systematically different unobserved event risks after accounting for measured variables. If the sickest families are more likely to become unreachable, estimates may be biased.</li>
+<li><strong>Independence:</strong> infants should contribute independent observations. If infants are clustered within facilities, account for clustering (for example, with an appropriate robust variance or multilevel approach).</li>
+<li><strong>Enough events:</strong> model complexity must be supported by the number of deaths. “Ten events per predictor” is only a rough historical rule, not a universal guarantee; sparse events can produce unstable estimates.</li>
+<li><strong>Avoid inappropriate adjustment:</strong> adjusting for a mediator on the pathway between an exposure and death can change the question being estimated and may obscure part of the association.</li>
+<li><strong>Association is not automatically causation:</strong> observational differences in KMC receipt, place of delivery or maternal HIV status may reflect confounding and selection.</li>
+</ul>
+<h5>Run the complete simulated example</h5>
+<p>Run this in a Jupyter notebook. It creates its own 1,000-infant simulated dataset, follows each infant for up to 28 days, fits crude and mutually adjusted Cox models, checks proportional hazards, prints four publication-style tables plus a model summary, and saves the tables to an Excel workbook. It does not use the shared STAT 8100 uploader or replace the original Q10(e) readmission model.</p>
+<p class="setup-note">One-time installation if needed: <code>%pip install lifelines openpyxl</code>. Restart the kernel if Jupyter requests it. The main practical Q10(e) example continues to use statsmodels; this is an additional lifelines demonstration.</p>
+<div class="code-wrap"><div class="code-head"><span>Q10(e) · Simulated neonatal survival analysis · Python</span><span>Copy the code into a new Jupyter cell</span></div><pre><code class="language-python"># Optional one-time installation in Jupyter:
+# %pip install lifelines openpyxl
+
+import numpy as np
+import pandas as pd
+from lifelines import CoxPHFitter
+from scipy.stats import chi2_contingency, fisher_exact
+from lifelines.statistics import proportional_hazard_test
+
+# Independent, reproducible simulated neonatal cohort.
+# Names are prefixed so this example does not overwrite Q10e's existing objects.
+rng = np.random.default_rng(42)
+n = 1000
+
+cox_demo_df = pd.DataFrame({
+    "low_birth_weight": rng.binomial(1, 0.25, n),
+    "home_delivery": rng.binomial(1, 0.15, n),
+    "maternal_hiv": rng.binomial(1, 0.10, n),
+    "kmc": rng.binomial(1, 0.40, n),
+})
+
+lin = (
+    1.0 * cox_demo_df.low_birth_weight
+    + 0.5 * cox_demo_df.home_delivery
+    + 0.4 * cox_demo_df.maternal_hiv
+    - 0.7 * cox_demo_df.kmc
+)
+
+t_death = rng.exponential(1 / (0.003 * np.exp(lin)))
+cox_demo_df["time"] = np.minimum(t_death, 28)
+cox_demo_df["died"] = (t_death &lt;= 28).astype(int)
+
+cox_demo_model = CoxPHFitter()
+cox_demo_model.fit(cox_demo_df, duration_col="time", event_col="died")
+cox_demo_model.print_summary()
+cox_demo_model.check_assumptions(cox_demo_df, p_value_threshold=0.05)
+
+COX_LABELS = {
+    "low_birth_weight": "Low birth weight (&lt;2.5 kg)",
+    "home_delivery": "Home delivery before referral",
+    "maternal_hiv": "Maternal HIV positive",
+    "kmc": "Kangaroo mother care received",
+}
+COX_VARS = list(COX_LABELS)
+
+
+def cox_demo_fmt_p(p):
+    return "&lt;0.001" if p &lt; 0.001 else f"{p:.3f}"
+
+
+def cox_demo_fmt_hr(hr, lo, hi):
+    return f"{hr:.2f} ({lo:.2f}-{hi:.2f})"
+
+
+def cox_demo_table1(data):
+    rows = []
+    n_all = len(data)
+    n_dead = int(data["died"].sum())
+    n_alive = n_all - n_dead
+    rows.append({
+        "Characteristic": "Number of neonates",
+        f"Total (n={n_all})": n_all,
+        f"Died (n={n_dead})": n_dead,
+        f"Survived/censored (n={n_alive})": n_alive,
+        "p-value": "",
+    })
+    for v in COX_VARS:
+        ct = pd.crosstab(data[v], data["died"]).reindex(
+            index=[0, 1], columns=[0, 1], fill_value=0
+        )
+        expected = chi2_contingency(ct, correction=False)[3]
+        p = (
+            fisher_exact(ct)[1]
+            if (expected &lt; 5).any()
+            else chi2_contingency(ct)[1]
+        )
+        yes_dead, yes_alive = ct.loc[1, 1], ct.loc[1, 0]
+        rows.append({
+            "Characteristic": f"{COX_LABELS[v]}, n (%)",
+            f"Total (n={n_all})": (
+                f"{yes_dead + yes_alive} "
+                f"({100 * (yes_dead + yes_alive) / n_all:.1f})"
+            ),
+            f"Died (n={n_dead})": (
+                f"{yes_dead} ({100 * yes_dead / n_dead:.1f})"
+                if n_dead else f"{yes_dead} (not estimable)"
+            ),
+            f"Survived/censored (n={n_alive})": (
+                f"{yes_alive} ({100 * yes_alive / n_alive:.1f})"
+                if n_alive else f"{yes_alive} (not estimable)"
+            ),
+            "p-value": cox_demo_fmt_p(p),
+        })
+    return pd.DataFrame(rows)
+
+
+def cox_demo_table_rates(data):
+    rows = []
+    for v in COX_VARS:
+        for level, name in [(1, "Yes"), (0, "No")]:
+            sub = data[data[v] == level]
+            events = int(sub["died"].sum())
+            pdays = sub["time"].sum()
+            rate = 1000 * events / pdays
+            se = 1 / np.sqrt(events) if events &gt; 0 else np.nan
+            lo, hi = (
+                (rate * np.exp(-1.96 * se), rate * np.exp(1.96 * se))
+                if events &gt; 0 else (np.nan, np.nan)
+            )
+            rows.append({
+                "Factor": COX_LABELS[v],
+                "Level": name,
+                "Neonates": len(sub),
+                "Deaths": events,
+                "Person-days": f"{pdays:,.0f}",
+                "Rate per 1,000 person-days (95% CI)": (
+                    f"{rate:.1f} ({lo:.1f}-{hi:.1f})"
+                    if events &gt; 0 else f"{rate:.1f} (CI not estimable: zero events)"
+                ),
+            })
+    return pd.DataFrame(rows)
+
+
+def cox_demo_table_cox(data, adjusted_model):
+    rows = []
+    adj = adjusted_model.summary
+    for v in COX_VARS:
+        crude_model = CoxPHFitter().fit(
+            data[[v, "time", "died"]],
+            duration_col="time",
+            event_col="died",
+        )
+        c = crude_model.summary.loc[v]
+        a = adj.loc[v]
+        rows.append({
+            "Factor": COX_LABELS[v],
+            "Crude HR (95% CI)": cox_demo_fmt_hr(
+                c["exp(coef)"], c["exp(coef) lower 95%"],
+                c["exp(coef) upper 95%"]
+            ),
+            "p-value (crude)": cox_demo_fmt_p(c["p"]),
+            "Adjusted HR (95% CI)": cox_demo_fmt_hr(
+                a["exp(coef)"], a["exp(coef) lower 95%"],
+                a["exp(coef) upper 95%"]
+            ),
+            "p-value (adjusted)": cox_demo_fmt_p(a["p"]),
+        })
+    return pd.DataFrame(rows)
+
+
+def cox_demo_table_diagnostics(data, model):
+    ph = proportional_hazard_test(
+        model, data, time_transform="rank"
+    ).summary
+    ph_tab = pd.DataFrame({
+        "Factor": [COX_LABELS[v] for v in ph.index],
+        "Chi-square": ph["test_statistic"].round(2).values,
+        "p-value": [cox_demo_fmt_p(p) for p in ph["p"]],
+        "Proportional hazards": [
+            "No evidence of violation" if p &gt;= 0.05 else "Potential violation"
+            for p in ph["p"]
+        ],
+    })
+    fit = pd.DataFrame({
+        "Statistic": [
+            "Neonates analysed", "Deaths (events)",
+            "Events per predictor", "Concordance (C-index)",
+            "Likelihood ratio test p-value", "Partial AIC",
+        ],
+        "Value": [
+            len(data), int(data["died"].sum()),
+            f"{data['died'].sum() / len(COX_VARS):.1f}",
+            f"{model.concordance_index_:.3f}",
+            cox_demo_fmt_p(model.log_likelihood_ratio_test().p_value),
+            f"{model.AIC_partial_:.1f}",
+        ],
+    })
+    return ph_tab, fit
+
+
+cox_demo_t1 = cox_demo_table1(cox_demo_df)
+cox_demo_t2 = cox_demo_table_rates(cox_demo_df)
+cox_demo_t3 = cox_demo_table_cox(cox_demo_df, cox_demo_model)
+cox_demo_t4_ph, cox_demo_t4_fit = cox_demo_table_diagnostics(
+    cox_demo_df, cox_demo_model
+)
+
+for title, tab in [
+    ("TABLE 1. Characteristics of neonates by 28-day outcome", cox_demo_t1),
+    ("TABLE 2. Neonatal mortality rate by exposure", cox_demo_t2),
+    ("TABLE 3. Crude and adjusted hazard ratios for neonatal death (Cox model)", cox_demo_t3),
+    ("TABLE 4a. Proportional hazards assumption (Schoenfeld residuals)", cox_demo_t4_ph),
+    ("TABLE 4b. Model summary", cox_demo_t4_fit),
+]:
+    print("\n" + title)
+    print(tab.to_string(index=False))
+
+print(
+    "\nNote: HR = hazard ratio; CI = confidence interval. Adjusted HRs are "
+    "mutually adjusted for all factors listed. Simulated data."
+)
+
+cox_demo_tables = {
+    "Table1_Characteristics": cox_demo_t1,
+    "Table2_Rates": cox_demo_t2,
+    "Table3_CoxHR": cox_demo_t3,
+    "Table4a_PH_test": cox_demo_t4_ph,
+    "Table4b_Fit": cox_demo_t4_fit,
+}
+try:
+    with pd.ExcelWriter("q10e_neonatal_cox_demo_tables.xlsx") as xl:
+        for name, tab in cox_demo_tables.items():
+            tab.to_excel(xl, sheet_name=name[:31], index=False)
+    print("Saved q10e_neonatal_cox_demo_tables.xlsx")
+except ImportError:
+    for name, tab in cox_demo_tables.items():
+        tab.to_csv(f"q10e_{name}.csv", index=False)
+    print("openpyxl not installed: saved each table as CSV instead")</code></pre></div>
+<h5>How to read the tables</h5>
+<ul>
+<li><strong>Table 1:</strong> describes the simulated exposure characteristics overall and by whether death was observed during follow-up. The p-values are unadjusted group comparisons, not causal tests.</li>
+<li><strong>Table 2:</strong> reports deaths per 1,000 person-days by exposure level. These are crude incidence rates, not hazard ratios.</li>
+<li><strong>Table 3:</strong> compares crude HRs with adjusted HRs. Each adjusted HR controls for the other three listed exposures.</li>
+<li><strong>Table 4a:</strong> reports the Schoenfeld-residual proportional-hazards test. A small p-value flags possible non-proportionality and should prompt inspection, not automatic acceptance or rejection of the model.</li>
+<li><strong>Table 4b:</strong> summarises sample size, events, events per predictor, concordance, likelihood-ratio test and partial AIC. These statistics answer different questions and should not be interpreted as substitutes for checking model assumptions.</li>
+</ul>
+<p><strong>One-sentence summary:</strong> Cox regression estimates how measured factors multiply the moment-to-moment hazard of an event, using both event status and follow-up time, including appropriately censored observations, while relying on the proportional hazards assumption.</p>
+</section>'''
