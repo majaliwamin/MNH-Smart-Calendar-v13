@@ -486,16 +486,14 @@ CODE["setup"] = dedent(r'''
       function questionOutputActions(cell) {
         var area = cell.querySelector(".jp-OutputArea");
         if (!area || area.getAttribute("data-mnh-question-actions") === "1") { return; }
-        var content = area.querySelector(".jp-OutputArea-child, .jp-OutputArea-output") || area;
-        if (!(content.textContent || "").trim() && !content.querySelector("img,svg,table,canvas")) { return; }
+        if (!(area.textContent || "").trim() && !area.querySelector("img,svg,table,canvas")) { return; }
         area.setAttribute("data-mnh-question-actions", "1");
         var bar = document.createElement("div");
         bar.setAttribute("data-mnh-question-toolbar", "1");
         bar.style.cssText = "display:flex;justify-content:flex-end;gap:7px;margin:0 0 8px;padding:5px 7px;border-bottom:1px solid #cbd5e1";
         var copy = actionButton("📋 Copy complete output", "Copy all text and tables from this question output", "question-output-copy", function () {
           var clone = area.cloneNode(true);
-          var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
-          if (toolbar) { toolbar.remove(); }
+          clone.querySelectorAll("[data-mnh-question-toolbar], [data-mnh-output-actions], .mnh-pub-actions").forEach(function(node) { node.remove(); });
           var plain = (clone.innerText || clone.textContent || "").trim();
           var rich = "<html><body>" + clone.innerHTML + "</body></html>";
           if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
@@ -514,7 +512,7 @@ CODE["setup"] = dedent(r'''
           var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
           if (toolbar) { toolbar.remove(); }
           var title = cell.querySelector(".jp-InputArea .cm-content");
-          title = title ? (title.innerText || title.textContent || "STAT 8100 question").split("\\n")[0] : "STAT 8100 question output";
+          title = title ? (title.innerText || title.textContent || "STAT 8100 question").split("\n")[0] : "STAT 8100 question output";
           var safeTitle = title.replace(/[<>]/g, "").slice(0,80);
           var documentHtml = "<!doctype html><html><head><meta charset='utf-8'><title>" +
             safeTitle + "</title><style>body{font:14px Arial,sans-serif;line-height:1.5;padding:24px;color:#172033}" +
