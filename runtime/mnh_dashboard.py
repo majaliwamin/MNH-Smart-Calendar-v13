@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import platform
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 
@@ -65,6 +66,7 @@ def _overview(contents_manager, max_items: int = 600) -> dict:
         "counts": counts,
         "recent": files[:10],
         "workspace": str(getattr(contents_manager, "root_dir", "")),
+        "python_version": platform.python_version(),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "truncated": visited >= max_items,
     }
@@ -155,7 +157,7 @@ async function refresh(){
  try{
   const [overview,status,kernels,sessions]=await Promise.all([json("/mnh-dashboard/api/overview"),json("./api/status"),json("./api/kernels"),json("./api/sessions")]);
   $("notebooks").textContent=overview.counts.notebooks;$("datasets").textContent=overview.counts.datasets;
-  $("kernels").textContent=kernels.length;$("python").textContent="Python";
+  $("kernels").textContent=kernels.length;$("python").textContent="Python "+overview.python_version;
   $("serverDot").classList.add("ok");$("serverStatus").textContent="Local server connected";
   $("jupyterState").textContent="Running";$("jupyterState").className="pill ok";
   $("kernelState").textContent=kernels.length?kernels.length+" available":"No active kernels";$("kernelState").className="pill "+(kernels.length?"ok":"");
