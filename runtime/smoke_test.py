@@ -19,7 +19,7 @@ LOG = WORKSPACE / "smoke-server.log"
 
 def wait_for_server(process: subprocess.Popen, timeout: int = 60):
     deadline = time.monotonic() + timeout
-    url_pattern = re.compile(r"(http://127\\.0\\.0\\.1:\\d+/lab\\?token=([^\\s]+))")
+    url_pattern = re.compile(r"(http://127\.0\.0\.1:\d+/lab\?token=([^\s]+))")
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError(f"Jupyter launcher exited early ({process.returncode}).")
