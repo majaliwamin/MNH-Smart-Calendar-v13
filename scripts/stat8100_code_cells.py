@@ -751,7 +751,7 @@ CODE["setup"] = dedent(r'''
             probe = (pd.read_csv(path, nrows=0).columns if path.suffix.lower() == ".csv"
                      else pd.read_excel(path, sheet_name=sheet_name, nrows=0).columns)
             canonical = _identify_dataset(path, probe)
-            if canonical is None and selected_key in DATA_FILES:
+            if canonical is None and path.suffix.lower() == ".csv" and selected_key in DATA_FILES:
                 canonical = selected_key
             frame = load_frame(path, key=canonical, sheet_name=sheet_name)
             suffix = f"::{sheet_name}" if sheet_name is not None else ""
