@@ -303,3 +303,61 @@ except ImportError:
 </ul>
 <p><strong>One-sentence summary:</strong> Cox regression estimates how measured factors multiply the moment-to-moment hazard of an event, using both event status and follow-up time, including appropriately censored observations, while relying on the proportional hazards assumption.</p>
 </section>'''
+
+
+Q7_CHI_SQUARE_SPECIAL_GUIDE_HTML = r'''<section class="card-section chi-square-special-guide">
+<h4>Special guide: Geophagy in pregnancy and maternal-newborn outcomes</h4>
+<p class="muted"><strong>Teaching data only:</strong> all figures are simulated and are not real Malawi estimates.</p>
+<h5>The study</h5>
+<p><strong>Title:</strong> Association between geophagy (deliberate soil or clay eating at least weekly during the current pregnancy) and anaemia, soil-transmitted helminth (STH) infection, and low birth weight among pregnant women in Southern Malawi.</p>
+<p><strong>Design:</strong> Cross-sectional study of 400 women attending antenatal clinics, with birth weight recorded at delivery. Geophagy: Yes, 120 (30%); No, 280 (70%). Outcomes: anaemia (haemoglobin &lt;11 g/dL), STH infection on stool examination, and low birth weight (&lt;2.5 kg).</p>
+<h5>Hypotheses and multiple testing</h5>
+<p>For each outcome, H₀: geophagy and the outcome are independent; H₁: they are associated. Set α=0.05. With three outcomes, use the Bonferroni threshold α=0.05/3=0.0167 per test.</p>
+<h5>Primary analysis: geophagy and anaemia</h5>
+<div class="table-wrap"><table><thead><tr><th></th><th>Anaemic</th><th>Not anaemic</th><th>Total</th></tr></thead><tbody>
+<tr><th>Geophagy</th><td>66 (55%)</td><td>54</td><td>120</td></tr><tr><th>No geophagy</th><td>98 (35%)</td><td>182</td><td>280</td></tr><tr><th>Total</th><td>164</td><td>236</td><td>400</td></tr></tbody></table></div>
+<p>Expected count = (row total × column total) / grand total. Expected counts are 49.2, 70.8, 114.8 and 165.2, respectively.</p>
+<p><strong>χ² = Σ (O−E)²/E</strong>. The four contributions are 5.74, 3.99, 2.46 and 1.71. Therefore χ²≈13.89, df=1, p&lt;0.001. Reject H₀ at both 0.05 and the Bonferroni-adjusted 0.0167 threshold.</p>
+<ul><li>Risk ratio = 55% / 35% = <strong>1.57</strong>.</li><li>Odds ratio = (66×182)/(54×98) = <strong>2.27</strong> (95% CI 1.47–3.51).</li><li>Phi = √(13.89/400) = <strong>0.19</strong>, a small-to-moderate association.</li></ul>
+<h5>Secondary outcomes</h5>
+<div class="table-wrap"><table><thead><tr><th>Outcome</th><th>Geophagy (n=120)</th><th>No geophagy (n=280)</th><th>χ² (df=1)</th><th>p</th><th>OR</th></tr></thead><tbody>
+<tr><th>Anaemia</th><td>66 (55%)</td><td>98 (35%)</td><td>13.89</td><td>&lt;0.001</td><td>2.27 (1.47–3.51)</td></tr>
+<tr><th>STH infection</th><td>42 (35%)</td><td>56 (20%)</td><td>10.22</td><td>0.001</td><td>2.15</td></tr>
+<tr><th>Low birth weight</th><td>24 (20%)</td><td>28 (10%)</td><td>7.43</td><td>0.006</td><td>2.25</td></tr></tbody></table></div>
+<p>All three p-values are below 0.0167. The Bonferroni procedure controls the family-wise error rate across these three tests.</p>
+<h5>Suggested reporting sentence</h5>
+<blockquote><p>Anaemia was more prevalent among women practising geophagy (55.0%) than among those who did not (35.0%), χ²(1, N=400)=13.89, p&lt;0.001; OR=2.27, 95% CI 1.47–3.51.</p></blockquote>
+<h5>Python example</h5>
+<p>This script calculates Pearson chi-square tests without Yates' continuity correction, odds ratios and Wald 95% confidence intervals, and applies the Bonferroni threshold.</p>
+<pre><code>import numpy as np
+from scipy.stats import chi2_contingency
+
+outcomes = {
+    "Anaemia":          np.array([[66, 54], [98, 182]]),
+    "STH infection":    np.array([[42, 78], [56, 224]]),
+    "Low birth weight": np.array([[24, 96], [28, 252]]),
+}
+
+alpha = 0.05 / len(outcomes)
+
+for name, obs in outcomes.items():
+    chi2, p, dof, expected = chi2_contingency(obs, correction=False)
+    a, b = obs[0]
+    c, d = obs[1]
+    or_ = (a * d) / (b * c)
+    se = np.sqrt(1/a + 1/b + 1/c + 1/d)
+    lo, hi = np.exp(np.log(or_) + np.array([-1.96, 1.96]) * se)
+    decision = "significant" if p &lt; alpha else "not significant"
+    print(
+        f"{name:17s} chi2={chi2:5.2f}  p={p:.4f}  "
+        f"OR={or_:.2f} ({lo:.2f}-{hi:.2f})  "
+        f"{decision} at alpha={alpha:.3f}"
+    )</code></pre>
+<h5>Assumptions to check</h5>
+<ol><li><strong>Independent observations.</strong> Women from the same clinic or village may share customs; clustering may need to be accounted for.</li><li><strong>Expected counts.</strong> All expected cells should generally be at least 5. The smallest expected count here is 15.6 in the low-birth-weight table; if expected counts are sparse, consider Fisher's exact test for a 2×2 table.</li><li><strong>Mutually exclusive categories.</strong> Each woman contributes to exactly one cell in each table.</li><li><strong>Use raw counts.</strong> Enter counts, not percentages, into the contingency table.</li></ol>
+<h5>Interpretation and limitations</h5>
+<ul><li><strong>Direction of cause is unclear.</strong> Iron deficiency may contribute to pica cravings, while soil may also affect iron availability. A cross-sectional design cannot establish which came first.</li><li><strong>Confounding is likely.</strong> Poverty, food insecurity, malaria, HIV, parity and diet may be related to both geophagy and outcomes. Chi-square does not adjust for these factors; a next step may be multivariable logistic regression to estimate adjusted odds ratios.</li><li><strong>Outcomes may be linked.</strong> STH infection, anaemia and birth weight can be related. Treating the outcomes as independent scientific processes would be too simplistic; Bonferroni addresses multiple testing, not causal pathways.</li><li><strong>Measurement and ethics.</strong> Geophagy may be culturally accepted. Use neutral, non-stigmatising questions and explain confidentiality to reduce under-reporting.</li></ul>
+<h5>Extension: frequency and trend</h5>
+<p>Classify geophagy as never, occasional (less than weekly), and frequent (weekly or more). This gives a 3×2 table with df=2. A chi-square test for trend can assess whether anaemia prevalence changes systematically across ordered exposure categories.</p>
+<p><strong>Next analytical step:</strong> use individual-level practice data to run the unadjusted chi-square analysis, followed by adjusted logistic regression. The simulated summary tables alone are not sufficient for adjusted regression.</p>
+</section>'''
