@@ -698,6 +698,59 @@ def test_file_picker_loads_csvs_outside_the_project(monkeypatch, tmp_path):
 
 
 
+def test_excel_workbook_sheets_register_as_shared_datasets(monkeypatch, tmp_path):
+    pd = pytest.importorskip("pandas")
+    pytest.importorskip("openpyxl")
+    module = _code_cells_module(monkeypatch)
+    workbook_path = tmp_path / "combined_teaching_data.xlsx"
+    with pd.ExcelWriter(workbook_path, engine="openpyxl") as writer:
+        pd.read_csv(SAMPLES / "anc_cohort.csv").to_excel(
+            writer, sheet_name="ANC cohort", index=False
+        )
+        pd.read_csv(SAMPLES / "bp_paired.csv").to_excel(
+            writer, sheet_name="Blood pressure", index=False
+        )
+
+    class FakeRoot:
+        def withdraw(self):
+            pass
+
+        def attributes(self, *_args, **_kwargs):
+            pass
+
+        def update(self):
+            pass
+
+        def destroy(self):
+            pass
+
+    fake_tk = types.ModuleType("tkinter")
+    fake_tk.__path__ = []
+    fake_tk.Tk = FakeRoot
+    fake_filedialog = types.ModuleType("tkinter.filedialog")
+    fake_filedialog.askopenfilenames = lambda **_kwargs: (str(workbook_path),)
+    fake_tk.filedialog = fake_filedialog
+    monkeypatch.setitem(sys.modules, "tkinter", fake_tk)
+    monkeypatch.setitem(sys.modules, "tkinter.filedialog", fake_filedialog)
+    monkeypatch.delenv("MNH_DATA_DIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    namespace = {"__name__": "__main__"}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        exec(compile(module.CODE["setup"], "cell:setup_excel", "exec"), namespace)
+
+    assert set(namespace["DATASETS"]) == {"anc", "bp"}
+    assert set(namespace["STAT8100_DATASETS"]) == {
+        "combined_teaching_data.xlsx::ANC cohort",
+        "combined_teaching_data.xlsx::Blood pressure",
+    }
+    assert namespace["require_data"]("anc").shape == (400, 14)
+    assert namespace["require_data"]("bp").shape == (60, 3)
+    assert namespace["DATASET_METADATA"]["combined_teaching_data.xlsx::ANC cohort"]["rows"] == 400
+    assert namespace["DATASET_METADATA"]["combined_teaching_data.xlsx::Blood pressure"]["columns"] == 3
+
+
 def test_single_selected_dataset_loads_without_requiring_other_files(monkeypatch, tmp_path):
     module = _code_cells_module(monkeypatch)
 
