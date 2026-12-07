@@ -627,7 +627,7 @@ def test_setup_supports_optional_single_or_multiple_dataset_selection(monkeypatc
     for marker in (
         "def resolve_data_paths",
         "filedialog.askopenfilenames",
-        'title="Select one or more CSV files for your analysis"',
+        'title="Select one or more CSV or Excel files for your analysis"',
         "_resolved_paths = resolve_data_paths()",
         "if key in _resolved_paths",
         "if selected:",
