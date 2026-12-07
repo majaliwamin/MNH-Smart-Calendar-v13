@@ -1,4 +1,3 @@
-$RepositoryPath = (Get-Location).Path
 param([string]$RepositoryPath = (Get-Location).Path)
 
 $ErrorActionPreference = "Stop"
