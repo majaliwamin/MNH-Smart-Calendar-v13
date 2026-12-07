@@ -1097,20 +1097,29 @@ CODE["q4"] = dedent(r'''
     mann = st.mannwhitneyu(yes, no, alternative="two-sided")
     rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
     
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-    sns.boxplot(data=anc_data, x="iptp3", y="birthweight", order=["No", "Yes"], ax=axes[0])
-    axes[0].set_title("Birthweight by IPTp3 status")
-    sns.histplot(yes, kde=True, color="#166534", label="IPTp3 Yes", ax=axes[1])
-    sns.histplot(no, kde=True, color="#b45309", label="IPTp3 No", ax=axes[1])
-    axes[1].set_title("Distribution by group")
-    axes[1].legend()
+    shapiro_yes = st.shapiro(yes) if 3 <= yes.size <= 5000 else None
+    shapiro_no = st.shapiro(no) if 3 <= no.size <= 5000 else None
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    sns.boxplot(data=anc_data, x="iptp3", y="birthweight", order=["No", "Yes"], ax=axes[0, 0])
+    axes[0, 0].set_title("Birthweight by IPTp3 status")
+    sns.histplot(yes, kde=True, color="#166534", label="IPTp3 Yes", ax=axes[0, 1])
+    sns.histplot(no, kde=True, color="#b45309", label="IPTp3 No", ax=axes[0, 1])
+    axes[0, 1].set_title("Group distributions")
+    axes[0, 1].legend()
+    sm.qqplot(yes, line="45", fit=True, ax=axes[1, 0])
+    axes[1, 0].set_title("Q-Q plot: IPTp3 Yes")
+    sm.qqplot(no, line="45", fit=True, ax=axes[1, 1])
+    axes[1, 1].set_title("Q-Q plot: IPTp3 No")
     plt.tight_layout()
     show_output(plt.gcf(), "q4_iptp3_comparison")
     plt.close("all")
     
     show_publication_table(group_summary, caption="STAT 8100 group summary", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="group_summary", index=False)
+    print("Independence must be justified from the study design; it cannot be established by a test on these outcome values.")
+    print(f"Shapiro-Wilk IPTp3 Yes: {('not calculated (n outside 3–5000)' if shapiro_yes is None else f'W={shapiro_yes.statistic:.4f}, p={shapiro_yes.pvalue:.4g}')}")
+    print(f"Shapiro-Wilk IPTp3 No: {('not calculated (n outside 3–5000)' if shapiro_no is None else f'W={shapiro_no.statistic:.4f}, p={shapiro_no.pvalue:.4g}')}")
     print(f"Levene p = {levene.pvalue:.4f}")
-    print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, "
+    print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, 
           f"p = {welch.pvalue:.4g}")
     print(f"Mean difference (Yes - No) = {mean_diff:.2f} g, "
           f"95% CI [{welch_ci.low:.2f}, {welch_ci.high:.2f}]")
@@ -1119,6 +1128,8 @@ CODE["q4"] = dedent(r'''
     record("Q4", {
         "groups": group_summary.to_dict(orient="records"),
         "levene_p": float(levene.pvalue),
+        "shapiro_yes_p": None if shapiro_yes is None else float(shapiro_yes.pvalue),
+        "shapiro_no_p": None if shapiro_no is None else float(shapiro_no.pvalue),
         "welch_t": float(welch.statistic), "welch_df": float(welch.df),
         "welch_p": float(welch.pvalue), "mean_difference": float(mean_diff),
         "welch_ci": [float(welch_ci.low), float(welch_ci.high)],
@@ -1223,8 +1234,30 @@ CODE["q6"] = dedent(r'''
     )
     tukey_data = tukey.summary().data
     tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
-    # Levene is significant on these data, so report a heteroscedastic
-    # alternative and treat classical ANOVA/Tukey as assumption-dependent.
+    # Keep Tukey because the exercise explicitly requests it; add Games-Howell
+    # as the unequal-variance pairwise sensitivity analysis.
+    from itertools import combinations
+    gh_rows = []
+    k_groups = len(hb_groups)
+    for i, j in combinations(range(k_groups), 2):
+        g1, g2 = hb_groups[i], hb_groups[j]
+        difference = float(g1.mean() - g2.mean())
+        a = float(g1.var(ddof=1)) / len(g1)
+        b = float(g2.var(ddof=1)) / len(g2)
+        se2 = a + b
+        df_gh = se2**2 / (a**2/(len(g1)-1) + b**2/(len(g2)-1))
+        q_stat = abs(difference) / np.sqrt(se2/2)
+        p_gh = float(st.studentized_range.sf(q_stat, k_groups, df_gh))
+        q_crit = float(st.studentized_range.ppf(0.95, k_groups, df_gh))
+        margin = q_crit * np.sqrt(se2/2)
+        gh_rows.append({
+            "group1": facility_order[i], "group2": facility_order[j],
+            "mean_difference_group1_minus_group2": difference,
+            "ci_low": difference-margin, "ci_high": difference+margin,
+            "df": float(df_gh), "q": float(q_stat), "p_adjusted": p_gh,
+            "reject_0.05": bool(p_gh < 0.05),
+        })
+    games_howell_df = pd.DataFrame(gh_rows)
     alex_govern = st.alexandergovern(*hb_groups)
     kruskal = st.kruskal(*hb_groups)
     
@@ -1250,8 +1283,10 @@ CODE["q6"] = dedent(r'''
     print(f"One-way ANOVA: F({anova_df_between},{anova_df_within}) = "
           f"{anova.statistic:.3f}, p = {anova.pvalue:.4g}")
     print("\nTukey HSD (equal-variance assumption; multiplicity-adjusted):")
-    show_publication_table(tukey_df, caption="STAT 8100 tukey df", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="tukey_df", index=False)
-    print(f"\nAlexander-Govern test for unequal variances: A = "
+    show_publication_table(tukey_df, caption="STAT 8100 tukey df", note="Tukey HSD assumes equal variances; interpret cautiously because Levene's test is significant.", name="tukey_df", index=False)
+    print("\nGames-Howell pairwise comparisons (unequal-variance adjustment):")
+    show_publication_table(games_howell_df, caption="STAT 8100 Games-Howell", note="Welch-Satterthwaite degrees of freedom and studentized-range multiplicity adjustment; use this as the primary pairwise sensitivity analysis when variances differ.", name="games_howell_df", index=False)
+    print(f"\nAlexander-Govern test for unequal variances: A = " 
           f"{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}")
     print(f"Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}")
     record("Q6", {
@@ -1261,6 +1296,7 @@ CODE["q6"] = dedent(r'''
         "anova_df_between": int(anova_df_between),
         "anova_df_within": int(anova_df_within),
         "tukey": tukey_df.to_dict(orient="records"),
+        "games_howell": games_howell_df.to_dict(orient="records"),
         "alexander_govern_a": float(alex_govern.statistic),
         "alexander_govern_p": float(alex_govern.pvalue),
         "kruskal_h": float(kruskal.statistic), "kruskal_p": float(kruskal.pvalue),
@@ -1660,16 +1696,17 @@ CODE["q9"] = dedent(r'''
     })
     scenario_probabilities = model_logit.predict(scenarios)
     
+    mean_age = float(logit_df["age"].mean())
     visits_grid = np.arange(1, 11, dtype=float)
     curve = pd.DataFrame({
         "anc_visits": np.tile(visits_grid, 2),
         "anaemia": np.repeat([0, 1], visits_grid.size),
-        "age": 25.0,
+        "age": mean_age,
     })
     curve["predicted_probability"] = model_logit.predict(curve)
     sns.lineplot(data=curve, x="anc_visits", y="predicted_probability",
                  hue="anaemia", marker="o")
-    plt.title("Model-based preterm probability by ANC visits and anaemia (age = 25)")
+    plt.title(f"Model-based preterm probability by ANC visits and anaemia (age = mean {mean_age:.2f})")
     plt.ylabel("Predicted probability")
     plt.tight_layout()
     show_output(plt.gcf(), "q9_logistic_probability")
@@ -1677,12 +1714,14 @@ CODE["q9"] = dedent(r'''
     
     show_publication_table(logit_terms, caption="STAT 8100 logit terms", note="Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.", name="logit_terms", index=False)
     print(f"Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}")
+    print(f"Q9d prediction curve holds age constant at the analysis-sample mean: {mean_age:.2f} years.")
     for label, probability in zip(["No anaemia", "Anaemia"], scenario_probabilities):
         print(f"{label}: predicted probability = {probability:.4f}")
     record("Q9", {
         "terms": logit_terms.to_dict(orient="records"),
         "pseudo_r_squared": float(model_logit.prsquared),
         "n": int(model_logit.nobs),
+        "prediction_curve_age_mean": mean_age,
         "scenario_probabilities": {
             "no_anaemia": float(scenario_probabilities.iloc[0]),
             "anaemia": float(scenario_probabilities.iloc[1]),
@@ -1903,6 +1942,25 @@ CODE["q10d"] = dedent(r'''
     )
     exponential_s90 = float(np.exp(-rate * 90))
     exponential_s180 = float(np.exp(-rate * 180))
+    km_exp = SurvfuncRight(survival_data["time_days"], survival_data["readmitted"])
+    exp_grid = np.linspace(0, float(survival_data["time_days"].max()), 250)
+    km_step_times = np.r_[0, km_exp.surv_times]
+    km_step_probs = np.r_[1.0, km_exp.surv_prob]
+    exp_at_km_times = np.exp(-rate * km_exp.surv_times)
+    max_abs_gap = float(np.max(np.abs(km_exp.surv_prob - exp_at_km_times)))
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+    ax.step(km_step_times, km_step_probs, where="post",
+            label="Observed Kaplan-Meier", color="#0b4f8a")
+    ax.plot(exp_grid, np.exp(-rate * exp_grid), linestyle="--",
+            label="Exponential model exp(-rate × time)", color="#b45309")
+    ax.set(title="Exponential assumption: Kaplan-Meier versus constant-hazard model",
+           xlabel="Days post-partum", ylabel="Readmission-free survival")
+    ax.set_ylim(0, 1.02)
+    ax.legend()
+    plt.tight_layout()
+    show_output(plt.gcf(), "q10d_exponential_vs_km")
+    plt.close("all")
+    print(f"Maximum absolute KM–exponential difference at event times = {max_abs_gap:.4f}")
     print(f"Events = {events}")
     print(f"Total person-time = {total_person_time:,.0f} person-days")
     print(f"Rate = {rate:.6f} per person-day = {rate_per_1000:.3f} per 1,000 person-days")
@@ -1916,6 +1974,7 @@ CODE["q10d"] = dedent(r'''
         "ci_per_1000_person_days": [rate_ci[0] * 1000, rate_ci[1] * 1000],
         "exponential_s90": exponential_s90,
         "exponential_s180": exponential_s180,
+        "km_exponential_max_abs_gap": max_abs_gap,
     })
     
 ''').strip() + "\n"
