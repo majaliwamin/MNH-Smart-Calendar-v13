@@ -156,7 +156,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> first copy and run the <a href="#multi-csv-loader">shared CSV uploader</a> in the same Jupyter kernel. Then run the <a href="#setup-cell">Reusable setup cell</a> once to register the uploaded DataFrames. The setup cell does not load files.</p>
+      <p class="muted"><strong>Before running question code:</strong> run the <a href="#multi-csv-loader">Dataset Manager</a> to select CSV or Excel files, then run the <a href="#setup-cell">Reusable setup cell</a> once. The registry also refreshes automatically if you upload additional files later; question cells do not require repeated uploads.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -180,7 +180,130 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
 
     <section class="panel" id="setup-cell">
       <h2>Reusable setup cell</h2>
-      <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>setup</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
+      <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>DATA_FILES = {&quot;anc&quot;: &quot;anc_cohort.csv&quot;, &quot;bp&quot;: &quot;bp_paired.csv&quot;, &quot;survival&quot;: &quot;postpartum_survival.csv&quot;}
+NUMERIC_COLUMNS = {
+    &quot;anc&quot;: [&quot;age&quot;, &quot;parity&quot;, &quot;bmi&quot;, &quot;anc_visits&quot;, &quot;hb&quot;, &quot;anaemia&quot;, &quot;preterm&quot;, &quot;gest_age&quot;, &quot;birthweight&quot;, &quot;low_bw&quot;],
+    &quot;bp&quot;: [&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;],
+    &quot;survival&quot;: [&quot;time_days&quot;, &quot;readmitted&quot;, &quot;age&quot;],
+}
+REQUIRED_COLUMNS = {
+    &quot;anc&quot;: {&quot;id&quot;, &quot;age&quot;, &quot;education&quot;, &quot;facility_type&quot;, &quot;parity&quot;, &quot;bmi&quot;, &quot;anc_visits&quot;, &quot;iptp3&quot;, &quot;hb&quot;, &quot;anaemia&quot;, &quot;gest_age&quot;, &quot;preterm&quot;, &quot;birthweight&quot;, &quot;low_bw&quot;},
+    &quot;bp&quot;: {&quot;id&quot;, &quot;sbp_booking&quot;, &quot;sbp_36wk&quot;},
+    &quot;survival&quot;: {&quot;id&quot;, &quot;time_days&quot;, &quot;readmitted&quot;, &quot;anaemia&quot;, &quot;delivery_mode&quot;, &quot;age&quot;},
+}
+QUESTION_IDS = [f&quot;Q{i}&quot; for i in range(1, 11)]
+
+
+def _stat8100_registry():
+    registry = globals().get(&quot;STAT8100_DATASETS&quot;)
+    if not isinstance(registry, dict):
+        registry = {}
+    legacy = globals().get(&quot;dataframes&quot;)
+    if isinstance(legacy, dict) and legacy is not registry:
+        registry.update(legacy)
+    globals()[&quot;STAT8100_DATASETS&quot;] = registry
+    globals()[&quot;dataframes&quot;] = registry
+    return registry
+
+
+def _identify_dataset(path, columns):
+    filename = Path(str(path)).name.lower()
+    stem = Path(filename).stem
+    aliases = {
+        &quot;anc&quot;: {&quot;anc_cohort&quot;, &quot;anc&quot;, &quot;antenatal&quot;},
+        &quot;bp&quot;: {&quot;bp_paired&quot;, &quot;bp&quot;, &quot;blood_pressure&quot;},
+        &quot;survival&quot;: {&quot;postpartum_survival&quot;, &quot;survival&quot;, &quot;readmission&quot;},
+    }
+    for key, names in aliases.items():
+        if stem in names or any(stem.startswith(name + &quot;_&quot;) for name in names):
+            return key
+    normalised = {str(column).strip().lower() for column in columns}
+    signatures = {
+        &quot;anc&quot;: {&quot;birthweight&quot;, &quot;gest_age&quot;, &quot;iptp3&quot;, &quot;preterm&quot;, &quot;low_bw&quot;},
+        &quot;bp&quot;: {&quot;id&quot;, &quot;sbp_booking&quot;, &quot;sbp_36wk&quot;},
+        &quot;survival&quot;: {&quot;id&quot;, &quot;time_days&quot;, &quot;readmitted&quot;, &quot;delivery_mode&quot;},
+    }
+    matches = [key for key, required in signatures.items() if required.issubset(normalised)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def prepare_frame(key, frame):
+    frame = frame.copy()
+    missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
+    if missing:
+        raise ValueError(f&quot;{DATA_FILES[key]} is missing required {key} dataset columns: {&#x27;, &#x27;.join(missing)}.&quot;)
+    for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
+        frame[column] = frame[column].str.strip()
+    for column in NUMERIC_COLUMNS.get(key, []):
+        if column in frame.columns:
+            frame[column] = pd.to_numeric(frame[column], errors=&quot;coerce&quot;)
+    return frame
+
+
+def refresh_stat8100_datasets():
+    registry = _stat8100_registry()
+    candidates = {key: [] for key in DATA_FILES}
+    errors = {key: [] for key in DATA_FILES}
+    for uploaded_name, uploaded_frame in registry.items():
+        if not isinstance(uploaded_frame, pd.DataFrame):
+            continue
+        dataset_key = _identify_dataset(uploaded_name, uploaded_frame.columns)
+        if dataset_key is None:
+            continue
+        try:
+            candidates[dataset_key].append((str(uploaded_name), prepare_frame(dataset_key, uploaded_frame)))
+        except Exception as exc:
+            errors[dataset_key].append((str(uploaded_name), str(exc)))
+
+    datasets, paths, ambiguities = {}, {}, {}
+    for key, matches in candidates.items():
+        if len(matches) == 1 and not errors[key]:
+            paths[key], datasets[key] = matches[0]
+        elif len(matches) &gt; 1:
+            ambiguities[key] = [name for name, _ in matches]
+        elif errors[key]:
+            ambiguities[key] = [f&quot;{name} (invalid: {message})&quot; for name, message in errors[key]]
+
+    globals()[&quot;DATASETS&quot;] = datasets
+    globals()[&quot;DATA_PATHS&quot;] = {key: Path(name) for key, name in paths.items()}
+    globals()[&quot;DATASET_AMBIGUITIES&quot;] = ambiguities
+    globals()[&quot;anc&quot;] = datasets.get(&quot;anc&quot;)
+    globals()[&quot;bp&quot;] = datasets.get(&quot;bp&quot;)
+    globals()[&quot;surv&quot;] = datasets.get(&quot;survival&quot;)
+    return datasets
+
+
+def require_data(key):
+    if key not in DATA_FILES:
+        raise KeyError(f&quot;Unknown STAT 8100 dataset key: {key!r}.&quot;)
+    refresh_stat8100_datasets()
+    if key in DATASET_AMBIGUITIES:
+        raise RuntimeError(
+            f&quot;More than one or an invalid {DATA_FILES[key]} dataset was found: &quot;
+            + &quot;; &quot;.join(DATASET_AMBIGUITIES[key])
+            + &quot;. Keep one valid dataset for this question, then rerun it.&quot;
+        )
+    if key not in DATASETS:
+        registered = &quot;, &quot;.join(str(name) for name in _stat8100_registry()) or &quot;none&quot;
+        raise RuntimeError(
+            f&quot;This question requires {DATA_FILES[key]}, but it is not registered. &quot;
+            f&quot;Currently uploaded files: {registered}. Use the shared Dataset Manager; &quot;
+            &quot;you do not need to upload the file again if it is already listed.&quot;
+        )
+    return DATASETS[key]
+
+
+_stat8100_registry()
+refresh_stat8100_datasets()
+RESULTS = {}
+PROGRESS = set()
+
+
+loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, frame in DATASETS.items())
+print(&quot;Datasets registered from the shared Dataset Manager:&quot;, loaded_shapes or &quot;none&quot;)
+if not DATASETS:
+    print(&quot;No recognised datasets are registered yet. Run the Dataset Manager; question cells refresh automatically.&quot;)
+show_progress()</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
 from pathlib import Path
 import html as _html
 import json
@@ -829,9 +952,102 @@ show_progress()
     </section>
 
     <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
+      <h2>Dataset Manager — upload CSV and Excel files</h2>
+      <p class="muted">Select multiple CSV and/or Excel workbooks in one file-picker operation. Every Excel worksheet is registered separately. Files are stored in the persistent <code>STAT8100_DATASETS</code> registry; all question cells retrieve datasets from that same registry. Uploading after Reusable setup is supported, and running the uploader again does not clear earlier uploads.</p>
+      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code># STAT 8100 Dataset Manager — persistent multi-file CSV/Excel uploader
+# Run this cell whenever you need to add files. Existing uploads are retained.
+
+import os
+import html
+import pandas as pd
+import tkinter as tk
+from tkinter import filedialog
+from IPython.display import HTML, display
+
+STAT8100_DATASETS = globals().setdefault(&quot;STAT8100_DATASETS&quot;, {})
+if not isinstance(STAT8100_DATASETS, dict):
+    STAT8100_DATASETS = {}
+    globals()[&quot;STAT8100_DATASETS&quot;] = STAT8100_DATASETS
+
+legacy_dataframes = globals().get(&quot;dataframes&quot;)
+if isinstance(legacy_dataframes, dict) and legacy_dataframes is not STAT8100_DATASETS:
+    STAT8100_DATASETS.update(legacy_dataframes)
+dataframes = STAT8100_DATASETS
+globals()[&quot;dataframes&quot;] = STAT8100_DATASETS
+
+root = tk.Tk()
+root.withdraw()
+root.attributes(&quot;-topmost&quot;, True)
+root.update()
+try:
+    selected_files = filedialog.askopenfilenames(
+        parent=root,
+        title=&quot;Select one or more STAT 8100 datasets&quot;,
+        filetypes=[
+            (&quot;CSV and Excel files&quot;, &quot;*.csv *.xlsx *.xls&quot;),
+            (&quot;CSV files&quot;, &quot;*.csv&quot;),
+            (&quot;Excel workbooks&quot;, &quot;*.xlsx *.xls&quot;),
+            (&quot;All files&quot;, &quot;*.*&quot;),
+        ],
+    )
+finally:
+    try:
+        root.attributes(&quot;-topmost&quot;, False)
+        root.destroy()
+    except Exception:
+        pass
+
+def _unique_dataset_name(name):
+    candidate, number = name, 2
+    while candidate in STAT8100_DATASETS:
+        candidate = f&quot;{name} ({number})&quot;
+        number += 1
+    return candidate
+
+loaded_this_run = []
+for file_path in selected_files:
+    base_name = os.path.basename(file_path)
+    extension = os.path.splitext(base_name)[1].lower()
+    if extension == &quot;.csv&quot;:
+        frame = pd.read_csv(file_path, keep_default_na=False, na_values=[&quot;&quot;])
+        key = _unique_dataset_name(base_name)
+        STAT8100_DATASETS[key] = frame
+        loaded_this_run.append((key, frame))
+    elif extension in {&quot;.xlsx&quot;, &quot;.xls&quot;}:
+        try:
+            sheets = pd.read_excel(file_path, sheet_name=None, keep_default_na=False, na_values=[&quot;&quot;])
+        except ImportError as exc:
+            raise RuntimeError(
+                &quot;Excel reading needs openpyxl (.xlsx) or xlrd (.xls) in this Jupyter environment. &quot;
+                &quot;Install the reader package or save the workbook as CSV.&quot;
+            ) from exc
+        for sheet_name, frame in sheets.items():
+            key = _unique_dataset_name(f&quot;{base_name} — {sheet_name}&quot;)
+            STAT8100_DATASETS[key] = frame
+            loaded_this_run.append((key, frame))
+    else:
+        print(f&quot;Skipped unsupported file: {base_name}&quot;)
+
+if loaded_this_run:
+    first_name, first_frame = loaded_this_run[0]
+    globals()[&quot;df&quot;] = first_frame
+    for name, frame in loaded_this_run:
+        display(HTML(
+            f&#x27;&lt;div style=&quot;margin:12px 0 4px&quot;&gt;&lt;strong style=&quot;color:#16803c&quot;&gt;Registered: &#x27;
+            f&#x27;{html.escape(name)}&lt;/strong&gt;&lt;span style=&quot;color:#64748b&quot;&gt; · &#x27;
+            f&#x27;{frame.shape[0]:,} rows × {frame.shape[1]:,} columns&lt;/span&gt;&lt;/div&gt;&#x27;
+        ))
+        display(frame.head())
+
+    refresh_function = globals().get(&quot;refresh_stat8100_datasets&quot;)
+    if callable(refresh_function):
+        refresh_function()
+    print(f&quot;Added {len(loaded_this_run)} dataset(s) to STAT8100_DATASETS.&quot;)
+    print(&quot;Registry now contains:&quot;, &quot;, &quot;.join(STAT8100_DATASETS.keys()))
+    print(&quot;Question cells retrieve the registered datasets automatically; no repeat upload is needed.&quot;)
+else:
+    print(&quot;No new files selected. Existing registered datasets have been retained.&quot;)
+</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
