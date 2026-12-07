@@ -19,7 +19,7 @@ LOG = WORKSPACE / "smoke-server.log"
 
 def wait_for_server(process: subprocess.Popen, timeout: int = 60):
     deadline = time.monotonic() + timeout
-    url_pattern = re.compile(r"(http://127\.0\.0\.1:\d+/lab\?token=([^\s]+))")
+    url_pattern = re.compile(r"(http://127\\.0\\.0\\.1:\\d+/mnh-dashboard\\?token=([^\\s]+))")
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError(f"Jupyter launcher exited early ({process.returncode}).")
@@ -30,7 +30,7 @@ def wait_for_server(process: subprocess.Popen, timeout: int = 60):
         match = url_pattern.search(content)
         if match:
             url, token = match.groups()
-            api = url.split("/lab?", 1)[0] + "/api/status"
+            api = url.split("/mnh-dashboard?", 1)[0] + "/api/status"
             request = urllib.request.Request(api, headers={"Authorization": "token " + token})
             try:
                 with urllib.request.urlopen(request, timeout=2) as response:
@@ -93,8 +93,27 @@ def main() -> int:
             env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1"},
         )
         try:
-            wait_for_server(process)
-            print("PASS: authenticated JupyterLab server started on loopback.")
+            token = wait_for_server(process)
+            print("PASS: authenticated Jupyter Server started on loopback.")
+            content = LOG.read_text(encoding="utf-8")
+            match = re.search(r"http://127\\.0\\.0\\.1:(\\d+)/mnh-dashboard", content)
+            assert match, "Dashboard URL was not written to the startup log."
+            base = match.group(0).rsplit("/mnh-dashboard", 1)[0]
+            dashboard_request = urllib.request.Request(
+                base + "/mnh-dashboard",
+                headers={"Authorization": "token " + token},
+            )
+            with urllib.request.urlopen(dashboard_request, timeout=5) as response:
+                dashboard_html = response.read().decode("utf-8")
+                assert response.status == 200 and "MNH Statistical Computing Studio" in dashboard_html
+            overview_request = urllib.request.Request(
+                base + "/mnh-dashboard/api/overview",
+                headers={"Authorization": "token " + token},
+            )
+            with urllib.request.urlopen(overview_request, timeout=5) as response:
+                overview = response.read()
+                assert response.status == 200 and b'"counts"' in overview
+            print("PASS: authenticated MNH dashboard and live workspace API are available.")
             print("PASS: " + execute_real_kernel_cell())
             print("PASS: server and MNH STAT 8100 kernel smoke test completed.")
             return 0
