@@ -1025,7 +1025,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
   paintProgress();filter();
 }})();
 </script>
-<script src="./js/brm-reader.js?v=2026.12.07-brm-default-v1"></script>
+
 <script src="./js/code-edit-config.js?v={CODE_EDIT_QUERY}"></script>
 <script src="./js/code-edit.js?v={CODE_EDIT_QUERY}"></script>
 </body>
