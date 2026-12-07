@@ -61,9 +61,9 @@ TEMPLATE_TITLES = [
     "Cox regression",
 ]
 DATA_HASHES = {
-    "anc_cohort.csv": "8107803263FF4B86777A63741961514640E289CFF8D6970DA75447003573D623",
-    "bp_paired.csv": "189B0BCC01A7000DAA2B6BD64C2042D30AE8D15CA98334B7B294C8DFD91E30D0",
-    "postpartum_survival.csv": "79517281D458D409F4DE7B627CACEA2A5B18ACDAB82B032B3DA9D756E6F7C7C3",
+    "anc_cohort.csv": "ADCFD65ACE86B1E11675C033D00B2122093AFBF5283DEF0996C4823EF48A77D1",
+    "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
+    "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
 }
 BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
 
@@ -85,7 +85,9 @@ def _sha256(path: Path) -> str:
         exec(compile(CODE["setup"], "cell:setup", "exec"), namespace)
     key = next(k for k, v in namespace["DATA_FILES"].items() if v == path.name)
     prepared = namespace["DATASETS"][key]
-    return hashlib.sha256(prepared.to_csv(index=False).encode("utf-8")).hexdigest().upper()
+    return hashlib.sha256(
+        prepared.to_csv(index=False, lineterminator=chr(10)).encode("utf-8")
+    ).hexdigest().upper()
 
 
 def _results() -> dict:
@@ -660,7 +662,7 @@ def test_setup_registers_uploader_dataframes_without_loading_files(monkeypatch):
         assert marker in setup, marker
     for forbidden in ("filedialog", "resolve_data_paths", "pd.read_csv(", "read_bytes()"):
         assert forbidden not in setup, forbidden
-    assert "frame.to_csv(index=False)" in module.CODE["audit"]
+    assert "frame.to_csv(index=False, lineterminator=chr(10))" in module.CODE["audit"]
 
 
 def test_setup_registers_single_or_multiple_uploader_frames(monkeypatch):

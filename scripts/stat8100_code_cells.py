@@ -665,7 +665,7 @@ CODE["audit"] = dedent(r'''
             "dataset": DATA_FILES[key],
             "rows": int(frame.shape[0]),
             "columns": int(frame.shape[1]),
-            "sha256": hashlib.sha256(frame.to_csv(index=False).encode("utf-8")).hexdigest().upper(),
+            "sha256": hashlib.sha256(frame.to_csv(index=False, lineterminator=chr(10)).encode("utf-8")).hexdigest().upper(),
             "missing_cells": int(frame.isna().sum().sum()),
             "duplicate_rows": int(frame.duplicated().sum()),
         })
