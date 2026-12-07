@@ -2099,8 +2099,22 @@ CODE["q10f"] = dedent(r'''
     reject, p_holm, _, _ = multipletests(ph_tests["p_value"], method="holm")
     ph_tests["p_holm"] = p_holm
     ph_tests["flag_ph_concern"] = reject
-    global_stat = float(ph_tests["chi_square"].sum())
-    global_df = int(len(ph_tests))
+    # Joint multivariate Wald test for a common time trend across all
+    # covariates. This preserves covariance between predictor-specific slopes.
+    trend_design = sm.add_constant(scaled["time_rank"].to_numpy())
+    trend_beta = np.linalg.lstsq(trend_design, scaled_values, rcond=None)[0]
+    trend_residuals = scaled_values - trend_design @ trend_beta
+    residual_covariance = (
+        trend_residuals.T @ trend_residuals
+        / (len(trend_design) - trend_design.shape[1])
+    )
+    slope_variance_factor = float(np.linalg.inv(trend_design.T @ trend_design)[1, 1])
+    slope_covariance = residual_covariance * slope_variance_factor
+    global_slope = trend_beta[1, :]
+    global_stat = float(
+        global_slope @ np.linalg.pinv(slope_covariance) @ global_slope
+    )
+    global_df = int(len(cox_design.columns))
     global_p = float(st.chi2.sf(global_stat, global_df))
 
     fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 4))
