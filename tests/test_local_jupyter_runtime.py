@@ -43,3 +43,6 @@ def test_windows_installer_keeps_runtime_separate_from_backend():
     assert '@("3.12", "3.11")' in installer
     assert "backend\\venv" not in installer.lower()
     assert "pip install -r $Requirements" in installer
+    assert 'CreateShortcut($ShortcutPath)' in installer
+    assert 'MNH Statistical Computing Studio.lnk' in installer
+    assert '$Shortcut.Save()' in installer
