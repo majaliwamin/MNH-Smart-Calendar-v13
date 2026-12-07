@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-BUILD = "2026.12.06-resource-cloud-v1"
-EXTENSION_GUARD_QUERY = "2026.12.06-resource-cloud-v1"
+BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
+EXTENSION_GUARD_QUERY = "2026.12.07-q10e-neonatal-cox-guide-v1"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
 CRARA_KNOWLEDGE_OUTPUT = ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json"

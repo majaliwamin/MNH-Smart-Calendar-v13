@@ -65,7 +65,7 @@ DATA_HASHES = {
     "bp_paired.csv": "189B0BCC01A7000DAA2B6BD64C2042D30AE8D15CA98334B7B294C8DFD91E30D0",
     "postpartum_survival.csv": "79517281D458D409F4DE7B627CACEA2A5B18ACDAB82B032B3DA9D756E6F7C7C3",
 }
-BUILD = "2026.12.06-resource-cloud-v1"
+BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
 
 
 def _sha256(path: Path) -> str:
@@ -518,7 +518,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     assert 'id="open-stat8100-practical"' in index
     assert 'id="stat8100-practical-back"' in index
     assert 'data-view="stat8100-practical"' not in index
-    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.06-resource-cloud-v1"' in index
+    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.07-q10e-neonatal-cox-guide-v1"' in index
     assert 'title="STAT 8100 Biostatistics and Epidemiology Practical Companion"' in index
 
     assert '"stat8100-practical"' in app

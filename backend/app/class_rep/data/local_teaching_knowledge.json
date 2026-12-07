@@ -136,7 +136,7 @@
       "year": 2012
     }
   ],
-  "build": "2026.12.06-resource-cloud-v1",
+  "build": "2026.12.07-q10e-neonatal-cox-guide-v1",
   "datasets": {
     "anc_cohort.csv": {
       "columns": [
@@ -2026,11 +2026,11 @@
   "sources": {
     "glossary": {
       "path": "frontend/resources/python-statistical-tests-glossary.html",
-      "sha256": "f0572f17264beb0e572b49de7d8af0358b58b2f366fa83bceec4a13111dfdbd7"
+      "sha256": "b287a75e7281442110e2a9c15c1ffd72876ae2ecde6e6bbd6ec31e4669ffe541"
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
-      "sha256": "a26ac943bce44d262d3bce20b6a7cc03311801a077dc926a26c2ea282d06802f"
+      "sha256": "ae2918b699eef45094aa1eede9a5696ba7ddd76363765fb1bf574ad805333582"
     }
   },
   "visual_recipes": [

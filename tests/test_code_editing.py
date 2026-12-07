@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.06-resource-cloud-v1"
+BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
 PAGES = (
     "alternative-python-guide-must-teaching-slides.html",
     "chi-square-test-lab.html",
