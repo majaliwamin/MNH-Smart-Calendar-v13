@@ -626,11 +626,17 @@ def test_setup_supports_optional_single_or_multiple_dataset_selection(monkeypatc
         "filedialog.askopenfilenames",
         'title="Select one or more CSV files for your analysis"',
         "_resolved_paths = resolve_data_paths()",
-        "if key in _resolved_paths",
-        "if selected:",
+        "def register_uploaded_files(upload_items)",
+        "widgets.FileUpload(",
+        "multiple=True",
+        '_UPLOAD_WIDGET.observe(_on_dataset_upload, names="value")',
+        "def require_data(key)",
+        "def preview_datasets(rows=6)",
         "Select one file per dataset type.",
     ):
         assert marker in setup, marker
+    assert "Use the upload control in the first cell" in setup
+    assert "browser file picker requires ipywidgets" in setup
     assert "for key, path in DATA_PATHS.items():" in module.CODE["audit"]
     assert "one or more CSV files" in setup
 
