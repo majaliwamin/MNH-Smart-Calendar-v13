@@ -594,8 +594,10 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             flagged_text = flagged[0]
         elif len(flagged) == 2:
             flagged_text = " and ".join(flagged)
-        else:
+        elif len(flagged) > 2:
             flagged_text = ", ".join(flagged[:-1]) + ", and " + flagged[-1]
+        else:
+            flagged_text = ""
         ph_note = (
             f" Q10f's Schoenfeld screen flags a time trend for {flagged_text}, "
             "so constant hazard ratios for those terms should be treated cautiously."
