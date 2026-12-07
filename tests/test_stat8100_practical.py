@@ -463,7 +463,7 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     # blocks are the shared setup and one optional special-guide demonstration.
     mapped_placements = sum(len(mapped) for mapped in QUESTION_CODE.values())
     assert len(code_blocks) == mapped_placements + 2
-    assert companion.count('<button class="copy-code"') == len(code_blocks) + 1
+    assert companion.count('<button class="copy-code"') == len(code_blocks)
     assert companion.count('data-requires-setup="true"') == mapped_placements
     assert companion.count('>Copy cell</button>') == mapped_placements
     assert 'Copy setup + cell' not in companion
