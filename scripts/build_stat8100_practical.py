@@ -197,13 +197,14 @@ def build_notebook():
         f"**{BUILD_LABEL}**",
         "",
         "This notebook is a complete, executable navigation guide for Questions 1–10. "
-        "Run the reusable setup and dataset-upload cell once; it opens one file picker "
-        "for one or more CSV or Excel datasets, registers them and previews each file. "
-        "Every question then reuses the shared registry. Verified teaching outputs are preserved below the cells.",
+        "Run the combined initialization and browser-upload cell once. Select one or "
+        "more CSV or Excel datasets; the shared registry identifies, validates and "
+        "previews them. Every question then reuses the same registry and analysis "
+        "functions. Verified teaching outputs are preserved below the cells.",
         "",
         "## How to use this notebook",
         "",
-        "- Run **Reusable setup and dataset upload** once before any question code cell. Select one or more CSV/Excel files; the shared registry recognises ANC, paired blood-pressure and survival datasets, validates their required columns, and previews every selected table. Question cells reuse `anc`, `bp`, `surv`, `require_data()` and `record()` without re-uploading.",
+        "- Run **Initialise and upload datasets** once before any question code cell. Use the browser file picker to select one or more CSV/Excel files. The shared registry recognises ANC, paired blood-pressure and survival datasets, validates required columns, and previews each file. Question cells reuse `anc`, `bp`, `surv`, `require_data()` and `record()` without another upload.",
         "- Run **Dataset audit** once to reproduce the verification recorded below.",
         "- Every code cell and every output block has green **Copy** and blue **Export** buttons inside JupyterLab. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY; no output or question code is left without actions.",
         "- For each question, read the learning guide, run the listed code cell(s), inspect the output, then write your own interpretation and report.",
@@ -736,7 +737,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel. To use your own CSV files instead of the bundled simulated files, copy the optional <a href="#multi-csv-loader">multiple-file loader</a> into the same kernel first.</p>
+      <p class="muted"><strong>Before running question code:</strong> run the combined <a href="#setup-cell">initialization and dataset-upload cell</a> once in the same Jupyter kernel. Select one or more CSV/Excel files in its browser uploader; the shared registry validates and previews them. You do not need a separate uploader cell.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
