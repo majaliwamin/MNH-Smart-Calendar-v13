@@ -97,7 +97,7 @@ def main():
         # CI supplies in-memory fixture DataFrames before the reusable setup.
         # This temporary bootstrap is removed before the notebook is written;
         # the visible setup cell itself never selects or reads any files.
-        bootstrap_source = "\\n".join([
+        bootstrap_source = "\n".join([
             "from pathlib import Path",
             "import pandas as pd",
             f"_mnh_samples = Path({str(SAMPLES)!r})",
