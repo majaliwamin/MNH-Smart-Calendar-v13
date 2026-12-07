@@ -617,6 +617,7 @@ CODE["setup"] = dedent(r'''
     _uploaded_frames = globals().get("dataframes")
     if not isinstance(_uploaded_frames, dict):
         _uploaded_frames = {}
+    dataframes = _uploaded_frames
     DATASETS = {}
     DATA_PATHS = {}
     for _uploaded_name, _uploaded_frame in _uploaded_frames.items():
@@ -708,29 +709,29 @@ CODE["setup"] = dedent(r'''
 
     _UPLOAD_WIDGET = None
     _UPLOAD_STATUS = None
-    try:
-        import ipywidgets as widgets
-        from IPython.display import display
-        _UPLOAD_WIDGET = widgets.FileUpload(
-            accept=".csv,.xlsx,.xls", multiple=True,
-            description="Choose datasets",
-            style={"button_color": "#176b45"},
-            layout=widgets.Layout(width="100%"),
-        )
-        _UPLOAD_STATUS = widgets.Output()
-        _UPLOAD_WIDGET.observe(_show_dataset_upload, names="value")
-        display(widgets.VBox([
-            widgets.HTML(
-                "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
-                "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
-                "Datasets are validated and registered in this notebook session. "
-                "Then run any Q1–Q10 cell in any order.</p>"
-            ),
-            _UPLOAD_WIDGET, _UPLOAD_STATUS,
-        ]))
-    except ImportError:
-        print("Browser upload is unavailable in this kernel. Load the files into "
-              "the notebook's dataframes dictionary, then rerun this cell.")
+    if _IN_NOTEBOOK:
+        try:
+            import ipywidgets as widgets
+            from IPython.display import display
+            _UPLOAD_WIDGET = widgets.FileUpload(
+                accept=".csv,.xlsx,.xls", multiple=True,
+                description="Choose datasets",
+                style={"button_color": "#176b45"},
+                layout=widgets.Layout(width="100%"),
+            )
+            _UPLOAD_STATUS = widgets.Output()
+            _UPLOAD_WIDGET.observe(_show_dataset_upload, names="value")
+            display(widgets.VBox([
+                widgets.HTML(
+                    "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
+                    "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
+                    "Datasets are validated and registered in this notebook session. "
+                    "Then run any Q1–Q10 cell in any order.</p>"
+                ),
+                _UPLOAD_WIDGET, _UPLOAD_STATUS,
+            ]))
+        except ImportError:
+            print("Browser upload requires ipywidgets enabled in this Jupyter environment.")
 
     def require_data(key):
         if key not in DATASETS:
