@@ -433,6 +433,8 @@ CODE["setup"] = dedent(r'''
         };
       }
       function addOutputActions(output) {
+        // Question code cells receive one toolbar for their complete output area.
+        if (output.closest && output.closest(".jp-CodeCell")) { return; }
         if (output.getAttribute("data-mnh-actions") === "1") { return; }
         if ((output.textContent || "").indexOf("All code cells and outputs now have") >= 0) { return; }
         if (output.querySelector(".mnh-pub-actions")) { output.setAttribute("data-mnh-actions", "1"); return; }
@@ -481,13 +483,66 @@ CODE["setup"] = dedent(r'''
         bar.appendChild(exportButton);
         input.insertBefore(bar, input.firstChild);
       }
-      function scan() {
-        [].forEach.call(document.querySelectorAll(".jp-OutputArea-output"), addOutputActions);
-        [].forEach.call(document.querySelectorAll(".jp-Cell.jp-CodeCell"), addCellActions);
+      function questionOutputActions(cell) {
+        var area = cell.querySelector(".jp-OutputArea");
+        if (!area || area.getAttribute("data-mnh-question-actions") === "1") { return; }
+        var content = area.querySelector(".jp-OutputArea-child, .jp-OutputArea-output") || area;
+        if (!(content.textContent || "").trim() && !content.querySelector("img,svg,table,canvas")) { return; }
+        area.setAttribute("data-mnh-question-actions", "1");
+        var bar = document.createElement("div");
+        bar.setAttribute("data-mnh-question-toolbar", "1");
+        bar.style.cssText = "display:flex;justify-content:flex-end;gap:7px;margin:0 0 8px;padding:5px 7px;border-bottom:1px solid #cbd5e1";
+        var copy = actionButton("📋 Copy complete output", "Copy all text and tables from this question output", "question-output-copy", function () {
+          var clone = area.cloneNode(true);
+          var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
+          if (toolbar) { toolbar.remove(); }
+          var plain = (clone.innerText || clone.textContent || "").trim();
+          var rich = "<html><body>" + clone.innerHTML + "</body></html>";
+          if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            var item = new ClipboardItem({
+              "text/html": new Blob([rich], {type:"text/html"}),
+              "text/plain": new Blob([plain], {type:"text/plain"})
+            });
+            navigator.clipboard.write([item]).then(
+              function () { setLabel(copy, "✓ Copied"); },
+              function () { copyText(plain, copy); }
+            );
+          } else { copyText(plain, copy); }
+        });
+        var exportButton = actionButton("⇩ Export complete output", "Export all narrative, tables and figures as a self-contained HTML file", "question-output-export", function () {
+          var clone = area.cloneNode(true);
+          var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
+          if (toolbar) { toolbar.remove(); }
+          var title = cell.querySelector(".jp-InputArea .cm-content");
+          title = title ? (title.innerText || title.textContent || "STAT 8100 question").split("\\n")[0] : "STAT 8100 question output";
+          var safeTitle = title.replace(/[<>]/g, "").slice(0,80);
+          var documentHtml = "<!doctype html><html><head><meta charset='utf-8'><title>" +
+            safeTitle + "</title><style>body{font:14px Arial,sans-serif;line-height:1.5;padding:24px;color:#172033}" +
+            "table{border-collapse:collapse;max-width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ccd3dc;text-align:left}" +
+            "img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><h2>" +
+            safeTitle + "</h2>" + clone.innerHTML + "</body></html>";
+          download(documentHtml, "STAT8100_" + safeTitle.replace(/[^a-z0-9]+/gi,"_").slice(0,50) + "_output.html",
+            "text/html;charset=utf-8", false);
+          setLabel(exportButton, "✓ Exported");
+        });
+        bar.appendChild(copy);
+        bar.appendChild(exportButton);
+        area.insertBefore(bar, area.firstChild);
       }
-      // Run one deterministic pass. JupyterLab re-renders cell content on its
-      // own, so observing its DOM would create a re-render loop here.
+      function scan() {
+        [].forEach.call(document.querySelectorAll(".jp-Cell.jp-CodeCell"), function(cell) {
+          addCellActions(cell);
+          questionOutputActions(cell);
+        });
+        [].forEach.call(document.querySelectorAll(".jp-OutputArea-output"), addOutputActions);
+      }
       scan();
+      // Observe newly rendered cell outputs: question cells are often executed
+      // after setup, so a one-time scan would miss their output toolbar.
+      if (window.MutationObserver && document.body) {
+        var observer = new MutationObserver(function() { scan(); });
+        observer.observe(document.body, {childList:true, subtree:true});
+      }
     })();
     """
     if _IN_NOTEBOOK:
