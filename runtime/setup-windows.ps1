@@ -1,7 +1,6 @@
 $ErrorActionPreference = "Stop"
 $RuntimeRoot = Join-Path $env:LOCALAPPDATA "MNHCalendar"
 $Venv = Join-Path $RuntimeRoot "jupyter-venv"
-$RepoRoot = Split-Path -Parent $PSScriptRoot
 $Requirements = Join-Path $PSScriptRoot "jupyter-requirements.txt"
 
 Write-Host "MNH Statistical Computing Studio setup" -ForegroundColor Cyan
@@ -9,25 +8,40 @@ Write-Host "This installs packages into a dedicated environment; it will not alt
 
 $PythonLauncher = Get-Command py -ErrorAction SilentlyContinue
 if (-not $PythonLauncher) {
-    throw "The Python launcher (py.exe) was not found. Install Python 3.12 or 3.11 from python.org and enable the Python Launcher."
+    throw "The Python launcher (py.exe) was not found. Install Python 3.12 or 3.11 and enable the Python Launcher."
 }
 
+# The Python Install Manager may expose uv-managed runtimes under aliases such
+# as Astral/CPython3.12.14. Discover the executable path instead of assuming
+# that "py -3.12" is a registered alias.
+$PythonCandidates = @(& py -0p 2>$null)
 $SelectedPython = $null
-foreach ($Version in @("3.12", "3.11")) {
-    & py "-$Version" --version *> $null
-    if ($LASTEXITCODE -eq 0) { $SelectedPython = $Version; break }
+foreach ($Preferred in @("3.12", "3.11")) {
+    $CandidateLine = $PythonCandidates | Where-Object { $_ -match [regex]::Escape($Preferred) } | Select-Object -First 1
+    if ($CandidateLine -and $CandidateLine -match '([A-Za-z]:\\.*?python(?:w)?\.exe)\s*$') {
+        $CandidatePath = $Matches[1]
+        if (Test-Path $CandidatePath) {
+            $SelectedPython = $CandidatePath
+            break
+        }
+    }
 }
+
 if (-not $SelectedPython) {
-    throw "Python 3.12 or 3.11 is required for this tested scientific stack. Python 3.15 is not selected automatically."
+    throw "Could not locate an installed Python 3.12 or 3.11 executable from 'py -0p'. Python 3.15 is not selected automatically."
 }
+
+$SelectedVersion = & $SelectedPython --version
+if ($LASTEXITCODE -ne 0) { throw "The selected Python executable could not run: $SelectedPython" }
+Write-Host "Selected runtime: $SelectedVersion ($SelectedPython)" -ForegroundColor Green
 
 New-Item -ItemType Directory -Force -Path $RuntimeRoot | Out-Null
-if (-not (Test-Path (Join-Path $Venv "Scripts\python.exe"))) {
-    & py "-$SelectedPython" -m venv $Venv
+if (-not (Test-Path (Join-Path $Venv "Scripts\\python.exe"))) {
+    & $SelectedPython -m venv $Venv
     if ($LASTEXITCODE -ne 0) { throw "Could not create the dedicated virtual environment." }
 }
 
-$Python = Join-Path $Venv "Scripts\python.exe"
+$Python = Join-Path $Venv "Scripts\\python.exe"
 & $Python -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
 & $Python -m pip install -r $Requirements
@@ -39,7 +53,7 @@ $Launcher = Join-Path $RuntimeRoot "Start-MNH-JupyterLab.ps1"
 $LauncherContent = @'
 $ErrorActionPreference = "Stop"
 $RuntimeRoot = Join-Path $env:LOCALAPPDATA "MNHCalendar"
-$Python = Join-Path $RuntimeRoot "jupyter-venv\Scripts\python.exe"
+$Python = Join-Path $RuntimeRoot "jupyter-venv\\Scripts\\python.exe"
 $Launcher = Join-Path $RuntimeRoot "mnh_lab.py"
 $Workspace = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "MNH-Statistical-Workspace"
 if (-not (Test-Path $Python)) { throw "MNH Jupyter environment is missing. Run setup-windows.ps1 again." }
