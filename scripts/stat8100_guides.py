@@ -1032,7 +1032,7 @@ add(
         "Yes — one diagnostic cell.",
         "Run Q10(e), then Q10(f), and look for trends in each residual plot.",
         "Use the verified Q10(f) code cell.",
-        "Scaled Schoenfeld residual plots against rank-transformed event time, predictor-specific time-trend tests, Holm-adjusted p-values and a global test.",
+        "Scaled Schoenfeld residual plots against Kaplan-Meier-transformed event time, predictor-specific time-trend tests, Holm-adjusted p-values and a global test.",
         "Any significant time trend after multiplicity adjustment.",
         "This is a Grambsch–Therneau-style Python analogue using scaled Schoenfeld residuals and rank-time trend tests; it is not an exact implementation of R survival::cox.zph().",
         "Report the scaled-residual plots, predictor-specific and global test results, adjustment method, limitation and what a violation implies.",
