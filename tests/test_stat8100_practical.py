@@ -861,3 +861,26 @@ def test_publication_table_renderer_and_question_outputs(monkeypatch):
     ):
         assert "show_publication_table(" in module.CODE[key]
         assert token in module.CODE[key]
+
+
+def test_every_code_required_question_displays_its_executable_cell():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from stat8100_code_cells import CODE, QUESTION_CODE
+    from stat8100_guides import GUIDES
+
+    assert set(QUESTION_CODE) == set(GUIDES)
+    for qid, guide in GUIDES.items():
+        cells = QUESTION_CODE[qid]
+        assert all(cell in CODE for cell in cells), qid
+        assert bool(cells) is guide["code_required"], (
+            f"{qid}: code_required={guide['code_required']} but mapped cells={cells}"
+        )
+
+    # One complete analysis cell is intentionally shared by related subquestions.
+    assert QUESTION_CODE["Q4b"] == QUESTION_CODE["Q4c"] == QUESTION_CODE["Q4d"] == ["q4"]
+    assert QUESTION_CODE["Q5b"] == QUESTION_CODE["Q5c"] == QUESTION_CODE["Q5d"] == ["q5"]
+    assert all(QUESTION_CODE[qid] == ["q6"] for qid in ("Q6a", "Q6b", "Q6c", "Q6d"))
+    assert QUESTION_CODE["Q7b"] == ["q7a"]
+    assert all(QUESTION_CODE[qid] == ["q9"] for qid in ("Q9a", "Q9c", "Q9d"))
