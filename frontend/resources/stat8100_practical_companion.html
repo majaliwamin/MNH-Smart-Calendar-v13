@@ -94,7 +94,7 @@ code{font-family:"Cascadia Code",Consolas,monospace}
 .theme-switch button.active{background:#fff;color:var(--navy)}
 body[data-companion-theme="dark"] .theme-switch button{background:#ffffff14;color:#eaf1f9;border-color:#ffffff44}
 body[data-companion-theme="dark"] .theme-switch button.active{background:#eaf1f9;color:#0b1220}
-.paired-guide-launch-section{padding:16px 0!important;border-bottom:0!important}.paired-guide-launch{display:inline-flex;align-items:center;gap:7px;background:#4c1d95;color:#fff;border:1px solid #6d28d9;border-radius:8px;padding:8px 13px;font-size:.9rem;font-weight:600;cursor:pointer;box-shadow:0 2px 7px #2e106522;transition:background .15s,transform .15s}.paired-guide-launch:hover{background:#5b21b6;transform:translateY(-1px)}.paired-guide-launch:focus-visible,.paired-guide-close:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}.paired-guide-overlay[hidden]{display:none!important}.paired-guide-overlay{position:fixed;inset:0;z-index:10000;background:rgba(5,8,20,.88);display:flex;align-items:stretch;justify-content:stretch}.paired-guide-dialog{width:100%;height:100%;height:100dvh;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}.paired-guide-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,48px);background:#241044;color:#fff;border-bottom:1px solid #6d28d9}.paired-guide-header h2{margin:0;font-size:clamp(1.1rem,2vw,1.55rem);color:#fff}.paired-guide-eyebrow{margin:0 0 3px;color:#d8b4fe;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.paired-guide-close{flex:none;background:#fff;color:#32145f;border:0;border-radius:9px;padding:10px 15px;font-weight:800;cursor:pointer}.paired-guide-content{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,48px)}.paired-guide-content .paired-special-guide{border:0;padding:0}.paired-guide-content h5{margin-top:26px}.paired-guide-content table{margin:12px 0}@media(max-width:600px){.paired-guide-header{align-items:flex-start;padding:12px}.paired-guide-close{padding:8px 10px}.paired-guide-content{padding:16px}}
+.paired-guide-launch-section{padding:16px 0!important;border-bottom:0!important}.paired-guide-launch{display:inline-flex;align-items:center;gap:7px;background:#4c1d95;color:#fff;border:1px solid #6d28d9;border-radius:8px;padding:8px 13px;font-size:.9rem;font-weight:600;cursor:pointer;box-shadow:0 2px 7px #2e106522;transition:background .15s,transform .15s}.paired-guide-launch:hover{background:#5b21b6;transform:translateY(-1px)}.special-guide-tab{display:inline-flex;align-items:center;background:#4c1d95;color:#fff!important;border:1px solid #6d28d9;border-radius:7px;padding:5px 10px;font-size:.78rem;font-weight:600;text-decoration:none;cursor:pointer}.special-guide-tab:hover{background:#5b21b6}.special-guide-tab:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}.paired-guide-launch:focus-visible,.paired-guide-close:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}.paired-guide-overlay[hidden]{display:none!important}.paired-guide-overlay{position:fixed;inset:0;z-index:10000;background:rgba(5,8,20,.88);display:flex;align-items:stretch;justify-content:stretch}.paired-guide-dialog{width:100%;height:100%;height:100dvh;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}.paired-guide-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,48px);background:#241044;color:#fff;border-bottom:1px solid #6d28d9}.paired-guide-header h2{margin:0;font-size:clamp(1.1rem,2vw,1.55rem);color:#fff}.paired-guide-eyebrow{margin:0 0 3px;color:#d8b4fe;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.paired-guide-close{flex:none;background:#fff;color:#32145f;border:0;border-radius:9px;padding:10px 15px;font-weight:800;cursor:pointer}.paired-guide-content{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,48px)}.paired-guide-content .paired-special-guide{border:0;padding:0}.paired-guide-content h5{margin-top:26px}.paired-guide-content table{margin:12px 0}@media(max-width:600px){.paired-guide-header{align-items:flex-start;padding:12px}.paired-guide-close{padding:8px 10px}.paired-guide-content{padding:16px}
 @media(prefers-contrast:more){
   .card-section,.question-card,.panel,aside{border-width:2px}
   .muted{color:var(--ink)}
@@ -896,6 +896,7 @@ else:
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Estimate two unconditional probabilities using the supplied outcome flags.</li><li>Statistical concept: A sample proportion estimates a population probability; it is not a theoretical probability.</li><li>Do you need to write code? Yes — one short calculation cell.</li><li>What to do in Jupyter: Run Q1(a), then compare the counts with the denominators.</li><li>Code to use: Use the verified Q1(a) code cell.</li><li>Output to inspect: A table with event count, denominator and sample proportion for each outcome.</li><li>Important values or observations: 47/400 preterm and 43/400 low birth weight in the actual file.</li><li>How to interpret it: These are observed sample proportions from simulated teaching data, not known population truths.</li><li>What to report: State the numerator, denominator and resulting proportion for each event.</li><li>Common mistakes to avoid: Do not use 382 as the denominator here; preterm and low_bw are complete for all 400 records.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q1a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -972,6 +973,7 @@ record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
           <p>In the simulated ANC cohort (n=400), 47/400 (0.1175) preterm delivery and 43/400 (0.1075) low birth weight. These are observed sample proportions from the recorded outcome flags, not known population probabilities.</p>
           <p class="muted"><strong>Verified source:</strong> Q1a output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Both outcome flags are complete for every record here. Do not switch to the smaller anaemia denominator used later.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1002,6 +1004,7 @@ record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Compare low-birth-weight risk in preterm and term babies and judge whether the events look independent.</li><li>Statistical concept: Conditional probability restricts the denominator to a stratum; independence requires the conditional probability to equal the marginal probability.</li><li>Do you need to write code? Yes — one calculation cell.</li><li>What to do in Jupyter: Run Q1(b), then read the contingency table and conditional proportions.</li><li>Code to use: Use the verified Q1(b) code cell.</li><li>Output to inspect: Stratum counts, denominators, conditional probabilities, risk difference and risk ratio.</li><li>Important values or observations: P(low_bw | preterm) versus P(low_bw | term) and the marginal P(low_bw).</li><li>How to interpret it: Large differences suggest dependence; similar values are consistent with independence but do not prove it.</li><li>What to report: Report both conditional probabilities and describe the direction and size of the difference.</li><li>Common mistakes to avoid: Never declare independence solely because a test is non-significant, and never infer causation.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q1b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1123,6 +1126,7 @@ record(&quot;Q1b&quot;, {
           <p>Low birth weight occurred in 14/47 (0.2979) preterm and 29/353 (0.0822) term births, compared with the marginal 43/400 = 0.1075. The risk difference is 0.2157 and the risk ratio is 3.63, so the events are not independent in these simulated data.</p>
           <p class="muted"><strong>Verified source:</strong> Q1a and Q1b outputs · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Compare conditional with marginal proportions. Similarity in a sample is not proof of independence, and dependence is not causation.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1153,6 +1157,7 @@ record(&quot;Q1b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Identify the correct measurement scale for five variables.</li><li>Statistical concept: Use only the four options in the question: nominal for unordered categories, ordinal for ordered categories, interval for equal distances without a true zero, and ratio for equal distances with a meaningful zero.</li><li>Do you need to write code? No — this is conceptual.</li><li>What to do in Jupyter: Read the concise classification table and explain each choice in your own words.</li><li>Code to use: No code is needed; use the table in the practical.</li><li>Output to inspect: A five-row table with variable, scale and justification.</li><li>Important values or observations: facility_type is nominal; education is ordinal; anc_visits, bmi and birthweight are ratio. None of these five variables is interval.</li><li>How to interpret it: The scale determines which summaries and plots are meaningful.</li><li>What to report: State one of the four supplied scales and a one-sentence justification for each variable.</li><li>Common mistakes to avoid: Do not replace the four supplied options with labels such as &#x27;discrete count&#x27; or &#x27;continuous&#x27;, and do not call facility_type ordinal.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -1173,6 +1178,7 @@ record(&quot;Q1b&quot;, {
           <p>facility_type is nominal: Peri-urban (n=133), Rural (n=113), Urban (n=154) have no intrinsic order. Education is ordinal: None (n=55), Primary (n=212), Secondary+ (n=133), an ordered attainment with unequal gaps. anc_visits is ratio: a whole-number count with a meaningful zero (no visits). bmi is ratio: a measured quantity with a meaningful zero and interpretable ratios. birthweight is ratio: a measured mass with a meaningful zero and interpretable ratios. None of these five variables is interval.</p>
           <p class="muted"><strong>Verified source:</strong> Dataset audit and column definitions · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The literal education category &#x27;None&#x27; is data, not a missing-value marker. Scale determines which summaries and plots are meaningful.</p>
+          
         </section>
         <p class="setup-note">Use only the four options given in the question: nominal, ordinal, interval, ratio.</p><section class="card-section"><h4>Measurement-scale classification table (verified against the supplied file)</h4><div style="overflow:auto"><table><thead><tr><th>Variable</th><th>Scale</th><th>Why</th><th>Verified evidence</th></tr></thead><tbody><tr><td>facility_type</td><td>Nominal</td><td>Three unordered categories.</td><td>Peri-urban (n=133), Rural (n=113), Urban (n=154)</td></tr><tr><td>education</td><td>Ordinal</td><td>Ordered attainment, but gaps are not numeric distances.</td><td>None (n=55), Primary (n=212), Secondary+ (n=133)</td></tr><tr><td>anc_visits</td><td>Ratio</td><td>Count with equal one-visit steps and a meaningful zero (no visits).</td><td>Non-negative whole-number count in the 400-row ANC file.</td></tr><tr><td>bmi</td><td>Ratio</td><td>Measured kg/m² quantity with a meaningful zero and interpretable ratios.</td><td>10 missing values; summarise on 390 evaluable records.</td></tr><tr><td>birthweight</td><td>Ratio</td><td>Measured mass with a meaningful zero and interpretable ratios.</td><td>Complete for all 400 records.</td></tr></tbody></table></div></section>
         <section class="card-section">
@@ -1204,6 +1210,7 @@ record(&quot;Q1b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Produce a transparent descriptive summary for five continuous variables.</li><li>Statistical concept: Mean and SD describe centre and spread; median and IQR are robust; missingness changes the effective sample size.</li><li>Do you need to write code? Yes — one reusable summary loop.</li><li>What to do in Jupyter: Run Q2(b) and note which variables have fewer non-missing observations.</li><li>Code to use: Use the verified Q2(b) code cell.</li><li>Output to inspect: A table with n non-missing, n missing, mean, SD, median and IQR.</li><li>Important values or observations: bmi has 10 missing; hb has 18 missing; age, gest_age and birthweight have 400 observations.</li><li>How to interpret it: Do not pretend every summary used the same 400 women.</li><li>What to report: Report each variable&#x27;s n alongside its summary statistics.</li><li>Common mistakes to avoid: Dropping missing values silently or reporting one common sample size for all variables.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1313,6 +1320,7 @@ record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
           <p>Haemoglobin used 382 non-missing values (mean 11.49 g/dL, SD 1.42, median 11.50, IQR 1.97); 18 records were missing. BMI had 10 missing values, whereas birthweight used all 400 records (mean 3,046.89 g, SD 442.44).</p>
           <p class="muted"><strong>Verified source:</strong> Q2b output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report n beside each summary. The differing denominators explain why later anaemia analyses use fewer than the full cohort.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1343,6 +1351,7 @@ record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Assess shape, symmetry, outliers and normal approximation for two variables.</li><li>Statistical concept: Histograms, KDE curves, skewness and mean-versus-median comparisons describe distributional shape.</li><li>Do you need to write code? Yes — one plotting cell.</li><li>What to do in Jupyter: Run Q2(c) and look at each histogram, mean line, median line and skewness value.</li><li>Code to use: Use the verified Q2(c) code cell.</li><li>Output to inspect: Two distribution plots plus skewness, mean, median and IQR-outlier counts.</li><li>Important values or observations: Gest_age has a left tail from preterm births; birthweight has a few low and high IQR outliers.</li><li>How to interpret it: Approximate normality is a judgement, not a binary fact from one plot.</li><li>What to report: Describe shape, centre, spread and outliers before choosing later methods.</li><li>Common mistakes to avoid: Assuming normality solely because a histogram looks vaguely bell-shaped, or deleting outliers without justification.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1444,6 +1453,7 @@ record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
           <p>Birthweight was approximately symmetric (mean 3,046.89 g versus median 3,040.50 g; skewness -0.31) with 5 low and 1 high IQR outliers. Gestational age was left-skewed (mean 38.56 weeks versus median 39.20; skewness -1.94) with 36 low IQR outliers, consistent with the preterm tail.</p>
           <p class="muted"><strong>Verified source:</strong> Q2c output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Describe shape, centre, spread and outliers before choosing later methods. Inspect flagged outliers rather than deleting them without a reason.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1474,6 +1484,7 @@ record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Quantify and interpret the association between gestational age and birthweight.</li><li>Statistical concept: Pearson measures linear association; Spearman measures monotone association using ranks.</li><li>Do you need to write code? Yes — one plotting and calculation cell.</li><li>What to do in Jupyter: Run Q2(d) and read the scatterplot before the correlation numbers.</li><li>Code to use: Use the verified Q2(d) code cell.</li><li>Output to inspect: A scatterplot with fitted line, Pearson r with CI and p-value, and Spearman rho with p-value.</li><li>Important values or observations: The sign and size of both coefficients, plus any visible curvature or influential points.</li><li>How to interpret it: Choose the coefficient that matches the observed relationship and the question of interest.</li><li>What to report: Report both coefficients, then state which is more appropriate and why.</li><li>Common mistakes to avoid: Interpreting correlation as causation, or choosing Pearson without looking at the scatterplot.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1560,6 +1571,7 @@ record(&quot;Q2d&quot;, {
           <p>Gestational age and birthweight showed a positive association (Pearson r=0.365, 95% CI 0.277 to 0.447, p&lt;0.0001; Spearman rho=0.331, p&lt;0.0001; n=400). The rank-based estimate is close to the Pearson estimate, which is reassuring, but the scatterplot and influence diagnostics are still needed before ruling out influential points.</p>
           <p class="muted"><strong>Verified source:</strong> Q2c and Q2d outputs · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report both coefficients and inspect the scatterplot first. An observational association is not evidence that gestational age causes birthweight.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1590,6 +1602,7 @@ record(&quot;Q2d&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Build a t-based confidence interval step by step and verify it in SciPy.</li><li>Statistical concept: The standard error is SD/sqrt(n); the critical value comes from t with n-1 degrees of freedom.</li><li>Do you need to write code? Yes — one manual calculation cell.</li><li>What to do in Jupyter: Run Q3(a) and read each intermediate quantity in the table.</li><li>Code to use: Use the verified Q3(a) code cell.</li><li>Output to inspect: A table of mean, SD, n, df, SE, critical t and both pairs of CI endpoints.</li><li>Important values or observations: Manual lower/upper and SciPy lower/upper agree within numerical precision.</li><li>How to interpret it: This is an interval for the population mean, estimated from the sample.</li><li>What to report: Report the mean, SE, df, critical value and the 95% CI.</li><li>Common mistakes to avoid: Using z instead of t without justification, or saying there is a 95% chance the true mean lies in this fixed interval.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q3a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1667,6 +1680,7 @@ record(&quot;Q3a&quot;, {
           <p>Mean birthweight was 3,046.89 g (SD 442.44, n=400, df=399); SE = SD/sqrt(n) = 22.12 g and the critical t value is 1.966. The 95% t interval was 3,003.40 to 3,090.38 g, matching the SciPy endpoints 3,003.40 to 3,090.38 g.</p>
           <p class="muted"><strong>Verified source:</strong> Q3a output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The interval targets the population mean, not the range of individual births. A 95% procedure has long-run coverage under its assumptions.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1697,6 +1711,7 @@ record(&quot;Q3a&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Estimate a binary outcome prevalence with an appropriate binomial interval.</li><li>Statistical concept: The denominator is the number of non-missing anaemia records; Wilson is suitable for proportions.</li><li>Do you need to write code? Yes — one calculation cell.</li><li>What to do in Jupyter: Run Q3(b) and read the event count, denominator and Wilson interval.</li><li>Code to use: Use the verified Q3(b) code cell.</li><li>Output to inspect: Event count, eligible denominator, prevalence, Wilson CI and number excluded.</li><li>Important values or observations: 139 events out of 382 evaluable records; 18 records excluded because anaemia is missing.</li><li>How to interpret it: Missingness must be reported so the denominator is auditable.</li><li>What to report: Report the numerator, denominator, prevalence and CI method.</li><li>Common mistakes to avoid: Using all 400 as the denominator, or using a normal approximation without checking counts.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q3b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1760,6 +1775,7 @@ record(&quot;Q3b&quot;, {
           <p>Anaemia prevalence was 139/382 = 0.3639 (36.39%), with 18 records excluded because anaemia was missing. The 95% Wilson interval was 31.72% to 41.33%.</p>
           <p class="muted"><strong>Verified source:</strong> Q3b output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State the evaluable denominator and exclusions. The interval describes prevalence, not an individual woman&#x27;s probability of anaemia.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1790,6 +1806,7 @@ record(&quot;Q3b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Interpret what a 95% confidence interval does and does not mean.</li><li>Statistical concept: Confidence level refers to the long-run performance of the interval procedure; width shrinks roughly with 1/sqrt(n).</li><li>Do you need to write code? No — this is interpretation.</li><li>What to do in Jupyter: Write a short explanation using the Q3(a) and Q3(b) intervals as examples.</li><li>Code to use: No new code is required; reuse the verified outputs.</li><li>Output to inspect: Your written interpretation, not a new table.</li><li>Important values or observations: The interval width and the sample sizes from Q3(a) and Q3(b).</li><li>How to interpret it: A larger sample gives a narrower interval, all else equal; four times n roughly halves the width.</li><li>What to report: Report a correct frequentist interpretation and a precision statement.</li><li>Common mistakes to avoid: Reversing the logic of confidence, or promising that quadrupling n always halves width exactly.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -1810,6 +1827,7 @@ record(&quot;Q3b&quot;, {
           <p>The Q3a interval for mean birthweight is 3,003.40 to 3,090.38 g (width 86.98 g; n=400), while the Q3b interval for anaemia prevalence is 31.72% to 41.33% (n=382). A 95% confidence level is a long-run property of the interval procedure. Other things equal, four times the sample size divides the standard error, and therefore approximately the interval width, by two.</p>
           <p class="muted"><strong>Verified source:</strong> Q3a and Q3b outputs · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Do not say there is a 95% probability that the fixed parameter lies in this one interval. The two intervals also have different denominators and answer different questions.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1840,6 +1858,7 @@ record(&quot;Q3b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Compare subgroup means and their uncertainty without over-reading interval overlap.</li><li>Statistical concept: Separate t intervals describe each subgroup mean; overlap is not a formal test of equality.</li><li>Do you need to write code? Yes — one estimation and plotting cell.</li><li>What to do in Jupyter: Run Q3(d) and compare Urban, Peri-urban and Rural estimates and interval widths.</li><li>Code to use: Use the verified Q3(d) code cell.</li><li>Output to inspect: A subgroup summary table and a point plot with 95% CIs.</li><li>Important values or observations: Subgroup n, means and interval endpoints.</li><li>How to interpret it: Intervals that overlap do not prove means are equal, and non-overlap is not the only way to detect a difference.</li><li>What to report: Report each subgroup estimate with n and CI, then describe patterns cautiously.</li><li>Common mistakes to avoid: Using interval overlap as a significance test, or ignoring unequal subgroup sizes.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q3d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -1938,6 +1957,7 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
           <p>Mean birthweight was Urban 3,110.44 g (n=154, 95% CI 3,038.47 to 3,182.41); Peri-urban 2,989.60 g (n=133, 95% CI 2,915.44 to 3,063.77); Rural 3,027.72 g (n=113, 95% CI 2,946.90 to 3,108.53). These separate intervals show precision within each facility group; overlap alone is not a formal test of equal means.</p>
           <p class="muted"><strong>Verified source:</strong> Q3d output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A formal comparison requires a model-based approach such as the birthweight model in Q8d. Unequal subgroup sample sizes make interval widths hard to compare informally.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -1968,6 +1988,7 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Translate the research question into a testable hypothesis pair.</li><li>Statistical concept: H0 states no mean difference; H1 states a two-sided difference unless pre-specified otherwise.</li><li>Do you need to write code? No — conceptual framing; Q4c produces the test.</li><li>What to do in Jupyter: State H0: mu_Yes = mu_No, H1: mu_Yes != mu_No, alpha=0.05 before reading Q4c.</li><li>Code to use: Use the verified Q4c code cell after stating hypotheses.</li><li>Output to inspect: Your H0/H1, alpha and test direction.</li><li>Important values or observations: Hypotheses must be set before seeing p-values.</li><li>How to interpret it: IPTp3 receipt is observational; hypotheses concern mean birthweight difference, not causation.</li><li>What to report: Report H0, H1, alpha and two-sided test choice.</li><li>Common mistakes to avoid: Choosing direction after seeing the data or omitting H0.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -1988,6 +2009,7 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
           <p>Work through the State the null and alternative hypotheses for comparing birthweight by IPTp3 status. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Reporting only a p-value without hypotheses.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2018,6 +2040,7 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Assess assumptions before selecting the t-test variant.</li><li>Statistical concept: Independence comes from design; normality and variance equality are assessed from data.</li><li>Do you need to write code? Yes — Q4c includes assumption checks.</li><li>What to do in Jupyter: Run Q4c and inspect group n/SD, Levene p, and plots before reading Welch output.</li><li>Code to use: Use the verified Q4c code cell.</li><li>Output to inspect: Group summaries, plots, Levene p and normality evidence.</li><li>Important values or observations: Whether variance/normality concerns warrant Welch or a sensitivity test.</li><li>How to interpret it: Moderate/large samples are fairly robust to mild non-normality; Welch is safer under variance imbalance.</li><li>What to report: State assumptions checked, evidence, and why Welch was used.</li><li>Common mistakes to avoid: Ignoring variance checks or claiming normality without evidence.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q4" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q4</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -2101,6 +2124,7 @@ record(&quot;Q4&quot;, {
           <p>Work through the Check two-sample t-test assumptions (independence, normality, equal variances) with plots and formal tests where appropriate. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Using pooled t-test despite unequal variances.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2131,6 +2155,7 @@ record(&quot;Q4&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Estimate and test the mean birthweight difference by IPTp3 status.</li><li>Statistical concept: Welch&#x27;s t-test compares means without assuming equal variances.</li><li>Do you need to write code? Yes — one comparison cell.</li><li>What to do in Jupyter: Run Q4c and record group means, Yes-minus-No difference, 95% CI, t, df, p.</li><li>Code to use: Use the verified Q4c code cell.</li><li>Output to inspect: Group means/SDs/n, mean difference, Welch 95% CI, t, df, p-value.</li><li>Important values or observations: Difference size, CI location relative to 0, and p-value.</li><li>How to interpret it: Observational comparison; not causal.</li><li>What to report: Report both group means, difference with 95% CI, t(df), p-value and plain-language conclusion.</li><li>Common mistakes to avoid: Reporting p-value without CI/effect size or claiming causation.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2151,6 +2176,7 @@ record(&quot;Q4&quot;, {
           <p>Work through the Carry out the appropriate t-test. Report the difference in means, its 95% confidence interval and the p-value. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Omitting units or test type.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2181,6 +2207,7 @@ record(&quot;Q4&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Use a rank-based sensitivity analysis.</li><li>Statistical concept: Wilcoxon rank-sum tests distribution/rank differences; it is not identical to a mean-difference test.</li><li>Do you need to write code? Yes — Q4c includes rank-sum output.</li><li>What to do in Jupyter: Run Q4c and compare Welch and rank-sum conclusions.</li><li>Code to use: Use the verified Q4c code cell.</li><li>Output to inspect: Mann-Whitney U and p-value, alongside Welch results.</li><li>Important values or observations: Whether conclusions agree.</li><li>How to interpret it: Agreement increases confidence; disagreement prompts distribution/outlier review.</li><li>What to report: Report both tests and state whether conclusions agree.</li><li>Common mistakes to avoid: Calling rank-sum a median test in all cases or ignoring its different null.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2201,6 +2228,7 @@ record(&quot;Q4&quot;, {
           <p>Work through the Repeat the comparison with a Wilcoxon rank-sum test. Do the conclusions agree? and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Treating Wilcoxon as interchangeable with t-test.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2231,8 +2259,7 @@ record(&quot;Q4&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Recognise repeated measurements on the same women as paired data.</li><li>Statistical concept: Paired analysis uses within-woman differences; independence applies to pairs, not repeated rows.</li><li>Do you need to write code? No — conceptual framing; Q5c produces the test.</li><li>What to do in Jupyter: Confirm bp_paired.csv has two measurements per id and state the pairing rationale.</li><li>Code to use: Use the verified Q5c code cell after the rationale.</li><li>Output to inspect: Pairing rationale and analysis unit (woman/pair).</li><li>Important values or observations: The two SBP values per woman are correlated, so two-sample assumptions fail.</li><li>How to interpret it: This is a within-woman comparison across two visits.</li><li>What to report: Report that measurements are paired by id and analysed as within-woman differences.</li><li>Common mistakes to avoid: Treating 120 measurements as 120 independent observations.</li></ol>
         </section>
-
-<section class="card-section paired-guide-launch-section"><button type="button" class="paired-guide-launch" data-open-paired-guide aria-haspopup="dialog">Open special guide <span aria-hidden="true">↗</span></button><div class="paired-guide-overlay" data-paired-guide-overlay hidden role="dialog" aria-modal="true" aria-label="Special guide: Understanding paired data"><div class="paired-guide-dialog"><header class="paired-guide-header"><div><p class="paired-guide-eyebrow">STAT 8100 · Q5a</p><h2>Special guide: Understanding paired data</h2></div><button type="button" class="paired-guide-close" data-close-paired-guide aria-label="Close special guide">Close ✕</button></header><div class="paired-guide-content"><section class="card-section paired-special-guide">
+        <section class="card-section paired-guide-launch-section"><button type="button" class="paired-guide-launch" data-open-paired-guide aria-haspopup="dialog">Open special guide <span aria-hidden="true">↗</span></button><div class="paired-guide-overlay" data-paired-guide-overlay hidden role="dialog" aria-modal="true" aria-label="Special guide: Understanding paired data"><div class="paired-guide-dialog"><header class="paired-guide-header"><div><p class="paired-guide-eyebrow">STAT 8100 · Q5a</p><h2>Special guide: Understanding paired data</h2></div><button type="button" class="paired-guide-close" data-close-paired-guide aria-label="Close special guide">Close ✕</button></header><div class="paired-guide-content"><section class="card-section paired-special-guide">
 <h4>Special guide: Understanding paired data</h4>
 <p>A paired design is used when two observations are linked to the same participant (or deliberately matched participants). It preserves the link and analyses the within-person difference. An independent two-sample test is for two unrelated groups.</p>
 <h5>Example 1 — Maternal health: systolic blood pressure at ANC booking and 36 weeks</h5>
@@ -2287,6 +2314,7 @@ record(&quot;Q4&quot;, {
           <p>Work through the Explain why a paired test, not a two-sample test, is appropriate here. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Using a two-sample test on paired data.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2317,6 +2345,7 @@ record(&quot;Q4&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Check the paired-difference distribution before using a paired t-test.</li><li>Statistical concept: Paired t-test assumes approximate normality of differences, especially relevant at small n.</li><li>Do you need to write code? Yes — Q5c computes differences and checks normality.</li><li>What to do in Jupyter: Run Q5c and inspect difference mean/SD, histogram and Shapiro-Wilk p-value.</li><li>Code to use: Use the verified Q5c code cell.</li><li>Output to inspect: Difference summary, histogram/profile plot, Shapiro-Wilk W and p-value.</li><li>Important values or observations: Whether differences are roughly symmetric without extreme outliers.</li><li>How to interpret it: Mild non-normality can be acceptable; strong skew/outliers may warrant Wilcoxon signed-rank.</li><li>What to report: Report difference distribution evidence and justify paired t-test suitability.</li><li>Common mistakes to avoid: Checking raw group normality instead of difference normality.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q5" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q5</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -2405,6 +2434,7 @@ record(&quot;Q5&quot;, {
           <p>Work through the Calculate within-woman SBP change from booking to 36 weeks and check that its distribution is suitable for a paired t-test. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Testing the wrong normality target.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2435,6 +2465,7 @@ record(&quot;Q5&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Test and estimate the mean within-woman SBP change.</li><li>Statistical concept: Paired t-test evaluates mean difference against zero.</li><li>Do you need to write code? Yes — one paired-analysis cell.</li><li>What to do in Jupyter: Run Q5c and record booking mean, 36-week mean, mean change, 95% CI, t, df, p.</li><li>Code to use: Use the verified Q5c code cell.</li><li>Output to inspect: Paired summaries, mean change, 95% CI, paired t, df, p-value.</li><li>Important values or observations: Direction, CI, and p-value.</li><li>How to interpret it: Positive mean change means higher average SBP at 36 weeks in this sample.</li><li>What to report: Report mean change in mmHg with 95% CI, t(df), p-value and plain-language interpretation.</li><li>Common mistakes to avoid: Reporting only p-value or omitting units.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2455,6 +2486,7 @@ record(&quot;Q5&quot;, {
           <p>Work through the Test whether mean blood pressure changed between the two visits. Report the mean change with a 95% confidence interval and interpret it. and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Interpreting without clinical/statistical context.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2485,6 +2517,7 @@ record(&quot;Q5&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Understand the consequence of ignoring pairing.</li><li>Statistical concept: An independent test treats repeated measures as unrelated and usually inflates SE/p-value.</li><li>Do you need to write code? Yes — Q5c includes the incorrect independent comparison.</li><li>What to do in Jupyter: Run Q5c and compare paired vs independent t, SE/p-value and conclusion.</li><li>Code to use: Use the verified Q5c code cell.</li><li>Output to inspect: Incorrect independent test output beside paired test.</li><li>Important values or observations: Independent test ignores within-woman correlation and loses power.</li><li>How to interpret it: Paired test is correct; independent test is shown only as a contrast.</li><li>What to report: Report both and explain why the independent test is inappropriate.</li><li>Common mistakes to avoid: Using the independent test as the final answer.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2505,6 +2538,7 @@ record(&quot;Q5&quot;, {
           <p>Work through the Run the (inappropriate) two-sample t-test on the same data. How do the results differ, and why? and write the reasoning in your own words.</p>
           <p class="muted"><strong>Verified source:</strong> Question guidance</p>
           <p class="muted"><strong>Teaching note:</strong> Accepting the independent test for paired data.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2535,6 +2569,7 @@ record(&quot;Q5&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Visualise group distributions before formal testing.</li><li>Statistical concept: Plots reveal spread, skew, outliers and potential variance differences across groups.</li><li>Do you need to write code? Yes — Q6 includes the plot.</li><li>What to do in Jupyter: Run Q6 and examine group medians/spread and outliers in the plot.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Box/violin plot of hb by facility_type.</li><li>Important values or observations: Visible shifts in centre, spread differences, and outliers.</li><li>How to interpret it: Visual differences are descriptive; formal tests quantify evidence.</li><li>What to report: Describe the pattern seen in the plot before reporting tests.</li><li>Common mistakes to avoid: Drawing conclusions from the plot alone.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q6" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q6</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -2636,6 +2671,7 @@ record(&quot;Q6&quot;, {
           <p>Box/violin plot by facility type should be inspected before tests. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Use the plot to assess spread/outliers; do not draw formal conclusions from it alone.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2666,6 +2702,7 @@ record(&quot;Q6&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Check one-way ANOVA assumptions before interpreting F-test.</li><li>Statistical concept: ANOVA assumes independent groups, approximately normal residuals, and homogeneity of variances. Decide systematically either by the critical-region route (observed F beyond the F critical value) or the p-value route (p &lt;= alpha), with &#x27;do not reject H0&#x27; otherwise. The MUST program example in the Hypothesis Testing Lab states H0: all program means are equal for one module and H1: at least one program mean differs.</li><li>Do you need to write code? Yes — Q6 includes diagnostics and ANOVA.</li><li>What to do in Jupyter: Run Q6 and read Levene p, residual diagnostics and ANOVA F/df/p.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Levene test, residual plots/checks, ANOVA table (F, df, p).</li><li>Important values or observations: Levene p for variance homogeneity; residual pattern for normality.</li><li>How to interpret it: If Levene is significant, interpret equal-variance ANOVA cautiously and use robust/sensitivity checks.</li><li>What to report: Report ANOVA F(df1,df2), p-value, and assumption-check results.</li><li>Common mistakes to avoid: Ignoring Levene or residual diagnostics.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2686,6 +2723,7 @@ record(&quot;Q6&quot;, {
           <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Check Levene and residuals before trusting equal-variance ANOVA; report F(df1,df2) and p with assumption context.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2716,6 +2754,7 @@ record(&quot;Q6&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Identify which group pairs differ after a significant overall test, adjusting for multiplicity.</li><li>Statistical concept: Tukey HSD controls family-wise error for all pairwise mean comparisons under equal-variance assumptions.</li><li>Do you need to write code? Yes — Q6 includes Tukey output.</li><li>What to do in Jupyter: Run Q6 and read each pair&#x27;s mean difference, 95% CI and adjusted p-value.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Tukey HSD table with pair, mean difference, CI, adjusted p, reject decision.</li><li>Important values or observations: Which pairs exclude 0 / have small adjusted p-values and the direction/magnitude of differences.</li><li>How to interpret it: Post-hoc interpretation should follow the overall test and respect assumption limitations.</li><li>What to report: Report adjusted pairwise differences with CIs and p-values for differing pairs.</li><li>Common mistakes to avoid: Running unadjusted pairwise t-tests or reporting all pairs as significant after significant ANOVA.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2736,6 +2775,7 @@ record(&quot;Q6&quot;, {
           <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Tukey controls family-wise error for pairwise comparisons; report adjusted differences with CIs and adjusted p-values.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2766,6 +2806,7 @@ record(&quot;Q6&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Use a rank-based sensitivity check when ANOVA assumptions are doubtful.</li><li>Statistical concept: Kruskal-Wallis compares distributions/ranks across groups without assuming normal residuals/equal variances.</li><li>Do you need to write code? Yes — Q6 includes Kruskal-Wallis output.</li><li>What to do in Jupyter: Run Q6 and compare Kruskal-Wallis H/p with ANOVA conclusion.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Kruskal-Wallis H statistic and p-value.</li><li>Important values or observations: Whether the sensitivity conclusion agrees with ANOVA.</li><li>How to interpret it: Agreement strengthens confidence; disagreement points to assumption sensitivity/outliers.</li><li>What to report: Report Kruskal-Wallis result and state whether it agrees with ANOVA.</li><li>Common mistakes to avoid: Treating Kruskal-Wallis as identical to ANOVA on means.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2786,6 +2827,7 @@ record(&quot;Q6&quot;, {
           <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Kruskal-Wallis is a rank-based sensitivity check; compare its conclusion with ANOVA when Levene suggests variance heterogeneity.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2816,6 +2858,7 @@ record(&quot;Q6&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Understand multiplicity/family-wise error inflation.</li><li>Statistical concept: Multiple unadjusted tests increase the chance of at least one false positive; Tukey adjusts for all pairwise comparisons.</li><li>Do you need to write code? No — conceptual; grounded in Q6c output.</li><li>What to do in Jupyter: Compare number of pairwise tests to family-wise error risk and explain Tukey adjustment.</li><li>Code to use: Use Q6c Tukey table as the concrete example.</li><li>Output to inspect: Explanation of multiplicity problem and Tukey&#x27;s adjustment.</li><li>Important values or observations: That three groups imply three pairwise comparisons and inflated false-positive risk if unadjusted.</li><li>How to interpret it: Multiplicity is a general inference issue, not data-specific.</li><li>What to report: State the problem (inflated Type I error) and solution (Tukey-adjusted pairwise CIs/p-values).</li><li>Common mistakes to avoid: Saying ANOVA removes the need for any adjustment in post-hoc pairwise testing.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -2836,6 +2879,7 @@ record(&quot;Q6&quot;, {
           <p>Separate pairwise t-tests inflate family-wise Type I error. Tukey HSD adjusts pairwise CIs/p-values for multiple comparisons. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> With three groups there are three pairwise comparisons; Tukey addresses multiplicity.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -2866,6 +2910,7 @@ record(&quot;Q6&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Summarise a categorical association with counts and row percentages.</li><li>Statistical concept: Row percentages describe anaemia distribution within each education level.</li><li>Do you need to write code? Yes — Q7(a) produces the table.</li><li>What to do in Jupyter: Run Q7(a) and read observed counts and row percentages.</li><li>Code to use: Use the verified Q7(a) code cell.</li><li>Output to inspect: Two-way observed table and row percentages.</li><li>Important values or observations: How anaemia proportion varies by education category.</li><li>How to interpret it: Table shows association pattern, not causation.</li><li>What to report: Report counts and row percentages clearly with denominators.</li><li>Common mistakes to avoid: Reporting percentages without counts/denominators.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q7a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -3014,6 +3059,7 @@ record(&quot;Q7a&quot;, {
           <p>By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p>
           <p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report counts and row percentages; table is descriptive before chi-square inference.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3044,6 +3090,7 @@ record(&quot;Q7a&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Test independence between two categorical variables.</li><li>Statistical concept: Chi-squared test compares observed and expected counts under independence; expected counts should generally be &gt;=5.</li><li>Do you need to write code? Yes — Q7(a) includes expected counts and chi-squared test.</li><li>What to do in Jupyter: Run Q7(a), check minimum expected count, then read chi-square, df, p.</li><li>Code to use: Use the verified Q7(a) code cell.</li><li>Output to inspect: Expected counts, chi-square statistic, df, p-value.</li><li>Important values or observations: Whether expected-count assumption is met and whether p&lt;0.05.</li><li>How to interpret it: Association is not causation.</li><li>What to report: Report chi-square(df), p-value, expected-count check, and conclusion.</li><li>Common mistakes to avoid: Using chi-square when expected counts are too small or claiming causation.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -3074,6 +3121,7 @@ record(&quot;Q7a&quot;, {
           <p>By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p>
           <p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Check expected counts before trusting chi-square approximation; association is not causation.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3104,6 +3152,7 @@ record(&quot;Q7a&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Test one proportion against a hypothesised value.</li><li>Statistical concept: Exact binomial or proportion test compares observed x/n to H0: p=0.30.</li><li>Do you need to write code? Yes — Q7(b) produces the test and CI.</li><li>What to do in Jupyter: Run Q7(b), state H0: p=0.30, H1: p!=0.30, alpha=0.05, then read estimate, CI, p.</li><li>Code to use: Use the verified Q7(b) code cell.</li><li>Output to inspect: x/n, estimated proportion, p-value, 95% CI.</li><li>Important values or observations: Whether 0.30 is inside CI and p-value.</li><li>How to interpret it: This tests the simulated cohort proportion, not a clinical guideline.</li><li>What to report: Report x/n, estimate, 95% CI, test statistic/p-value and conclusion.</li><li>Common mistakes to avoid: Forgetting to state H0 or using wrong denominator.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q7b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -3180,6 +3229,7 @@ record(&quot;Q7b&quot;, {
           <p>Anaemia prevalence was 139/382 = 36.39% (95% CI 31.72% to 41.33%; exact binomial p=0.0073) against H0: p=0.30.</p>
           <p class="muted"><strong>Verified source:</strong> Q7b output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State H0/H1 and report estimate, CI and p-value; the 30% value is a hypothesis, not a clinical target.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3210,6 +3260,7 @@ record(&quot;Q7b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Compare two independent proportions.</li><li>Statistical concept: Two-proportion z test/Newcombe CI quantify difference in proportions; Fisher exact is a useful sensitivity check.</li><li>Do you need to write code? Yes — Q7(c) includes the comparison.</li><li>What to do in Jupyter: Run Q7(c) and read both group x/n, proportion difference, 95% CI and p-values.</li><li>Code to use: Use the verified Q7(c) code cell.</li><li>Output to inspect: Group counts/proportions, difference, 95% CI, z/Fisher p-values.</li><li>Important values or observations: Direction/size of difference and whether CI excludes 0.</li><li>How to interpret it: Observational association; not causal.</li><li>What to report: Report both proportions, difference with 95% CI and p-value.</li><li>Common mistakes to avoid: Claiming anaemia causes preterm birth.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q7c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -3277,6 +3328,7 @@ record(&quot;Q7c&quot;, {
           <p>Preterm delivery occurred in Anaemia 25/139 (17.99%) and No anaemia 22/243 (9.05%), a risk difference of 8.93% (95% CI 1.97% to 16.75%; z=2.56, p=0.0106; Fisher p=0.0146).</p>
           <p class="muted"><strong>Verified source:</strong> Q7c output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report both proportions, difference CI and p-value; keep interpretation non-causal.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3307,6 +3359,7 @@ record(&quot;Q7c&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Model birthweight as a linear function of gestational age.</li><li>Statistical concept: Simple linear regression estimates an average change in the outcome per one-unit change in the predictor.</li><li>Do you need to write code? Yes — one model-and-plot cell.</li><li>What to do in Jupyter: Run Q8(a), then read the scatterplot before the coefficient table.</li><li>Code to use: Use the verified Q8(a) code cell.</li><li>Output to inspect: Coefficients with SEs, CIs and p-values, R-squared and a fitted-line plot.</li><li>Important values or observations: The gest_age slope, its CI and R-squared.</li><li>How to interpret it: The slope is an average association, not a causal effect.</li><li>What to report: Report the fitted equation, slope with CI/p and R-squared.</li><li>Common mistakes to avoid: Interpreting the intercept outside the observed range or treating R-squared as causation.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q8a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -3388,6 +3441,7 @@ record(&quot;Q8a&quot;, {
           <p>In the simple linear model, each additional week of gestational age was associated with 65.64 g higher mean birthweight (95% CI 49.13 to 82.16, p&lt;0.0001); n=400 and R-squared=0.133. The intercept (515.69 g at zero weeks) is outside the observed range.</p>
           <p class="muted"><strong>Verified source:</strong> Q8a output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Interpret the slope in grams per week with its interval. R-squared describes explained variation, not causation or individual prediction accuracy.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3418,6 +3472,7 @@ record(&quot;Q8a&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Estimate adjusted associations with several predictors.</li><li>Statistical concept: Multiple regression estimates each coefficient conditional on the other predictors in the model.</li><li>Do you need to write code? Yes — one model cell.</li><li>What to do in Jupyter: Run Q8(b) and note the complete-case n after BMI missingness.</li><li>Code to use: Use the verified Q8(b) code cell.</li><li>Output to inspect: Adjusted coefficient table with SEs, CIs and p-values, plus R-squared and adjusted R-squared.</li><li>Important values or observations: Adjusted coefficients, especially the IPTp3 term and the reduction in n.</li><li>How to interpret it: Adjusted coefficients answer a different question from crude group differences.</li><li>What to report: Report each adjusted coefficient with CI/p and the complete-case denominator.</li><li>Common mistakes to avoid: Comparing models fitted on different samples without saying so.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q8b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -3528,6 +3583,7 @@ record(&quot;Q8b&quot;, {
           <p>In the adjusted model (n=390 after excluding 10 records with missing BMI), estimated mean birthweight differences were IPTp3 Yes versus No: 177.16 g (95% CI 94.46 to 259.86, p&lt;0.0001); per additional week of gestational age: 57.40 g (95% CI 40.77 to 74.03, p&lt;0.0001); per unit of BMI: 12.16 g (95% CI 1.76 to 22.55, p=0.0220); per additional ANC visit: 23.62 g (95% CI 2.46 to 44.77, p=0.0287). R-squared=0.183 and adjusted R-squared=0.174.</p>
           <p class="muted"><strong>Verified source:</strong> Q8b output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Name the reference level &#x27;IPTp3 No&#x27; and the complete-case denominator. Coefficients are conditional associations from observational data.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3558,6 +3614,7 @@ record(&quot;Q8b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Check whether the regression model&#x27;s assumptions are plausible.</li><li>Statistical concept: Residual plots reveal non-linearity and unequal spread; Q-Q plots assess normality; influence measures find influential records.</li><li>Do you need to write code? Yes — one diagnostic plotting cell.</li><li>What to do in Jupyter: Run Q8(b), then Q8(c), and examine each panel rather than only the Durbin-Watson number.</li><li>Code to use: Use the verified Q8(c) code cell.</li><li>Output to inspect: Four diagnostic plots, Durbin-Watson, Cook&#x27;s D threshold and top influential rows.</li><li>Important values or observations: Pattern in residuals vs fitted, Q-Q departures, funnel shapes and large Cook&#x27;s D values.</li><li>How to interpret it: Independence is mainly justified by the study design here because each id is one woman.</li><li>What to report: Report what each plot assesses and whether any concern is visible.</li><li>Common mistakes to avoid: Declaring assumptions &#x27;passed&#x27; from one plot, or deleting influential points solely because they are influential.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8c" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8c</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
@@ -3666,6 +3723,7 @@ record(&quot;Q8c&quot;, {
           <p>For the Q8b model, Durbin-Watson=1.99 is descriptive only because ANC rows have no meaningful time order; independence rests on one row per woman and the study design. The largest Cook&#x27;s distance was 0.049 at row index 243 against a 4/n screening threshold of 0.0103. The residual-versus-fitted, scale-location, Q-Q and influence plots must also be described in words because the numbers alone do not check linearity or normality.</p>
           <p class="muted"><strong>Verified source:</strong> Q8c output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Cook&#x27;s distance is a screen, not an automatic deletion rule. State what each plot shows and justify any decision about influential records.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3696,6 +3754,7 @@ record(&quot;Q8c&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Assess whether facility type improves the model after the existing predictors.</li><li>Statistical concept: Nested-model comparison tests whether the added block explains additional variation beyond the base model.</li><li>Do you need to write code? Yes — one model-comparison cell.</li><li>What to do in Jupyter: Run Q8(b), then Q8(d), and confirm both models used the same complete-case sample.</li><li>Code to use: Use the verified Q8(d) code cell.</li><li>Output to inspect: Nested F test, AIC, adjusted R-squared and complete-case n.</li><li>Important values or observations: The block p-value, AIC change and whether adjusted R-squared improves.</li><li>How to interpret it: A better fit does not establish a causal facility effect.</li><li>What to report: Report the comparison statistics and state whether facility type adds explanatory value.</li><li>Common mistakes to avoid: Comparing AIC across different samples or ignoring model complexity.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8d" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
@@ -3767,6 +3826,7 @@ record(&quot;Q8d&quot;, {
           <p>Adding facility type to the Q8b model gives mixed, weak evidence of improvement on the same complete cases (n=390): nested F with 2 numerator degrees of freedom=1.84, p=0.1594; AIC 5,787.02 versus 5,786.76 (change 0.26); adjusted R-squared 0.178 versus 0.174 (change 0.004).</p>
           <p class="muted"><strong>Verified source:</strong> Q8d output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Compare nested models only on the same sample, and weigh the block test, AIC and complexity together. A better fit is not a causal facility effect.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3797,6 +3857,7 @@ record(&quot;Q8d&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Use a fitted model to predict and distinguish two interval types.</li><li>Statistical concept: A confidence interval targets the mean response; a prediction interval includes individual residual variability.</li><li>Do you need to write code? Yes — one prediction cell.</li><li>What to do in Jupyter: Run Q8(b) and Q8(d), then Q8(e), and note which model and facility assumption each prediction uses.</li><li>Code to use: Use the verified Q8(e) code cell.</li><li>Output to inspect: Predicted mean with 95% CI and 95% prediction interval for an individual.</li><li>Important values or observations: The prediction interval must be wider than the mean-response CI.</li><li>How to interpret it: Predictions are model-based estimates for a hypothetical profile, not observed data.</li><li>What to report: Report the fitted model, covariates, prediction and both intervals.</li><li>Common mistakes to avoid: Confusing the two interval types or omitting the facility assumption when using the extended model.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8e" data-requires-setup="true" data-prereqs="q8b q8d"><div class="code-head"><span>Code cell <code>q8e</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b, q8d</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;, &#x27;q8d&#x27;)
@@ -3871,6 +3932,7 @@ record(&quot;Q8e&quot;, {
           <p>For the hypothetical profile (gest_age 39 weeks, BMI 22, IPTp3 Yes, 5 ANC visits), the base model predicted mean birthweight 3,130.85 g (95% CI 3,078.57 to 3,183.13) and an individual prediction interval 2,340.97 to 3,920.73 g. With facility type added and Urban specified, the corresponding values were 3,175.03 g (mean CI 3,102.69 to 3,247.38) and 2,385.27 to 3,964.79 g.</p>
           <p class="muted"><strong>Verified source:</strong> Q8e output · anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A prediction interval is wider than the mean-response interval because it includes residual variation for one new observation. State which model generated each number.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -3901,6 +3963,7 @@ record(&quot;Q8e&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Fit a binary-outcome model and report adjusted odds ratios.</li><li>Statistical concept: Logistic regression models log-odds; exp(coef) gives odds ratios adjusted for other predictors.</li><li>Do you need to write code? Yes — Q9 produces the model.</li><li>What to do in Jupyter: Run Q9 and read coefficients, ORs, 95% CIs and p-values.</li><li>Code to use: Use the verified Q9 code cell.</li><li>Output to inspect: Coefficient/OR table with CIs and p-values.</li><li>Important values or observations: OR direction, CI including/excluding 1, and p-values.</li><li>How to interpret it: ORs are adjusted associations in observational data, not causal effects.</li><li>What to report: Report adjusted ORs with 95% CIs and p-values for each predictor.</li><li>Common mistakes to avoid: Interpreting OR as risk ratio or omitting adjustment variables.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q9" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q9</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -3985,6 +4048,7 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report adjusted ORs with 95% CIs and p-values; OR is not a risk ratio.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4015,6 +4079,7 @@ record(&quot;Q9&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Translate adjusted ORs into plain language and distinguish OR from risk ratio.</li><li>Statistical concept: OR compares odds; RR compares probabilities. They diverge when outcome is common.</li><li>Do you need to write code? No — conceptual interpretation of Q9 output.</li><li>What to do in Jupyter: Read anaemia and anc_visits ORs from Q9 and explain them in context.</li><li>Code to use: Use the verified Q9 code cell output.</li><li>Output to inspect: Plain-language OR interpretation and OR vs RR explanation.</li><li>Important values or observations: Anaemia OR direction and anc_visits OR per-visit direction.</li><li>How to interpret it: Preterm is not rare enough to treat OR as RR automatically; keep observational wording.</li><li>What to report: Interpret each OR as adjusted odds, holding other predictors constant.</li><li>Common mistakes to avoid: Saying &#x27;twice the risk&#x27; when OR=2.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -4035,6 +4100,7 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Interpret OR as adjusted odds: anaemia OR&gt;1 means higher odds of preterm holding age and ANC visits constant; OR differs from RR because preterm is not rare.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4065,6 +4131,7 @@ record(&quot;Q9&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Convert model log-odds to predicted probabilities for specific scenarios.</li><li>Statistical concept: Prediction uses the fitted logistic model at specified covariate values.</li><li>Do you need to write code? Yes — Q9 computes scenario probabilities.</li><li>What to do in Jupyter: Run Q9 and read probabilities for age=25, anc_visits=4, anaemia=No/Yes.</li><li>Code to use: Use the verified Q9 code cell.</li><li>Output to inspect: Two scenario predicted probabilities.</li><li>Important values or observations: Difference in predicted probability by anaemia status at fixed age/ANC.</li><li>How to interpret it: Model-based predictions depend on model assumptions and are not observed individual risks.</li><li>What to report: Report both predicted probabilities and the covariate profile.</li><li>Common mistakes to avoid: Presenting predictions as certainties or ignoring model uncertainty.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -4085,6 +4152,7 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Report predicted probabilities for the specified covariate profile; predictions are model-based.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4115,6 +4183,7 @@ record(&quot;Q9&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Visualise model-predicted probabilities across ANC visits by anaemia status.</li><li>Statistical concept: Plot shows adjusted model predictions, holding age at mean.</li><li>Do you need to write code? Yes — Q9 generates the plot.</li><li>What to do in Jupyter: Run Q9 and inspect lines for anaemia vs no anaemia across anc_visits.</li><li>Code to use: Use the verified Q9 code cell.</li><li>Output to inspect: Prediction plot with anc_visits on x-axis and predicted probability on y-axis.</li><li>Important values or observations: Slope/direction by ANC visits and separation by anaemia status.</li><li>How to interpret it: Plot reflects model assumptions; it is not raw data.</li><li>What to report: Describe the pattern and state age was held at its mean.</li><li>Common mistakes to avoid: Interpreting plot as causal or ignoring held-constant covariates.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="no-code">No code cell is required for this task.</p>
@@ -4135,6 +4204,7 @@ record(&quot;Q9&quot;, {
           <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%. The prediction plot holds age at its mean and varies anc_visits by anaemia status.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State which covariates were held constant in the plot.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4165,6 +4235,7 @@ record(&quot;Q9&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Summarise a time-to-event dataset correctly.</li><li>Statistical concept: Censoring means the event was not observed by the end of follow-up for that participant.</li><li>Do you need to write code? Yes — one descriptive cell.</li><li>What to do in Jupyter: Run Q10(a) and separate median observed follow-up from median survival.</li><li>Code to use: Use the verified Q10(a) code cell.</li><li>Output to inspect: Participant count, event count, censored count/proportion and median observed follow-up.</li><li>Important values or observations: 209 events, 291 censored and median observed follow-up of 119 days.</li><li>How to interpret it: Median observed follow-up is not an estimate of the median event-free survival time.</li><li>What to report: Report n, events, censoring proportion and the correct label for follow-up time.</li><li>Common mistakes to avoid: Equating median follow-up with median survival.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -4224,6 +4295,7 @@ record(&quot;Q10a&quot;, {
           <p>The survival file contains 500 women, with 209 readmission events and 291 censored observations (58.2%). Median observed follow-up was 119 days; that is a property of observation time, not an estimate of median readmission-free survival.</p>
           <p class="muted"><strong>Verified source:</strong> Q10a output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Censored women contribute person-time up to their last observed time. Do not treat them as event-free at the end of study.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4254,6 +4326,7 @@ record(&quot;Q10a&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Estimate event-free survival while handling censoring.</li><li>Statistical concept: Kaplan-Meier multiplies conditional survival probabilities at each event time.</li><li>Do you need to write code? Yes — one estimation and plotting cell.</li><li>What to do in Jupyter: Run Q10(b) and read the curve, pointwise CIs and risk table.</li><li>Code to use: Use the verified Q10(b) code cell.</li><li>Output to inspect: KM curve, 95% CI band, S(90), S(180), median survival and numbers at risk.</li><li>Important values or observations: Survival probabilities at 90 and 180 days and whether the median is estimable.</li><li>How to interpret it: The KM curve describes readmission-free survival in this simulated cohort.</li><li>What to report: Report S(90), S(180), median if estimable and the risk-table interpretation.</li><li>Common mistakes to avoid: Treating censored records as events or dropping them from the risk set.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -4389,6 +4462,7 @@ record(&quot;Q10b&quot;, {
           <p>Kaplan-Meier estimated readmission-free survival as 0.7637 at 90 days (95% CI 0.7225 to 0.7996) and 0.5894 at 180 days (95% CI 0.5377 to 0.6374). Median survival was 233 days (95% CI 202 to 260); 313 women remained at risk at day 90 and 152 at day 180.</p>
           <p class="muted"><strong>Verified source:</strong> Q10b output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Median observed follow-up and median survival are different quantities. Numbers at risk show where the tail of the curve is least precise.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4419,6 +4493,7 @@ record(&quot;Q10b&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Compare two censored survival experiences.</li><li>Statistical concept: The log-rank test compares observed and expected events across event times under equal survival.</li><li>Do you need to write code? Yes — one comparison cell.</li><li>What to do in Jupyter: Run Q10(c) and compare curve separation with the log-rank p-value.</li><li>Code to use: Use the verified Q10(c) code cell.</li><li>Output to inspect: Two KM curves, group medians where estimable and log-rank chi-square/p.</li><li>Important values or observations: Curve separation and the log-rank statistic/p-value.</li><li>How to interpret it: The test is association-only; it does not adjust for other covariates.</li><li>What to report: Report the two group curves, any estimable group medians and the log-rank results.</li><li>Common mistakes to avoid: Assuming crossing curves satisfy the log-rank assumptions without checking.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -4532,6 +4607,7 @@ record(&quot;Q10c&quot;, {
           <p>Kaplan-Meier curves differed by anaemia status (log-rank chi-square=22.57, df=1, p&lt;0.0001); median readmission-free survival was Anaemia 169 days; No anaemia 311 days. The test compares the entire observed curve history, not only the medians.</p>
           <p class="muted"><strong>Verified source:</strong> Q10c output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The log-rank test is unadjusted and observational. Q10e adds covariates and Q10f checks the proportional-hazards assumption.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4562,6 +4638,7 @@ record(&quot;Q10c&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Estimate a readmission rate under an exponential survival model.</li><li>Statistical concept: The exponential model assumes a constant hazard; the rate is events divided by total person-time.</li><li>Do you need to write code? Yes — one rate calculation cell.</li><li>What to do in Jupyter: Run Q10(a), then Q10(d), and compare S(90)/S(180) with the earlier KM values.</li><li>Code to use: Use the verified Q10(d) code cell.</li><li>Output to inspect: Events, person-time, rate, per-1,000 rate, exact CI and exponential S(90)/S(180).</li><li>Important values or observations: Whether the exponential probabilities are close to the KM probabilities.</li><li>How to interpret it: The constant-hazard assumption is strong and should be checked against the KM curve.</li><li>What to report: Report the rate with person-time and CI, then compare with KM.</li><li>Common mistakes to avoid: Using events/population instead of events/person-time, or ignoring the constant-hazard assumption.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -4635,6 +4712,7 @@ record(&quot;Q10d&quot;, {
           <p>There were 209 readmissions over 68,841 person-days, giving a rate of 3.036 per 1,000 person-days (95% CI 2.638 to 3.477). Under the constant-hazard exponential model, S(90)=0.7609 and S(180)=0.5790; compare these with the non-parametric Kaplan-Meier estimates before relying on the model.</p>
           <p class="muted"><strong>Verified source:</strong> Q10b and Q10d outputs · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The rate is events per person-time, not events per person. A close match at two times supports descriptive agreement but does not prove a constant hazard.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4665,6 +4743,274 @@ record(&quot;Q10d&quot;, {
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Model the hazard of readmission with covariates.</li><li>Statistical concept: A hazard ratio is a relative instantaneous event rate; an adjusted HR holds the other covariates fixed.</li><li>Do you need to write code? Yes — one Cox model cell.</li><li>What to do in Jupyter: Run Q10(e) and identify the reference group for each categorical term.</li><li>Code to use: Use the verified Q10(e) code cell.</li><li>Output to inspect: Coefficients, HRs, 95% CIs and p-values for anaemia, caesarean and age.</li><li>Important values or observations: The adjusted HRs and whether their CIs exclude 1.</li><li>How to interpret it: HR is not a risk ratio, and observational HRs are not causal effects.</li><li>What to report: Report adjusted HRs with CIs/p and reference levels.</li><li>Common mistakes to avoid: Calling HR a risk ratio or omitting reference categories.</li></ol>
         </section>
+        <section class="card-section paired-guide-launch-section"><button type="button" class="paired-guide-launch" data-open-paired-guide aria-haspopup="dialog">Open special guide <span aria-hidden="true">↗</span></button><div class="paired-guide-overlay" data-paired-guide-overlay hidden role="dialog" aria-modal="true" aria-label="Special guide: Cox regression for 28-day neonatal mortality"><div class="paired-guide-dialog"><header class="paired-guide-header"><div><p class="paired-guide-eyebrow">STAT 8100 · Q10e</p><h2>Special guide: Cox regression for 28-day neonatal mortality</h2></div><button type="button" class="paired-guide-close" data-close-paired-guide aria-label="Close special guide">Close ✕</button></header><div class="paired-guide-content"><section class="card-section cox-special-guide">
+<h4>Special guide: Cox regression for 28-day neonatal mortality</h4>
+<h5>The question it answers</h5>
+<p>Imagine following 1,000 newborns at a hospital in Southern Malawi during their first 28 days. You want to know which factors are associated with a higher or lower rate of death, while also taking account of <strong>when</strong> death occurs. Does the event happen on day 3 or day 20? Cox regression uses both the event indicator and the observed follow-up time.</p>
+<p>This is a hypothetical teaching scenario. The code below generates simulated data; it does not contain real Malawi neonatal outcomes or estimate local mortality.</p>
+<h5>Why not just count deaths?</h5>
+<ol>
+<li><strong>Timing matters.</strong> A death on day 1 and a death on day 27 contribute different follow-up histories.</li>
+<li><strong>Follow-up may be incomplete.</strong> If a family cannot be contacted after day 10, the infant's outcome after day 10 is unknown. That observation is censored at the last known follow-up time; it is not automatically a death or a confirmed 28-day survivor. Cox regression can use the known time at risk, provided the censoring process is appropriately non-informative after accounting for the model.</li>
+</ol>
+<h5>What is the hazard?</h5>
+<p>The <strong>hazard</strong> is the instantaneous event rate at a particular time among infants who have remained alive and under observation up to that time. It is not the same as the cumulative probability of dying over all 28 days.</p>
+<h5>The core idea: baseline hazard multiplied by exposure effects</h5>
+<p>The Cox model allows the baseline hazard to vary over time without specifying its exact shape. Each covariate multiplies that baseline hazard by an estimated factor. This is why the model is called <strong>semi-parametric</strong>.</p>
+<h5>Hazard ratio (HR): how to interpret it</h5>
+<table><thead><tr><th>HR</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>1.0</td><td>No difference in the instantaneous hazard, conditional on the model.</td></tr>
+<tr><td>2.0</td><td>Twice the instantaneous hazard at a given time.</td></tr>
+<tr><td>0.5</td><td>Half the instantaneous hazard at a given time.</td></tr>
+</tbody></table>
+<p><strong>Illustrative interpretation of the simulated model:</strong> if low birth weight has an adjusted HR near 2.7, infants with low birth weight have about 2.7 times the instantaneous hazard of death compared with infants without low birth weight, at the same time and holding the other included factors constant. If kangaroo mother care (KMC) has an adjusted HR near 0.5, the estimated instantaneous hazard is about half as high among infants recorded as receiving KMC, conditional on the other model variables.</p>
+<p>The data-generating coefficients in this demonstration are set to 1.0 for low birth weight, 0.5 for home delivery, 0.4 for maternal HIV and −0.7 for KMC. Their corresponding underlying hazard multipliers are exp(coefficient): approximately 2.72, 1.65, 1.49 and 0.50. Fitted estimates from a finite simulated sample will vary around these values.</p>
+<h5>Two important cautions</h5>
+<ol>
+<li><strong>HR is not “times more likely to die”.</strong> An HR of 2.7 describes the instantaneous hazard ratio, not a 2.7-fold increase in the overall 28-day probability of death.</li>
+<li><strong>Read the confidence interval.</strong> An HR of 1.6 with a 95% CI of 1.1–2.3 is compatible with a range of effect sizes. If the interval includes 1.0, the data are compatible with no hazard difference at the 5% level, subject to the model and sampling assumptions.</li>
+</ol>
+<h5>The proportional hazards assumption</h5>
+<p>The model assumes each covariate's hazard ratio is constant over follow-up. For example, an HR of 2.7 for low birth weight is assumed to apply at day 2 and day 20. If the association is much stronger in the first few days and weaker later, this assumption may be violated. Use Schoenfeld-residual-based diagnostics, including the test below and the model's <code>check_assumptions</code> output. A non-significant test is not proof that the assumption is true; consider plots, study knowledge and statistical power. If the assumption is not plausible, possible approaches include stratification, time-varying effects or splitting follow-up into clinically justified periods.</p>
+<h5>Other assumptions and design considerations</h5>
+<ul>
+<li><strong>Censoring is non-informative, conditional on the model:</strong> infants lost to follow-up should not have systematically different unobserved event risks after accounting for measured variables. If the sickest families are more likely to become unreachable, estimates may be biased.</li>
+<li><strong>Independence:</strong> infants should contribute independent observations. If infants are clustered within facilities, account for clustering (for example, with an appropriate robust variance or multilevel approach).</li>
+<li><strong>Enough events:</strong> model complexity must be supported by the number of deaths. “Ten events per predictor” is only a rough historical rule, not a universal guarantee; sparse events can produce unstable estimates.</li>
+<li><strong>Avoid inappropriate adjustment:</strong> adjusting for a mediator on the pathway between an exposure and death can change the question being estimated and may obscure part of the association.</li>
+<li><strong>Association is not automatically causation:</strong> observational differences in KMC receipt, place of delivery or maternal HIV status may reflect confounding and selection.</li>
+</ul>
+<h5>Run the complete simulated example</h5>
+<p>Run this in a Jupyter notebook. It creates its own 1,000-infant simulated dataset, follows each infant until death or day 28, treats infants without an observed death by day 28 as administratively right-censored, fits crude and mutually adjusted Cox models, checks proportional hazards, prints four publication-style tables plus a model summary, and saves the tables to an Excel workbook. The day-10 loss-to-follow-up example above explains censoring conceptually; this particular simulation does not generate early loss to follow-up. It does not use the shared STAT 8100 uploader or replace the original Q10(e) readmission model.</p>
+<p class="setup-note">One-time installation if needed: <code>%pip install lifelines openpyxl</code>. Restart the kernel if Jupyter requests it. The main practical Q10(e) example continues to use statsmodels; this is an additional lifelines demonstration.</p>
+<div class="code-wrap"><div class="code-head"><span>Q10(e) · Simulated neonatal survival analysis · Python</span><span class="code-actions"><button class="copy-code" type="button">Copy code</button></span></div><pre><code class="language-python"># Optional one-time installation in Jupyter:
+# %pip install lifelines openpyxl
+
+import numpy as np
+import pandas as pd
+from lifelines import CoxPHFitter
+from scipy.stats import chi2_contingency, fisher_exact
+from lifelines.statistics import proportional_hazard_test
+
+# Independent, reproducible simulated neonatal cohort.
+# Names are prefixed so this example does not overwrite Q10e's existing objects.
+rng = np.random.default_rng(42)
+n = 1000
+
+cox_demo_df = pd.DataFrame({
+    "low_birth_weight": rng.binomial(1, 0.25, n),
+    "home_delivery": rng.binomial(1, 0.15, n),
+    "maternal_hiv": rng.binomial(1, 0.10, n),
+    "kmc": rng.binomial(1, 0.40, n),
+})
+
+lin = (
+    1.0 * cox_demo_df.low_birth_weight
+    + 0.5 * cox_demo_df.home_delivery
+    + 0.4 * cox_demo_df.maternal_hiv
+    - 0.7 * cox_demo_df.kmc
+)
+
+t_death = rng.exponential(1 / (0.003 * np.exp(lin)))
+cox_demo_df["time"] = np.minimum(t_death, 28)
+cox_demo_df["died"] = (t_death &lt;= 28).astype(int)
+
+cox_demo_model = CoxPHFitter()
+cox_demo_model.fit(cox_demo_df, duration_col="time", event_col="died")
+cox_demo_model.print_summary()
+cox_demo_model.check_assumptions(cox_demo_df, p_value_threshold=0.05)
+
+COX_LABELS = {
+    "low_birth_weight": "Low birth weight (&lt;2.5 kg)",
+    "home_delivery": "Home delivery before referral",
+    "maternal_hiv": "Maternal HIV positive",
+    "kmc": "Kangaroo mother care received",
+}
+COX_VARS = list(COX_LABELS)
+
+
+def cox_demo_fmt_p(p):
+    return "&lt;0.001" if p &lt; 0.001 else f"{p:.3f}"
+
+
+def cox_demo_fmt_hr(hr, lo, hi):
+    return f"{hr:.2f} ({lo:.2f}-{hi:.2f})"
+
+
+def cox_demo_table1(data):
+    rows = []
+    n_all = len(data)
+    n_dead = int(data["died"].sum())
+    n_alive = n_all - n_dead
+    rows.append({
+        "Characteristic": "Number of neonates",
+        f"Total (n={n_all})": n_all,
+        f"Died (n={n_dead})": n_dead,
+        f"Survived/censored (n={n_alive})": n_alive,
+        "p-value": "",
+    })
+    for v in COX_VARS:
+        ct = pd.crosstab(data[v], data["died"]).reindex(
+            index=[0, 1], columns=[0, 1], fill_value=0
+        )
+        expected = chi2_contingency(ct, correction=False)[3]
+        p = (
+            fisher_exact(ct)[1]
+            if (expected &lt; 5).any()
+            else chi2_contingency(ct)[1]
+        )
+        yes_dead, yes_alive = ct.loc[1, 1], ct.loc[1, 0]
+        rows.append({
+            "Characteristic": f"{COX_LABELS[v]}, n (%)",
+            f"Total (n={n_all})": (
+                f"{yes_dead + yes_alive} "
+                f"({100 * (yes_dead + yes_alive) / n_all:.1f})"
+            ),
+            f"Died (n={n_dead})": (
+                f"{yes_dead} ({100 * yes_dead / n_dead:.1f})"
+                if n_dead else f"{yes_dead} (not estimable)"
+            ),
+            f"Survived/censored (n={n_alive})": (
+                f"{yes_alive} ({100 * yes_alive / n_alive:.1f})"
+                if n_alive else f"{yes_alive} (not estimable)"
+            ),
+            "p-value": cox_demo_fmt_p(p),
+        })
+    return pd.DataFrame(rows)
+
+
+def cox_demo_table_rates(data):
+    rows = []
+    for v in COX_VARS:
+        for level, name in [(1, "Yes"), (0, "No")]:
+            sub = data[data[v] == level]
+            events = int(sub["died"].sum())
+            pdays = sub["time"].sum()
+            rate = 1000 * events / pdays
+            se = 1 / np.sqrt(events) if events &gt; 0 else np.nan
+            lo, hi = (
+                (rate * np.exp(-1.96 * se), rate * np.exp(1.96 * se))
+                if events &gt; 0 else (np.nan, np.nan)
+            )
+            rows.append({
+                "Factor": COX_LABELS[v],
+                "Level": name,
+                "Neonates": len(sub),
+                "Deaths": events,
+                "Person-days": f"{pdays:,.0f}",
+                "Rate per 1,000 person-days (95% CI)": (
+                    f"{rate:.1f} ({lo:.1f}-{hi:.1f})"
+                    if events &gt; 0 else f"{rate:.1f} (CI not estimable: zero events)"
+                ),
+            })
+    return pd.DataFrame(rows)
+
+
+def cox_demo_table_cox(data, adjusted_model):
+    rows = []
+    adj = adjusted_model.summary
+    for v in COX_VARS:
+        crude_model = CoxPHFitter().fit(
+            data[[v, "time", "died"]],
+            duration_col="time",
+            event_col="died",
+        )
+        c = crude_model.summary.loc[v]
+        a = adj.loc[v]
+        rows.append({
+            "Factor": COX_LABELS[v],
+            "Crude HR (95% CI)": cox_demo_fmt_hr(
+                c["exp(coef)"], c["exp(coef) lower 95%"],
+                c["exp(coef) upper 95%"]
+            ),
+            "p-value (crude)": cox_demo_fmt_p(c["p"]),
+            "Adjusted HR (95% CI)": cox_demo_fmt_hr(
+                a["exp(coef)"], a["exp(coef) lower 95%"],
+                a["exp(coef) upper 95%"]
+            ),
+            "p-value (adjusted)": cox_demo_fmt_p(a["p"]),
+        })
+    return pd.DataFrame(rows)
+
+
+def cox_demo_table_diagnostics(data, model):
+    ph = proportional_hazard_test(
+        model, data, time_transform="rank"
+    ).summary
+    ph_tab = pd.DataFrame({
+        "Factor": [COX_LABELS[v] for v in ph.index],
+        "Chi-square": ph["test_statistic"].round(2).values,
+        "p-value": [cox_demo_fmt_p(p) for p in ph["p"]],
+        "Proportional hazards": [
+            "No evidence of violation" if p &gt;= 0.05 else "Potential violation"
+            for p in ph["p"]
+        ],
+    })
+    fit = pd.DataFrame({
+        "Statistic": [
+            "Neonates analysed", "Deaths (events)",
+            "Events per predictor", "Concordance (C-index)",
+            "Likelihood ratio test p-value", "Partial AIC",
+        ],
+        "Value": [
+            len(data), int(data["died"].sum()),
+            f"{data['died'].sum() / len(COX_VARS):.1f}",
+            f"{model.concordance_index_:.3f}",
+            cox_demo_fmt_p(model.log_likelihood_ratio_test().p_value),
+            f"{model.AIC_partial_:.1f}",
+        ],
+    })
+    return ph_tab, fit
+
+
+cox_demo_t1 = cox_demo_table1(cox_demo_df)
+cox_demo_t2 = cox_demo_table_rates(cox_demo_df)
+cox_demo_t3 = cox_demo_table_cox(cox_demo_df, cox_demo_model)
+cox_demo_t4_ph, cox_demo_t4_fit = cox_demo_table_diagnostics(
+    cox_demo_df, cox_demo_model
+)
+
+for title, tab in [
+    ("TABLE 1. Characteristics of neonates by 28-day outcome", cox_demo_t1),
+    ("TABLE 2. Neonatal mortality rate by exposure", cox_demo_t2),
+    ("TABLE 3. Crude and adjusted hazard ratios for neonatal death (Cox model)", cox_demo_t3),
+    ("TABLE 4a. Proportional hazards assumption (Schoenfeld residuals)", cox_demo_t4_ph),
+    ("TABLE 4b. Model summary", cox_demo_t4_fit),
+]:
+    print("\n" + title)
+    print(tab.to_string(index=False))
+
+print(
+    "\nNote: HR = hazard ratio; CI = confidence interval. Adjusted HRs are "
+    "mutually adjusted for all factors listed. Simulated data."
+)
+
+cox_demo_tables = {
+    "Table1_Characteristics": cox_demo_t1,
+    "Table2_Rates": cox_demo_t2,
+    "Table3_CoxHR": cox_demo_t3,
+    "Table4a_PH_test": cox_demo_t4_ph,
+    "Table4b_Fit": cox_demo_t4_fit,
+}
+try:
+    with pd.ExcelWriter("q10e_neonatal_cox_demo_tables.xlsx") as xl:
+        for name, tab in cox_demo_tables.items():
+            tab.to_excel(xl, sheet_name=name[:31], index=False)
+    print("Saved q10e_neonatal_cox_demo_tables.xlsx")
+except ImportError:
+    for name, tab in cox_demo_tables.items():
+        tab.to_csv(f"q10e_{name}.csv", index=False)
+    print("openpyxl not installed: saved each table as CSV instead")</code></pre></div>
+<h5>How to read the tables</h5>
+<ul>
+<li><strong>Table 1:</strong> describes the simulated exposure characteristics overall and by whether death was observed during follow-up. The p-values are unadjusted group comparisons, not causal tests.</li>
+<li><strong>Table 2:</strong> reports deaths per 1,000 person-days by exposure level. These are crude incidence rates, not hazard ratios.</li>
+<li><strong>Table 3:</strong> compares crude HRs with adjusted HRs. Each adjusted HR controls for the other three listed exposures.</li>
+<li><strong>Table 4a:</strong> reports the Schoenfeld-residual proportional-hazards test. A small p-value flags possible non-proportionality and should prompt inspection, not automatic acceptance or rejection of the model.</li>
+<li><strong>Table 4b:</strong> summarises sample size, events, events per predictor, concordance, likelihood-ratio test and partial AIC. These statistics answer different questions and should not be interpreted as substitutes for checking model assumptions.</li>
+</ul>
+<p><strong>One-sentence summary:</strong> Cox regression estimates how measured factors multiply the moment-to-moment hazard of an event, using both event status and follow-up time, including appropriately censored observations, while relying on the proportional hazards assumption.</p>
+</section></div></div></div></section>
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10e" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10e</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
@@ -4749,6 +5095,7 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
           <p>In the Cox model, adjusted hazard ratios were anaemia HR 1.894 (95% CI 1.443 to 2.486, p&lt;0.0001) — higher hazard at fixed covariates; caesarean HR 1.572 (95% CI 1.176 to 2.101, p=0.0022) — higher hazard at fixed covariates; age HR 1.020 (95% CI 0.998 to 1.042, p=0.0816) — no clear change in hazard at fixed covariates (analysis of 500 women and 209 events). Reference levels are anaemia = No anaemia, delivery_mode = Vaginal and age = per one-year increase. Q10f&#x27;s Schoenfeld screen flags a time trend for anaemia and caesarean, so constant hazard ratios for those terms should be treated cautiously.</p>
           <p class="muted"><strong>Verified source:</strong> Q10a, Q10e and Q10f outputs · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A hazard ratio is a relative instantaneous event rate, not a risk ratio. The age point estimate is above 1 but its interval includes 1 and p&gt;0.05, so it is not clear evidence at the 5% level.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4779,6 +5126,7 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Check whether the Cox proportional hazards assumption is plausible.</li><li>Statistical concept: Proportional hazards means covariate hazard ratios are constant over follow-up; Schoenfeld residuals should show no time trend.</li><li>Do you need to write code? Yes — one diagnostic cell.</li><li>What to do in Jupyter: Run Q10(e), then Q10(f), and look for trends in each residual plot.</li><li>Code to use: Use the verified Q10(f) code cell.</li><li>Output to inspect: Schoenfeld residual plots, correlations with log(time), p-values and Holm-adjusted p-values.</li><li>Important values or observations: Any significant time trend after multiplicity adjustment.</li><li>How to interpret it: This statsmodels-based screen is an approximate Python diagnostic, not a definitive proportional-hazards test.</li><li>What to report: Report the diagnostic method, p-values and what a violation would imply.</li><li>Common mistakes to avoid: Declaring PH validated solely because one plot looks flat, or ignoring a clear time trend.</li></ol>
         </section>
+        
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10f" data-requires-setup="true" data-prereqs="q10e"><div class="code-head"><span>Code cell <code>q10f</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10e</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q10e&#x27;,)
@@ -4884,6 +5232,7 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
           <p>The Schoenfeld-residual screen gave anaemia: Spearman rho=0.424, raw p&lt;0.0001, Holm p&lt;0.0001 (concern); caesarean: Spearman rho=0.501, raw p&lt;0.0001, Holm p&lt;0.0001 (concern); age: Spearman rho=-0.023, raw p=0.7358, Holm p=0.7358 (no flagged concern). A time trend remains for anaemia, caesarean after adjustment, so constant hazard ratios are questionable for those terms.</p>
           <p class="muted"><strong>Verified source:</strong> Q10f output · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> This is an approximate statsmodels screening test in Python, not a definitive proportional-hazards test. A violation suggests time-varying effects or stratification.</p>
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
@@ -4938,10 +5287,36 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
     fill.style.width=(n/cards.length*100)+'%';
     ptext.textContent="{n} of {cards.length} subquestions marked complete.".replace('{n}',n).replace('{cards.length}',cards.length);
   }
-  function openPairedGuide(overlay,trigger){if(!overlay)return;overlay.hidden=false;document.body.style.overflow='hidden';overlay._pairedGuideTrigger=trigger||null;const close=overlay.querySelector('[data-close-paired-guide]');if(close)close.focus();}
-  function closePairedGuide(overlay){if(!overlay)return;overlay.hidden=true;document.body.style.overflow='';if(overlay._pairedGuideTrigger)overlay._pairedGuideTrigger.focus();}
-  document.querySelectorAll('[data-open-paired-guide]').forEach(trigger=>{const overlay=trigger.parentElement.querySelector('[data-paired-guide-overlay]');trigger.addEventListener('click',()=>openPairedGuide(overlay,trigger));const close=overlay&&overlay.querySelector('[data-close-paired-guide]');if(close)close.addEventListener('click',()=>closePairedGuide(overlay));if(overlay)overlay.addEventListener('click',event=>{if(event.target===overlay)closePairedGuide(overlay);});});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'){const overlay=document.querySelector('[data-paired-guide-overlay]:not([hidden])');if(overlay)closePairedGuide(overlay);}});
+  function openPairedGuide(overlay, trigger){
+    if(!overlay) return;
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+    overlay._pairedGuideTrigger=trigger||null;
+    const close=overlay.querySelector('[data-close-paired-guide]');
+    if(close) close.focus();
+  }
+  function closePairedGuide(overlay){
+    if(!overlay) return;
+    overlay.hidden=true;
+    document.body.style.overflow='';
+    if(overlay._pairedGuideTrigger) overlay._pairedGuideTrigger.focus();
+  }
+  document.querySelectorAll('[data-open-paired-guide]').forEach(trigger=>{
+    const overlay=trigger.closest('.question-card')?.querySelector('[data-paired-guide-overlay]');
+    trigger.addEventListener('click',()=>openPairedGuide(overlay,trigger));
+    const close=overlay&&overlay.querySelector('[data-close-paired-guide]');
+    if(close) close.addEventListener('click',()=>closePairedGuide(overlay));
+    if(overlay) overlay.addEventListener('click',event=>{
+      if(event.target===overlay) closePairedGuide(overlay);
+    });
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      const overlay=document.querySelector('[data-paired-guide-overlay]:not([hidden])');
+      if(overlay) closePairedGuide(overlay);
+    }
+  });
+
   function highlight(code){
     const source=code.textContent;
     // Tokens deliberately stop at newlines so every source line can be wrapped

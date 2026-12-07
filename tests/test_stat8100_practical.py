@@ -414,8 +414,9 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
         companion,
         flags=re.S,
     )
-    assert len(code_blocks) == 27
-    assert companion.count('<button class="copy-code"') == 28
+    # 27 shared cell sources plus the Q10e guide's optional lifelines demo.
+    assert len(code_blocks) == 28
+    assert companion.count('<button class="copy-code"') == 29
     assert companion.count('data-requires-setup="true"') == 26
     assert companion.count('>Copy cell</button>') == 26
     assert 'Copy setup + cell' not in companion
@@ -438,6 +439,11 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert "<h4>Reporting guidance</h4>" in q1a
 
     decoded = [html_module.unescape(block) for block in code_blocks]
+    # The Q10e guide's optional lifelines demo is documentation, not a cell.
+    decoded = [
+        block for block in decoded
+        if not block.startswith("# Optional one-time installation in Jupyter:")
+    ]
     assert any("st.binomtest(" in block for block in decoded)
     assert any("SurvfuncRight(" in block for block in decoded)
     assert any("PHReg(" in block for block in decoded)
@@ -627,6 +633,12 @@ def test_canonical_code_cells_parse_and_html_shows_exact_source(monkeypatch):
         flags=re.S,
     )
     decoded = [html_module.unescape(block) for block in blocks]
+    guide_blocks = [
+        block for block in decoded
+        if block.startswith("# Optional one-time installation in Jupyter:")
+    ]
+    assert len(guide_blocks) == 1
+    decoded = [block for block in decoded if block not in guide_blocks]
     expected = [module.CODE["setup"]] + [
         module.CODE[cell]
         for qid in guides.GUIDES

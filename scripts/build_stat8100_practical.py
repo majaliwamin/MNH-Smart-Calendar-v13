@@ -878,35 +878,35 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     fill.style.width=(n/cards.length*100)+'%';
     ptext.textContent={JS_LABELS['progress']}.replace('{{n}}',n).replace('{{cards.length}}',cards.length);
   }}
-  function openPairedGuide(overlay, trigger){
+  function openPairedGuide(overlay, trigger){{
     if(!overlay) return;
     overlay.hidden=false;
     document.body.style.overflow='hidden';
     overlay._pairedGuideTrigger=trigger||null;
     const close=overlay.querySelector('[data-close-paired-guide]');
     if(close) close.focus();
-  }
-  function closePairedGuide(overlay){
+  }}
+  function closePairedGuide(overlay){{
     if(!overlay) return;
     overlay.hidden=true;
     document.body.style.overflow='';
     if(overlay._pairedGuideTrigger) overlay._pairedGuideTrigger.focus();
-  }
-  document.querySelectorAll('[data-open-paired-guide]').forEach(trigger=>{
+  }}
+  document.querySelectorAll('[data-open-paired-guide]').forEach(trigger=>{{
     const overlay=trigger.closest('.question-card')?.querySelector('[data-paired-guide-overlay]');
     trigger.addEventListener('click',()=>openPairedGuide(overlay,trigger));
     const close=overlay&&overlay.querySelector('[data-close-paired-guide]');
     if(close) close.addEventListener('click',()=>closePairedGuide(overlay));
-    if(overlay) overlay.addEventListener('click',event=>{
+    if(overlay) overlay.addEventListener('click',event=>{{
       if(event.target===overlay) closePairedGuide(overlay);
-    });
-  });
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){
+    }});
+  }});
+  document.addEventListener('keydown',event=>{{
+    if(event.key==='Escape'){{
       const overlay=document.querySelector('[data-paired-guide-overlay]:not([hidden])');
       if(overlay) closePairedGuide(overlay);
-    }
-  });
+    }}
+  }});
 
   function highlight(code){{
     const source=code.textContent;
