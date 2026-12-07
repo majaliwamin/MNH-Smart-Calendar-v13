@@ -810,6 +810,15 @@ CODE["setup"] = dedent(r'''
                     registry_key += f"::{sheet_name}"
                 staged.append((registry_key, filename, sheet_name, sheet_type, temp_path, frame))
 
+        # Reject duplicate canonical types and registry names before mutating
+        # the live registry, so a failed upload never leaves a half-updated state.
+        staged_keys = [row[0] for row in staged]
+        if len(staged_keys) != len(set(staged_keys)):
+            raise ValueError("Two uploaded files/sheets have the same registry name. Rename one file or sheet and upload again.")
+        staged_types = [row[3] for row in staged if row[3]]
+        if len(staged_types) != len(set(staged_types)):
+            raise ValueError("More than one uploaded file/sheet maps to the same teaching dataset type.")
+
         # Commit only after every selected file has loaded and validated successfully.
         DATASETS.clear()
         STAT8100_DATASETS.clear()
