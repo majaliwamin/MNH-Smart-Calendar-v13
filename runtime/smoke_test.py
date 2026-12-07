@@ -19,7 +19,7 @@ LOG = WORKSPACE / "smoke-server.log"
 
 def wait_for_server(process: subprocess.Popen, timeout: int = 60):
     deadline = time.monotonic() + timeout
-    url_pattern = re.compile(r"(http://127\\.0\\.0\\.1:\\d+/mnh-dashboard\\?token=([^\\s]+))")
+    url_pattern = re.compile(r"(http://127\.0\.0\.1:\d+/mnh-dashboard\?token=([^\s]+))")
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError(f"Jupyter launcher exited early ({process.returncode}).")
@@ -96,7 +96,7 @@ def main() -> int:
             token = wait_for_server(process)
             print("PASS: authenticated Jupyter Server started on loopback.")
             content = LOG.read_text(encoding="utf-8")
-            match = re.search(r"http://127\\.0\\.0\\.1:(\\d+)/mnh-dashboard", content)
+            match = re.search(r"http://127\.0\.0\.1:(\d+)/mnh-dashboard", content)
             assert match, "Dashboard URL was not written to the startup log."
             base = match.group(0).rsplit("/mnh-dashboard", 1)[0]
             dashboard_request = urllib.request.Request(
