@@ -274,6 +274,9 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     ]
 
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from stat8100_code_cells import CODE, QUESTION_CODE
     expected_mapped_cells = sum(len(mapped) for mapped in QUESTION_CODE.values())
     assert len(code_cells) >= 1 + len(QUESTION_GROUPS) + expected_mapped_cells
     assert all(
