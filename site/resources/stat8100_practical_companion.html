@@ -156,7 +156,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> first copy and run the <a href="#multi-csv-loader">shared CSV uploader</a> in the same Jupyter kernel. Then run the <a href="#setup-cell">Reusable setup cell</a> once to register the uploaded DataFrames. The setup cell does not load files.</p>
+      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Initialise and upload datasets cell</a> once, select your CSV or Excel files in its browser uploader, then run Q1–Q10 in any order. The uploaded datasets remain registered in the same kernel.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -179,7 +179,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
     </section>
 
     <section class="panel" id="setup-cell">
-      <h2>Reusable setup cell</h2>
+      <h2>Initialise and upload datasets</h2>
       <div class="code-wrap" data-cell="setup"><div class="code-head"><span>Code cell <code>setup</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code class="language-python"># Reusable setup — run this once before any question.
 from pathlib import Path
 import html as _html
@@ -651,13 +651,70 @@ _GLOBAL_ACTIONS_JS = r&quot;&quot;&quot;
     bar.appendChild(exportButton);
     input.insertBefore(bar, input.firstChild);
   }
+  function questionOutputActions(cell) {
+    var area = cell.querySelector(&quot;.jp-OutputArea&quot;);
+    if (!area || area.getAttribute(&quot;data-mnh-question-actions&quot;) === &quot;1&quot;) { return; }
+    var content = area.querySelector(&quot;.jp-OutputArea-child, .jp-OutputArea-output&quot;) || area;
+    if (!(content.textContent || &quot;&quot;).trim() &amp;&amp; !content.querySelector(&quot;img,svg,table,canvas&quot;)) { return; }
+    area.setAttribute(&quot;data-mnh-question-actions&quot;, &quot;1&quot;);
+    var bar = document.createElement(&quot;div&quot;);
+    bar.setAttribute(&quot;data-mnh-question-toolbar&quot;, &quot;1&quot;);
+    bar.style.cssText = &quot;display:flex;justify-content:flex-end;gap:7px;margin:0 0 8px;padding:5px 7px;border-bottom:1px solid #cbd5e1&quot;;
+    var copy = actionButton(&quot;📋 Copy complete output&quot;, &quot;Copy the complete question output&quot;, &quot;question-output-copy&quot;, function () {
+      var clone = area.cloneNode(true);
+      var toolbar = clone.querySelector(&quot;[data-mnh-question-toolbar]&quot;);
+      if (toolbar) { toolbar.remove(); }
+      var plain = (clone.innerText || clone.textContent || &quot;&quot;).trim();
+      var rich = &quot;&lt;html&gt;&lt;body&gt;&quot; + clone.innerHTML + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+      if (window.ClipboardItem &amp;&amp; navigator.clipboard &amp;&amp; navigator.clipboard.write) {
+        navigator.clipboard.write([new ClipboardItem({
+          &quot;text/html&quot;: new Blob([rich], {type:&quot;text/html&quot;}),
+          &quot;text/plain&quot;: new Blob([plain], {type:&quot;text/plain&quot;})
+        })]).then(function(){setLabel(copy,&quot;✓ Copied&quot;);},function(){copyText(plain,copy);});
+      } else { copyText(plain,copy); }
+    });
+    var exportButton = actionButton(&quot;⇩ Export complete output&quot;, &quot;Export narrative, tables and figures as HTML&quot;, &quot;question-output-export&quot;, function () {
+      var clone = area.cloneNode(true);
+      var toolbar = clone.querySelector(&quot;[data-mnh-question-toolbar]&quot;);
+      if (toolbar) { toolbar.remove(); }
+      var html = &quot;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&lt;title&gt;STAT 8100 question output&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&quot; + clone.innerHTML + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+      download(html, &quot;stat8100_question_output.html&quot;, &quot;text/html;charset=utf-8&quot;, false);
+      setLabel(exportButton, &quot;✓ Exported&quot;);
+    });
+    bar.appendChild(copy);
+    bar.appendChild(exportButton);
+    area.insertBefore(bar, area.firstChild);
+  }
   function scan() {
     [].forEach.call(document.querySelectorAll(&quot;.jp-OutputArea-output&quot;), addOutputActions);
-    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), addCellActions);
+    [].forEach.call(document.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), function(cell) {
+      addCellActions(cell);
+      questionOutputActions(cell);
+    });
   }
-  // Run one deterministic pass. JupyterLab re-renders cell content on its
-  // own, so observing its DOM would create a re-render loop here.
   scan();
+  // Watch only newly-created/updated output cells. Existing action markers
+  // prevent duplicate toolbars when JupyterLab re-renders the notebook.
+  var observer = new MutationObserver(function(records) {
+    records.forEach(function(record) {
+      [].forEach.call(record.addedNodes || [], function(node) {
+        if (!node || node.nodeType !== 1) { return; }
+        if (node.matches &amp;&amp; node.matches(&quot;.jp-Cell.jp-CodeCell&quot;)) {
+          addCellActions(node);
+          questionOutputActions(node);
+        }
+        if (node.querySelectorAll) {
+          [].forEach.call(node.querySelectorAll(&quot;.jp-Cell.jp-CodeCell&quot;), function(cell) {
+            addCellActions(cell);
+            questionOutputActions(cell);
+          });
+        }
+      });
+      var target = record.target &amp;&amp; record.target.closest ? record.target.closest(&quot;.jp-Cell.jp-CodeCell&quot;) : null;
+      if (target) { questionOutputActions(target); }
+    });
+  });
+  observer.observe(document.body, {childList:true,subtree:true});
 })();
 &quot;&quot;&quot;
 if _IN_NOTEBOOK:
@@ -726,11 +783,12 @@ def prepare_frame(key, frame):
     return frame
 
 
-# The shared CSV uploader owns file selection and loading. This setup cell
-# only registers its in-memory DataFrames; it never opens a dialog or reads files.
+# Combined initialisation + browser upload. One execution creates the
+# registry and uploader; uploaded DataFrames remain in this kernel for Q1–Q10.
 _uploaded_frames = globals().get(&quot;dataframes&quot;)
 if not isinstance(_uploaded_frames, dict):
     _uploaded_frames = {}
+dataframes = _uploaded_frames
 DATASETS = {}
 DATA_PATHS = {}
 for _uploaded_name, _uploaded_frame in _uploaded_frames.items():
@@ -756,6 +814,95 @@ df = globals().get(&quot;df&quot;)
 RESULTS = {}
 PROGRESS = set()
 
+def _normalise_upload_items(value):
+    if isinstance(value, dict):
+        return [{&quot;name&quot;: name, **(item if isinstance(item, dict) else {})}
+                for name, item in value.items()]
+    if isinstance(value, (tuple, list)):
+        return list(value)
+    return []
+
+def register_uploaded_files(upload_items):
+    &quot;&quot;&quot;Validate every selected file before atomically updating the shared registry.&quot;&quot;&quot;
+    global anc, bp, surv
+    staged = []
+    seen = set()
+    for item in _normalise_upload_items(upload_items):
+        name = str(item.get(&quot;name&quot;) or item.get(&quot;metadata&quot;, {}).get(&quot;name&quot;) or &quot;upload.csv&quot;)
+        suffix = Path(name).suffix.lower()
+        if suffix not in {&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;}:
+            raise ValueError(f&quot;{name}: choose a CSV or Excel file.&quot;)
+        raw = item.get(&quot;content&quot;, b&quot;&quot;)
+        if hasattr(raw, &quot;tobytes&quot;):
+            raw = raw.tobytes()
+        raw = bytes(raw)
+        if not raw:
+            raise ValueError(f&quot;{name}: the selected file is empty.&quot;)
+        stream = io.BytesIO(raw)
+        if suffix == &quot;.csv&quot;:
+            frame = pd.read_csv(stream)
+        else:
+            frame = pd.read_excel(stream)
+        key = _identify_dataset(name, frame.columns)
+        if key is None:
+            key = _identify_dataset(&quot;uploaded.csv&quot;, frame.columns)
+        if key is None:
+            raise ValueError(
+                f&quot;{name}: dataset type not recognised. Check its filename and columns.&quot;
+            )
+        if key in seen or key in DATASETS:
+            raise ValueError(
+                f&quot;Only one file per dataset type is allowed ({key}). &quot;
+                &quot;Remove the duplicate selection and try again.&quot;
+            )
+        seen.add(key)
+        staged.append((key, name, prepare_frame(key, frame)))
+    if not staged:
+        raise ValueError(&quot;Select at least one CSV or Excel dataset.&quot;)
+    for key, name, frame in staged:
+        DATASETS[key] = frame
+        DATA_PATHS[key] = Path(name)
+    dataframes.update({name: frame.copy() for _, name, frame in staged})
+    anc, bp, surv = DATASETS.get(&quot;anc&quot;), DATASETS.get(&quot;bp&quot;), DATASETS.get(&quot;survival&quot;)
+    return staged
+
+def _show_dataset_upload(change):
+    with _UPLOAD_STATUS:
+        _UPLOAD_STATUS.clear_output()
+        try:
+            staged = register_uploaded_files(change[&quot;new&quot;])
+            print(&quot;Registered dataset(s):&quot;)
+            for key, name, frame in staged:
+                print(f&quot;  ✓ {key}: {name} — {len(frame):,} rows × {len(frame.columns):,} columns&quot;)
+            print(&quot;You can now run any Q1–Q10 analysis cell.&quot;)
+        except Exception as exc:
+            print(f&quot;Upload not registered: {exc}&quot;)
+
+_UPLOAD_WIDGET = None
+_UPLOAD_STATUS = None
+if _IN_NOTEBOOK:
+    try:
+        import ipywidgets as widgets
+        from IPython.display import display
+        _UPLOAD_WIDGET = widgets.FileUpload(
+            accept=&quot;.csv,.xlsx,.xls&quot;, multiple=True,
+            description=&quot;Choose datasets&quot;,
+            style={&quot;button_color&quot;: &quot;#176b45&quot;},
+            layout=widgets.Layout(width=&quot;100%&quot;),
+        )
+        _UPLOAD_STATUS = widgets.Output()
+        _UPLOAD_WIDGET.observe(_show_dataset_upload, names=&quot;value&quot;)
+        display(widgets.VBox([
+            widgets.HTML(
+                &quot;&lt;h3 style=&#x27;margin:0&#x27;&gt;STAT 8100 · Initialise and upload datasets&lt;/h3&gt;&quot;
+                &quot;&lt;p style=&#x27;margin:4px 0 8px&#x27;&gt;Select one or more CSV or Excel files. &quot;
+                &quot;Datasets are validated and registered in this notebook session. &quot;
+                &quot;Then run any Q1–Q10 cell in any order.&lt;/p&gt;&quot;
+            ),
+            _UPLOAD_WIDGET, _UPLOAD_STATUS,
+        ]))
+    except ImportError:
+        print(&quot;Browser upload requires ipywidgets enabled in this Jupyter environment.&quot;)
 
 def require_data(key):
     if key not in DATASETS:
@@ -763,9 +910,8 @@ def require_data(key):
         loaded = &quot;, &quot;.join(Path(path).name for path in DATA_PATHS.values()) or &quot;none&quot;
         raise RuntimeError(
             f&quot;This question requires {expected}, which is not loaded. &quot;
-            f&quot;Currently registered: {loaded}. Run the shared CSV uploader &quot;
-            &quot;first, then rerun Reusable setup. Upload only the dataset needed &quot;
-            &quot;for this question or multiple datasets for combined analyses.&quot;
+            &quot;Use the dataset uploader in the initialisation cell, then rerun &quot;
+            &quot;this question.&quot;
         )
     return DATASETS[key]
 
@@ -826,54 +972,6 @@ if not DATASETS:
     print(&quot;No uploaded datasets found. Run the shared CSV uploader, then rerun this setup cell.&quot;)
 show_progress()
 </code></pre></div>
-    </section>
-
-    <section class="panel" id="multi-csv-loader">
-      <h2>Load your own CSV file</h2>
-      <p class="muted">Optional: copy this cell into a new JupyterLab cell. Select one CSV or several CSVs in the same file-picker operation; use Ctrl-click to select separate files or Shift-click to select a continuous range. Each selected file is added to <code>dataframes</code>. This cell is not executed during the verified build because the file dialog needs a person at the keyboard.</p>
-      <div class="code-wrap" data-cell="csv_picker"><div class="code-head"><span>Code cell <code>csv_picker</code></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy code</button></span></div><pre><code id="multi-csv-loader" class="language-python">import os
-import pandas as pd
-import tkinter as tk
-from tkinter import filedialog
-from IPython.display import HTML, display
-
-root = tk.Tk()
-root.withdraw()
-root.attributes(&quot;-topmost&quot;, True)
-root.update()
-
-files = filedialog.askopenfilenames(
-    parent=root,
-    title=&quot;Select one or more CSV files&quot;,
-    filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;)]
-)
-
-root.attributes(&quot;-topmost&quot;, False)
-root.destroy()
-
-if files:
-    dataframes = {}
-    for file in files:
-        selected_file_name = os.path.basename(file)
-        link = os.path.relpath(file).replace(&quot;\\&quot;, &quot;/&quot;)
-        key = selected_file_name
-        duplicate_number = 2
-        while key in dataframes:
-            key = f&quot;{selected_file_name} ({duplicate_number})&quot;
-            duplicate_number += 1
-        display(HTML(
-            f&#x27;File selected in this cell: &#x27;
-            f&#x27;&lt;a href=&quot;{link}&quot; style=&quot;color:#1b8a3a;font-weight:700;text-decoration:none;&quot;&gt;{selected_file_name}&lt;/a&gt;&#x27;
-        ))
-        dataframes[key] = pd.read_csv(file, keep_default_na=False)
-        display(dataframes[key].head())
-    first_file = next(iter(dataframes))
-    df = dataframes[first_file]
-    print(f&quot;Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.&quot;)
-else:
-    dataframes = {}
-    df = None
-    print(&quot;No file selected.&quot;)</code></pre></div>
     </section>
 
     <h2 class="question-heading" id="section-Q1">Q1. Probability and probability distributions</h2>
@@ -6422,7 +6520,7 @@ record(&quot;Q10f&quot;, {
 })();
 </script>
 
-<script src="./js/code-edit-config.js?v=2026.12.07-q10e-neonatal-cox-guide-v1"></script>
+<script src="./js/code-edit-config.js?v=2026.12.07-code-theme-icons-v2"></script>
 <script src="./js/brm-reader.js?v=2026.12.07-brm-voices-v2"></script>
 <script src="./js/code-edit.js?v=2026.12.07-code-theme-icons-v2"></script>
 </body>
