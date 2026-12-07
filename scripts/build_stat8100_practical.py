@@ -516,7 +516,7 @@ def _guide_html(qid, results):
           <p>{html.escape(report['text'])}</p>
           <p class="muted"><strong>Verified source:</strong> {html.escape(report['source'])}</p>
           <p class="muted"><strong>Teaching note:</strong> {html.escape(report['teach'])}</p>
-          {('<a class="special-guide-tab" href="#Q10e" data-open-paired-guide role="button" aria-haspopup="dialog">Special guide with example/s</a>' if qid == "Q10e" else '<p><a href="#reporting-templates">Compare with the reporting templates</a></p>')}
+          
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
