@@ -50,10 +50,29 @@ See `jupyter-requirements.txt`. Optional package installation should be
 reviewed before adding packages. This baseline does not install a local LLM,
 Docker, Node.js, or paid service.
 
+## MNH notebook error assistant
+
+The installer also places a local IPython startup extension in the isolated
+profile. It recognises a limited set of common errors (missing imports,
+missing packages, missing DataFrame columns, syntax errors and common type
+mismatches) and displays an explanation with a proposed correction.
+
+The assistant never rewrites a cell that has already run. Review and use these
+commands in a notebook cell:
+
+- `mnh_diagnose()` — re-open the explanation for the latest error.
+- `mnh_accept()` — insert the proposed correction as a new editable cell.
+- `mnh_reject()` — dismiss the proposal without changing notebook content.
+- `mnh_undo()` — insert the original cell text as a new editable cell after
+  accepting a correction.
+
+This is a conservative notebook-level assistant, not yet a JupyterLab toolbar
+extension or an AI code generator. Unknown errors are left to the normal
+traceback rather than receiving guessed code.
+
 ## Current scope and next integration steps
 
-This foundation provides the real local JupyterLab runtime. It does not yet
-add the in-calendar paired-device handshake, the JupyterLab error-diagnosis
-extension with Accept/Reject/Undo, or the statistical QA panel. Those require
-separate integration and test work; they must not be represented as completed
-by this launcher alone.
+The local JupyterLab runtime and notebook-level error assistant are separate
+from the hosted calendar. The in-calendar paired-device handshake, dedicated
+statistical QA panel and a native JupyterLab toolbar extension remain future
+integration work. Do not represent those as completed by this launcher.
