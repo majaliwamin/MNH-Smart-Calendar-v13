@@ -924,7 +924,7 @@ def test_every_code_required_question_displays_its_executable_cell():
     assert '"age": [25.0, 25.0]' in CODE["q9"]  # Q9c profile remains age 25.
     assert "SurvfuncRight" in CODE["q10d"]
     assert "q10d_exponential_vs_km" in CODE["q10d"]
-    assert "rank-transformed event time" in CODE["q10f"]
+    assert "KM-transformed event time" in CODE["q10f"]
     assert "cox_model.cov_params()" in CODE["q10f"]
     assert "scaled Schoenfeld" in CODE["q10f"]
     assert "q10c" in CODE["q10c"] and "risk_table" in CODE["q10c"]
