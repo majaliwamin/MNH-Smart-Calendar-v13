@@ -559,6 +559,16 @@ def build_html(results=None):
             "Open special guide" if qid == "Q5a" else "—",
         ])
 
+    nav_table_rows = "".join(
+        "<tr>" + "".join(
+            ('<td><a href="#q5a-special-guide">Open special guide</a></td>'
+             if row[0] == "Q5a" and cell == "Open special guide"
+             else "<td>" + html.escape(cell) + "</td>")
+            for cell in row
+        ) + "</tr>"
+        for row in nav_rows
+    )
+
     index_links = "".join(
         f'<a href="#{html.escape(qid)}"><span>{html.escape(qid)}</span> '
         f'{html.escape(GUIDES[qid]["title"])}</a>'
@@ -776,7 +786,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <div style="overflow:auto">
       <table>
         <thead><tr><th>Question/Subquestion</th><th>Practical requirement</th><th>Task classification</th><th>Jupyter action</th><th>Code</th><th>Output to inspect</th><th>Interpretation guidance</th><th>Reporting guidance</th><th>Special guide</th></tr></thead>
-        <tbody>{"".join("<tr>" + "".join(('<td><a href=\"#q5a-special-guide\">Open special guide</a></td>' if row[0] == \"Q5a\" and cell == \"Open special guide\" else f\"<td>{html.escape(cell)}</td>\") for cell in row) + "</tr>" for row in nav_rows)}</tbody>
+        <tbody>{nav_table_rows}</tbody>
       </table>
       </div>
     </section>
