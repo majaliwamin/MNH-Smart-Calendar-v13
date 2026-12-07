@@ -1034,7 +1034,7 @@ add(
         "Use the verified Q10(f) code cell.",
         "Scaled Schoenfeld residual plots against Kaplan-Meier-transformed event time, predictor-specific time-trend tests, Holm-adjusted p-values and a global test.",
         "Any significant time trend after multiplicity adjustment.",
-        "This is a Grambsch–Therneau-style Python analogue using scaled Schoenfeld residuals and rank-time trend tests; it is not an exact implementation of R survival::cox.zph().",
+        "This is a Grambsch–Therneau-style Python analogue using scaled Schoenfeld residuals and Kaplan-Meier-time-transformed trend tests; it is not an exact implementation of R survival::cox.zph().",
         "Report the scaled-residual plots, predictor-specific and global test results, adjustment method, limitation and what a violation implies.",
         "Declaring PH validated solely because one plot looks flat, or ignoring a clear time trend.",
     ),
