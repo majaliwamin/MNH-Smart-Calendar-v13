@@ -818,7 +818,7 @@ CODE["setup"] = dedent(r'''
         for registry_key, frame in STAT8100_DATASETS.items():
             meta = DATASET_METADATA[registry_key]
             print(
-                f"\\n{registry_key} | {meta['dataset_type']} | "
+                f"\n{registry_key} | {meta['dataset_type']} | "
                 f"{meta['rows']} rows × {meta['columns']} columns"
             )
             print("Columns:", ", ".join(map(str, frame.columns)))
