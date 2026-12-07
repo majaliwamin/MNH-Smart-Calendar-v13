@@ -1,11 +1,13 @@
 """Unit tests for conservative MNH notebook error suggestions."""
 from pathlib import Path
 import importlib.util
+import sys
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "runtime" / "mnh_assistant.py"
 SPEC = importlib.util.spec_from_file_location("mnh_assistant", MODULE_PATH)
 assistant = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
+sys.modules[SPEC.name] = assistant
 SPEC.loader.exec_module(assistant)
 
 
