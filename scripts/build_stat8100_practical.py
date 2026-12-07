@@ -32,7 +32,7 @@ def _atomic_write_text(path: Path, text: str) -> None:
 
 BUILD_LABEL = "STAT 8100 · Lectures 1–6 · simulated teaching datasets"
 EXTENSION_GUARD_QUERY = "2026.11.30-multi-csv-loader-v1"
-CODE_EDIT_QUERY = "2026.12.07-q5a-fullscreen-guide-v2"
+CODE_EDIT_QUERY = "2026.12.07-q10e-neonatal-cox-guide-v1"
 DATA_HASHES = {
     "anc_cohort.csv": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA",
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
