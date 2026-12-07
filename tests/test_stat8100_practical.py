@@ -237,7 +237,7 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     # Generated plots use the reusable JupyterLab-safe display helper and a
     # clean paper-style theme rather than a default full grid.
     assert "def show_output(obj, name=\"result\"):" in sources
-    assert sources.count("show_output(plt.gcf(), ") == 12
+    assert sources.count("show_output(plt.gcf(), ") == 22
     assert "plt.show()" not in sources
     assert 'sns.set_theme(style="ticks", context="notebook")' in sources
     assert "whitegrid" not in sources
@@ -267,7 +267,7 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
         if "mnh_stat8100_output_" in "".join(output.get("data", {}).get("text/html", ""))
     ]
 
-    assert len(code_cells) == 39
+    assert len(code_cells) == 49
     image_count = sum(1 for output in outputs if "image/png" in output.get("data", {}))
     assert len(js_outputs) == image_count + 1
     assert len(publication_js_outputs) == sum(1 for output in outputs if "mnh-pub-actions" in "".join(output.get("data", {}).get("text/html", "")))
@@ -397,7 +397,7 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "<strong>Output actions:</strong>" in companion
     assert "inside JupyterLab, every code cell and every output block has a green" in companion
     assert "Q2(c) code and its printed summary are both covered." in companion
-    assert companion.count("show_output(plt.gcf(), ") == 12
+    assert companion.count("show_output(plt.gcf(), ") == 22
     assert "whitegrid" not in companion
 
     match = re.search(
@@ -416,11 +416,12 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
         companion,
         flags=re.S,
     )
-    # 27 shared cell sources plus the Q10e guide's optional lifelines demo.
-    assert len(code_blocks) == 28
-    assert companion.count('<button class="copy-code"') == 29
-    assert companion.count('data-requires-setup="true"') == 26
-    assert companion.count('>Copy cell</button>') == 26
+    # Shared cells repeat in each card that needs them, plus the Q10e guide's
+    # optional lifelines demo.
+    assert len(code_blocks) == 38
+    assert companion.count('<button class="copy-code"') == 39
+    assert companion.count('data-requires-setup="true"') == 36
+    assert companion.count('>Copy cell</button>') == 36
     assert 'Copy setup + cell' not in companion
     assert 'Copy cell only' not in companion
     assert 'copy-cell-only' not in companion
