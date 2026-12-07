@@ -56,3 +56,24 @@ jobs:
         run: python -m pytest -q backend/tests/test_class_rep_assistant.py tests/test_class_rep_ui.py
       - name: Run full regression suite
         run: python -m pytest -q
+
+  local-jupyter-windows:
+    name: Real local JupyterLab and kernel test (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the dedicated MNH Jupyter environment
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+          .\runtime\setup-windows.ps1
+      - name: Start real JupyterLab and execute a real MNH kernel cell
+        shell: pwsh
+        run: |
+          $Python = Join-Path $env:LOCALAPPDATA "MNHCalendar\jupyter-venv\Scripts\python.exe"
+          & $Python runtime\smoke_test.py
