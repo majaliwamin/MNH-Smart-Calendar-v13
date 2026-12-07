@@ -61,6 +61,23 @@ if (-not (Test-Path $Python)) { throw "MNH Jupyter environment is missing. Run s
 '@
 Set-Content -Path $Launcher -Value $LauncherContent -Encoding UTF8
 Copy-Item (Join-Path $PSScriptRoot "mnh_lab.py") (Join-Path $RuntimeRoot "mnh_lab.py") -Force
+Copy-Item (Join-Path $PSScriptRoot "mnh_assistant.py") (Join-Path $RuntimeRoot "mnh_assistant.py") -Force
+
+# Load the assistant automatically in each MNH kernel, using a private IPython profile.
+$StartupDir = Join-Path $RuntimeRoot "ipython\profile_default\startup"
+New-Item -ItemType Directory -Force -Path $StartupDir | Out-Null
+$StartupContent = @'
+import sys
+from pathlib import Path
+_runtime = Path.home() / "AppData" / "Local" / "MNHCalendar"
+if str(_runtime) not in sys.path:
+    sys.path.insert(0, str(_runtime))
+try:
+    get_ipython().run_line_magic("load_ext", "mnh_assistant")
+except Exception as exc:
+    print("MNH assistant could not load:", exc)
+'@
+Set-Content -Path (Join-Path $StartupDir "10-mnh-assistant.py") -Value $StartupContent -Encoding UTF8
 
 # Create a real Windows Desktop shortcut so the user can start the local
 # JupyterLab workspace with one double-click, without opening PowerShell first.
