@@ -619,8 +619,9 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
         value = data.get("Q10f", {})
         rows = value.get("predictor_tests", []) if isinstance(value, dict) else value
         parts = [
-            f"{r.get('term')}: scaled-residual time-trend chi-square={_num(r.get('chi_square'), 3)}, "
-            f"raw {_p_eq(r.get('p_value'))}, Holm {_p_eq(r.get('p_holm'))} "
+            f"{r.get('term')}: scaled-residual linear-trend chi-square={_num(r.get('chi_square'), 3)}, "
+            f"linear Holm {_p_eq(r.get('p_linear_holm'))}; Spearman rho={_num(r.get('spearman_rho_descriptive'), 3)}, "
+            f"rank-trend Holm {_p_eq(r.get('p_spearman_holm'))} "
             f"({'potential concern' if r.get('flag_ph_concern') else 'no detected trend'})"
             for r in rows
         ]
@@ -639,7 +640,7 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             qid,
             "Scaled Schoenfeld residual diagnostics gave " + "; ".join(parts) + ". " + verdict + global_text,
             "Q10f output · postpartum_survival.csv",
-            "The Python code uses scaled Schoenfeld residuals and Kaplan-Meier-time-transformed trend tests as a Grambsch–Therneau-style analogue; it is not an exact implementation of R survival::cox.zph(). Inspect the residual plots and consider time-varying effects or stratification when a violation is indicated.",
+            "The Python code uses scaled Schoenfeld residuals, a Grambsch–Therneau-style linear trend test and a supplementary Spearman monotonic-trend screen, all adjusted together by Holm. This is not an exact implementation of R survival::cox.zph(). Inspect residual plots and consider time-varying effects or stratification when either screen indicates a concern.",
         )
 
     guide = GUIDES.get(qid, {})
