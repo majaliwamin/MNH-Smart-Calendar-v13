@@ -2076,17 +2076,28 @@ CODE["q10f"] = dedent(r'''
     scaled_values = event_residuals @ covariance * len(event_times)
     scaled = pd.DataFrame(scaled_values, columns=cox_design.columns)
     scaled["time_days"] = event_times
-    scaled["time_rank"] = st.rankdata(event_times, method="average") / len(event_times)
+    km_transform_fit = SurvfuncRight(
+        survival_data["time_days"], survival_data["readmitted"]
+    )
+    km_indices = np.searchsorted(
+        km_transform_fit.surv_times, event_times, side="right"
+    ) - 1
+    time_transform = np.where(
+        km_indices >= 0,
+        1.0 - km_transform_fit.surv_prob[np.maximum(km_indices, 0)],
+        0.0,
+    )
+    scaled["time_transform"] = time_transform
 
     ph_rows = []
     for term in cox_design.columns:
         trend = sm.OLS(
             scaled[term].to_numpy(),
-            sm.add_constant(scaled["time_rank"].to_numpy()),
+            sm.add_constant(scaled["time_transform"].to_numpy()),
         ).fit()
         statistic = float(trend.tvalues[1] ** 2)
         p_value = float(st.chi2.sf(statistic, df=1))
-        rho, _ = st.spearmanr(scaled[term], scaled["time_rank"])
+        rho, _ = st.spearmanr(scaled[term], scaled["time_transform"])
         ph_rows.append({
             "term": term,
             "scaled_residual_time_slope": float(trend.params[1]),
@@ -2101,7 +2112,7 @@ CODE["q10f"] = dedent(r'''
     ph_tests["flag_ph_concern"] = reject
     # Joint multivariate Wald test for a common time trend across all
     # covariates. This preserves covariance between predictor-specific slopes.
-    trend_design = sm.add_constant(scaled["time_rank"].to_numpy())
+    trend_design = sm.add_constant(scaled["time_transform"].to_numpy())
     trend_beta = np.linalg.lstsq(trend_design, scaled_values, rcond=None)[0]
     trend_residuals = scaled_values - trend_design @ trend_beta
     residual_covariance = (
@@ -2119,25 +2130,25 @@ CODE["q10f"] = dedent(r'''
 
     fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 4))
     for axis, term in zip(np.atleast_1d(axes), cox_design.columns):
-        axis.scatter(scaled["time_rank"], scaled[term], alpha=0.55, s=18)
+        axis.scatter(scaled["time_transform"], scaled[term], alpha=0.55, s=18)
         smooth = sm.nonparametric.lowess(
-            scaled[term].to_numpy(), scaled["time_rank"].to_numpy(),
+            scaled[term].to_numpy(), scaled["time_transform"].to_numpy(),
             frac=0.65, return_sorted=True,
         )
         axis.plot(smooth[:, 0], smooth[:, 1], color="#dc2626", linewidth=2)
         axis.axhline(0, color="#64748b", linestyle="--", linewidth=1)
         axis.set(title=f"Scaled Schoenfeld: {term}",
-                 xlabel="Rank-transformed event time", ylabel="Scaled residual")
+                 xlabel="KM-transformed event time", ylabel="Scaled residual")
     plt.tight_layout()
     show_output(plt.gcf(), "q10f_scaled_schoenfeld")
     plt.close("all")
 
     show_publication_table(
         ph_tests, caption="STAT 8100 scaled Schoenfeld PH tests",
-        note="Each 1-df trend test assesses whether scaled Schoenfeld residuals vary systematically with rank-transformed event time; Holm adjustment controls the family-wise error across predictors.",
+        note="Each 1-df trend test assesses whether scaled Schoenfeld residuals vary systematically with KM-transformed event time; Holm adjustment controls the family-wise error across predictors.",
         name="ph_tests", index=False,
     )
-    print("Formal Python diagnostic: 1-df time-trend tests of scaled Schoenfeld residuals (rank-transformed event time); this is a Grambsch–Therneau-style analogue, not an exact implementation of R survival::cox.zph().")
+    print("Formal Python diagnostic: 1-df time-trend tests of scaled Schoenfeld residuals (KM-transformed event time); this is a Grambsch–Therneau-style analogue, not an exact implementation of R survival::cox.zph().")
     print(f"Global PH trend test: chi-square({global_df}) = {global_stat:.3f}, p = {global_p:.4g}")
     for row in ph_tests.itertuples(index=False):
         print(f"{row.term}: Holm-adjusted p = {row.p_holm:.4g}; "
@@ -2146,7 +2157,7 @@ CODE["q10f"] = dedent(r'''
         "predictor_tests": ph_tests.to_dict(orient="records"),
         "global_chi_square": global_stat, "global_df": global_df,
         "global_p": global_p, "residual_type": "scaled Schoenfeld",
-        "time_transform": "rank",
+        "time_transform": "km",
     })
     
 ''').strip() + "\n"
