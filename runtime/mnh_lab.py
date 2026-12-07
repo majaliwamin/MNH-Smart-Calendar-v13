@@ -37,7 +37,7 @@ def available_port(preferred: int = 8888) -> int:
 
 def wait_until_ready(url: str, token: str, process: subprocess.Popen,
                      timeout: float = 45.0) -> bool:
-    endpoint = url.rstrip("/") + "/api/status"
+    endpoint = url.split("?", 1)[0].rsplit("/", 1)[0] + "/api/status"
     request = urllib.request.Request(
         endpoint, headers={"Authorization": "token " + token}
     )
