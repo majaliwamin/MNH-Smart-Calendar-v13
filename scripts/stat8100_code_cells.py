@@ -659,8 +659,7 @@ CODE["setup"] = dedent(r'''
                         workbook = pd.ExcelFile(path)
                     except ImportError as exc:
                         raise ImportError(
-                            "Excel upload requires openpyxl. Install it with: "
-                            "python -m pip install openpyxl"
+                            "Excel upload requires openpyxl. Ensure openpyxl is installed in the active Jupyter kernel."
                         ) from exc
                     for sheet in workbook.sheet_names:
                         columns = pd.read_excel(workbook, sheet_name=sheet, nrows=0).columns
@@ -697,8 +696,7 @@ CODE["setup"] = dedent(r'''
                 )
             except ImportError as exc:
                 raise ImportError(
-                    "Excel upload requires openpyxl. Install it with: "
-                    "python -m pip install openpyxl"
+                    "Excel upload requires openpyxl. Ensure openpyxl is installed in the active Jupyter kernel."
                 ) from exc
         else:
             raise ValueError(f"Unsupported data file: {path.name}")
@@ -785,8 +783,7 @@ CODE["setup"] = dedent(r'''
                     sheet_names = list(pd.ExcelFile(temp_path).sheet_names)
                 except ImportError as exc:
                     raise ImportError(
-                        "Excel upload requires openpyxl. Install it with: "
-                        "python -m pip install openpyxl"
+                        "Excel upload requires openpyxl. Ensure openpyxl is installed in the active Jupyter kernel."
                     ) from exc
                 columns = pd.read_excel(temp_path, sheet_name=sheet_names[0], nrows=0).columns
 
