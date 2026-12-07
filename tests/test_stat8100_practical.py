@@ -65,7 +65,7 @@ DATA_HASHES = {
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
     "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
 }
-BUILD = "2026.12.06-resource-cloud-v1"
+BUILD = "2026.12.07-stat8100-unified-upload-v1"
 
 
 def _sha256(path: Path) -> str:
@@ -502,7 +502,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     assert 'id="open-stat8100-practical"' in index
     assert 'id="stat8100-practical-back"' in index
     assert 'data-view="stat8100-practical"' not in index
-    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.06-resource-cloud-v1"' in index
+    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.07-stat8100-unified-upload-v1"' in index
     assert 'title="STAT 8100 Biostatistics and Epidemiology Practical Companion"' in index
 
     assert '"stat8100-practical"' in app
