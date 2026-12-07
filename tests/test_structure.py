@@ -673,7 +673,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert 'print("JupyterLab is working!")' in simulation
     assert "filedialog.askopenfilenames" in simulation
     assert "for file in files:" in simulation
-    assert "pd.read_csv(file)" in simulation
+    assert "pd.read_csv(file, keep_default_na=False)" in simulation
     assert "display(dataframes[key].head())" in simulation
     assert "df.head()" in simulation
     assert "df.shape" in simulation
@@ -794,7 +794,7 @@ def test_csv_picker_opens_in_front_and_reports_selected_file_name():
         assert len(imports) == 5
         assert code.index("selected_file_name = os.path.basename(file)") < code.index("display(HTML(")
         assert code.index("link = os.path.relpath(file)") < code.index("display(HTML(")
-        assert "dataframes[key] = pd.read_csv(file)" in code
+        assert "dataframes[key] = pd.read_csv(file, keep_default_na=False)" in code
         assert "display(dataframes[key].head())" in code
         assert "df = dataframes[first_file]" in code
         assert 'print("No file selected.")' in code

@@ -682,23 +682,31 @@ CODE["audit"] = dedent(r'''
             if column in anc.columns:
                 print(f"\n{column} levels:", anc[column].value_counts(dropna=False).to_dict())
 
-        anaemia_check = (anc["hb"] < 11).astype("Int64") == anc["anaemia"].astype("Int64")
-        preterm_check = (anc["gest_age"] < 37).astype("Int64") == anc["preterm"].astype("Int64")
-        lowbw_check = (anc["birthweight"] < 2500).astype("Int64") == anc["low_bw"].astype("Int64")
+        # Compare the recorded flags with the source rule on complete pairs only.
+        # A plain comparison turns a missing source value into False, which would
+        # misreport every missing birthweight as a derived-variable mismatch.
+        def _derived_check(source, cutoff, recorded):
+            pair = anc[[source, recorded]].dropna()
+            matches = (pair[source] < cutoff).astype(int) == pair[recorded].astype(int)
+            return int((~matches).sum()), int(matches.size)
+
+        anaemia_mismatches, anaemia_evaluable = _derived_check("hb", 11, "anaemia")
+        preterm_mismatches, preterm_evaluable = _derived_check("gest_age", 37, "preterm")
+        lowbw_mismatches, lowbw_evaluable = _derived_check("birthweight", 2500, "low_bw")
         print("\nDerived-variable checks (mismatches among evaluable rows):")
-        print("  anaemia vs hb<11:", int((~anaemia_check.dropna()).sum()),
-              "evaluable:", int(anaemia_check.notna().sum()))
-        print("  preterm vs gest_age<37:", int((~preterm_check.dropna()).sum()),
-              "evaluable:", int(preterm_check.notna().sum()))
-        print("  low_bw vs birthweight<2500:", int((~lowbw_check.dropna()).sum()),
-              "evaluable:", int(lowbw_check.notna().sum()))
+        print("  anaemia vs hb<11:", anaemia_mismatches,
+              "evaluable:", anaemia_evaluable)
+        print("  preterm vs gest_age<37:", preterm_mismatches,
+              "evaluable:", preterm_evaluable)
+        print("  low_bw vs birthweight<2500:", lowbw_mismatches,
+              "evaluable:", lowbw_evaluable)
         audit_result.update({
             "education_levels": anc["education"].value_counts(dropna=False).to_dict(),
             "facility_levels": anc["facility_type"].value_counts(dropna=False).to_dict(),
             "iptp3_levels": anc["iptp3"].value_counts(dropna=False).to_dict(),
-            "anaemia_mismatches": int((~anaemia_check.dropna()).sum()),
-            "preterm_mismatches": int((~preterm_check.dropna()).sum()),
-            "lowbw_mismatches": int((~lowbw_check.dropna()).sum()),
+            "anaemia_mismatches": anaemia_mismatches,
+            "preterm_mismatches": preterm_mismatches,
+            "lowbw_mismatches": lowbw_mismatches,
         })
 
     for key, frame in DATASETS.items():
@@ -2057,11 +2065,21 @@ def _prerequisite_guard(source_cells, names):
 
 
 for _key in list(CODE):
-    if _key != "setup":
-        CODE[_key] = SETUP_GUARD + CODE[_key]
-        if _key in CELL_PREREQUISITE_NAMES:
-            _cells, _names = CELL_PREREQUISITE_NAMES[_key]
-            CODE[_key] = _prerequisite_guard(_cells, _names) + CODE[_key]
+    if _key == "setup":
+        continue
+    # Rebuild the guard prefix instead of blindly prepending it: cells copied
+    # back from a generated artefact already contain the guards, and a second
+    # prepend would run (and display) the same prerequisite check twice.
+    _body = CODE[_key]
+    _prefix = ""
+    if _key in CELL_PREREQUISITE_NAMES:
+        _cells, _names = CELL_PREREQUISITE_NAMES[_key]
+        _prefix = _prerequisite_guard(_cells, _names)
+        while _prefix and _body.startswith(_prefix):
+            _body = _body[len(_prefix):]
+    while _body.startswith(SETUP_GUARD):
+        _body = _body[len(SETUP_GUARD):]
+    CODE[_key] = _prefix + SETUP_GUARD + _body
 
 # Which code cells appear inside each navigation card.
 QUESTION_CODE = {

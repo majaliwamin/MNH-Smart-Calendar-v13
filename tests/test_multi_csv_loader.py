@@ -43,7 +43,7 @@ def test_canonical_loader_supports_multiple_files_and_clickable_links():
     assert "filedialog.askopenfilenames(" in code
     assert "files = filedialog.askopenfilenames(" in code
     assert "for file in files:" in code
-    assert "dataframes[key] = pd.read_csv(file)" in code
+    assert "dataframes[key] = pd.read_csv(file, keep_default_na=False)" in code
     assert "display(dataframes[key].head())" in code
     assert 'style="color:#1b8a3a;font-weight:700;text-decoration:none;"' in code
     assert "filedialog.askopenfilename(" not in code

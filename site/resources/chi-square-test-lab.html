@@ -370,7 +370,7 @@ if files:
             f'File selected in this cell: '
             f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;"&gt;{selected_file_name}&lt;/a&gt;'
         ))
-        dataframes[key] = pd.read_csv(file)
+        dataframes[key] = pd.read_csv(file, keep_default_na=False)
         display(dataframes[key].head())
     first_file = next(iter(dataframes))
     df = dataframes[first_file]

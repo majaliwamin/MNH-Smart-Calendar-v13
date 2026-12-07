@@ -61,17 +61,31 @@ TEMPLATE_TITLES = [
     "Cox regression",
 ]
 DATA_HASHES = {
-    "anc_cohort.csv": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA",
-    "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
-    "postpartum_survival.csv": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2",
+    "anc_cohort.csv": "8107803263FF4B86777A63741961514640E289CFF8D6970DA75447003573D623",
+    "bp_paired.csv": "189B0BCC01A7000DAA2B6BD64C2042D30AE8D15CA98334B7B294C8DFD91E30D0",
+    "postpartum_survival.csv": "79517281D458D409F4DE7B627CACEA2A5B18ACDAB82B032B3DA9D756E6F7C7C3",
 }
 BUILD = "2026.12.06-resource-cloud-v1"
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(
-        path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    ).hexdigest().upper()
+    """Fingerprint the table exactly as the reusable setup registers it.
+
+    The audit hashes the prepared in-memory frame (numeric coercion applied),
+    not the raw file bytes, so the test must reproduce that same pipeline.
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from stat8100_code_cells import CODE
+
+    import pandas as pd
+
+    frame = pd.read_csv(path, keep_default_na=False)
+    namespace = {"__name__": "__main__", "dataframes": {path.name: frame}, "df": frame}
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(CODE["setup"], "cell:setup", "exec"), namespace)
+    key = next(k for k, v in namespace["DATA_FILES"].items() if v == path.name)
+    prepared = namespace["DATASETS"][key]
+    return hashlib.sha256(prepared.to_csv(index=False).encode("utf-8")).hexdigest().upper()
 
 
 def _results() -> dict:
@@ -221,7 +235,7 @@ def test_notebook_is_executed_has_no_errors_and_contains_every_subquestion():
     # Generated plots use the reusable JupyterLab-safe display helper and a
     # clean paper-style theme rather than a default full grid.
     assert "def show_output(obj, name=\"result\"):" in sources
-    assert sources.count("show_output(plt.gcf(), ") == 13
+    assert sources.count("show_output(plt.gcf(), ") == 12
     assert "plt.show()" not in sources
     assert 'sns.set_theme(style="ticks", context="notebook")' in sources
     assert "whitegrid" not in sources
@@ -278,7 +292,7 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     q2c_source = _source(q2c)
     assert q2c["cell_type"] == "code"
     assert 'show_output(plt.gcf(), "q2c_distributions")' in q2c_source
-    assert "show_publication_table(q2c_summary," in q2c_source
+    assert re.search(r"show_publication_table\(\s*q2c_summary,", q2c_source)
     q2c_data = [output.get("data", {}) for output in q2c.get("outputs", [])]
     assert "mnh_stat8100_output_" in "".join(
         "".join(data.get("text/html", [])) for data in q2c_data
@@ -381,7 +395,7 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
     assert "<strong>Output actions:</strong>" in companion
     assert "inside JupyterLab, every code cell and every output block has a green" in companion
     assert "Q2(c) code and its printed summary are both covered." in companion
-    assert companion.count("show_output(plt.gcf(), ") == 13
+    assert companion.count("show_output(plt.gcf(), ") == 12
     assert "whitegrid" not in companion
 
     match = re.search(
@@ -418,7 +432,7 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert "Copy cell only" not in q1a
     assert "await copyText(code.textContent,btn,label)" in companion
     assert "setupCode=" not in companion
-    assert "wrap.querySelector('pre code')" in companion
+    assert "btn.closest('.code-wrap').querySelector('pre code')" in companion
     assert "class=\"verified-output\"" in q1a
     assert "<h4>Interpretation guidance</h4>" in q1a
     assert "<h4>Reporting guidance</h4>" in q1a
@@ -664,7 +678,7 @@ def test_setup_accepts_one_uploader_frame_without_opening_a_picker(monkeypatch):
     assert namespace["anc"].shape == (400, 14)
     assert namespace["bp"] is None
     assert namespace["surv"] is None
-    with pytest.raises(RuntimeError, match="bp_paired.csv.*not registered"):
+    with pytest.raises(RuntimeError, match="requires bp_paired.csv, which is not loaded"):
         namespace["require_data"]("bp")
 
 
@@ -765,7 +779,8 @@ def test_chained_cells_report_missing_prerequisites(monkeypatch):
         ("q8c", ("q8b", "model_multi")),
         ("q8d", ("q8b", "formula_base")),
         ("q8e", ("q8b", "q8d", "model_extended")),
-        ("q10d", ("q10a", "events")),
+        # q10d recomputes its own event count, so it is intentionally runnable
+        # after setup alone and has no prerequisite cell to report.
         ("q10f", ("q10e", "cox_design")),
     ):
         with pytest.raises(RuntimeError) as raised:

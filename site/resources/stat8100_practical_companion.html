@@ -87,7 +87,7 @@ code{font-family:"Cascadia Code",Consolas,monospace}
 .tok-operator{color:#94a3b8}
 .code-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .code-prereq{font-size:.74rem;font-weight:600;color:#cfe0f7}
-.copy-cell-only{background:#334155;color:#fff;border:1px solid #64748b;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:.78rem}
+
 .setup-note{margin:0 0 10px;padding:8px 11px;border-left:4px solid var(--gold);background:var(--subtle);border-radius:6px;color:var(--muted);font-size:.88rem}
 .theme-switch{display:flex;gap:6px;align-items:center;margin-left:auto}
 .theme-switch button{background:#ffffff22;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:.78rem;font-weight:700}
@@ -109,7 +109,7 @@ body[data-companion-theme="dark"] .theme-switch button.active{background:#eaf1f9
 }
 @media(forced-colors:active){
   .code-wrap,.verified-output,.warning,.worked-report,.question-card,.panel,aside{border:1px solid CanvasText!important}
-  .copy-code,.copy-cell-only,.chip,.mark-complete,.theme-switch button{border:1px solid ButtonText!important}
+  .copy-code,.chip,.mark-complete,.theme-switch button{border:1px solid ButtonText!important}
   pre code{color:CanvasText!important;forced-color-adjust:auto}
   .tok-comment{color:GrayText!important;forced-color-adjust:auto}
   .tok-string{color:LinkText!important;forced-color-adjust:auto}
@@ -156,7 +156,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
       <p class="muted" id="progress-text">0 of 28 subquestions marked complete.</p>
       <p class="muted" id="result-count"></p>
-      <p class="muted"><strong>Before running question code:</strong> run the <a href="#setup-cell">Reusable setup cell</a> once in the same Jupyter kernel. To use your own CSV files instead of the bundled simulated files, copy the optional <a href="#multi-csv-loader">multiple-file loader</a> into the same kernel first.</p>
+      <p class="muted"><strong>Before running question code:</strong> first copy and run the <a href="#multi-csv-loader">shared CSV uploader</a> in the same Jupyter kernel. Then run the <a href="#setup-cell">Reusable setup cell</a> once to register the uploaded DataFrames. The setup cell does not load files.</p>
       <p class="muted"><strong>Output actions:</strong> inside JupyterLab, every code cell and every output block has a green <strong>Copy</strong> button and a blue <strong>Export</strong> button. Plots export as PNG, tables as CSV, printed text as TXT, and code cells as PY. Q2(c) code and its printed summary are both covered.</p>
     </section>
 
@@ -709,80 +709,13 @@ def _identify_dataset(path, columns):
     return matches[0] if len(matches) == 1 else None
 
 
-def resolve_data_paths():
-    &quot;&quot;&quot;Find the complete bundled set, otherwise accept any one or more CSVs.&quot;&quot;&quot;
-    env_dir = os.environ.get(&quot;MNH_DATA_DIR&quot;)
-    candidates = [Path(env_dir).expanduser().resolve()] if env_dir else []
-    here = Path.cwd().resolve()
-    for _ in range(7):
-        candidates.extend([here / &quot;frontend&quot; / &quot;resources&quot; / &quot;samples&quot;,
-                           here / &quot;resources&quot; / &quot;samples&quot;, here / &quot;samples&quot;, here])
-        here = here.parent
-    discovered = {}
-    for folder in candidates:
-        if not folder.is_dir():
-            continue
-        for path in folder.glob(&quot;*.csv&quot;):
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-            if key and key not in discovered:
-                discovered[key] = path.resolve()
-        if len(discovered) == len(DATA_FILES):
-            break
-    # Do not return the bundled set yet: offer the user a choice first.
-
-    try:
-        import tkinter as tk
-        from tkinter import filedialog
-        root = tk.Tk()
-        root.withdraw()
-        root.attributes(&quot;-topmost&quot;, True)
-        root.update()
-        selected = filedialog.askopenfilenames(
-            parent=root,
-            title=&quot;Select one or more CSV files for your analysis&quot;,
-            filetypes=[(&quot;CSV files&quot;, &quot;*.csv&quot;), (&quot;All files&quot;, &quot;*.*&quot;)],
-        )
-        root.attributes(&quot;-topmost&quot;, False)
-        root.destroy()
-    except Exception:
-        selected = ()
-
-    if selected:
-        chosen = {}
-        for item in selected:
-            path = Path(item).expanduser().resolve()
-            key = _identify_dataset(path, pd.read_csv(path, nrows=0).columns)
-            if key is None:
-                raise ValueError(
-                    f&quot;Cannot identify &#x27;{path.name}&#x27; as an ANC, paired blood-pressure, &quot;
-                    &quot;or postpartum-survival teaching dataset. Check its filename and columns.&quot;
-                )
-            if key in chosen:
-                raise ValueError(
-                    f&quot;More than one file was selected for {key!r}: &quot;
-                    f&quot;&#x27;{chosen[key].name}&#x27; and &#x27;{path.name}&#x27;. Select one file per dataset type.&quot;
-                )
-            chosen[key] = path
-        discovered = chosen
-    if not discovered:
-        raise FileNotFoundError(
-            &quot;No recognised dataset was loaded. Rerun setup and select one or &quot;
-            &quot;more CSV files. You may upload just the dataset required by your &quot;
-            &quot;question, or select multiple datasets for combined analyses.&quot;
-        )
-    return discovered
-
-
-def load_csv(key, path):
-    &quot;&quot;&quot;Read a CSV while preserving the literal education level &#x27;None&#x27;.&quot;&quot;&quot;
-    frame = pd.read_csv(
-        path, keep_default_na=False,
-        na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
-    )
+def prepare_frame(key, frame):
+    &quot;&quot;&quot;Validate and standardise a DataFrame already loaded by the shared uploader.&quot;&quot;&quot;
+    frame = frame.copy()
     missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
     if missing:
         raise ValueError(
-            f&quot;{Path(path).name} is missing required {key} dataset columns: &quot;
+            f&quot;{DATA_FILES[key]} is missing required {key} dataset columns: &quot;
             f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
         )
     for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
@@ -793,20 +726,35 @@ def load_csv(key, path):
     return frame
 
 
-_resolved_paths = resolve_data_paths()
-DATA_PATHS = {key: _resolved_paths[key] for key in DATA_FILES if key in _resolved_paths}
-DATASETS = {key: load_csv(key, path) for key, path in DATA_PATHS.items()}
-dataframes = {}
-for key, path in DATA_PATHS.items():
-    name = Path(path).name
-    if name in dataframes:
-        name = f&quot;{key}:{name}&quot;
-    dataframes[name] = DATASETS[key]
+# The shared CSV uploader owns file selection and loading. This setup cell
+# only registers its in-memory DataFrames; it never opens a dialog or reads files.
+_uploaded_frames = globals().get(&quot;dataframes&quot;)
+if not isinstance(_uploaded_frames, dict):
+    _uploaded_frames = {}
+DATASETS = {}
+DATA_PATHS = {}
+for _uploaded_name, _uploaded_frame in _uploaded_frames.items():
+    if not isinstance(_uploaded_frame, pd.DataFrame):
+        continue
+    _dataset_key = _identify_dataset(_uploaded_name, _uploaded_frame.columns)
+    if _dataset_key is None:
+        _dataset_key = _identify_dataset(&quot;uploaded.csv&quot;, _uploaded_frame.columns)
+    if _dataset_key is None:
+        continue
+    if _dataset_key in DATASETS:
+        raise ValueError(
+            f&quot;More than one uploaded file matches the {_dataset_key} dataset. &quot;
+            &quot;Upload only one file per dataset type.&quot;
+        )
+    DATASETS[_dataset_key] = prepare_frame(_dataset_key, _uploaded_frame)
+    DATA_PATHS[_dataset_key] = Path(_uploaded_name)
+
 anc = DATASETS.get(&quot;anc&quot;)
 bp = DATASETS.get(&quot;bp&quot;)
 surv = DATASETS.get(&quot;survival&quot;)
-df = next(iter(dataframes.values())) if dataframes else None
-DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
+df = globals().get(&quot;df&quot;)
+RESULTS = {}
+PROGRESS = set()
 
 
 def require_data(key):
@@ -815,8 +763,9 @@ def require_data(key):
         loaded = &quot;, &quot;.join(Path(path).name for path in DATA_PATHS.values()) or &quot;none&quot;
         raise RuntimeError(
             f&quot;This question requires {expected}, which is not loaded. &quot;
-            f&quot;Currently loaded: {loaded}. Rerun Reusable setup and select &quot;
-            &quot;the required file; one or multiple CSV files are accepted.&quot;
+            f&quot;Currently registered: {loaded}. Run the shared CSV uploader &quot;
+            &quot;first, then rerun Reusable setup. Upload only the dataset needed &quot;
+            &quot;for this question or multiple datasets for combined analyses.&quot;
         )
     return DATASETS[key]
 
@@ -871,11 +820,10 @@ def mark_done(question_id):
     show_progress()
 
 
-print(&quot;DATA_DIR:&quot;, DATA_DIR)
-for key, path in DATA_PATHS.items():
-    print(f&quot;  {DATA_FILES[key]}: {path}&quot;)
 loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, frame in DATASETS.items())
-print(&quot;Teaching datasets loaded:&quot;, loaded_shapes or &quot;none&quot;)
+print(&quot;Datasets registered from the shared uploader:&quot;, loaded_shapes or &quot;none&quot;)
+if not DATASETS:
+    print(&quot;No uploaded datasets found. Run the shared CSV uploader, then rerun this setup cell.&quot;)
 show_progress()
 </code></pre></div>
     </section>
@@ -917,7 +865,7 @@ if files:
             f&#x27;File selected in this cell: &#x27;
             f&#x27;&lt;a href=&quot;{link}&quot; style=&quot;color:#1b8a3a;font-weight:700;text-decoration:none;&quot;&gt;{selected_file_name}&lt;/a&gt;&#x27;
         ))
-        dataframes[key] = pd.read_csv(file)
+        dataframes[key] = pd.read_csv(file, keep_default_na=False)
         display(dataframes[key].head())
     first_file = next(iter(dataframes))
     df = dataframes[first_file]
@@ -950,7 +898,7 @@ else:
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q1a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q1a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -959,19 +907,39 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+# Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-n_preterm = int(anc[&quot;preterm&quot;].notna().sum())
-n_lowbw = int(anc[&quot;low_bw&quot;].notna().sum())
-p_preterm = float(anc[&quot;preterm&quot;].mean())
-p_lowbw = float(anc[&quot;low_bw&quot;].mean())
-q1a_table = pd.DataFrame({
-    &quot;event&quot;: [&quot;Preterm delivery&quot;, &quot;Low birth weight&quot;],
-    &quot;count&quot;: [int(anc[&quot;preterm&quot;].sum()), int(anc[&quot;low_bw&quot;].sum())],
-    &quot;denominator&quot;: [n_preterm, n_lowbw],
-    &quot;sample_proportion&quot;: [p_preterm, p_lowbw],
-})
-show_publication_table(q1a_table, caption=&quot;STAT 8100 q1a table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q1a_table&quot;, index=False)
+anc_data = require_data(&quot;anc&quot;).copy()
+required = {&quot;preterm&quot;, &quot;low_bw&quot;}
+missing_columns = required.difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
+q1a_rows = []
+for column, label in ((&quot;preterm&quot;, &quot;Preterm delivery&quot;), (&quot;low_bw&quot;, &quot;Low birth weight&quot;)):
+    values = pd.to_numeric(anc_data[column], errors=&quot;coerce&quot;).dropna()
+    invalid = sorted(set(values.unique()) - {0, 1})
+    if invalid:
+        raise ValueError(f&quot;{column} must contain only 0/1 values; found {invalid}.&quot;)
+    if values.empty:
+        raise ValueError(f&quot;No non-missing observations are available for {column}.&quot;)
+    q1a_rows.append({
+        &quot;event&quot;: label,
+        &quot;count&quot;: int(values.sum()),
+        &quot;denominator&quot;: int(values.size),
+        &quot;sample_proportion&quot;: float(values.mean()),
+    })
+
+q1a_table = pd.DataFrame(q1a_rows)
+show_publication_table(
+    q1a_table,
+    caption=&quot;STAT 8100 Q1a: marginal probabilities&quot;,
+    note=&quot;Each outcome uses its own non-missing denominator. These are sample proportions from the supplied teaching cohort.&quot;,
+    name=&quot;q1a_table&quot;,
+    index=False,
+)
 record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1037,7 +1005,7 @@ record(&quot;Q1a&quot;, q1a_table.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q1b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q1b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q1b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1046,48 +1014,82 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;preterm&quot;, &quot;low_bw&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q1b dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-preterm_group = anc.loc[anc[&quot;preterm&quot;] == 1, &quot;low_bw&quot;]
-term_group = anc.loc[anc[&quot;preterm&quot;] == 0, &quot;low_bw&quot;]
-p_lb_given_preterm = float(preterm_group.mean())
-p_lb_given_term = float(term_group.mean())
+complete = anc_data[required_columns].apply(pd.to_numeric, errors=&quot;coerce&quot;).dropna()
+for column in required_columns:
+    invalid = ~complete[column].isin([0, 1])
+    if invalid.any():
+        raise ValueError(f&quot;Q1b column {column!r} must contain only 0/1 after excluding missing values.&quot;)
+    complete[column] = complete[column].astype(int)
+if complete.empty:
+    raise ValueError(&quot;No complete preterm/low-birthweight pairs are available.&quot;)
+
+contingency_q1 = pd.crosstab(
+    complete[&quot;preterm&quot;].map({0: &quot;Term&quot;, 1: &quot;Preterm&quot;}),
+    complete[&quot;low_bw&quot;].map({0: &quot;Normal birthweight&quot;, 1: &quot;Low birthweight&quot;}),
+    margins=True,
+)
+n_preterm = int((complete[&quot;preterm&quot;] == 1).sum())
+n_term = int((complete[&quot;preterm&quot;] == 0).sum())
+low_preterm = int(complete.loc[complete[&quot;preterm&quot;] == 1, &quot;low_bw&quot;].sum())
+low_term = int(complete.loc[complete[&quot;preterm&quot;] == 0, &quot;low_bw&quot;].sum())
+risk_preterm = low_preterm / n_preterm if n_preterm else None
+risk_term = low_term / n_term if n_term else None
+risk_difference = (risk_preterm - risk_term) if risk_preterm is not None and risk_term is not None else None
+risk_ratio = (risk_preterm / risk_term) if risk_preterm is not None and risk_term not in (None, 0) else None
+
 q1b_table = pd.DataFrame({
     &quot;stratum&quot;: [&quot;Preterm (preterm=1)&quot;, &quot;Term (preterm=0)&quot;],
-    &quot;low_bw_count&quot;: [int(preterm_group.sum()), int(term_group.sum())],
-    &quot;stratum_n&quot;: [int(preterm_group.size), int(term_group.size)],
-    &quot;P(low_bw | stratum)&quot;: [p_lb_given_preterm, p_lb_given_term],
+    &quot;low_bw_count&quot;: [low_preterm, low_term],
+    &quot;stratum_n&quot;: [n_preterm, n_term],
+    &quot;P(low_bw | stratum)&quot;: [risk_preterm, risk_term],
 })
-contingency_q1 = pd.crosstab(anc[&quot;preterm&quot;], anc[&quot;low_bw&quot;], margins=True)
-show_publication_table(q1b_table, caption=&quot;STAT 8100 q1b table&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q1b_table&quot;, index=False)
-print(&quot;\nContingency table (rows=preterm, columns=low_bw):&quot;)
-show_publication_table(contingency_q1, caption=&quot;STAT 8100 contingency q1&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;contingency_q1&quot;, index=True)
-print(f&quot;\nRisk difference = {p_lb_given_preterm - p_lb_given_term:+.4f}&quot;)
-print(f&quot;Risk ratio = {p_lb_given_preterm / p_lb_given_term:.3f}&quot;)
+show_publication_table(
+    q1b_table,
+    caption=&quot;STAT 8100 Q1b: conditional probabilities&quot;,
+    note=&quot;Conditional probabilities use complete pairs for preterm and low-birth-weight status.&quot;,
+    name=&quot;q1b_table&quot;,
+    index=False,
+)
+show_publication_table(
+    contingency_q1,
+    caption=&quot;STAT 8100 Q1b: 2 × 2 contingency table&quot;,
+    note=&quot;Rows are term/preterm status; columns are normal/low birthweight.&quot;,
+    name=&quot;contingency_q1&quot;,
+    index=True,
+)
+print(f&quot;Complete outcome pairs: {len(complete)} of {len(anc_data)}&quot;)
+print(f&quot;Risk difference (preterm minus term): {risk_difference if risk_difference is not None else &#x27;Not estimable&#x27;}&quot;)
+print(f&quot;Risk ratio (preterm versus term): {risk_ratio if risk_ratio is not None else &#x27;Not estimable&#x27;}&quot;)
 record(&quot;Q1b&quot;, {
     &quot;table&quot;: q1b_table.to_dict(orient=&quot;records&quot;),
     &quot;contingency&quot;: contingency_q1.to_dict(),
-    &quot;risk_difference&quot;: p_lb_given_preterm - p_lb_given_term,
-    &quot;risk_ratio&quot;: p_lb_given_preterm / p_lb_given_term,
+    &quot;risk_difference&quot;: risk_difference,
+    &quot;risk_ratio&quot;: risk_ratio,
 })
 </code></pre></div>
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;contingency&quot;: {
-    &quot;0&quot;: {
-      &quot;0&quot;: 324,
-      &quot;1&quot;: 33,
-      &quot;All&quot;: 357
-    },
-    &quot;1&quot;: {
-      &quot;0&quot;: 29,
-      &quot;1&quot;: 14,
-      &quot;All&quot;: 43
-    },
     &quot;All&quot;: {
-      &quot;0&quot;: 353,
-      &quot;1&quot;: 47,
-      &quot;All&quot;: 400
+      &quot;All&quot;: 400,
+      &quot;Preterm&quot;: 47,
+      &quot;Term&quot;: 353
+    },
+    &quot;Low birthweight&quot;: {
+      &quot;All&quot;: 43,
+      &quot;Preterm&quot;: 14,
+      &quot;Term&quot;: 29
+    },
+    &quot;Normal birthweight&quot;: {
+      &quot;All&quot;: 357,
+      &quot;Preterm&quot;: 33,
+      &quot;Term&quot;: 324
     }
   },
   &quot;risk_difference&quot;: 0.2157193659212826,
@@ -1207,7 +1209,7 @@ record(&quot;Q1b&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q2b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1216,24 +1218,39 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+# Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
+anc_data = require_data(&quot;anc&quot;).copy()
 desc_columns = [&quot;age&quot;, &quot;bmi&quot;, &quot;hb&quot;, &quot;gest_age&quot;, &quot;birthweight&quot;]
+missing_columns = set(desc_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required descriptive columns: {sorted(missing_columns)}&quot;)
+
 rows = []
 for column in desc_columns:
-    series = anc[column]
-    q1, q3 = series.quantile([0.25, 0.75])
+    series = pd.to_numeric(anc_data[column], errors=&quot;coerce&quot;)
+    valid = series.dropna()
+    q1, q3 = valid.quantile([0.25, 0.75]) if not valid.empty else (np.nan, np.nan)
     rows.append({
         &quot;variable&quot;: column,
-        &quot;n_non_missing&quot;: int(series.notna().sum()),
+        &quot;n_non_missing&quot;: int(valid.size),
         &quot;n_missing&quot;: int(series.isna().sum()),
-        &quot;mean&quot;: series.mean(),
-        &quot;sd&quot;: series.std(ddof=1),
-        &quot;median&quot;: series.median(),
-        &quot;IQR&quot;: q3 - q1,
+        &quot;mean&quot;: float(valid.mean()) if not valid.empty else None,
+        &quot;sd&quot;: float(valid.std(ddof=1)) if valid.size &gt;= 2 else None,
+        &quot;median&quot;: float(valid.median()) if not valid.empty else None,
+        &quot;IQR&quot;: float(q3 - q1) if pd.notna(q1) and pd.notna(q3) else None,
     })
+
 q2b_summary = pd.DataFrame(rows)
-show_publication_table(q2b_summary, caption=&quot;STAT 8100 q2b summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q2b_summary&quot;, index=False)
+show_publication_table(
+    q2b_summary,
+    caption=&quot;STAT 8100 Q2b: descriptive statistics&quot;,
+    note=&quot;Missing values are excluded separately for each variable; denominators are shown explicitly.&quot;,
+    name=&quot;q2b_summary&quot;,
+    index=False,
+)
 record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1258,7 +1275,7 @@ record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
   },
   {
     &quot;IQR&quot;: 1.9749999999999996,
-    &quot;mean&quot;: 11.486649214659687,
+    &quot;mean&quot;: 11.486649214659685,
     &quot;median&quot;: 11.5,
     &quot;n_missing&quot;: 18,
     &quot;n_non_missing&quot;: 382,
@@ -1332,7 +1349,7 @@ record(&quot;Q2b&quot;, q2b_summary.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q2c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1341,36 +1358,56 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+# Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_publication_table&quot;, &quot;show_output&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
+anc_data = require_data(&quot;anc&quot;).copy()
 dist_columns = [&quot;birthweight&quot;, &quot;gest_age&quot;]
+missing_columns = set(dist_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing required distribution columns: {sorted(missing_columns)}&quot;)
+
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
 dist_rows = []
 for axis, column in zip(axes, dist_columns):
-    values = anc[column].dropna()
-    sns.histplot(values, kde=True, bins=24, ax=axis, color=&quot;#0b4f8a&quot;)
-    axis.axvline(values.mean(), color=&quot;#d97706&quot;, linestyle=&quot;--&quot;, label=&quot;Mean&quot;)
-    axis.axvline(values.median(), color=&quot;#166534&quot;, linestyle=&quot;:&quot;, label=&quot;Median&quot;)
+    values = pd.to_numeric(anc_data[column], errors=&quot;coerce&quot;).dropna()
+    if values.empty:
+        axis.text(0.5, 0.5, &quot;No non-missing observations&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, transform=axis.transAxes)
+        axis.set_title(f&quot;Distribution of {column}&quot;)
+        continue
+
+    sns.histplot(values, kde=bool(values.size &gt;= 3 and values.nunique() &gt; 1), bins=24, ax=axis)
+    axis.axvline(values.mean(), linestyle=&quot;--&quot;, label=&quot;Mean&quot;)
+    axis.axvline(values.median(), linestyle=&quot;:&quot;, label=&quot;Median&quot;)
     axis.set_title(f&quot;Distribution of {column}&quot;)
     axis.legend(fontsize=8)
+
     q1, q3 = values.quantile([0.25, 0.75])
     iqr = q3 - q1
     low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
     dist_rows.append({
         &quot;variable&quot;: column,
         &quot;n&quot;: int(values.size),
-        &quot;mean&quot;: values.mean(),
-        &quot;median&quot;: values.median(),
-        &quot;sd&quot;: values.std(ddof=1),
-        &quot;skewness&quot;: values.skew(),
+        &quot;mean&quot;: float(values.mean()),
+        &quot;median&quot;: float(values.median()),
+        &quot;sd&quot;: float(values.std(ddof=1)) if values.size &gt;= 2 else None,
+        &quot;skewness&quot;: float(values.skew()) if values.size &gt;= 3 and values.nunique() &gt; 1 else None,
         &quot;iqr_outliers_low&quot;: int((values &lt; low).sum()),
         &quot;iqr_outliers_high&quot;: int((values &gt; high).sum()),
     })
+
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q2c_distributions&quot;)
 plt.close(&quot;all&quot;)
 q2c_summary = pd.DataFrame(dist_rows)
-show_publication_table(q2c_summary, caption=&quot;STAT 8100 q2c summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;q2c_summary&quot;, index=False)
+show_publication_table(
+    q2c_summary,
+    caption=&quot;STAT 8100 Q2c: distribution summaries&quot;,
+    note=&quot;The histogram shows shape; the table reports centre, spread, missingness and the 1.5 × IQR outlier rule.&quot;,
+    name=&quot;q2c_summary&quot;,
+    index=False,
+)
 record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
 </code></pre></div>
         </section>
@@ -1444,7 +1481,7 @@ record(&quot;Q2c&quot;, q2c_summary.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q2d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1453,23 +1490,44 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+# Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+if not all(name in globals() for name in (&quot;DATASETS&quot;, &quot;require_data&quot;, &quot;record&quot;, &quot;show_output&quot;)):
+    raise RuntimeError(&quot;Run the Reusable setup cell first. This question cell uses its registered datasets and output helpers.&quot;)
 
-corr_data = anc[[&quot;gest_age&quot;, &quot;birthweight&quot;]].dropna()
+anc_data = require_data(&quot;anc&quot;).copy()
+required = {&quot;gest_age&quot;, &quot;birthweight&quot;}
+missing_columns = required.difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;ANC dataset is missing correlation columns: {sorted(missing_columns)}&quot;)
+
+corr_data = anc_data[[&quot;gest_age&quot;, &quot;birthweight&quot;]].apply(pd.to_numeric, errors=&quot;coerce&quot;).dropna()
+if len(corr_data) &lt; 4:
+    raise ValueError(f&quot;At least four complete gestational-age/birthweight pairs are required; found {len(corr_data)}.&quot;)
+if corr_data[&quot;gest_age&quot;].nunique() &lt; 2 or corr_data[&quot;birthweight&quot;].nunique() &lt; 2:
+    raise ValueError(&quot;Pearson and Spearman correlations cannot be calculated because one variable is constant.&quot;)
+
 pearson = st.pearsonr(corr_data[&quot;gest_age&quot;], corr_data[&quot;birthweight&quot;])
 spearman = st.spearmanr(corr_data[&quot;gest_age&quot;], corr_data[&quot;birthweight&quot;])
 pearson_ci = pearson.confidence_interval(confidence_level=0.95)
+
+fig, ax = plt.subplots(figsize=(7, 4.8))
 sns.regplot(
-    data=corr_data, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
+    data=corr_data,
+    x=&quot;gest_age&quot;,
+    y=&quot;birthweight&quot;,
     scatter_kws={&quot;alpha&quot;: 0.55, &quot;s&quot;: 24},
-    line_kws={&quot;color&quot;: &quot;#d97706&quot;}, ax=None,
+    line_kws={&quot;color&quot;: &quot;#d97706&quot;},
+    ax=ax,
 )
-plt.title(&quot;Gestational age vs birthweight (simulated teaching data)&quot;)
+ax.set_title(&quot;Gestational age vs birthweight (simulated teaching data)&quot;)
+ax.set_xlabel(&quot;Gestational age (weeks)&quot;)
+ax.set_ylabel(&quot;Birthweight (g)&quot;)
 plt.tight_layout()
-show_output(plt.gcf(), &quot;q2d_correlation&quot;)
-plt.close(&quot;all&quot;)
-print(f&quot;Pearson r  = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, &quot;
-      f&quot;95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]&quot;)
+show_output(fig, &quot;q2d_correlation&quot;)
+plt.close(fig)
+
+print(f&quot;Complete pairs: {len(corr_data)}&quot;)
+print(f&quot;Pearson r = {pearson.statistic:.4f}, p = {pearson.pvalue:.4g}, 95% CI [{pearson_ci.low:.4f}, {pearson_ci.high:.4f}]&quot;)
 print(f&quot;Spearman rho = {spearman.statistic:.4f}, p = {spearman.pvalue:.4g}&quot;)
 record(&quot;Q2d&quot;, {
     &quot;n&quot;: int(len(corr_data)),
@@ -1487,7 +1545,7 @@ record(&quot;Q2d&quot;, {
     0.2765496000320724,
     0.4467861112286768
   ],
-  &quot;pearson_p&quot;: 4.980870139146467e-14,
+  &quot;pearson_p&quot;: 4.980870139146528e-14,
   &quot;pearson_r&quot;: 0.36471173662946693,
   &quot;spearman_p&quot;: 1.1043025045435383e-11,
   &quot;spearman_rho&quot;: 0.3310247699384513
@@ -1540,7 +1598,7 @@ record(&quot;Q2d&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q3a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q3a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1549,10 +1607,17 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;birthweight&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q3A dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-bw = anc[&quot;birthweight&quot;].dropna()
+
+bw = anc_data[&quot;birthweight&quot;].dropna()
 n = int(bw.size)
+if n &lt; 2:
+    raise ValueError(f&quot;At least two non-missing birthweight observations are required; found {n}.&quot;)
 mean_bw = float(bw.mean())
 sd_bw = float(bw.std(ddof=1))
 se_bw = sd_bw / np.sqrt(n)
@@ -1591,7 +1656,7 @@ record(&quot;Q3a&quot;, {
   ],
   &quot;sd&quot;: 442.43707162671626,
   &quot;se&quot;: 22.121853581335813,
-  &quot;t_critical&quot;: 1.965927295920882
+  &quot;t_critical&quot;: 1.9659272959208818
 }</pre></section>
         <section class="card-section two-col">
           <div>
@@ -1641,7 +1706,7 @@ record(&quot;Q3a&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q3b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q3b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1650,23 +1715,30 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q3B dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-anaemia = anc[&quot;anaemia&quot;].dropna().astype(int)
+
+anaemia = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 events = int(anaemia.sum())
 denominator = int(anaemia.size)
+if denominator == 0:
+    raise ValueError(&quot;No non-missing anaemia observations are available.&quot;)
 prevalence = events / denominator
 wilson_ci = proportion_confint(events, denominator, alpha=0.05, method=&quot;wilson&quot;)
 print(f&quot;Anaemia events: {events}&quot;)
 print(f&quot;Eligible non-missing denominator: {denominator}&quot;)
 print(f&quot;Prevalence: {prevalence:.4f} ({prevalence * 100:.2f}%)&quot;)
 print(f&quot;Wilson 95% CI: [{wilson_ci[0]:.4f}, {wilson_ci[1]:.4f}]&quot;)
-print(f&quot;Records excluded from denominator: {int(anc[&#x27;anaemia&#x27;].isna().sum())}&quot;)
+print(f&quot;Records excluded from denominator: {int(anc_data[&#x27;anaemia&#x27;].isna().sum())}&quot;)
 record(&quot;Q3b&quot;, {
     &quot;events&quot;: events, &quot;denominator&quot;: denominator,
     &quot;prevalence&quot;: float(prevalence),
     &quot;ci&quot;: [float(wilson_ci[0]), float(wilson_ci[1])],
-    &quot;missing_excluded&quot;: int(anc[&quot;anaemia&quot;].isna().sum()),
+    &quot;missing_excluded&quot;: int(anc_data[&quot;anaemia&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -1779,7 +1851,7 @@ record(&quot;Q3b&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q3d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q3d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q3d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1788,13 +1860,20 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;facility_type&quot;,&quot;birthweight&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q3D dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
 facility_rows = []
 for facility in facility_order:
-    values = anc.loc[anc[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
+    values = anc_data.loc[anc_data[&quot;facility_type&quot;] == facility, &quot;birthweight&quot;].dropna()
     n_f = int(values.size)
+    if n_f &lt; 2:
+        raise ValueError(f&quot;Facility {facility!r} has fewer than two non-missing birthweight observations.&quot;)
     mean_f = float(values.mean())
     sd_f = float(values.std(ddof=1))
     se_f = sd_f / np.sqrt(n_f)
@@ -1952,7 +2031,7 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q4" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q4</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q4" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q4</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -1961,10 +2040,17 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;iptp3&quot;,&quot;birthweight&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q4 dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-yes = anc.loc[anc[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
-no = anc.loc[anc[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
+
+yes = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;Yes&quot;, &quot;birthweight&quot;].dropna()
+no = anc_data.loc[anc_data[&quot;iptp3&quot;] == &quot;No&quot;, &quot;birthweight&quot;].dropna()
+if yes.size &lt; 2 or no.size &lt; 2:
+    raise ValueError(f&quot;Both IPTp3 groups need at least two non-missing birthweight values; Yes={yes.size}, No={no.size}.&quot;)
 group_summary = pd.DataFrame({
     &quot;iptp3&quot;: [&quot;Yes&quot;, &quot;No&quot;],
     &quot;n&quot;: [int(yes.size), int(no.size)],
@@ -1980,7 +2066,7 @@ mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
+sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
 axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
 sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
 sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
@@ -2248,7 +2334,7 @@ record(&quot;Q4&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q5" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q5</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q5" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q5</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -2257,9 +2343,18 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;bp&quot;)
+bp_data = require_data(&quot;bp&quot;).copy()
+required_columns = [&quot;id&quot;,&quot;sbp_booking&quot;,&quot;sbp_36wk&quot;]
+missing_columns = set(required_columns).difference(bp_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q5 dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-paired = bp.copy()
+
+paired = bp_data[[&quot;id&quot;, &quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]].copy()
+paired[[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]] = paired[[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]].apply(pd.to_numeric, errors=&quot;coerce&quot;)
+paired = paired.dropna(subset=[&quot;sbp_booking&quot;, &quot;sbp_36wk&quot;]).copy()
+if len(paired) &lt; 3:
+    raise ValueError(f&quot;At least three complete paired blood-pressure observations are required; found {len(paired)}.&quot;)
 paired[&quot;diff_36wk_minus_booking&quot;] = paired[&quot;sbp_36wk&quot;] - paired[&quot;sbp_booking&quot;]
 diff = paired[&quot;diff_36wk_minus_booking&quot;]
 bp_summary = pd.DataFrame({
@@ -2460,7 +2555,7 @@ record(&quot;Q5&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q6" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q6</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q6" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q6</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -2469,11 +2564,18 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;facility_type&quot;,&quot;hb&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q6 dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 facility_order = [&quot;Urban&quot;, &quot;Peri-urban&quot;, &quot;Rural&quot;]
-hb_groups = [anc.loc[anc[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
+hb_groups = [anc_data.loc[anc_data[&quot;facility_type&quot;] == f, &quot;hb&quot;].dropna()
              for f in facility_order]
+if any(group.size &lt; 2 for group in hb_groups):
+    raise ValueError(&quot;Each facility group needs at least two non-missing haemoglobin observations for ANOVA.&quot;)
 hb_summary = pd.DataFrame({
     &quot;facility_type&quot;: facility_order,
     &quot;n&quot;: [int(g.size) for g in hb_groups],
@@ -2484,10 +2586,10 @@ hb_summary = pd.DataFrame({
 levene_hb = st.levene(*hb_groups, center=&quot;median&quot;)
 anova = st.f_oneway(*hb_groups)
 anova_df_between = len(hb_groups) - 1
-anova_df_within = int(anc[&quot;hb&quot;].notna().sum()) - len(hb_groups)
+anova_df_within = int(anc_data[&quot;hb&quot;].notna().sum()) - len(hb_groups)
 tukey = pairwise_tukeyhsd(
-    anc[&quot;hb&quot;].dropna(),
-    anc.loc[anc[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
+    anc_data[&quot;hb&quot;].dropna(),
+    anc_data.loc[anc_data[&quot;hb&quot;].notna(), &quot;facility_type&quot;],
     alpha=0.05,
 )
 tukey_data = tukey.summary().data
@@ -2497,7 +2599,7 @@ tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
-temp = anc.loc[anc[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
+temp = anc_data.loc[anc_data[&quot;hb&quot;].notna(), [&quot;facility_type&quot;, &quot;hb&quot;]].copy()
 temp[&quot;residual&quot;] = temp[&quot;hb&quot;] - temp.groupby(&quot;facility_type&quot;)[&quot;hb&quot;].transform(&quot;mean&quot;)
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
 sns.boxplot(data=temp, x=&quot;facility_type&quot;, y=&quot;hb&quot;, order=facility_order, ax=axes[0])
@@ -2789,7 +2891,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q7a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q7a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -2798,10 +2900,15 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;education&quot;,&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q7A dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 edu_order = [&quot;None&quot;, &quot;Primary&quot;, &quot;Secondary+&quot;]
-edu = anc.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
+edu = anc_data.dropna(subset=[&quot;education&quot;, &quot;anaemia&quot;]).copy()
 edu[&quot;education&quot;] = pd.Categorical(edu[&quot;education&quot;], categories=edu_order, ordered=True)
 observed = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;])
 row_pct = pd.crosstab(edu[&quot;education&quot;], edu[&quot;anaemia&quot;], normalize=&quot;index&quot;) * 100
@@ -2970,7 +3077,7 @@ record(&quot;Q7a&quot;, {
     0.3172050127096916,
     0.4132542274199954
   ],
-  &quot;exact_p&quot;: 0.007322830837467637,
+  &quot;exact_p&quot;: 0.007322830837467615,
   &quot;n&quot;: 382,
   &quot;null_p&quot;: 0.3,
   &quot;p_hat&quot;: 0.36387434554973824,
@@ -3024,7 +3131,7 @@ record(&quot;Q7a&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q7b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q7b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -3033,11 +3140,18 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q7B dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-anaemia_complete = anc[&quot;anaemia&quot;].dropna().astype(int)
+
+anaemia_complete = anc_data[&quot;anaemia&quot;].dropna().astype(int)
 x = int(anaemia_complete.sum())
 n = int(anaemia_complete.size)
+if n == 0:
+    raise ValueError(&quot;No non-missing anaemia observations are available for the binomial test.&quot;)
 p_hat = x / n
 exact = st.binomtest(x, n, p=0.30, alternative=&quot;two-sided&quot;)
 wilson = proportion_confint(x, n, alpha=0.05, method=&quot;wilson&quot;)
@@ -3124,7 +3238,7 @@ record(&quot;Q7b&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q7c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q7c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q7c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -3133,12 +3247,19 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;anaemia&quot;,&quot;preterm&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q7C dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-sub = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
+
+sub = anc_data.dropna(subset=[&quot;anaemia&quot;, &quot;preterm&quot;]).copy()
 sub[&quot;anaemia&quot;] = sub[&quot;anaemia&quot;].astype(int)
 exposed = sub.loc[sub[&quot;anaemia&quot;] == 1, &quot;preterm&quot;]
 unexposed = sub.loc[sub[&quot;anaemia&quot;] == 0, &quot;preterm&quot;]
+if exposed.empty or unexposed.empty:
+    raise ValueError(&quot;Both anaemia groups must contain complete preterm observations.&quot;)
 x1, n1 = int(exposed.sum()), int(exposed.size)
 x0, n0 = int(unexposed.sum()), int(unexposed.size)
 p1, p0 = x1 / n1, x0 / n0
@@ -3215,7 +3336,7 @@ record(&quot;Q7c&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q8a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q8a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -3224,9 +3345,14 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;birthweight&quot;,&quot;gest_age&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q8A dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc).fit()
+
+model_simple = smf.ols(&quot;birthweight ~ gest_age&quot;, data=anc_data).fit()
 simple_ci = model_simple.conf_int()
 simple_terms = pd.DataFrame({
     &quot;term&quot;: model_simple.params.index,
@@ -3236,7 +3362,7 @@ simple_terms = pd.DataFrame({
     &quot;ci_high&quot;: simple_ci.iloc[:, 1].values,
     &quot;p_value&quot;: model_simple.pvalues.values,
 })
-sns.regplot(data=anc, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
+sns.regplot(data=anc_data, x=&quot;gest_age&quot;, y=&quot;birthweight&quot;,
             scatter_kws={&quot;alpha&quot;: 0.5, &quot;s&quot;: 24},
             line_kws={&quot;color&quot;: &quot;#d97706&quot;})
 plt.title(f&quot;Simple linear regression: birthweight ~ gest_age &quot;
@@ -3254,21 +3380,21 @@ record(&quot;Q8a&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;n&quot;: 400,
-  &quot;r_squared&quot;: 0.1330146508352814,
+  &quot;r_squared&quot;: 0.13301465083528163,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1153.7936793341619,
+      &quot;ci_high&quot;: 1153.7936793341623,
       &quot;ci_low&quot;: -122.41175287303668,
-      &quot;coefficient&quot;: 515.6909632305626,
+      &quot;coefficient&quot;: 515.6909632305628,
       &quot;p_value&quot;: 0.11289920188664387,
-      &quot;std_error&quot;: 324.57855366427464,
+      &quot;std_error&quot;: 324.57855366427475,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
       &quot;ci_high&quot;: 82.15859290136163,
-      &quot;ci_low&quot;: 49.12864504854388,
-      &quot;coefficient&quot;: 65.64361897495276,
-      &quot;p_value&quot;: 4.9808701391471775e-14,
+      &quot;ci_low&quot;: 49.128645048543866,
+      &quot;coefficient&quot;: 65.64361897495274,
+      &quot;p_value&quot;: 4.9808701391472734e-14,
       &quot;std_error&quot;: 8.40053837032518,
       &quot;term&quot;: &quot;gest_age&quot;
     }
@@ -3322,7 +3448,7 @@ record(&quot;Q8a&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q8b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q8b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -3331,9 +3457,14 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;birthweight&quot;,&quot;gest_age&quot;,&quot;bmi&quot;,&quot;iptp3&quot;,&quot;anc_visits&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q8B dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-anc_model = anc.dropna(subset=[&quot;bmi&quot;]).copy()
+
+anc_model = anc_data.dropna(subset=[&quot;bmi&quot;]).copy()
 formula_base = (
     &quot;birthweight ~ gest_age + bmi + &quot;
     &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;)) + anc_visits&quot;
@@ -3352,13 +3483,13 @@ show_publication_table(multi_terms, caption=&quot;STAT 8100 multi terms&quot;, n
 print(f&quot;R-squared = {model_multi.rsquared:.4f}, &quot;
       f&quot;adjusted R-squared = {model_multi.rsquared_adj:.4f}, &quot;
       f&quot;n = {int(model_multi.nobs)}&quot;)
-print(&quot;Records excluded for missing BMI:&quot;, int(anc[&quot;bmi&quot;].isna().sum()))
+print(&quot;Records excluded for missing BMI:&quot;, int(anc_data[&quot;bmi&quot;].isna().sum()))
 record(&quot;Q8b&quot;, {
     &quot;terms&quot;: multi_terms.to_dict(orient=&quot;records&quot;),
     &quot;r_squared&quot;: float(model_multi.rsquared),
     &quot;adj_r_squared&quot;: float(model_multi.rsquared_adj),
     &quot;n&quot;: int(model_multi.nobs),
-    &quot;missing_bmi_excluded&quot;: int(anc[&quot;bmi&quot;].isna().sum()),
+    &quot;missing_bmi_excluded&quot;: int(anc_data[&quot;bmi&quot;].isna().sum()),
 })
 </code></pre></div>
         </section>
@@ -3369,43 +3500,43 @@ record(&quot;Q8b&quot;, {
   &quot;r_squared&quot;: 0.18280551738077422,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1005.5632007846127,
-      &quot;ci_low&quot;: -346.3499391540381,
-      &quot;coefficient&quot;: 329.6066308152873,
-      &quot;p_value&quot;: 0.33830052872504973,
-      &quot;std_error&quot;: 343.7979567255097,
+      &quot;ci_high&quot;: 1005.5632007846117,
+      &quot;ci_low&quot;: -346.34993915403913,
+      &quot;coefficient&quot;: 329.6066308152863,
+      &quot;p_value&quot;: 0.338300528725051,
+      &quot;std_error&quot;: 343.79795672550966,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
-      &quot;ci_high&quot;: 259.8611130474666,
-      &quot;ci_low&quot;: 94.45542247304435,
-      &quot;coefficient&quot;: 177.15826776025546,
-      &quot;p_value&quot;: 3.1594234986171854e-05,
-      &quot;std_error&quot;: 42.06345568387538,
+      &quot;ci_high&quot;: 259.8611130474667,
+      &quot;ci_low&quot;: 94.45542247304486,
+      &quot;coefficient&quot;: 177.15826776025577,
+      &quot;p_value&quot;: 3.159423498616959e-05,
+      &quot;std_error&quot;: 42.063455683875276,
       &quot;term&quot;: &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;))[T.Yes]&quot;
     },
     {
-      &quot;ci_high&quot;: 74.02935111034513,
-      &quot;ci_low&quot;: 40.76725237978259,
-      &quot;coefficient&quot;: 57.39830174506386,
-      &quot;p_value&quot;: 4.3762912311257486e-11,
-      &quot;std_error&quot;: 8.458710284070845,
+      &quot;ci_high&quot;: 74.02935111034515,
+      &quot;ci_low&quot;: 40.767252379782605,
+      &quot;coefficient&quot;: 57.398301745063876,
+      &quot;p_value&quot;: 4.3762912311256736e-11,
+      &quot;std_error&quot;: 8.458710284070843,
       &quot;term&quot;: &quot;gest_age&quot;
     },
     {
-      &quot;ci_high&quot;: 22.551852971831153,
-      &quot;ci_low&quot;: 1.7642412953425861,
-      &quot;coefficient&quot;: 12.15804713358687,
-      &quot;p_value&quot;: 0.021989435488299725,
-      &quot;std_error&quot;: 5.286388754165399,
+      &quot;ci_high&quot;: 22.55185297183114,
+      &quot;ci_low&quot;: 1.7642412953425843,
+      &quot;coefficient&quot;: 12.15804713358686,
+      &quot;p_value&quot;: 0.02198943548829969,
+      &quot;std_error&quot;: 5.286388754165395,
       &quot;term&quot;: &quot;bmi&quot;
     },
     {
-      &quot;ci_high&quot;: 44.7664866645374,
-      &quot;ci_low&quot;: 2.4638385039315054,
-      &quot;coefficient&quot;: 23.615162584234454,
-      &quot;p_value&quot;: 0.028747496609338,
-      &quot;std_error&quot;: 10.757765104904912,
+      &quot;ci_high&quot;: 44.76648666453748,
+      &quot;ci_low&quot;: 2.463838503931594,
+      &quot;coefficient&quot;: 23.61516258423454,
+      &quot;p_value&quot;: 0.02874749660933741,
+      &quot;std_error&quot;: 10.75776510490491,
       &quot;term&quot;: &quot;anc_visits&quot;
     }
   ]
@@ -3458,7 +3589,7 @@ record(&quot;Q8b&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8c" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8c</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8c" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8c</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
 _required_names = (&#x27;model_multi&#x27;, &#x27;anc_model&#x27;)
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
@@ -3476,7 +3607,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 influence = model_multi.get_influence()
 fitted = model_multi.fittedvalues
@@ -3525,26 +3656,26 @@ record(&quot;Q8c&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;cooks_threshold&quot;: 0.010256410256410256,
-  &quot;durbin_watson&quot;: 1.9872089311707537,
+  &quot;durbin_watson&quot;: 1.9872089311707541,
   &quot;top_cooks&quot;: [
     {
-      &quot;cooks_d&quot;: 0.04901411191795754,
+      &quot;cooks_d&quot;: 0.049014111917957105,
       &quot;row_index&quot;: &quot;243&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.04523631658678972,
+      &quot;cooks_d&quot;: 0.04523631658678923,
       &quot;row_index&quot;: &quot;365&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.042943720420679905,
+      &quot;cooks_d&quot;: 0.042943720420679954,
       &quot;row_index&quot;: &quot;399&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.03775538313179759,
+      &quot;cooks_d&quot;: 0.037755383131797715,
       &quot;row_index&quot;: &quot;158&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.037373246208355033,
+      &quot;cooks_d&quot;: 0.037373246208354964,
       &quot;row_index&quot;: &quot;100&quot;
     }
   ]
@@ -3597,7 +3728,7 @@ record(&quot;Q8c&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8d" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8d" data-requires-setup="true" data-prereqs="q8b"><div class="code-head"><span>Code cell <code>q8d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;,)
 _required_names = (&#x27;model_multi&#x27;, &#x27;anc_model&#x27;, &#x27;formula_base&#x27;)
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
@@ -3615,7 +3746,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 formula_extended = formula_base + (
     &quot; + C(facility_type, Treatment(reference=&#x27;Urban&#x27;))&quot;
@@ -3699,7 +3830,7 @@ record(&quot;Q8d&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q8e" data-requires-setup="true" data-prereqs="q8b q8d"><div class="code-head"><span>Code cell <code>q8e</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b, q8d</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;, &#x27;q8d&#x27;)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q8e" data-requires-setup="true" data-prereqs="q8b q8d"><div class="code-head"><span>Code cell <code>q8e</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q8b, q8d</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q8b&#x27;, &#x27;q8d&#x27;)
 _required_names = (&#x27;model_multi&#x27;, &#x27;model_extended&#x27;)
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
@@ -3717,7 +3848,7 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
 
 hypothetical = pd.DataFrame({
     &quot;gest_age&quot;: [39.0], &quot;bmi&quot;: [22.0], &quot;iptp3&quot;: [&quot;Yes&quot;], &quot;anc_visits&quot;: [5],
@@ -3740,20 +3871,20 @@ record(&quot;Q8e&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;model_with_facility_urban&quot;: {
-    &quot;mean&quot;: 3175.0331319399515,
-    &quot;mean_ci_lower&quot;: 3102.6903561212866,
-    &quot;mean_ci_upper&quot;: 3247.3759077586164,
-    &quot;mean_se&quot;: 36.79361969227096,
-    &quot;obs_ci_lower&quot;: 2385.272943191048,
-    &quot;obs_ci_upper&quot;: 3964.793320688855
+    &quot;mean&quot;: 3175.033131939952,
+    &quot;mean_ci_lower&quot;: 3102.6903561212857,
+    &quot;mean_ci_upper&quot;: 3247.3759077586183,
+    &quot;mean_se&quot;: 36.79361969227149,
+    &quot;obs_ci_lower&quot;: 2385.2729431910484,
+    &quot;obs_ci_upper&quot;: 3964.7933206888556
   },
   &quot;model_without_facility&quot;: {
     &quot;mean&quot;: 3130.851516493117,
-    &quot;mean_ci_lower&quot;: 3078.573502315947,
-    &quot;mean_ci_upper&quot;: 3183.129530670287,
-    &quot;mean_se&quot;: 26.58909648084926,
-    &quot;obs_ci_lower&quot;: 2340.9688158438826,
-    &quot;obs_ci_upper&quot;: 3920.734217142351
+    &quot;mean_ci_lower&quot;: 3078.5735023159496,
+    &quot;mean_ci_upper&quot;: 3183.129530670284,
+    &quot;mean_se&quot;: 26.589096480847907,
+    &quot;obs_ci_lower&quot;: 2340.968815843883,
+    &quot;obs_ci_upper&quot;: 3920.7342171423506
   }
 }</pre></section>
         <section class="card-section two-col">
@@ -3804,7 +3935,7 @@ record(&quot;Q8e&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q9" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q9</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q9" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q9</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -3813,9 +3944,14 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;anc&quot;)
+anc_data = require_data(&quot;anc&quot;).copy()
+required_columns = [&quot;preterm&quot;,&quot;age&quot;,&quot;anaemia&quot;,&quot;anc_visits&quot;]
+missing_columns = set(required_columns).difference(anc_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q9 dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-logit_df = anc.dropna(subset=[&quot;anaemia&quot;]).copy()
+
+logit_df = anc_data.dropna(subset=[&quot;anaemia&quot;]).copy()
 logit_df[&quot;anaemia&quot;] = logit_df[&quot;anaemia&quot;].astype(int)
 model_logit = smf.logit(
     &quot;preterm ~ age + anaemia + anc_visits&quot;, data=logit_df
@@ -4067,7 +4203,7 @@ record(&quot;Q9&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10a" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10a</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -4076,13 +4212,20 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10A dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-n_surv = int(surv.shape[0])
-events = int(surv[&quot;readmitted&quot;].sum())
+
+n_surv = int(survival_data.shape[0])
+if n_surv == 0:
+    raise ValueError(&quot;The postpartum survival dataset contains no observations.&quot;)
+events = int(survival_data[&quot;readmitted&quot;].sum())
 censored = int(n_surv - events)
 censoring_proportion = censored / n_surv
-median_follow_up = float(surv[&quot;time_days&quot;].median())
+median_follow_up = float(survival_data[&quot;time_days&quot;].median())
 print(f&quot;Participants: {n_surv}&quot;)
 print(f&quot;Readmission events: {events}&quot;)
 print(f&quot;Censored: {censored} ({censoring_proportion * 100:.1f}%)&quot;)
@@ -4150,7 +4293,7 @@ record(&quot;Q10a&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -4159,9 +4302,14 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10B dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-km_all = SurvfuncRight(surv[&quot;time_days&quot;], surv[&quot;readmitted&quot;])
+
+km_all = SurvfuncRight(survival_data[&quot;time_days&quot;], survival_data[&quot;readmitted&quot;])
 km_times = km_all.surv_times
 km_probs = km_all.surv_prob
 km_se = km_all.surv_prob_se
@@ -4213,7 +4361,7 @@ ax.set_title(&quot;Kaplan-Meier estimate of post-partum readmission-free surviva
 ax.legend(loc=&quot;lower left&quot;)
 
 risk_times = [0, 90, 180, 270, 365]
-at_risk = [int((surv[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
+at_risk = [int((survival_data[&quot;time_days&quot;] &gt;= t).sum()) for t in risk_times]
 risk_ax.set_axis_off()
 table = risk_ax.table(
     cellText=[[&quot;t (days)&quot;] + [str(t) for t in risk_times],
@@ -4311,7 +4459,7 @@ record(&quot;Q10b&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10c" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10c</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -4320,35 +4468,44 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;,&quot;anaemia&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10C dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 strata = [&quot;Anaemia&quot;, &quot;No anaemia&quot;]
+if any(not (survival_data[&quot;anaemia&quot;] == group).any() for group in strata):
+    raise ValueError(&quot;Both anaemia strata must be represented for the Kaplan-Meier and log-rank comparison.&quot;)
 km_by_group = {
     group: SurvfuncRight(
-        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
-        surv.loc[surv[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
+        survival_data.loc[survival_data[&quot;anaemia&quot;] == group, &quot;time_days&quot;],
+        survival_data.loc[survival_data[&quot;anaemia&quot;] == group, &quot;readmitted&quot;],
     )
     for group in strata
 }
 
 # Standard two-group log-rank test.
-event_times = np.sort(surv.loc[surv[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
+event_times = np.sort(survival_data.loc[survival_data[&quot;readmitted&quot;] == 1, &quot;time_days&quot;].unique())
 observed = expected = variance = 0.0
 for time_point in event_times:
-    at_risk_all = int((surv[&quot;time_days&quot;] &gt;= time_point).sum())
-    at_risk_a = int(((surv[&quot;time_days&quot;] &gt;= time_point) &amp;
-                     (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
-    events_all = int(((surv[&quot;time_days&quot;] == time_point) &amp;
-                      (surv[&quot;readmitted&quot;] == 1)).sum())
-    events_a = int(((surv[&quot;time_days&quot;] == time_point) &amp;
-                    (surv[&quot;readmitted&quot;] == 1) &amp;
-                    (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    at_risk_all = int((survival_data[&quot;time_days&quot;] &gt;= time_point).sum())
+    at_risk_a = int(((survival_data[&quot;time_days&quot;] &gt;= time_point) &amp;
+                     (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
+    events_all = int(((survival_data[&quot;time_days&quot;] == time_point) &amp;
+                      (survival_data[&quot;readmitted&quot;] == 1)).sum())
+    events_a = int(((survival_data[&quot;time_days&quot;] == time_point) &amp;
+                    (survival_data[&quot;readmitted&quot;] == 1) &amp;
+                    (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;)).sum())
     proportion = at_risk_a / at_risk_all
     observed += events_a
     expected += events_all * proportion
     if at_risk_all &gt; 1:
         variance += (events_all * proportion * (1 - proportion) *
                      (at_risk_all - events_all) / (at_risk_all - 1))
+if variance &lt;= 0:
+    raise ValueError(&quot;The log-rank variance is zero; a two-group log-rank statistic is not estimable.&quot;)
 logrank_chi2 = (observed - expected) ** 2 / variance
 logrank_p = float(st.chi2.sf(logrank_chi2, df=1))
 
@@ -4370,7 +4527,7 @@ print(f&quot;Log-rank chi-square(1) = {logrank_chi2:.4f}, p = {logrank_p:.4g}&qu
 for group in strata:
     km = km_by_group[group]
     idx90 = int(np.searchsorted(km.surv_times, 90, side=&quot;right&quot;)) - 1
-    n_group = int((surv[&quot;anaemia&quot;] == group).sum())
+    n_group = int((survival_data[&quot;anaemia&quot;] == group).sum())
     if idx90 &gt;= 0:
         print(f&quot;{group}: n = {n_group}, S(90) = {km.surv_prob[idx90]:.4f}&quot;)
     else:
@@ -4446,16 +4603,7 @@ record(&quot;Q10c&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true" data-prereqs="q10a"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10a</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q10a&#x27;,)
-_required_names = (&#x27;events&#x27;,)
-_missing = [name for name in _required_names if name not in globals()]
-if _missing:
-    raise RuntimeError(
-        &quot;Run prerequisite code cell(s) &quot; + &quot;, &quot;.join(_required_cells)
-        + &quot; before this cell. Missing objects: &quot; + &quot;, &quot;.join(_missing)
-    )
-
-# Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10d" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10d</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -4464,9 +4612,17 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;readmitted&quot;,&quot;time_days&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10D dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
-total_person_time = float(surv[&quot;time_days&quot;].sum())
+
+events = int(survival_data[&quot;readmitted&quot;].sum())
+total_person_time = float(survival_data[&quot;time_days&quot;].sum())
+if total_person_time &lt;= 0:
+    raise ValueError(&quot;Total observed person-time must be greater than zero.&quot;)
 rate = events / total_person_time
 rate_per_1000 = rate * 1000
 rate_ci = (
@@ -4551,7 +4707,7 @@ record(&quot;Q10d&quot;, {
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10e" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10e</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10e" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q10e</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.
 try:
     record
 except NameError as exc:
@@ -4560,17 +4716,22 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;time_days&quot;,&quot;readmitted&quot;,&quot;anaemia&quot;,&quot;delivery_mode&quot;,&quot;age&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10E dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 cox_design = pd.DataFrame({
-    &quot;anaemia&quot;: (surv[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
-    &quot;caesarean&quot;: (surv[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
-    &quot;age&quot;: surv[&quot;age&quot;].astype(float),
+    &quot;anaemia&quot;: (survival_data[&quot;anaemia&quot;] == &quot;Anaemia&quot;).astype(float),
+    &quot;caesarean&quot;: (survival_data[&quot;delivery_mode&quot;] == &quot;Caesarean&quot;).astype(float),
+    &quot;age&quot;: survival_data[&quot;age&quot;].astype(float),
 })
 cox_model = PHReg(
-    endog=surv[&quot;time_days&quot;].to_numpy(dtype=float),
+    endog=survival_data[&quot;time_days&quot;].to_numpy(dtype=float),
     exog=cox_design.to_numpy(dtype=float),
-    status=surv[&quot;readmitted&quot;].to_numpy(dtype=int),
+    status=survival_data[&quot;readmitted&quot;].to_numpy(dtype=int),
 ).fit()
 cox_ci = cox_model.conf_int()
 cox_terms = pd.DataFrame({
@@ -4589,27 +4750,27 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">[
   {
-    &quot;coefficient&quot;: 0.6386730247741907,
-    &quot;hazard_ratio&quot;: 1.8939659651453202,
-    &quot;hr_ci_high&quot;: 2.485838807576846,
-    &quot;hr_ci_low&quot;: 1.4430167660893087,
-    &quot;p_value&quot;: 4.160840042410993e-06,
+    &quot;coefficient&quot;: 0.6386730247741905,
+    &quot;hazard_ratio&quot;: 1.8939659651453198,
+    &quot;hr_ci_high&quot;: 2.4858388075768456,
+    &quot;hr_ci_low&quot;: 1.4430167660893085,
+    &quot;p_value&quot;: 4.160840042411009e-06,
     &quot;term&quot;: &quot;anaemia&quot;
   },
   {
-    &quot;coefficient&quot;: 0.45238784941305304,
-    &quot;hazard_ratio&quot;: 1.5720615535033604,
-    &quot;hr_ci_high&quot;: 2.101361377843225,
-    &quot;hr_ci_low&quot;: 1.1760840158487864,
-    &quot;p_value&quot;: 0.002247753512905354,
+    &quot;coefficient&quot;: 0.4523878494130527,
+    &quot;hazard_ratio&quot;: 1.57206155350336,
+    &quot;hr_ci_high&quot;: 2.1013613778432245,
+    &quot;hr_ci_low&quot;: 1.176084015848786,
+    &quot;p_value&quot;: 0.0022477535129053717,
     &quot;term&quot;: &quot;caesarean&quot;
   },
   {
-    &quot;coefficient&quot;: 0.019581413484568173,
-    &quot;hazard_ratio&quot;: 1.0197743868674467,
-    &quot;hr_ci_high&quot;: 1.042495512173695,
-    &quot;hr_ci_low&quot;: 0.9975484670840558,
-    &quot;p_value&quot;: 0.08157016853328729,
+    &quot;coefficient&quot;: 0.01958141348456775,
+    &quot;hazard_ratio&quot;: 1.0197743868674463,
+    &quot;hr_ci_high&quot;: 1.0424955121736947,
+    &quot;hr_ci_low&quot;: 0.9975484670840552,
+    &quot;p_value&quot;: 0.08157016853329652,
     &quot;term&quot;: &quot;age&quot;
   }
 ]</pre></section>
@@ -4661,7 +4822,7 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Code</h4>
-          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell creates <code>anc</code>, <code>record()</code> and the objects shared by the question cells. “Copy setup + cell” includes the setup and any earlier question cell this cell reuses.</p><div class="code-wrap" data-cell="q10f" data-requires-setup="true" data-prereqs="q10e"><div class="code-head"><span>Code cell <code>q10f</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10e</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="with-setup">Copy setup + cell</button><button class="copy-cell-only" type="button">Copy cell only</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q10e&#x27;,)
+          <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q10f" data-requires-setup="true" data-prereqs="q10e"><div class="code-head"><span>Code cell <code>q10f</code> <span class="code-prereq">· requires Reusable setup</span> <span class="code-prereq">· also needs q10e</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python">_required_cells = (&#x27;q10e&#x27;,)
 _required_names = (&#x27;cox_model&#x27;, &#x27;cox_design&#x27;)
 _missing = [name for name in _required_names if name not in globals()]
 if _missing:
@@ -4679,13 +4840,20 @@ except NameError as exc:
         &quot;the selected datasets, RESULTS and record(); this question cell reuses them.&quot;
     ) from exc
 
-require_data(&quot;survival&quot;)
+survival_data = require_data(&quot;survival&quot;).copy()
+required_columns = [&quot;time_days&quot;,&quot;readmitted&quot;,&quot;anaemia&quot;,&quot;delivery_mode&quot;,&quot;age&quot;]
+missing_columns = set(required_columns).difference(survival_data.columns)
+if missing_columns:
+    raise ValueError(f&quot;Q10F dataset is missing required columns: {sorted(missing_columns)}&quot;)
+
 
 schoenfeld = pd.DataFrame(
     cox_model.schoenfeld_residuals, columns=cox_design.columns
 )
-schoenfeld[&quot;time_days&quot;] = surv[&quot;time_days&quot;].to_numpy()
+schoenfeld[&quot;time_days&quot;] = survival_data[&quot;time_days&quot;].to_numpy()
 plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
+if len(plot_data) &lt; 3 or (plot_data[&quot;time_days&quot;] &lt;= 0).any():
+    raise ValueError(&quot;At least three Schoenfeld residual rows with positive follow-up times are required.&quot;)
 plot_data[&quot;log_time&quot;] = np.log(plot_data[&quot;time_days&quot;])
 
 ph_rows = []
@@ -4788,7 +4956,7 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
   </main>
 </div>
 <footer>STAT 8100 companion · generated from the same verified code cells as the delivered Jupyter notebook.</footer>
-<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741907, "hazard_ratio": 1.8939659651453202, "hr_ci_high": 2.485838807576846, "hr_ci_low": 1.4430167660893087, "p_value": 4.160840042410993e-06, "term": "anaemia"}, {"coefficient": 0.45238784941305304, "hazard_ratio": 1.5720615535033604, "hr_ci_high": 2.101361377843225, "hr_ci_low": 1.1760840158487864, "p_value": 0.002247753512905354, "term": "caesarean"}, {"coefficient": 0.019581413484568173, "hazard_ratio": 1.0197743868674467, "hr_ci_high": 1.042495512173695, "hr_ci_low": 0.9975484670840558, "p_value": 0.08157016853328729, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"0": {"0": 324, "1": 33, "All": 357}, "1": {"0": 29, "1": 14, "All": 43}, "All": {"0": 353, "1": 47, "All": 400}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659687, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.1330146508352814, "terms": [{"ci_high": 1153.7936793341619, "ci_low": -122.41175287303668, "coefficient": 515.6909632305626, "p_value": 0.11289920188664387, "std_error": 324.57855366427464, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854388, "coefficient": 65.64361897495276, "p_value": 4.9808701391471775e-14, "std_error": 8.40053837032518, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846127, "ci_low": -346.3499391540381, "coefficient": 329.6066308152873, "p_value": 0.33830052872504973, "std_error": 343.7979567255097, "term": "Intercept"}, {"ci_high": 259.8611130474666, "ci_low": 94.45542247304435, "coefficient": 177.15826776025546, "p_value": 3.1594234986171854e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034513, "ci_low": 40.76725237978259, "coefficient": 57.39830174506386, "p_value": 4.3762912311257486e-11, "std_error": 8.458710284070845, "term": "gest_age"}, {"ci_high": 22.551852971831153, "ci_low": 1.7642412953425861, "coefficient": 12.15804713358687, "p_value": 0.021989435488299725, "std_error": 5.286388754165399, "term": "bmi"}, {"ci_high": 44.7664866645374, "ci_low": 2.4638385039315054, "coefficient": 23.615162584234454, "p_value": 0.028747496609338, "std_error": 10.757765104904912, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707537, "top_cooks": [{"cooks_d": 0.04901411191795754, "row_index": "243"}, {"cooks_d": 0.04523631658678972, "row_index": "365"}, {"cooks_d": 0.042943720420679905, "row_index": "399"}, {"cooks_d": 0.03775538313179759, "row_index": "158"}, {"cooks_d": 0.037373246208355033, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.0331319399515, "mean_ci_lower": 3102.6903561212866, "mean_ci_upper": 3247.3759077586164, "mean_se": 36.79361969227096, "obs_ci_lower": 2385.272943191048, "obs_ci_upper": 3964.793320688855}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.573502315947, "mean_ci_upper": 3183.129530670287, "mean_se": 26.58909648084926, "obs_ci_lower": 2340.9688158438826, "obs_ci_upper": 3920.734217142351}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250423, "odds_ratio": 0.2656833344081682, "or_ci_high": 1.4941625479041734, "or_ci_low": 0.047242272456403195, "p_value": 0.13252137579011505, "std_error": 0.8811468202534039, "term": "Intercept"}, {"coefficient": -0.0024444422509004135, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306568, "or_ci_low": 0.946470673237607, "p_value": 0.927385711280263, "std_error": 0.02682235561771672, "term": "age"}, {"coefficient": 0.7886745683766332, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541513, "p_value": 0.012734415270477414, "std_error": 0.3165954519817379, "term": "anaemia"}, {"coefficient": -0.18324236394819332, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496605, "or_ci_low": 0.6998931785027275, "p_value": 0.038545725658790796, "std_error": 0.0885655017865679, "term": "anc_visits"}]}}</script>
+<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "8107803263FF4B86777A63741961514640E289CFF8D6970DA75447003573D623"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "189B0BCC01A7000DAA2B6BD64C2042D30AE8D15CA98334B7B294C8DFD91E30D0"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "79517281D458D409F4DE7B627CACEA2A5B18ACDAB82B032B3DA9D756E6F7C7C3"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741905, "hazard_ratio": 1.8939659651453198, "hr_ci_high": 2.4858388075768456, "hr_ci_low": 1.4430167660893085, "p_value": 4.160840042411009e-06, "term": "anaemia"}, {"coefficient": 0.4523878494130527, "hazard_ratio": 1.57206155350336, "hr_ci_high": 2.1013613778432245, "hr_ci_low": 1.176084015848786, "p_value": 0.0022477535129053717, "term": "caesarean"}, {"coefficient": 0.01958141348456775, "hazard_ratio": 1.0197743868674463, "hr_ci_high": 1.0424955121736947, "hr_ci_low": 0.9975484670840552, "p_value": 0.08157016853329652, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"All": {"All": 400, "Preterm": 47, "Term": 353}, "Low birthweight": {"All": 43, "Preterm": 14, "Term": 29}, "Normal birthweight": {"All": 357, "Preterm": 33, "Term": 324}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659685, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146528e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.9659272959208818}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467615, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.13301465083528163, "terms": [{"ci_high": 1153.7936793341623, "ci_low": -122.41175287303668, "coefficient": 515.6909632305628, "p_value": 0.11289920188664387, "std_error": 324.57855366427475, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.128645048543866, "coefficient": 65.64361897495274, "p_value": 4.9808701391472734e-14, "std_error": 8.40053837032518, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846117, "ci_low": -346.34993915403913, "coefficient": 329.6066308152863, "p_value": 0.338300528725051, "std_error": 343.79795672550966, "term": "Intercept"}, {"ci_high": 259.8611130474667, "ci_low": 94.45542247304486, "coefficient": 177.15826776025577, "p_value": 3.159423498616959e-05, "std_error": 42.063455683875276, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034515, "ci_low": 40.767252379782605, "coefficient": 57.398301745063876, "p_value": 4.3762912311256736e-11, "std_error": 8.458710284070843, "term": "gest_age"}, {"ci_high": 22.55185297183114, "ci_low": 1.7642412953425843, "coefficient": 12.15804713358686, "p_value": 0.02198943548829969, "std_error": 5.286388754165395, "term": "bmi"}, {"ci_high": 44.76648666453748, "ci_low": 2.463838503931594, "coefficient": 23.61516258423454, "p_value": 0.02874749660933741, "std_error": 10.75776510490491, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707541, "top_cooks": [{"cooks_d": 0.049014111917957105, "row_index": "243"}, {"cooks_d": 0.04523631658678923, "row_index": "365"}, {"cooks_d": 0.042943720420679954, "row_index": "399"}, {"cooks_d": 0.037755383131797715, "row_index": "158"}, {"cooks_d": 0.037373246208354964, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.033131939952, "mean_ci_lower": 3102.6903561212857, "mean_ci_upper": 3247.3759077586183, "mean_se": 36.79361969227149, "obs_ci_lower": 2385.2729431910484, "obs_ci_upper": 3964.7933206888556}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.5735023159496, "mean_ci_upper": 3183.129530670284, "mean_se": 26.589096480847907, "obs_ci_lower": 2340.968815843883, "obs_ci_upper": 3920.7342171423506}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.209017792285372, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.325450151525042, "odds_ratio": 0.26568333440816827, "or_ci_high": 1.4941625479041571, "or_ci_low": 0.047242272456403715, "p_value": 0.1325213757901126, "std_error": 0.8811468202533982, "term": "Intercept"}, {"coefficient": -0.0024444422509004226, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306561, "or_ci_low": 0.9464706732376077, "p_value": 0.9273857112802618, "std_error": 0.02682235561771638, "term": "age"}, {"coefficient": 0.7886745683766331, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541511, "p_value": 0.012734415270477422, "std_error": 0.31659545198173794, "term": "anaemia"}, {"coefficient": -0.18324236394819335, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496618, "or_ci_low": 0.6998931785027265, "p_value": 0.03854572565879232, "std_error": 0.0885655017865686, "term": "anc_visits"}]}}</script>
 <script>
 (function(){
   const cards=[...document.querySelectorAll('.question-card')];
@@ -4883,7 +5051,6 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
     chips.forEach(c=>c.classList.remove('active'));
     chip.classList.add('active');active=chip.dataset.filter;filter();
   }));
-  const setupCode=document.querySelector('.code-wrap[data-cell="setup"] pre code');
   function fallbackCopy(text){
     const area=document.createElement('textarea');
     area.value=text;
@@ -4906,28 +5073,12 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
     btn.textContent=copied?"Copied ✓":"Copy failed";
     setTimeout(()=>btn.textContent=label,1400);
   }
-  const cellSeparator=String.fromCharCode(10,10);
   document.querySelectorAll('.copy-code').forEach(btn=>btn.addEventListener('click',async()=>{
-    const wrap=btn.closest('.code-wrap');
-    const code=wrap.querySelector('pre code');
-    let text='';
-    if(wrap.dataset.requiresSetup==='true'&&setupCode){
-      // String.fromCharCode avoids ambiguity in this raw f-string: the pasted
-      // result must contain two real newlines, never literal backslash-n text.
-      text+=setupCode.textContent+cellSeparator;
-      (wrap.dataset.prereqs||'').split(' ').filter(Boolean).forEach(key=>{
-        const earlier=document.querySelector('.code-wrap[data-cell="'+key+'"] pre code');
-        if(earlier)text+=earlier.textContent+cellSeparator;
-      });
-    }
-    text+=code.textContent;
-    await copyText(text,btn,btn.dataset.copyMode==='with-setup'?"Copy setup + cell":"Copy code");
-  }));
-  document.querySelectorAll('.copy-cell-only').forEach(btn=>btn.addEventListener('click',async()=>{
     const code=btn.closest('.code-wrap').querySelector('pre code');
-    await copyText(code.textContent,btn,"Copy cell only");
+    const label=btn.textContent;
+    await copyText(code.textContent,btn,label);
   }));
-  const themeKey='mnh-stat8100-theme-v1';
+    const themeKey='mnh-stat8100-theme-v1';
   let theme='dark';
   try{theme=localStorage.getItem(themeKey)||'dark'}catch(e){}
   function paintTheme(){

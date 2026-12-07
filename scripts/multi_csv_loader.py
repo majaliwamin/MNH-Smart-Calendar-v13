@@ -2,6 +2,10 @@
 
 The snippet is displayed, copied and exported as a Jupyter cell. It is never
 executed by the build scripts: a tkinter dialog cannot run in a headless build.
+
+CSV files are read with keep_default_na=False because the teaching data uses
+"None" as a real education category; pandas' default NA list would otherwise
+silently turn those participants into missing values.
 """
 
 from __future__ import annotations
@@ -42,7 +46,7 @@ if files:
             f'File selected in this cell: '
             f'<a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;">{selected_file_name}</a>'
         ))
-        dataframes[key] = pd.read_csv(file)
+        dataframes[key] = pd.read_csv(file, keep_default_na=False)
         display(dataframes[key].head())
     first_file = next(iter(dataframes))
     df = dataframes[first_file]
