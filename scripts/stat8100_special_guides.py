@@ -75,7 +75,7 @@ Q10E_SPECIAL_GUIDE_HTML = r'''<section class="card-section cox-special-guide">
 <h5>Run the complete simulated example</h5>
 <p>Run this in a Jupyter notebook. It creates its own 1,000-infant simulated dataset, follows each infant for up to 28 days, fits crude and mutually adjusted Cox models, checks proportional hazards, prints four publication-style tables plus a model summary, and saves the tables to an Excel workbook. It does not use the shared STAT 8100 uploader or replace the original Q10(e) readmission model.</p>
 <p class="setup-note">One-time installation if needed: <code>%pip install lifelines openpyxl</code>. Restart the kernel if Jupyter requests it. The main practical Q10(e) example continues to use statsmodels; this is an additional lifelines demonstration.</p>
-<div class="code-wrap"><div class="code-head"><span>Q10(e) · Simulated neonatal survival analysis · Python</span><span>Copy the code into a new Jupyter cell</span></div><pre><code class="language-python"># Optional one-time installation in Jupyter:
+<div class="code-wrap"><div class="code-head"><span>Q10(e) · Simulated neonatal survival analysis · Python</span><span class="code-actions"><button class="copy-code" type="button">Copy code</button></span></div><pre><code class="language-python"># Optional one-time installation in Jupyter:
 # %pip install lifelines openpyxl
 
 import numpy as np
