@@ -364,8 +364,13 @@ def test_verified_results_are_finite_and_use_transparent_denominators():
     ph = results["Q10f"]
     assert isinstance(ph, dict)
     assert len(ph["predictor_tests"]) == 3
-    assert all("p_holm" in row and "flag_ph_concern" in row
-               for row in ph["predictor_tests"])
+    assert all(
+        {"p_holm", "p_linear_holm", "p_spearman_holm", "spearman_p",
+         "flag_ph_concern"}.issubset(row)
+        for row in ph["predictor_tests"]
+    )
+    flagged_ph = {row["term"] for row in ph["predictor_tests"] if row["flag_ph_concern"]}
+    assert {"anaemia", "caesarean"}.issubset(flagged_ph)
     assert 0 <= ph["global_p"] <= 1
     assert ph["residual_type"] == "scaled Schoenfeld"
     assert ph["time_transform"] == "km"
