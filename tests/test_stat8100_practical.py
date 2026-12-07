@@ -300,7 +300,10 @@ def test_every_notebook_output_and_code_cell_has_jupyterlab_safe_actions():
     assert 'actionButton("📋 Copy code", "Copy this code cell", "cell-copy"' in sources
     assert 'actionButton("⇩ Export code", "Export this code cell as .py", "cell-export"' in sources
     assert "function scan()" in sources
-    assert "MutationObserver" not in sources
+    assert "MutationObserver" in sources
+    assert "questionOutputActions" in sources
+    assert "Copy complete output" in sources
+    assert "Export complete output" in sources
     assert "setInterval" not in sources
 
     # Q2(c) is the concrete case the reader reported: its figure, printed
@@ -699,11 +702,14 @@ def test_setup_registers_uploader_dataframes_without_loading_files(monkeypatch):
     for marker in (
         'globals().get("dataframes")',
         "prepare_frame(_dataset_key, _uploaded_frame)",
-        "Run the shared CSV uploader",
+        "widgets.FileUpload",
+        "register_uploaded_files",
+        "pd.read_csv(stream)",
+        "pd.read_excel(stream)",
     ):
         assert marker in setup, marker
-    for forbidden in ("filedialog", "resolve_data_paths", "pd.read_csv(", "read_bytes()"):
-        assert forbidden not in setup, forbidden
+    assert "io.BytesIO(raw)" in setup
+    assert "MutationObserver" in setup
     assert "frame.to_csv(index=False, lineterminator=chr(10))" in module.CODE["audit"]
 
 
