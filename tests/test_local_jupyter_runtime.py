@@ -24,6 +24,7 @@ def test_launcher_is_a_real_jupyter_server_entrypoint():
     assert "--ServerApp.disable_check_xsrf=False" in source
     assert "--ServerApp.token={token}" in source
     assert "/api/status" in source
+    assert 'url.split("?", 1)[0].rsplit("/", 1)[0]' in source
     assert "/mnh-dashboard?token={token}" in source
     assert "JUPYTER_CONFIG_DIR" in source
     assert "PYTHONPATH" in source
