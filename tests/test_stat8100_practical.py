@@ -442,6 +442,9 @@ def test_html_companion_has_searchable_navigation_and_exact_layout():
 
 
 def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from stat8100_code_cells import QUESTION_CODE
     companion = COMPANION.read_text(encoding="utf-8")
     code_blocks = re.findall(
         r'<pre><code class="language-python">(.*?)</code></pre>',
