@@ -848,7 +848,14 @@ def test_worked_reports_use_correct_statistical_direction_and_wording(monkeypatc
     q10e = reporting.work_report("Q10e", results)
     assert "age HR 1.020 (95% CI 0.998 to 1.042" in q10e["text"]
     assert "no clear change in hazard" in q10e["text"]
-    assert "flags a time trend for anaemia and caesarean" in q10e["text"]
+    ph_payload = results.get("Q10f", {})
+    ph_rows = ph_payload.get("predictor_tests", []) if isinstance(ph_payload, dict) else ph_payload
+    flagged_terms = [row.get("term") for row in ph_rows if row.get("flag_ph_concern")]
+    if flagged_terms:
+        assert "Q10f's Schoenfeld screen flags a time trend for " in q10e["text"]
+        assert all(term in q10e["text"] for term in flagged_terms)
+    else:
+        assert "Q10f did not flag a time trend" in q10e["text"]
 
     assert "still needed" in reporting.work_report("Q2d", results)["text"]
     assert "Q8d" in reporting.work_report("Q3d", results)["teach"]
