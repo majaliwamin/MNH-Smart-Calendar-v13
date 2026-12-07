@@ -62,9 +62,25 @@ if (-not (Test-Path $Python)) { throw "MNH Jupyter environment is missing. Run s
 Set-Content -Path $Launcher -Value $LauncherContent -Encoding UTF8
 Copy-Item (Join-Path $PSScriptRoot "mnh_lab.py") (Join-Path $RuntimeRoot "mnh_lab.py") -Force
 
+# Create a real Windows Desktop shortcut so the user can start the local
+# JupyterLab workspace with one double-click, without opening PowerShell first.
+$Workspace = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "MNH-Statistical-Workspace"
+$Desktop = [Environment]::GetFolderPath("Desktop")
+$ShortcutPath = Join-Path $Desktop "MNH Statistical Computing Studio.lnk"
+$PowerShellExe = Join-Path $PSHOME "powershell.exe"
+$Shell = New-Object -ComObject WScript.Shell
+$Shortcut = $Shell.CreateShortcut($ShortcutPath)
+$Shortcut.TargetPath = $PowerShellExe
+$Shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$Launcher`""
+$Shortcut.WorkingDirectory = $Workspace
+$Shortcut.Description = "Start the local MNH STAT 8100 JupyterLab workspace"
+$Shortcut.IconLocation = "$Python,0"
+$Shortcut.Save()
+
 Write-Host ""
 Write-Host "Setup complete." -ForegroundColor Green
 Write-Host "Dedicated Python: $Python"
-Write-Host "Workspace: $(Join-Path ([Environment]::GetFolderPath("MyDocuments")) "MNH-Statistical-Workspace")"
+Write-Host "Workspace: $Workspace"
+Write-Host "Desktop shortcut: $ShortcutPath"
 Write-Host "Start JupyterLab with:"
 Write-Host "  & '$Launcher'"
