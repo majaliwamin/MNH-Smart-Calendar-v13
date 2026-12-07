@@ -1119,7 +1119,7 @@ CODE["q4"] = dedent(r'''
     print(f"Shapiro-Wilk IPTp3 Yes: {('not calculated (n outside 3–5000)' if shapiro_yes is None else f'W={shapiro_yes.statistic:.4f}, p={shapiro_yes.pvalue:.4g}')}")
     print(f"Shapiro-Wilk IPTp3 No: {('not calculated (n outside 3–5000)' if shapiro_no is None else f'W={shapiro_no.statistic:.4f}, p={shapiro_no.pvalue:.4g}')}")
     print(f"Levene p = {levene.pvalue:.4f}")
-    print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, 
+    print(f"Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, "
           f"p = {welch.pvalue:.4g}")
     print(f"Mean difference (Yes - No) = {mean_diff:.2f} g, "
           f"95% CI [{welch_ci.low:.2f}, {welch_ci.high:.2f}]")
