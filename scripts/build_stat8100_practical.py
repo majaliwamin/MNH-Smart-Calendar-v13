@@ -106,7 +106,6 @@ def navigation_rows(question_id):
             guide["output_to_inspect"],
             guide["interpretation"],
             guide["reporting"],
-            "[Open paired-data special guide](#q5a-special-guide)" if qid == "Q5a" else "—",
         ])
     return rows
 
@@ -253,7 +252,7 @@ def build_notebook():
             _md_table(
                 ["Question/Subquestion", "Practical requirement", "Task classification",
                  "Jupyter action", "Code", "Output to inspect",
-                 "Interpretation guidance", "Reporting guidance", "Special guide"],
+                 "Interpretation guidance", "Reporting guidance"],
                 nav,
             ),
             "",
@@ -400,7 +399,23 @@ def _guide_html(qid, results):
     guide = GUIDES[qid]
     report = work_report(qid, results)
     learned = "".join(f"<li>{html.escape(point)}</li>" for point in guide["learning"])
-    special_guide_html = Q5A_SPECIAL_GUIDE_HTML if qid == "Q5a" else ""
+    special_guide_html = ""
+    if qid == "Q5a":
+        guide_content = Q5A_SPECIAL_GUIDE_HTML.replace(' id="q5a-special-guide"', "")
+        special_guide_html = (
+            '<section class="card-section paired-guide-launch-section">'
+            '<button type="button" class="paired-guide-launch" '
+            'data-open-paired-guide aria-haspopup="dialog">'
+            'Open special guide <span aria-hidden="true">↗</span></button>'
+            '<div class="paired-guide-overlay" data-paired-guide-overlay hidden '
+            'role="dialog" aria-modal="true" aria-label="Special guide: Understanding paired data">'
+            '<div class="paired-guide-dialog"><header class="paired-guide-header">'
+            '<div><p class="paired-guide-eyebrow">STAT 8100 · Q5a</p>'
+            '<h2>Special guide: Understanding paired data</h2></div>'
+            '<button type="button" class="paired-guide-close" data-close-paired-guide '
+            'aria-label="Close special guide">Close ✕</button></header>'
+            '<div class="paired-guide-content">' + guide_content + '</div></div></div></section>'
+        )
     concept_table = ""
     if qid == "Q2a":
         rows = classification_rows(results)
@@ -556,16 +571,10 @@ def build_html(results=None):
             qid, guide["requirement"], guide["classification"],
             guide["jupyter_action"], code_text, guide["output_to_inspect"],
             guide["interpretation"], guide["reporting"],
-            "Open special guide" if qid == "Q5a" else "—",
         ])
 
     nav_table_rows = "".join(
-        "<tr>" + "".join(
-            ('<td><a href="#q5a-special-guide">Open special guide</a></td>'
-             if row[0] == "Q5a" and cell == "Open special guide"
-             else "<td>" + html.escape(cell) + "</td>")
-            for cell in row
-        ) + "</tr>"
+        "<tr>" + "".join("<td>" + html.escape(cell) + "</td>" for cell in row) + "</tr>"
         for row in nav_rows
     )
 
@@ -708,6 +717,7 @@ code{{font-family:"Cascadia Code",Consolas,monospace}}
 .theme-switch button.active{{background:#fff;color:var(--navy)}}
 body[data-companion-theme="dark"] .theme-switch button{{background:#ffffff14;color:#eaf1f9;border-color:#ffffff44}}
 body[data-companion-theme="dark"] .theme-switch button.active{{background:#eaf1f9;color:#0b1220}}
+.paired-guide-launch-section{padding:16px 0!important;border-bottom:0!important}.paired-guide-launch{display:inline-flex;align-items:center;gap:10px;background:#4c1d95;color:#fff;border:1px solid #6d28d9;border-radius:11px;padding:13px 19px;font-size:1rem;font-weight:750;cursor:pointer;box-shadow:0 5px 16px #2e106533;transition:background .15s,transform .15s}.paired-guide-launch:hover{background:#5b21b6;transform:translateY(-1px)}.paired-guide-launch:focus-visible,.paired-guide-close:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}.paired-guide-overlay[hidden]{display:none!important}.paired-guide-overlay{position:fixed;inset:0;z-index:10000;background:rgba(5,8,20,.88);display:flex;align-items:stretch;justify-content:stretch}.paired-guide-dialog{width:100%;height:100%;height:100dvh;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}.paired-guide-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,48px);background:#241044;color:#fff;border-bottom:1px solid #6d28d9}.paired-guide-header h2{margin:0;font-size:clamp(1.1rem,2vw,1.55rem);color:#fff}.paired-guide-eyebrow{margin:0 0 3px;color:#d8b4fe;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.paired-guide-close{flex:none;background:#fff;color:#32145f;border:0;border-radius:9px;padding:10px 15px;font-weight:800;cursor:pointer}.paired-guide-content{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,48px)}.paired-guide-content .paired-special-guide{border:0;padding:0}.paired-guide-content h5{margin-top:26px}.paired-guide-content table{margin:12px 0}@media(max-width:600px){.paired-guide-header{align-items:flex-start;padding:12px}.paired-guide-close{padding:8px 10px}.paired-guide-content{padding:16px}}
 @media(prefers-contrast:more){{
   .card-section,.question-card,.panel,aside{{border-width:2px}}
   .muted{{color:var(--ink)}}
@@ -785,7 +795,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <h2>Required navigation table — every subquestion</h2>
       <div style="overflow:auto">
       <table>
-        <thead><tr><th>Question/Subquestion</th><th>Practical requirement</th><th>Task classification</th><th>Jupyter action</th><th>Code</th><th>Output to inspect</th><th>Interpretation guidance</th><th>Reporting guidance</th><th>Special guide</th></tr></thead>
+        <thead><tr><th>Question/Subquestion</th><th>Practical requirement</th><th>Task classification</th><th>Jupyter action</th><th>Code</th><th>Output to inspect</th><th>Interpretation guidance</th><th>Reporting guidance</th></tr></thead>
         <tbody>{nav_table_rows}</tbody>
       </table>
       </div>
@@ -846,6 +856,36 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     fill.style.width=(n/cards.length*100)+'%';
     ptext.textContent={JS_LABELS['progress']}.replace('{{n}}',n).replace('{{cards.length}}',cards.length);
   }}
+  function openPairedGuide(overlay, trigger){
+    if(!overlay) return;
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+    overlay._pairedGuideTrigger=trigger||null;
+    const close=overlay.querySelector('[data-close-paired-guide]');
+    if(close) close.focus();
+  }
+  function closePairedGuide(overlay){
+    if(!overlay) return;
+    overlay.hidden=true;
+    document.body.style.overflow='';
+    if(overlay._pairedGuideTrigger) overlay._pairedGuideTrigger.focus();
+  }
+  document.querySelectorAll('[data-open-paired-guide]').forEach(trigger=>{
+    const overlay=trigger.parentElement.querySelector('[data-paired-guide-overlay]');
+    trigger.addEventListener('click',()=>openPairedGuide(overlay,trigger));
+    const close=overlay&&overlay.querySelector('[data-close-paired-guide]');
+    if(close) close.addEventListener('click',()=>closePairedGuide(overlay));
+    if(overlay) overlay.addEventListener('click',event=>{
+      if(event.target===overlay) closePairedGuide(overlay);
+    });
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      const overlay=document.querySelector('[data-paired-guide-overlay]:not([hidden])');
+      if(overlay) closePairedGuide(overlay);
+    }
+  });
+
   function highlight(code){{
     const source=code.textContent;
     // Tokens deliberately stop at newlines so every source line can be wrapped
