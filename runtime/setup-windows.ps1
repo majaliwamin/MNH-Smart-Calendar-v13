@@ -53,7 +53,7 @@ $Launcher = Join-Path $RuntimeRoot "Start-MNH-JupyterLab.ps1"
 $LauncherContent = @'
 $ErrorActionPreference = "Stop"
 $RuntimeRoot = Join-Path $env:LOCALAPPDATA "MNHCalendar"
-$Python = Join-Path $RuntimeRoot "jupyter-venv\\Scripts\python.exe"
+$Python = Join-Path $RuntimeRoot "jupyter-venv\Scripts\python.exe"
 $Launcher = Join-Path $RuntimeRoot "mnh_lab.py"
 $Workspace = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "MNH-Statistical-Workspace"
 if (-not (Test-Path $Python)) { throw "MNH Jupyter environment is missing. Run setup-windows.ps1 again." }
