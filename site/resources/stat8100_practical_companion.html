@@ -722,6 +722,10 @@ if _IN_NOTEBOOK:
              &quot;text/html&quot;: _GLOBAL_ACTIONS_HTML}, raw=True)
     display({&quot;application/javascript&quot;: _GLOBAL_ACTIONS_JS}, raw=True)
 
+import datetime
+import re
+import sys
+
 DATA_FILES = {
     &quot;anc&quot;: &quot;anc_cohort.csv&quot;,
     &quot;bp&quot;: &quot;bp_paired.csv&quot;,
@@ -743,19 +747,629 @@ REQUIRED_COLUMNS = {
     &quot;survival&quot;: {&quot;id&quot;, &quot;time_days&quot;, &quot;readmitted&quot;, &quot;anaemia&quot;, &quot;delivery_mode&quot;, &quot;age&quot;},
 }
 QUESTION_IDS = [f&quot;Q{i}&quot; for i in range(1, 11)]
+QUESTION_SUBIDS = [
+    &quot;Q1a&quot;, &quot;Q1b&quot;, &quot;Q2a&quot;, &quot;Q2b&quot;, &quot;Q2c&quot;, &quot;Q2d&quot;, &quot;Q3a&quot;, &quot;Q3b&quot;, &quot;Q3c&quot;, &quot;Q3d&quot;,
+    &quot;Q4a&quot;, &quot;Q4b&quot;, &quot;Q4c&quot;, &quot;Q4d&quot;, &quot;Q5a&quot;, &quot;Q5b&quot;, &quot;Q5c&quot;, &quot;Q5d&quot;,
+    &quot;Q6a&quot;, &quot;Q6b&quot;, &quot;Q6c&quot;, &quot;Q6d&quot;, &quot;Q6e&quot;, &quot;Q7a&quot;, &quot;Q7b&quot;, &quot;Q7c&quot;, &quot;Q7d&quot;,
+    &quot;Q8a&quot;, &quot;Q8b&quot;, &quot;Q8c&quot;, &quot;Q8d&quot;, &quot;Q8e&quot;, &quot;Q9a&quot;, &quot;Q9b&quot;, &quot;Q9c&quot;, &quot;Q9d&quot;,
+    &quot;Q10a&quot;, &quot;Q10b&quot;, &quot;Q10c&quot;, &quot;Q10d&quot;, &quot;Q10e&quot;, &quot;Q10f&quot;,
+]
+
+# Dataset identifiers are never question identifiers. The short registry keys
+# (anc/bp/survival) stay the keys used by the existing question cells; the
+# canonical file-level names resolve to the same entries.
+CANONICAL_DATASET_NAMES = {
+    &quot;anc&quot;: &quot;anc_cohort&quot;,
+    &quot;bp&quot;: &quot;bp_paired&quot;,
+    &quot;survival&quot;: &quot;postpartum_survival&quot;,
+}
+EXTRA_DATASET_ALIASES = {
+    &quot;surv&quot;: &quot;survival&quot;,
+    &quot;antenatal&quot;: &quot;anc&quot;,
+    &quot;blood_pressure&quot;: &quot;bp&quot;,
+    &quot;readmission&quot;: &quot;survival&quot;,
+}
+SUPPORTED_EXTENSIONS = (&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;, &quot;.parquet&quot;)
+PREVIEW_ROWS = 5
+
+
+class DatasetValidationError(ValueError):
+    &quot;&quot;&quot;Raised when a table is unsafe to register.&quot;&quot;&quot;
+
+
+class DatasetNameConflict(ValueError):
+    &quot;&quot;&quot;Raised instead of silently overwriting an existing dataset.&quot;&quot;&quot;
+
+
+class UnsupportedDatasetFormat(ValueError):
+    &quot;&quot;&quot;Raised for an extension the reader does not support.&quot;&quot;&quot;
+
+
+class UploadUnavailable(RuntimeError):
+    &quot;&quot;&quot;Raised when no file-selection mechanism is available.&quot;&quot;&quot;
+
+
+_DATASET_TOKEN = re.compile(r&quot;[^0-9a-z]+&quot;)
+
+
+def _dataset_token(name):
+    &quot;&quot;&quot;Normalise a dataset name or file name to one stable token.&quot;&quot;&quot;
+    text = str(name).strip().lower()
+    if &quot;/&quot; in text or &quot;\\&quot; in text:
+        text = Path(text).stem
+    elif re.search(r&quot;\.[A-Za-z0-9]{1,8}$&quot;, text):
+        text = Path(text).stem
+    token = _DATASET_TOKEN.sub(&quot;_&quot;, text).strip(&quot;_&quot;)
+    return token or &quot;dataset&quot;
+
+
+DATASET_ALIASES = {}
+for _short, _canonical in CANONICAL_DATASET_NAMES.items():
+    for _name in (
+        _short, _canonical, DATA_FILES[_short],
+        f&quot;{_short}.csv&quot;, f&quot;{_canonical}.csv&quot;,
+    ):
+        DATASET_ALIASES[_dataset_token(_name)] = _short
+DATASET_ALIASES.update(EXTRA_DATASET_ALIASES)
+
+
+def _resolve_dataset_name(name):
+    &quot;&quot;&quot;Resolve any accepted spelling to the registry key, or raise clearly.&quot;&quot;&quot;
+    if name is None:
+        raise TypeError(
+            &quot;A dataset name is required. Use require_data(&#x27;anc_cohort&#x27;) or &quot;
+            &quot;require_data(&#x27;postpartum_survival&#x27;); df is the active dataset only.&quot;
+        )
+    raw = str(name).strip()
+    if not raw:
+        raise ValueError(&quot;A non-empty dataset name is required.&quot;)
+    token = _dataset_token(raw)
+    for candidate in (raw.lower(), token):
+        if candidate in DATASET_ALIASES:
+            return DATASET_ALIASES[candidate]
+        if candidate in DATASETS:
+            return candidate
+    return token
+
+
+_QUESTION_PATTERN = re.compile(
+    r&quot;^\s*[Qq]\s*([0-9]{1,2})\s*(?:[\(_\-\s]?\s*([A-Za-z]))?\s*[\)]?\s*$&quot;
+)
+_SECRET_UPLOAD_STATE = {&quot;last_error&quot;: None}
+_UPLOAD_ERRORS = []
+
+
+def normalise_question_code(question_id):
+    &quot;&quot;&quot;One canonical identifier for Q1, Q1a, Q1(a), Q1_a and Q1-a forms.
+
+    Non-question keys such as ``&quot;Audit&quot;`` are returned unchanged. A missing
+    subquestion letter is never inferred: Q9 and Q9c remain different keys.
+    &quot;&quot;&quot;
+    if question_id is None:
+        raise ValueError(&quot;A question identifier is required.&quot;)
+    text = str(question_id).strip()
+    if not text:
+        raise ValueError(&quot;A non-empty question identifier is required.&quot;)
+    match = _QUESTION_PATTERN.match(text)
+    if not match:
+        return text
+    canonical = &quot;Q&quot; + str(int(match.group(1)))
+    letter = match.group(2)
+    if letter:
+        canonical += letter.lower()
+    return canonical
+
+
+normalize_question_code = normalise_question_code
+
+
+def question_parent_code(question_id):
+    &quot;&quot;&quot;Return Q10 for Q10a-f, Q9 for Q9c, and so on.&quot;&quot;&quot;
+    canonical = normalise_question_code(question_id)
+    match = re.match(r&quot;^(Q[0-9]{1,2})&quot;, canonical)
+    return match.group(1) if match else canonical
+
+
+def set_questions(question_ids):
+    &quot;&quot;&quot;Replace the tracked parent-question list used by show_progress().&quot;&quot;&quot;
+    global QUESTION_IDS
+    cleaned = []
+    for question_id in question_ids:
+        canonical = normalise_question_code(question_id)
+        parent = question_parent_code(canonical)
+        if parent != canonical:
+            canonical = parent
+        if canonical not in cleaned:
+            cleaned.append(canonical)
+    if not cleaned:
+        raise ValueError(&quot;set_questions() needs at least one question identifier.&quot;)
+    QUESTION_IDS = cleaned
+    return list(QUESTION_IDS)
+
+
+def _result_key(key):
+    return normalise_question_code(key)
+
+
+def _clean_nan(value):
+    &quot;&quot;&quot;Replace every non-finite scalar with None and leave finite values alone.&quot;&quot;&quot;
+    if value is None or value is pd.NA or value is pd.NaT:
+        return None
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, np.floating):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.bool_):
+        return bool(value)
+    return value
+
+
+def jsonable(obj):
+    &quot;&quot;&quot;Convert pandas/numpy results into strictly JSON-safe Python values.&quot;&quot;&quot;
+    if obj is None or obj is pd.NA or obj is pd.NaT:
+        return None
+    if isinstance(obj, dict):
+        return {str(key): jsonable(_clean_nan(value)) for key, value in obj.items()}
+    if isinstance(obj, (set, frozenset)):
+        return [jsonable(_clean_nan(value)) for value in sorted(obj, key=repr)]
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(_clean_nan(value)) for value in obj]
+    if isinstance(obj, pd.DataFrame):
+        return jsonable(obj.to_dict(orient=&quot;records&quot;))
+    if isinstance(obj, pd.Series):
+        return jsonable(obj.to_dict())
+    if isinstance(obj, pd.Index):
+        return [jsonable(_clean_nan(value)) for value in obj.tolist()]
+    if isinstance(obj, np.ndarray):
+        return jsonable(obj.tolist())
+    if isinstance(obj, np.generic):
+        return jsonable(obj.item())
+    if isinstance(obj, complex):
+        raise ValueError(&quot;Complex results are not JSON-serialisable.&quot;)
+    if isinstance(obj, (pd.Timestamp, datetime.datetime, datetime.date, datetime.time)):
+        return obj.isoformat()
+    if isinstance(obj, Path):
+        return str(obj)
+    return _clean_nan(obj)
+
+
+RESULTS = {}
+PROGRESS = set()
+_EXPLICIT_PROGRESS = set()
+
+
+def record(key, value):
+    &quot;&quot;&quot;Store a result under one canonical question key.
+
+    ``record(&quot;Q9(c)&quot;, value)`` and ``record(&quot;Q9_c&quot;, value)`` both update the
+    single key ``RESULTS[&quot;Q9c&quot;]``; repeated calls replace rather than duplicate.
+    &quot;&quot;&quot;
+    canonical = _result_key(key)
+    RESULTS[canonical] = jsonable(value)
+    return RESULTS[canonical]
+
+
+def get_result(key, default=None):
+    &quot;&quot;&quot;Read a result using any accepted spelling of the same question code.&quot;&quot;&quot;
+    return RESULTS.get(_result_key(key), default)
+
+
+def show_progress(detail=False):
+    &quot;&quot;&quot;Print the parent-question progress bar used by the existing notebook.&quot;&quot;&quot;
+    bar = &quot;&quot;.join(&quot;■&quot; if q in PROGRESS else &quot;□&quot; for q in QUESTION_IDS)
+    done = sum(q in PROGRESS for q in QUESTION_IDS)
+    print(f&quot;Progress: {bar}  {done}/{len(QUESTION_IDS)} questions covered&quot;)
+    if detail:
+        completed = sorted(
+            code for code in PROGRESS
+            if code not in QUESTION_IDS and question_parent_code(code) in QUESTION_IDS
+        )
+        print(&quot;Completed subquestions:&quot;, &quot;, &quot;.join(completed) if completed else &quot;none&quot;)
+
+
+def mark_done(question_id):
+    &quot;&quot;&quot;Mark a question or subquestion complete without duplicating records.&quot;&quot;&quot;
+    canonical = normalise_question_code(question_id)
+    parent = question_parent_code(canonical)
+    PROGRESS.add(canonical)
+    if parent != canonical:
+        PROGRESS.add(parent)
+    else:
+        _EXPLICIT_PROGRESS.add(parent)
+    show_progress()
+
+
+def mark_pending(question_id):
+    &quot;&quot;&quot;Reverse mark_done() for a question or subquestion.&quot;&quot;&quot;
+    canonical = normalise_question_code(question_id)
+    parent = question_parent_code(canonical)
+    PROGRESS.discard(canonical)
+    if parent != canonical:
+        _EXPLICIT_PROGRESS.discard(canonical)
+        siblings_done = any(
+            code not in (canonical, parent)
+            and question_parent_code(code) == parent
+            for code in PROGRESS
+        )
+        if parent not in _EXPLICIT_PROGRESS and not siblings_done:
+            PROGRESS.discard(parent)
+    else:
+        _EXPLICIT_PROGRESS.discard(parent)
+        for code in list(PROGRESS):
+            if code != parent and question_parent_code(code) == parent:
+                PROGRESS.discard(code)
+    show_progress()
+
+
+# ---------------------------------------------------------------------------
+# Dataset registry
+# ---------------------------------------------------------------------------
+
+_uploaded_frames = globals().get(&quot;dataframes&quot;)
+if not isinstance(_uploaded_frames, dict):
+    _uploaded_frames = {}
+dataframes = _uploaded_frames
+DATASETS = {}
+DATA_PATHS = {}
+DATASET_METADATA = {}
+_active_name = None
+df = globals().get(&quot;df&quot;)
+EXPORT_DIR = Path(
+    os.environ.get(&quot;MNH_EXPORT_DIR&quot;, str(Path.cwd() / &quot;exports&quot;))
+).expanduser().resolve()
+
+
+def _available_dataset_text():
+    if not DATASETS:
+        return &quot;none (upload or load a dataset first)&quot;
+    names = &quot;, &quot;.join(sorted(DATASETS))
+    aliases = &quot;, &quot;.join(
+        f&quot;{alias}-&gt;{target}&quot; for alias, target in sorted(DATASET_ALIASES.items())
+        if target in DATASETS
+    )
+    return f&quot;{names}; aliases: {aliases}&quot; if aliases else names
+
+
+def _validate_dataframe(frame, name):
+    &quot;&quot;&quot;Reject empty, headerless or duplicate-column tables before registration.&quot;&quot;&quot;
+    if not isinstance(frame, pd.DataFrame):
+        raise DatasetValidationError(
+            f&quot;Dataset {name!r} must be a pandas DataFrame, got {type(frame).__name__}.&quot;
+        )
+    columns = [str(column).strip() for column in frame.columns]
+    if not columns:
+        raise DatasetValidationError(f&quot;Dataset {name!r} has no columns.&quot;)
+    if frame.shape[0] == 0:
+        raise DatasetValidationError(f&quot;Dataset {name!r} has headers but no data rows.&quot;)
+    duplicates = sorted({column for column in columns if columns.count(column) &gt; 1})
+    if duplicates:
+        raise DatasetValidationError(
+            f&quot;Dataset {name!r} has duplicate column names: {duplicates}. &quot;
+            &quot;Rename the duplicated columns before registering the file.&quot;
+        )
+    missing_headers = [
+        column for column in columns
+        if not column or column.lower().startswith(&quot;unnamed:&quot;)
+    ]
+    if missing_headers:
+        raise DatasetValidationError(
+            f&quot;Dataset {name!r} has missing headers ({missing_headers}). &quot;
+            &quot;Give every column a header before registering the file.&quot;
+        )
+
+
+def prepare_frame(key, frame, require_schema=True):
+    &quot;&quot;&quot;Validate and standardise a DataFrame already loaded by the shared uploader.&quot;&quot;&quot;
+    key = _resolve_dataset_name(key)
+    if not isinstance(frame, pd.DataFrame):
+        raise DatasetValidationError(
+            f&quot;The reader did not return a pandas DataFrame for {key!r}.&quot;
+        )
+    frame = frame.copy()
+    frame.columns = [str(column).strip() for column in frame.columns]
+    empty_unnamed = [
+        position for position, column in enumerate(frame.columns)
+        if column.lower().startswith(&quot;unnamed:&quot;)
+        and frame.iloc[:, position].isna().all()
+    ]
+    if empty_unnamed:
+        keep = [
+            position for position in range(frame.shape[1])
+            if position not in empty_unnamed
+        ]
+        frame = frame.iloc[:, keep]
+    _validate_dataframe(frame, key)
+    required = REQUIRED_COLUMNS.get(key)
+    if required and require_schema:
+        missing = sorted(required - set(frame.columns))
+        if missing:
+            raise ValueError(
+                f&quot;{DATA_FILES.get(key, key)} is missing required {key} dataset columns: &quot;
+                f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+            )
+    for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
+        frame[column] = frame[column].str.strip()
+    for column in NUMERIC_COLUMNS.get(key, []):
+        if column in frame.columns:
+            frame[column] = pd.to_numeric(frame[column], errors=&quot;coerce&quot;)
+    return frame
+
+
+def _remember_dataset(key, frame, *, source, format=None, aliases=None):
+    source_text = str(source) if source is not None else &quot;memory&quot;
+    canonical = CANONICAL_DATASET_NAMES.get(key, key)
+    alias_list = list(aliases or [])
+    for alias, target in DATASET_ALIASES.items():
+        if target == key and alias not in alias_list:
+            alias_list.append(alias)
+    DATASET_METADATA[key] = {
+        &quot;name&quot;: key,
+        &quot;canonical&quot;: canonical,
+        &quot;original_name&quot;: Path(source_text).name if source is not None else str(key),
+        &quot;source&quot;: source_text,
+        &quot;format&quot;: format or (Path(source_text).suffix.lower().lstrip(&quot;.&quot;)
+                             if &quot;.&quot; in Path(source_text).suffix else &quot;dataframe&quot;),
+        &quot;rows&quot;: int(frame.shape[0]),
+        &quot;columns&quot;: int(frame.shape[1]),
+        &quot;column_names&quot;: [str(column) for column in frame.columns],
+        &quot;registered_at&quot;: datetime.datetime.now().astimezone().isoformat(timespec=&quot;seconds&quot;),
+        &quot;aliases&quot;: tuple(alias_list),
+        &quot;dtypes&quot;: {str(column): str(dtype) for column, dtype in frame.dtypes.items()},
+        &quot;missing_cells&quot;: int(frame.isna().sum().sum()),
+    }
+
+
+def _sync_legacy_aliases():
+    &quot;&quot;&quot;Keep anc/bp/surv and df pointing at their explicit registry entries.&quot;&quot;&quot;
+    global df
+    for short in (&quot;anc&quot;, &quot;bp&quot;, &quot;survival&quot;):
+        globals()[short] = DATASETS.get(short)
+    globals()[&quot;surv&quot;] = DATASETS.get(&quot;survival&quot;)
+    if _active_name and _active_name in DATASETS:
+        df = DATASETS[_active_name]
+
+
+def set_active(name):
+    &quot;&quot;&quot;Explicitly select the active dataset (the only operation that changes df).&quot;&quot;&quot;
+    global _active_name
+    key = _resolve_dataset_name(name)
+    if key not in DATASETS:
+        raise KeyError(
+            f&quot;Dataset {name!r} is not registered. Available: {_available_dataset_text()}&quot;
+        )
+    _active_name = key
+    _sync_legacy_aliases()
+    print(f&quot;Active dataset: {_active_name} {DATASETS[_active_name].shape}&quot;)
+    return DATASETS[_active_name]
+
+
+def register_dataset(name, frame, *, source=None, replace=False, activate=None,
+                     copy=False, aliases=None, format=None):
+    &quot;&quot;&quot;Register one DataFrame under a stable dataset name.
+
+    The registry never overwrites an existing dataset unless ``replace=True``.
+    Explicit lookups through require_data() are independent of the active dataset.
+    &quot;&quot;&quot;
+    global _active_name
+    key = _resolve_dataset_name(name)
+    stored = prepare_frame(key, frame, require_schema=False)
+    if copy:
+        stored = stored.copy(deep=True)
+    if key in DATASETS and not replace:
+        raise DatasetNameConflict(
+            f&quot;Dataset {key!r} is already registered from &quot;
+            f&quot;{DATASET_METADATA.get(key, {}).get(&#x27;source&#x27;)!r}. &quot;
+            &quot;Pass replace=True only when you intend to replace it.&quot;
+        )
+    DATASETS[key] = stored
+    if source is not None:
+        DATA_PATHS[key] = Path(str(source).replace(&quot;upload:&quot;, &quot;&quot;))
+    _remember_dataset(key, stored, source=source, format=format, aliases=aliases)
+    if activate is None:
+        activate = _active_name is None
+    if activate:
+        _active_name = key
+    if source is not None:
+        dataframes[Path(str(source).replace(&quot;upload:&quot;, &quot;&quot;)).name] = stored
+    _sync_legacy_aliases()
+    return key
+
+
+def require_data(name, *, copy=False):
+    &quot;&quot;&quot;Return exactly the requested dataset, never the active substitute.&quot;&quot;&quot;
+    key = _resolve_dataset_name(name)
+    if key not in DATASETS:
+        expected = DATA_FILES.get(key, key)
+        raise RuntimeError(
+            f&quot;This question requires {expected}, which is not loaded. &quot;
+            f&quot;Available: {_available_dataset_text()}. &quot;
+            &quot;Use the dataset uploader in the initialisation cell, then rerun &quot;
+            &quot;this question.&quot;
+        )
+    frame = DATASETS[key]
+    return frame.copy(deep=True) if copy else frame
+
+
+def require_columns(dataset, columns, *, raise_error=True):
+    &quot;&quot;&quot;Validate required variables before analysis; return the named dataset.&quot;&quot;&quot;
+    frame = require_data(dataset)
+    wanted = [columns] if isinstance(columns, str) else list(columns)
+    missing = [column for column in wanted if column not in frame.columns]
+    if missing:
+        message = (
+            f&quot;Dataset {dataset!r} is missing required column(s): {missing}. &quot;
+            f&quot;Available columns: {list(frame.columns)}&quot;
+        )
+        if raise_error:
+            raise KeyError(message)
+        return missing
+    return frame
+
+
+def list_data():
+    &quot;&quot;&quot;Print and return a metadata table for every registered dataset.&quot;&quot;&quot;
+    rows = []
+    for key, meta in DATASET_METADATA.items():
+        row = dict(meta)
+        row[&quot;active&quot;] = key == _active_name
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    if table.empty:
+        print(&quot;No datasets registered. Use upload_data() or load_data(path).&quot;)
+    else:
+        columns = [
+            column for column in
+            (&quot;name&quot;, &quot;rows&quot;, &quot;columns&quot;, &quot;format&quot;, &quot;active&quot;, &quot;source&quot;, &quot;registered_at&quot;)
+            if column in table.columns
+        ]
+        print(table[columns].to_string(index=False))
+    return table
+
+
+def dataset_summary(name=None):
+    &quot;&quot;&quot;Return a metadata table, or a detailed summary for one dataset.&quot;&quot;&quot;
+    if name is None:
+        return list_data()
+    key = _resolve_dataset_name(name)
+    frame = require_data(key)
+    summary = {
+        &quot;name&quot;: key,
+        &quot;shape&quot;: tuple(frame.shape),
+        &quot;columns&quot;: list(frame.columns),
+        &quot;dtypes&quot;: {str(column): str(dtype) for column, dtype in frame.dtypes.items()},
+        &quot;missing_cells&quot;: int(frame.isna().sum().sum()),
+        &quot;duplicate_rows&quot;: int(frame.duplicated().sum()),
+        &quot;metadata&quot;: dict(DATASET_METADATA.get(key, {})),
+    }
+    print(f&quot;Dataset: {key}&quot;)
+    print(f&quot;Shape: {frame.shape[0]} rows x {frame.shape[1]} columns&quot;)
+    print(f&quot;Missing cells: {summary[&#x27;missing_cells&#x27;]}; &quot;
+          f&quot;duplicate rows: {summary[&#x27;duplicate_rows&#x27;]}&quot;)
+    print(&quot;Columns:&quot;, &quot;, &quot;.join(str(column) for column in frame.columns))
+    return summary
+
+
+def remove_data(name, *, missing_ok=False):
+    &quot;&quot;&quot;Remove one dataset without touching the others.&quot;&quot;&quot;
+    global _active_name
+    key = _resolve_dataset_name(name)
+    if key not in DATASETS:
+        if missing_ok:
+            return False
+        raise KeyError(
+            f&quot;Dataset {name!r} is not registered. Available: {_available_dataset_text()}&quot;
+        )
+    DATASETS.pop(key, None)
+    DATASET_METADATA.pop(key, None)
+    DATA_PATHS.pop(key, None)
+    if _active_name == key:
+        _active_name = next(iter(DATASETS), None)
+    _sync_legacy_aliases()
+    print(f&quot;Removed dataset: {key}&quot;)
+    return True
+
+
+def pick_data(name=None, *, copy=False, activate=True):
+    &quot;&quot;&quot;Select a registered dataset explicitly; no upload dialog is opened.&quot;&quot;&quot;
+    if name is None:
+        if not DATASETS:
+            raise KeyError(&quot;No datasets are registered. Use upload_data() or load_data(path).&quot;)
+        if _active_name is None:
+            set_active(next(iter(DATASETS)))
+        print(f&quot;Active dataset remains: {_active_name}&quot;)
+        return require_data(_active_name, copy=copy)
+    if activate:
+        set_active(name)
+    return require_data(name, copy=copy)
+
+
+def add_data(name, data=None, *, replace=False, activate=True):
+    &quot;&quot;&quot;Add a DataFrame or file under a name; flexible backward-compatible form.&quot;&quot;&quot;
+    if isinstance(name, pd.DataFrame) and data is None:
+        inferred = name.attrs.get(&quot;name&quot;) or _active_name
+        if not inferred:
+            raise ValueError(&quot;add_data(DataFrame) needs a name; use add_data(&#x27;name&#x27;, frame).&quot;)
+        return register_dataset(inferred, name, replace=replace, activate=activate)
+    if isinstance(name, pd.DataFrame) and isinstance(data, (str, Path)):
+        name, data = data, name
+    if data is None:
+        loaded = load_data(name, replace=replace, activate=activate)
+        return next(iter(loaded), None)
+    if isinstance(data, (str, Path)):
+        loaded = load_data(data, names=[name], replace=replace, activate=activate)
+        return next(iter(loaded), None)
+    return register_dataset(name, data, replace=replace, activate=activate)
+
+
+active_data = lambda copy=False: require_data(_active_name, copy=copy)
+
+
+# ---------------------------------------------------------------------------
+# File readers and direct-path loading
+# ---------------------------------------------------------------------------
+
+def _read_csv_source(source):
+    return pd.read_csv(
+        source,
+        keep_default_na=False,
+        na_values=[&quot;&quot;, &quot;NA&quot;, &quot;N/A&quot;, &quot;NaN&quot;, &quot;nan&quot;, &quot;null&quot;, &quot;NULL&quot;],
+    )
+
+
+def _read_excel_source(source):
+    try:
+        return pd.read_excel(source)
+    except ImportError as exc:
+        raise DatasetValidationError(
+            &quot;Reading Excel files needs openpyxl for .xlsx and xlrd for .xls. &quot;
+            &quot;Install with: pip install openpyxl xlrd&quot;
+        ) from exc
+
+
+def _read_parquet_source(source):
+    try:
+        return pd.read_parquet(source)
+    except ImportError as exc:
+        raise DatasetValidationError(
+            &quot;Reading Parquet files needs an engine such as pyarrow. &quot;
+            &quot;Install with: pip install pyarrow&quot;
+        ) from exc
+
+
+def _frame_from_source(source, filename):
+    suffix = Path(str(filename)).suffix.lower()
+    if suffix == &quot;.csv&quot;:
+        return _read_csv_source(source)
+    if suffix in (&quot;.xlsx&quot;, &quot;.xls&quot;):
+        return _read_excel_source(source)
+    if suffix == &quot;.parquet&quot;:
+        return _read_parquet_source(source)
+    raise UnsupportedDatasetFormat(
+        f&quot;Unsupported file type {suffix or &#x27;(none)&#x27;!r} for {filename!r}. &quot;
+        f&quot;Supported types: {&#x27;, &#x27;.join(SUPPORTED_EXTENSIONS)}.&quot;
+    )
+
+
+def read_dataset(path):
+    &quot;&quot;&quot;Read one CSV, XLSX, XLS or Parquet file without registering it.&quot;&quot;&quot;
+    path = Path(path).expanduser()
+    if not path.is_file():
+        raise FileNotFoundError(f&quot;Dataset file not found: {path}&quot;)
+    frame = _frame_from_source(path, path.name)
+    key = _identify_dataset(path.name, frame.columns)
+    if key is None:
+        key = _dataset_token(path.name)
+    return prepare_frame(key, frame)
 
 
 def _identify_dataset(path, columns):
-    &quot;&quot;&quot;Identify the known teaching dataset from its filename or columns.&quot;&quot;&quot;
-    filename = Path(path).name.lower()
-    aliases = {
-        &quot;anc&quot;: {&quot;anc_cohort.csv&quot;, &quot;anc.csv&quot;, &quot;antenatal.csv&quot;},
-        &quot;bp&quot;: {&quot;bp_paired.csv&quot;, &quot;bp.csv&quot;, &quot;blood_pressure.csv&quot;},
-        &quot;survival&quot;: {&quot;postpartum_survival.csv&quot;, &quot;survival.csv&quot;, &quot;readmission.csv&quot;},
-    }
-    for key, names in aliases.items():
-        if filename in names:
-            return key
+    &quot;&quot;&quot;Identify a known teaching dataset from its filename or columns.&quot;&quot;&quot;
+    token = _dataset_token(path)
+    if token in DATASET_ALIASES:
+        return DATASET_ALIASES[token]
     columns = set(columns)
     signatures = {
         &quot;anc&quot;: {&quot;birthweight&quot;, &quot;gest_age&quot;, &quot;iptp3&quot;, &quot;preterm&quot;, &quot;low_bw&quot;},
@@ -766,53 +1380,221 @@ def _identify_dataset(path, columns):
     return matches[0] if len(matches) == 1 else None
 
 
-def prepare_frame(key, frame):
-    &quot;&quot;&quot;Validate and standardise a DataFrame already loaded by the shared uploader.&quot;&quot;&quot;
-    frame = frame.copy()
-    missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
-    if missing:
-        raise ValueError(
-            f&quot;{DATA_FILES[key]} is missing required {key} dataset columns: &quot;
-            f&quot;{&#x27;, &#x27;.join(missing)}.&quot;
+def _unique_dataset_name(key):
+    if key not in DATASETS:
+        return key
+    number = 2
+    while f&quot;{key}_{number}&quot; in DATASETS:
+        number += 1
+    return f&quot;{key}_{number}&quot;
+
+
+def _preview_frame(frame, key):
+    preview = frame.head(PREVIEW_ROWS)
+    print(f&quot;\nPreview: {key} ({frame.shape[0]} rows x {frame.shape[1]} columns)&quot;)
+    if _IN_NOTEBOOK:
+        try:
+            display(preview)
+            return
+        except Exception:
+            pass
+    print(preview.to_string(index=False))
+
+
+def _register_loaded_frame(key, frame, *, source, replace=False, activate=False):
+    if key in DATASETS and not replace:
+        key = _unique_dataset_name(key)
+    return register_dataset(
+        key, frame, source=source, replace=replace, activate=activate
+    )
+
+
+def load_data(*paths, names=None, replace=False, activate=False, preview=True):
+    &quot;&quot;&quot;Load one or more files by path and register each independently.
+
+    Returns a dictionary mapping registered dataset names to DataFrames. A
+    failed file is reported separately and never replaces a successful one.
+    &quot;&quot;&quot;
+    flat = []
+    for item in paths:
+        if isinstance(item, (list, tuple, set)):
+            flat.extend(item)
+        else:
+            flat.append(item)
+    if not flat:
+        raise ValueError(&quot;load_data() needs at least one file path or directory.&quot;)
+    if names is None:
+        name_list = None
+    elif isinstance(names, str):
+        name_list = [names]
+    else:
+        name_list = list(names)
+    if name_list is not None and len(name_list) != len(flat):
+        raise ValueError(&quot;names must contain one name for each path.&quot;)
+
+    expanded = []
+    for path in flat:
+        path = Path(path).expanduser()
+        if path.is_dir():
+            found = sorted(
+                child for child in path.iterdir()
+                if child.is_file() and child.suffix.lower() in SUPPORTED_EXTENSIONS
+            )
+            expanded.extend(found if found else [path])
+        else:
+            expanded.append(path)
+
+    loaded = {}
+    failures = []
+    for index, path in enumerate(expanded):
+        requested_name = (
+            name_list[index] if name_list is not None and index &lt; len(name_list)
+            else None
         )
-    for column in frame.select_dtypes(include=[&quot;object&quot;, &quot;string&quot;]).columns:
-        frame[column] = frame[column].str.strip()
-    for column in NUMERIC_COLUMNS.get(key, []):
-        if column in frame.columns:
-            frame[column] = pd.to_numeric(frame[column], errors=&quot;coerce&quot;)
-    return frame
+        try:
+            frame = _frame_from_source(path, path.name)
+            identified = _identify_dataset(path.name, frame.columns)
+            key = (
+                _resolve_dataset_name(requested_name) if requested_name is not None
+                else (identified or _dataset_token(path.name))
+            )
+            frame = prepare_frame(key, frame)
+            registered = _register_loaded_frame(
+                key, frame, source=path, replace=replace, activate=activate
+            )
+            loaded[registered] = DATASETS[registered]
+            print(f&quot;Loaded {path.name} as {registered} {frame.shape}&quot;)
+            if preview:
+                _preview_frame(frame, registered)
+        except Exception as exc:
+            failures.append((str(path), type(exc).__name__, str(exc)))
+            print(f&quot;FAILED {path}: {type(exc).__name__}: {exc}&quot;)
+
+    print(f&quot;\nLoaded {len(loaded)} file(s): &quot;
+          f&quot;{&#x27;, &#x27;.join(loaded) if loaded else &#x27;none&#x27;}&quot;)
+    if failures:
+        print(f&quot;Failed {len(failures)} file(s):&quot;)
+        for path_text, kind, message in failures:
+            print(f&quot;  - {path_text}: {kind}: {message}&quot;)
+    return loaded
 
 
-# Combined initialisation + browser upload. One execution creates the
-# registry and uploader; uploaded DataFrames remain in this kernel for Q1–Q10.
-_uploaded_frames = globals().get(&quot;dataframes&quot;)
-if not isinstance(_uploaded_frames, dict):
-    _uploaded_frames = {}
-dataframes = _uploaded_frames
-DATASETS = {}
-DATA_PATHS = {}
-for _uploaded_name, _uploaded_frame in _uploaded_frames.items():
-    if not isinstance(_uploaded_frame, pd.DataFrame):
-        continue
-    _dataset_key = _identify_dataset(_uploaded_name, _uploaded_frame.columns)
-    if _dataset_key is None:
-        _dataset_key = _identify_dataset(&quot;uploaded.csv&quot;, _uploaded_frame.columns)
-    if _dataset_key is None:
-        continue
-    if _dataset_key in DATASETS:
-        raise ValueError(
-            f&quot;More than one uploaded file matches the {_dataset_key} dataset. &quot;
-            &quot;Upload only one file per dataset type.&quot;
+def load_csv(key):
+    &quot;&quot;&quot;Read a bundled CSV while preserving the literal education level &#x27;None&#x27;.&quot;&quot;&quot;
+    path = DATA_PATHS[key]
+    return prepare_frame(key, _read_csv_source(path))
+
+
+def resolve_data_paths(required=None):
+    &quot;&quot;&quot;Find the three bundled CSVs without opening any desktop dialog.&quot;&quot;&quot;
+    required = dict(DATA_FILES if required is None else required)
+    candidates = []
+    env_dir = os.environ.get(&quot;MNH_DATA_DIR&quot;)
+    if env_dir:
+        candidates.append(Path(env_dir).expanduser().resolve())
+    here = Path.cwd().resolve()
+    for _ in range(8):
+        candidates.extend([
+            here / &quot;frontend&quot; / &quot;resources&quot; / &quot;samples&quot;,
+            here / &quot;resources&quot; / &quot;samples&quot;,
+            here / &quot;samples&quot;,
+            here,
+        ])
+        here = here.parent
+    seen = set()
+    for candidate in candidates:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        if candidate.is_dir() and all((candidate / name).is_file()
+                                      for name in required.values()):
+            return {key: (candidate / name).resolve() for key, name in required.items()}
+    raise FileNotFoundError(
+        &quot;Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. &quot;
+        &quot;Run from the project folder, set MNH_DATA_DIR to their folder, call &quot;
+        &quot;load_data(&#x27;path/to/file.csv&#x27;), or use upload_data() in a Jupyter notebook.&quot;
+    )
+
+
+def load_bundled_data(*, replace=False, activate=True, preview=False):
+    &quot;&quot;&quot;Explicitly load the three bundled teaching CSVs from disk.&quot;&quot;&quot;
+    paths = resolve_data_paths()
+    loaded = {}
+    for key, path in paths.items():
+        if key in DATASETS and not replace:
+            loaded[key] = DATASETS[key]
+            continue
+        frame = prepare_frame(key, _read_csv_source(path))
+        registered = register_dataset(
+            key, frame, source=path, replace=replace, activate=activate
         )
-    DATASETS[_dataset_key] = prepare_frame(_dataset_key, _uploaded_frame)
-    DATA_PATHS[_dataset_key] = Path(_uploaded_name)
+        loaded[registered] = DATASETS[registered]
+        if preview:
+            _preview_frame(frame, registered)
+    return loaded
 
-anc = DATASETS.get(&quot;anc&quot;)
-bp = DATASETS.get(&quot;bp&quot;)
-surv = DATASETS.get(&quot;survival&quot;)
-df = globals().get(&quot;df&quot;)
-RESULTS = {}
-PROGRESS = set()
+
+# ---------------------------------------------------------------------------
+# Adaptive notebook uploader
+# ---------------------------------------------------------------------------
+
+def detect_notebook_environment():
+    &quot;&quot;&quot;Return a best-effort frontend label for uploader diagnostics.&quot;&quot;&quot;
+    if &quot;google.colab&quot; in sys.modules or os.environ.get(&quot;COLAB_GPU&quot;):
+        return &quot;colab&quot;
+    if os.environ.get(&quot;VSCODE_PID&quot;) or os.environ.get(&quot;VSCODE_CWD&quot;):
+        return &quot;vscode&quot;
+    if not _IN_NOTEBOOK:
+        return &quot;terminal&quot;
+    try:
+        shell = get_ipython()
+    except NameError:
+        return &quot;terminal&quot;
+    name = type(shell).__name__.lower() if shell is not None else &quot;&quot;
+    if &quot;terminal&quot; in name:
+        return &quot;terminal&quot;
+    if &quot;colab&quot; in name:
+        return &quot;colab&quot;
+    return &quot;jupyter&quot;
+
+
+def uploader_status():
+    &quot;&quot;&quot;Report which upload mechanisms are usable in the current kernel.&quot;&quot;&quot;
+    environment = detect_notebook_environment()
+    try:
+        import ipywidgets  # noqa: F401
+        widgets_ok = True
+    except Exception:
+        widgets_ok = False
+    tkinter_ok = False
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+        root.withdraw()
+        root.destroy()
+        tkinter_ok = True
+    except Exception:
+        tkinter_ok = False
+    status = {
+        &quot;environment&quot;: environment,
+        &quot;notebook&quot;: _IN_NOTEBOOK,
+        &quot;ipywidgets&quot;: widgets_ok,
+        &quot;tkinter_desktop&quot;: tkinter_ok,
+        &quot;colab_files&quot;: &quot;google.colab&quot; in sys.modules,
+        &quot;last_error&quot;: _SECRET_UPLOAD_STATE[&quot;last_error&quot;],
+    }
+    print(&quot;Uploader status:&quot;)
+    for key, value in status.items():
+        print(f&quot;  {key}: {value}&quot;)
+    return status
+
+
+def _upload_widget_instruction():
+    return (
+        &quot;Select one or more CSV, XLSX, XLS or Parquet files with the control below. &quot;
+        &quot;Each file is registered independently; use require_data(name) in the question cell.&quot;
+    )
+
 
 def _normalise_upload_items(value):
     if isinstance(value, dict):
@@ -822,61 +1604,324 @@ def _normalise_upload_items(value):
         return list(value)
     return []
 
-def register_uploaded_files(upload_items):
-    &quot;&quot;&quot;Validate every selected file before atomically updating the shared registry.&quot;&quot;&quot;
-    global anc, bp, surv
+
+def register_uploaded_files(upload_items, *, replace=False, preview=False):
+    &quot;&quot;&quot;Validate selected files and register each safe success independently.&quot;&quot;&quot;
+    global _UPLOAD_ERRORS
     staged = []
+    errors = []
     seen = set()
     for item in _normalise_upload_items(upload_items):
         name = str(item.get(&quot;name&quot;) or item.get(&quot;metadata&quot;, {}).get(&quot;name&quot;) or &quot;upload.csv&quot;)
         suffix = Path(name).suffix.lower()
-        if suffix not in {&quot;.csv&quot;, &quot;.xlsx&quot;, &quot;.xls&quot;}:
-            raise ValueError(f&quot;{name}: choose a CSV or Excel file.&quot;)
+        if suffix not in SUPPORTED_EXTENSIONS:
+            errors.append(f&quot;{name}: choose a CSV, Excel or Parquet file.&quot;)
+            continue
         raw = item.get(&quot;content&quot;, b&quot;&quot;)
         if hasattr(raw, &quot;tobytes&quot;):
             raw = raw.tobytes()
         raw = bytes(raw)
         if not raw:
-            raise ValueError(f&quot;{name}: the selected file is empty.&quot;)
-        stream = io.BytesIO(raw)
-        if suffix == &quot;.csv&quot;:
-            frame = pd.read_csv(stream)
-        else:
-            frame = pd.read_excel(stream)
-        key = _identify_dataset(name, frame.columns)
-        if key is None:
-            key = _identify_dataset(&quot;uploaded.csv&quot;, frame.columns)
-        if key is None:
-            raise ValueError(
-                f&quot;{name}: dataset type not recognised. Check its filename and columns.&quot;
-            )
-        if key in seen or key in DATASETS:
-            raise ValueError(
-                f&quot;Only one file per dataset type is allowed ({key}). &quot;
-                &quot;Remove the duplicate selection and try again.&quot;
-            )
-        seen.add(key)
-        staged.append((key, name, prepare_frame(key, frame)))
+            errors.append(f&quot;{name}: the selected file is empty.&quot;)
+            continue
+        try:
+            stream = io.BytesIO(raw)
+            if suffix == &quot;.csv&quot;:
+                frame = pd.read_csv(stream)
+            elif suffix in (&quot;.xlsx&quot;, &quot;.xls&quot;):
+                frame = pd.read_excel(stream)
+            else:
+                frame = _read_parquet_source(stream)
+            identified = _identify_dataset(name, frame.columns)
+            key = identified or _dataset_token(name)
+            if key in seen or (key in DATASETS and not replace):
+                errors.append(
+                    f&quot;{name}: dataset {key!r} is already selected or registered. &quot;
+                    &quot;Remove the duplicate selection and try again.&quot;
+                )
+                continue
+            seen.add(key)
+            staged.append((key, name, prepare_frame(key, frame)))
+        except Exception as exc:
+            errors.append(f&quot;{name}: {type(exc).__name__}: {exc}&quot;)
+
     if not staged:
-        raise ValueError(&quot;Select at least one CSV or Excel dataset.&quot;)
+        message = &quot;; &quot;.join(errors) or &quot;Select at least one CSV, Excel or Parquet dataset.&quot;
+        _SECRET_UPLOAD_STATE[&quot;last_error&quot;] = message
+        _UPLOAD_ERRORS[:] = errors
+        raise ValueError(message)
+
     for key, name, frame in staged:
-        DATASETS[key] = frame
-        DATA_PATHS[key] = Path(name)
-    dataframes.update({name: frame.copy() for _, name, frame in staged})
-    anc, bp, surv = DATASETS.get(&quot;anc&quot;), DATASETS.get(&quot;bp&quot;), DATASETS.get(&quot;survival&quot;)
+        register_dataset(
+            key, frame, source=f&quot;upload:{name}&quot;, replace=replace, activate=False
+        )
+        if preview:
+            _preview_frame(frame, key)
+    if _active_name is None:
+        set_active(staged[0][0])
+    _SECRET_UPLOAD_STATE[&quot;last_error&quot;] = None
+    _UPLOAD_ERRORS[:] = errors
     return staged
+
 
 def _show_dataset_upload(change):
     with _UPLOAD_STATUS:
         _UPLOAD_STATUS.clear_output()
         try:
-            staged = register_uploaded_files(change[&quot;new&quot;])
+            staged = register_uploaded_files(change[&quot;new&quot;], preview=True)
             print(&quot;Registered dataset(s):&quot;)
             for key, name, frame in staged:
                 print(f&quot;  ✓ {key}: {name} — {len(frame):,} rows × {len(frame.columns):,} columns&quot;)
+            for message in _UPLOAD_ERRORS:
+                print(f&quot;  ! {message}&quot;)
             print(&quot;You can now run any Q1–Q10 analysis cell.&quot;)
         except Exception as exc:
             print(f&quot;Upload not registered: {exc}&quot;)
+
+
+def _display_widget_uploader(*, replace=False, preview=True):
+    try:
+        import ipywidgets as widgets
+        from IPython.display import display
+    except Exception as exc:
+        raise UploadUnavailable(
+            &quot;ipywidgets is not available. Install it with: pip install ipywidgets, &quot;
+            &quot;or call load_data(&#x27;path/to/file.csv&#x27;) instead.&quot;
+        ) from exc
+
+    uploader = widgets.FileUpload(
+        accept=&quot;.csv,.xlsx,.xls,.parquet&quot;,
+        multiple=True,
+        description=&quot;Upload datasets&quot;,
+        style={&quot;button_color&quot;: &quot;#176b45&quot;},
+        layout=widgets.Layout(width=&quot;100%&quot;),
+    )
+    output = widgets.Output()
+    status = widgets.HTML(_upload_widget_instruction())
+    state = {&quot;busy&quot;: False}
+
+    def handle(change):
+        if change.get(&quot;name&quot;) != &quot;value&quot; or state[&quot;busy&quot;]:
+            return
+        state[&quot;busy&quot;] = True
+        try:
+            with output:
+                output.clear_output()
+                _show_dataset_upload(change)
+            uploader.value = ()
+        finally:
+            state[&quot;busy&quot;] = False
+
+    uploader.observe(handle, names=&quot;value&quot;)
+    display(widgets.VBox([status, uploader, output]))
+    print(&quot;Uploader ready. If the widget is blank, use load_data(&#x27;path/to/file.csv&#x27;).&quot;)
+    return uploader
+
+
+def _process_uploaded_items(items, *, replace=False, preview=True):
+    try:
+        staged = register_uploaded_files(items, replace=replace, preview=preview)
+    except ValueError as exc:
+        print(f&quot;Upload not registered: {exc}&quot;)
+        return {}
+    loaded = {key: DATASETS[key] for key, _name, _frame in staged}
+    print(f&quot;\nUploaded {len(loaded)} file(s): &quot;
+          f&quot;{&#x27;, &#x27;.join(loaded) if loaded else &#x27;none&#x27;}&quot;)
+    if _UPLOAD_ERRORS:
+        print(f&quot;Failed {len(_UPLOAD_ERRORS)} file(s):&quot;)
+        for message in _UPLOAD_ERRORS:
+            print(f&quot;  - {message}&quot;)
+    return loaded
+
+
+def _tk_pick_files(title=&quot;Select one or more datasets&quot;):
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+    except ImportError as exc:
+        raise UploadUnavailable(
+            &quot;The desktop Tk file dialog is unavailable in this Python kernel.&quot;
+        ) from exc
+    try:
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes(&quot;-topmost&quot;, True)
+        root.update()
+        selected = filedialog.askopenfilenames(
+            parent=root,
+            title=title,
+            filetypes=[
+                (&quot;Data files&quot;, &quot;*.csv *.xlsx *.xls *.parquet&quot;),
+                (&quot;CSV files&quot;, &quot;*.csv&quot;),
+                (&quot;Excel files&quot;, &quot;*.xlsx *.xls&quot;),
+                (&quot;Parquet files&quot;, &quot;*.parquet&quot;),
+                (&quot;All files&quot;, &quot;*.*&quot;),
+            ],
+        )
+        root.attributes(&quot;-topmost&quot;, False)
+        root.destroy()
+    except Exception as exc:
+        raise UploadUnavailable(
+            f&quot;The desktop Tk file dialog could not open: {exc}. &quot;
+            &quot;This is expected in remote or headless kernels; use upload_data() &quot;
+            &quot;with ipywidgets or call load_data(&#x27;path/to/file.csv&#x27;).&quot;
+        ) from exc
+    return [str(item) for item in selected]
+
+
+def upload_data(*, names=None, replace=False, preview=True):
+    &quot;&quot;&quot;Open the best available file picker and register selected datasets.&quot;&quot;&quot;
+    environment = detect_notebook_environment()
+    widget_error = None
+
+    if environment == &quot;colab&quot;:
+        try:
+            from google.colab import files as colab_files
+            uploaded = colab_files.upload()
+            items = [
+                {&quot;name&quot;: filename, &quot;content&quot;: content}
+                for filename, content in uploaded.items()
+            ]
+            return _process_uploaded_items(items, replace=replace, preview=preview)
+        except Exception as exc:
+            widget_error = f&quot;Colab upload unavailable: {exc}&quot;
+
+    if environment != &quot;terminal&quot;:
+        try:
+            return _display_widget_uploader(replace=replace, preview=preview)
+        except UploadUnavailable as exc:
+            widget_error = str(exc)
+        except Exception as exc:
+            widget_error = f&quot;ipywidgets uploader unavailable: {exc}&quot;
+
+    try:
+        selected = _tk_pick_files()
+    except UploadUnavailable as exc:
+        _SECRET_UPLOAD_STATE[&quot;last_error&quot;] = str(exc)
+        message = str(exc)
+        if widget_error:
+            message += f&quot; Widget uploader also unavailable: {widget_error}&quot;
+        raise UploadUnavailable(
+            message + &quot; Use load_data(&#x27;path/to/file.csv&#x27;) for direct path loading.&quot;
+        ) from exc
+    if not selected:
+        print(&quot;No file selected. The registry was not changed.&quot;)
+        return {}
+    return load_data(selected, names=names, replace=replace, activate=False, preview=preview)
+
+
+def upload_one(**kwargs):
+    &quot;&quot;&quot;Select one file and return its DataFrame, or None when cancelled.&quot;&quot;&quot;
+    loaded = upload_data(**kwargs)
+    if not isinstance(loaded, dict) or not loaded:
+        return None
+    return next(iter(loaded.values()))
+
+
+# ---------------------------------------------------------------------------
+# Reporting and export helpers used by the existing question cells
+# ---------------------------------------------------------------------------
+
+def _export_path(path, default_name):
+    target = Path(path) if path is not None else Path(EXPORT_DIR) / default_name
+    target = target.expanduser().resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+def export_results(path=None, *, results=None):
+    &quot;&quot;&quot;Write the recorded results as strict JSON; create the directory first.&quot;&quot;&quot;
+    target = _export_path(path, &quot;stat8100_results.json&quot;)
+    payload = jsonable(RESULTS if results is None else results)
+    target.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True,
+                   allow_nan=False) + &quot;\n&quot;,
+        encoding=&quot;utf-8&quot;,
+    )
+    print(f&quot;Results exported to {target}&quot;)
+    return target
+
+
+def q4_table_actions(table=None, name=&quot;q4_table&quot;, path=None):
+    &quot;&quot;&quot;Q4-compatible table display/export helper.&quot;&quot;&quot;
+    if table is None:
+        raise ValueError(&quot;q4_table_actions() needs a DataFrame.&quot;)
+    if not isinstance(table, pd.DataFrame):
+        table = pd.DataFrame(table)
+    if path is not None:
+        target = _export_path(path, f&quot;{name}.csv&quot;)
+        table.to_csv(target, index=False)
+        print(f&quot;Table exported to {target}&quot;)
+    return show_output(table, name)
+
+
+def _save_figure(fig, path, dpi=300):
+    target = _export_path(path, &quot;figure.png&quot;)
+    fig.savefig(target, dpi=dpi, bbox_inches=&quot;tight&quot;)
+    print(f&quot;Figure exported to {target}&quot;)
+    return target
+
+
+def q4_figure_actions(fig=None, name=&quot;q4_figure&quot;, path=None, dpi=300, close=False):
+    &quot;&quot;&quot;Q4-compatible figure display/export helper.&quot;&quot;&quot;
+    fig = fig if fig is not None else plt.gcf()
+    if path is not None:
+        _save_figure(fig, path, dpi=dpi)
+    result = show_output(fig, name)
+    if close:
+        plt.close(fig)
+    return result
+
+
+def q4_report_actions(report=None, name=&quot;q4_report&quot;, path=None):
+    &quot;&quot;&quot;Q4-compatible report display/export helper.&quot;&quot;&quot;
+    if report is None:
+        report = &quot;&quot;
+    if path is not None:
+        target = _export_path(path, f&quot;{name}.txt&quot;)
+        target.write_text(str(report), encoding=&quot;utf-8&quot;)
+        print(f&quot;Report exported to {target}&quot;)
+    return show_output(report, name)
+
+
+# ---------------------------------------------------------------------------
+# Bootstrap: consume supplied frames, optionally load MNH_DATA_DIR samples
+# ---------------------------------------------------------------------------
+
+for _uploaded_name, _uploaded_frame in list(_uploaded_frames.items()):
+    if not isinstance(_uploaded_frame, pd.DataFrame):
+        continue
+    _dataset_key = _identify_dataset(_uploaded_name, _uploaded_frame.columns)
+    if _dataset_key is None:
+        _dataset_key = _identify_dataset(&quot;uploaded.csv&quot;, _uploaded_frame.columns)
+    if _dataset_key is None:
+        _dataset_key = _dataset_token(_uploaded_name)
+    if _dataset_key in DATASETS:
+        raise ValueError(
+            f&quot;More than one uploaded file matches the {_dataset_key} dataset. &quot;
+            &quot;Upload only one file per dataset type.&quot;
+        )
+    DATASETS[_dataset_key] = prepare_frame(_dataset_key, _uploaded_frame)
+    DATA_PATHS[_dataset_key] = Path(_uploaded_name)
+    _remember_dataset(
+        _dataset_key, DATASETS[_dataset_key],
+        source=_uploaded_name, format=&quot;dataframe&quot;,
+    )
+
+if not DATASETS and os.environ.get(&quot;MNH_DATA_DIR&quot;):
+    try:
+        _bundled_paths = resolve_data_paths()
+    except FileNotFoundError:
+        _bundled_paths = {}
+    for _key, _path in _bundled_paths.items():
+        _frame = prepare_frame(_key, _read_csv_source(_path))
+        DATASETS[_key] = _frame
+        DATA_PATHS[_key] = _path
+        _remember_dataset(_key, _frame, source=_path, format=&quot;csv&quot;)
+
+if _active_name is None and DATASETS:
+    _active_name = next(iter(DATASETS))
+_sync_legacy_aliases()
 
 _UPLOAD_WIDGET = None
 _UPLOAD_STATUS = None
@@ -885,7 +1930,7 @@ if _IN_NOTEBOOK:
         import ipywidgets as widgets
         from IPython.display import display
         _UPLOAD_WIDGET = widgets.FileUpload(
-            accept=&quot;.csv,.xlsx,.xls&quot;, multiple=True,
+            accept=&quot;.csv,.xlsx,.xls,.parquet&quot;, multiple=True,
             description=&quot;Choose datasets&quot;,
             style={&quot;button_color&quot;: &quot;#176b45&quot;},
             layout=widgets.Layout(width=&quot;100%&quot;),
@@ -895,81 +1940,26 @@ if _IN_NOTEBOOK:
         display(widgets.VBox([
             widgets.HTML(
                 &quot;&lt;h3 style=&#x27;margin:0&#x27;&gt;STAT 8100 · Initialise and upload datasets&lt;/h3&gt;&quot;
-                &quot;&lt;p style=&#x27;margin:4px 0 8px&#x27;&gt;Select one or more CSV or Excel files. &quot;
-                &quot;Datasets are validated and registered in this notebook session. &quot;
-                &quot;Then run any Q1–Q10 cell in any order.&lt;/p&gt;&quot;
+                &quot;&lt;p style=&#x27;margin:4px 0 8px&#x27;&gt;Select one or more CSV, XLSX, XLS or &quot;
+                &quot;Parquet files. Datasets are validated and registered in this &quot;
+                &quot;notebook session. Then run any Q1–Q10 cell in any order.&lt;/p&gt;&quot;
             ),
             _UPLOAD_WIDGET, _UPLOAD_STATUS,
         ]))
     except ImportError:
-        print(&quot;Browser upload requires ipywidgets enabled in this Jupyter environment.&quot;)
+        print(&quot;Browser upload requires ipywidgets enabled in this Jupyter environment. &quot;
+              &quot;Install with: pip install ipywidgets, or call load_data(&#x27;path/to/file.csv&#x27;).&quot;)
+    except Exception as _widget_error:
+        print(&quot;Browser upload unavailable:&quot;, _widget_error)
 
-def require_data(key):
-    if key not in DATASETS:
-        expected = DATA_FILES.get(key, key)
-        loaded = &quot;, &quot;.join(Path(path).name for path in DATA_PATHS.values()) or &quot;none&quot;
-        raise RuntimeError(
-            f&quot;This question requires {expected}, which is not loaded. &quot;
-            &quot;Use the dataset uploader in the initialisation cell, then rerun &quot;
-            &quot;this question.&quot;
-        )
-    return DATASETS[key]
-
-
-RESULTS = {}
-PROGRESS = set()
-
-
-def _clean_nan(value):
-    if isinstance(value, float) and math.isnan(value):
-        return None
-    return value
-
-
-def jsonable(obj):
-    &quot;&quot;&quot;Convert pandas/numpy results into JSON-safe plain Python values.&quot;&quot;&quot;
-    if obj is pd.NA or obj is pd.NaT:
-        return None
-    if isinstance(obj, dict):
-        return {str(k): jsonable(_clean_nan(v)) for k, v in obj.items()}
-    if isinstance(obj, (set, frozenset)):
-        return [jsonable(_clean_nan(v)) for v in sorted(obj, key=repr)]
-    if isinstance(obj, (list, tuple)):
-        return [jsonable(_clean_nan(v)) for v in obj]
-    if isinstance(obj, pd.DataFrame):
-        return jsonable(obj.to_dict(orient=&quot;records&quot;))
-    if isinstance(obj, pd.Series):
-        return jsonable(obj.to_dict())
-    if isinstance(obj, np.ndarray):
-        return jsonable(obj.tolist())
-    if isinstance(obj, np.generic):
-        return jsonable(obj.item())
-    if isinstance(obj, complex):
-        raise ValueError(&quot;Complex results are not JSON-serialisable.&quot;)
-    return _clean_nan(obj)
-
-
-def record(key, value):
-    &quot;&quot;&quot;Store a verified result for the companion&#x27;s output panel.&quot;&quot;&quot;
-    RESULTS[key] = jsonable(value)
-    return RESULTS[key]
-
-
-def show_progress():
-    bar = &quot;&quot;.join(&quot;■&quot; if q in PROGRESS else &quot;□&quot; for q in QUESTION_IDS)
-    done = sum(q in PROGRESS for q in QUESTION_IDS)
-    print(f&quot;Progress: {bar}  {done}/10 questions covered&quot;)
-
-
-def mark_done(question_id):
-    PROGRESS.add(question_id)
-    show_progress()
-
-
-loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, frame in DATASETS.items())
-print(&quot;Datasets registered from the shared uploader:&quot;, loaded_shapes or &quot;none&quot;)
+_loaded_shapes = &quot;, &quot;.join(f&quot;{key}={frame.shape}&quot; for key, frame in DATASETS.items())
+print(&quot;Datasets registered from the shared uploader:&quot;, _loaded_shapes or &quot;none&quot;)
 if not DATASETS:
     print(&quot;No uploaded datasets found. Run the shared CSV uploader, then rerun this setup cell.&quot;)
+else:
+    print(&quot;Registered datasets:&quot;, &quot;, &quot;.join(sorted(DATASETS)))
+    print(&quot;Explicit lookups are independent of the active dataset; &quot;
+          &quot;use require_data(&#x27;anc_cohort&#x27;) or require_data(&#x27;postpartum_survival&#x27;).&quot;)
 show_progress()
 </code></pre></div>
     </section>
@@ -1649,7 +2639,7 @@ record(&quot;Q2d&quot;, {
     0.2765496000320724,
     0.4467861112286768
   ],
-  &quot;pearson_p&quot;: 4.980870139146467e-14,
+  &quot;pearson_p&quot;: 4.980870139146528e-14,
   &quot;pearson_r&quot;: 0.36471173662946693,
   &quot;spearman_p&quot;: 1.1043025045435383e-11,
   &quot;spearman_rho&quot;: 0.3310247699384513
@@ -1761,7 +2751,7 @@ record(&quot;Q3a&quot;, {
   ],
   &quot;sd&quot;: 442.43707162671626,
   &quot;se&quot;: 22.121853581335813,
-  &quot;t_critical&quot;: 1.965927295920882
+  &quot;t_critical&quot;: 1.9659272959208818
 }</pre></section>
         <section class="card-section two-col">
           <div>
@@ -3908,7 +4898,7 @@ record(&quot;Q7a&quot;, {
     0.3172050127096916,
     0.4132542274199954
   ],
-  &quot;exact_p&quot;: 0.007322830837467637,
+  &quot;exact_p&quot;: 0.007322830837467615,
   &quot;n&quot;: 382,
   &quot;null_p&quot;: 0.3,
   &quot;p_hat&quot;: 0.36387434554973824,
@@ -4214,21 +5204,21 @@ record(&quot;Q8a&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;n&quot;: 400,
-  &quot;r_squared&quot;: 0.1330146508352814,
+  &quot;r_squared&quot;: 0.13301465083528163,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1153.7936793341619,
+      &quot;ci_high&quot;: 1153.7936793341623,
       &quot;ci_low&quot;: -122.41175287303668,
-      &quot;coefficient&quot;: 515.6909632305626,
+      &quot;coefficient&quot;: 515.6909632305628,
       &quot;p_value&quot;: 0.11289920188664387,
-      &quot;std_error&quot;: 324.57855366427464,
+      &quot;std_error&quot;: 324.57855366427475,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
       &quot;ci_high&quot;: 82.15859290136163,
-      &quot;ci_low&quot;: 49.12864504854388,
-      &quot;coefficient&quot;: 65.64361897495276,
-      &quot;p_value&quot;: 4.9808701391471775e-14,
+      &quot;ci_low&quot;: 49.128645048543866,
+      &quot;coefficient&quot;: 65.64361897495274,
+      &quot;p_value&quot;: 4.9808701391472734e-14,
       &quot;std_error&quot;: 8.40053837032518,
       &quot;term&quot;: &quot;gest_age&quot;
     }
@@ -4335,43 +5325,43 @@ record(&quot;Q8b&quot;, {
   &quot;r_squared&quot;: 0.18280551738077422,
   &quot;terms&quot;: [
     {
-      &quot;ci_high&quot;: 1005.5632007846127,
-      &quot;ci_low&quot;: -346.3499391540381,
-      &quot;coefficient&quot;: 329.6066308152873,
-      &quot;p_value&quot;: 0.33830052872504973,
-      &quot;std_error&quot;: 343.7979567255097,
+      &quot;ci_high&quot;: 1005.5632007846117,
+      &quot;ci_low&quot;: -346.34993915403913,
+      &quot;coefficient&quot;: 329.6066308152863,
+      &quot;p_value&quot;: 0.338300528725051,
+      &quot;std_error&quot;: 343.79795672550966,
       &quot;term&quot;: &quot;Intercept&quot;
     },
     {
-      &quot;ci_high&quot;: 259.8611130474666,
-      &quot;ci_low&quot;: 94.45542247304435,
-      &quot;coefficient&quot;: 177.15826776025546,
-      &quot;p_value&quot;: 3.1594234986171854e-05,
-      &quot;std_error&quot;: 42.06345568387538,
+      &quot;ci_high&quot;: 259.8611130474667,
+      &quot;ci_low&quot;: 94.45542247304486,
+      &quot;coefficient&quot;: 177.15826776025577,
+      &quot;p_value&quot;: 3.159423498616959e-05,
+      &quot;std_error&quot;: 42.063455683875276,
       &quot;term&quot;: &quot;C(iptp3, Treatment(reference=&#x27;No&#x27;))[T.Yes]&quot;
     },
     {
-      &quot;ci_high&quot;: 74.02935111034513,
-      &quot;ci_low&quot;: 40.76725237978259,
-      &quot;coefficient&quot;: 57.39830174506386,
-      &quot;p_value&quot;: 4.3762912311257486e-11,
-      &quot;std_error&quot;: 8.458710284070845,
+      &quot;ci_high&quot;: 74.02935111034515,
+      &quot;ci_low&quot;: 40.767252379782605,
+      &quot;coefficient&quot;: 57.398301745063876,
+      &quot;p_value&quot;: 4.3762912311256736e-11,
+      &quot;std_error&quot;: 8.458710284070843,
       &quot;term&quot;: &quot;gest_age&quot;
     },
     {
-      &quot;ci_high&quot;: 22.551852971831153,
-      &quot;ci_low&quot;: 1.7642412953425861,
-      &quot;coefficient&quot;: 12.15804713358687,
-      &quot;p_value&quot;: 0.021989435488299725,
-      &quot;std_error&quot;: 5.286388754165399,
+      &quot;ci_high&quot;: 22.55185297183114,
+      &quot;ci_low&quot;: 1.7642412953425843,
+      &quot;coefficient&quot;: 12.15804713358686,
+      &quot;p_value&quot;: 0.02198943548829969,
+      &quot;std_error&quot;: 5.286388754165395,
       &quot;term&quot;: &quot;bmi&quot;
     },
     {
-      &quot;ci_high&quot;: 44.7664866645374,
-      &quot;ci_low&quot;: 2.4638385039315054,
-      &quot;coefficient&quot;: 23.615162584234454,
-      &quot;p_value&quot;: 0.028747496609338,
-      &quot;std_error&quot;: 10.757765104904912,
+      &quot;ci_high&quot;: 44.76648666453748,
+      &quot;ci_low&quot;: 2.463838503931594,
+      &quot;coefficient&quot;: 23.61516258423454,
+      &quot;p_value&quot;: 0.02874749660933741,
+      &quot;std_error&quot;: 10.75776510490491,
       &quot;term&quot;: &quot;anc_visits&quot;
     }
   ]
@@ -4492,26 +5482,26 @@ record(&quot;Q8c&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;cooks_threshold&quot;: 0.010256410256410256,
-  &quot;durbin_watson&quot;: 1.9872089311707537,
+  &quot;durbin_watson&quot;: 1.9872089311707541,
   &quot;top_cooks&quot;: [
     {
-      &quot;cooks_d&quot;: 0.04901411191795754,
+      &quot;cooks_d&quot;: 0.049014111917957105,
       &quot;row_index&quot;: &quot;243&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.04523631658678972,
+      &quot;cooks_d&quot;: 0.04523631658678923,
       &quot;row_index&quot;: &quot;365&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.042943720420679905,
+      &quot;cooks_d&quot;: 0.042943720420679954,
       &quot;row_index&quot;: &quot;399&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.03775538313179759,
+      &quot;cooks_d&quot;: 0.037755383131797715,
       &quot;row_index&quot;: &quot;158&quot;
     },
     {
-      &quot;cooks_d&quot;: 0.037373246208355033,
+      &quot;cooks_d&quot;: 0.037373246208354964,
       &quot;row_index&quot;: &quot;100&quot;
     }
   ]
@@ -4709,20 +5699,20 @@ record(&quot;Q8e&quot;, {
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
   &quot;model_with_facility_urban&quot;: {
-    &quot;mean&quot;: 3175.0331319399515,
-    &quot;mean_ci_lower&quot;: 3102.6903561212866,
-    &quot;mean_ci_upper&quot;: 3247.3759077586164,
-    &quot;mean_se&quot;: 36.79361969227096,
-    &quot;obs_ci_lower&quot;: 2385.272943191048,
-    &quot;obs_ci_upper&quot;: 3964.793320688855
+    &quot;mean&quot;: 3175.033131939952,
+    &quot;mean_ci_lower&quot;: 3102.6903561212857,
+    &quot;mean_ci_upper&quot;: 3247.3759077586183,
+    &quot;mean_se&quot;: 36.79361969227149,
+    &quot;obs_ci_lower&quot;: 2385.2729431910484,
+    &quot;obs_ci_upper&quot;: 3964.7933206888556
   },
   &quot;model_without_facility&quot;: {
     &quot;mean&quot;: 3130.851516493117,
-    &quot;mean_ci_lower&quot;: 3078.573502315947,
-    &quot;mean_ci_upper&quot;: 3183.129530670287,
-    &quot;mean_se&quot;: 26.58909648084926,
-    &quot;obs_ci_lower&quot;: 2340.9688158438826,
-    &quot;obs_ci_upper&quot;: 3920.734217142351
+    &quot;mean_ci_lower&quot;: 3078.5735023159496,
+    &quot;mean_ci_upper&quot;: 3183.129530670284,
+    &quot;mean_se&quot;: 26.589096480847907,
+    &quot;obs_ci_lower&quot;: 2340.968815843883,
+    &quot;obs_ci_upper&quot;: 3920.7342171423506
   }
 }</pre></section>
         <section class="card-section two-col">
@@ -6038,27 +7028,27 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">[
   {
-    &quot;coefficient&quot;: 0.6386730247741907,
-    &quot;hazard_ratio&quot;: 1.8939659651453202,
-    &quot;hr_ci_high&quot;: 2.485838807576846,
-    &quot;hr_ci_low&quot;: 1.4430167660893087,
-    &quot;p_value&quot;: 4.160840042410993e-06,
+    &quot;coefficient&quot;: 0.6386730247741905,
+    &quot;hazard_ratio&quot;: 1.8939659651453198,
+    &quot;hr_ci_high&quot;: 2.4858388075768456,
+    &quot;hr_ci_low&quot;: 1.4430167660893085,
+    &quot;p_value&quot;: 4.160840042411009e-06,
     &quot;term&quot;: &quot;anaemia&quot;
   },
   {
-    &quot;coefficient&quot;: 0.45238784941305304,
-    &quot;hazard_ratio&quot;: 1.5720615535033604,
-    &quot;hr_ci_high&quot;: 2.101361377843225,
-    &quot;hr_ci_low&quot;: 1.1760840158487864,
-    &quot;p_value&quot;: 0.002247753512905354,
+    &quot;coefficient&quot;: 0.4523878494130527,
+    &quot;hazard_ratio&quot;: 1.57206155350336,
+    &quot;hr_ci_high&quot;: 2.1013613778432245,
+    &quot;hr_ci_low&quot;: 1.176084015848786,
+    &quot;p_value&quot;: 0.0022477535129053717,
     &quot;term&quot;: &quot;caesarean&quot;
   },
   {
-    &quot;coefficient&quot;: 0.019581413484568173,
-    &quot;hazard_ratio&quot;: 1.0197743868674467,
-    &quot;hr_ci_high&quot;: 1.042495512173695,
-    &quot;hr_ci_low&quot;: 0.9975484670840558,
-    &quot;p_value&quot;: 0.08157016853328729,
+    &quot;coefficient&quot;: 0.01958141348456775,
+    &quot;hazard_ratio&quot;: 1.0197743868674463,
+    &quot;hr_ci_high&quot;: 1.0424955121736947,
+    &quot;hr_ci_low&quot;: 0.9975484670840552,
+    &quot;p_value&quot;: 0.08157016853329652,
     &quot;term&quot;: &quot;age&quot;
   }
 ]</pre></section>
@@ -6255,45 +7245,45 @@ record(&quot;Q10f&quot;, {
 </code></pre></div>
         </section>
         <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
-  &quot;global_chi_square&quot;: 3.7853298046985597,
+  &quot;global_chi_square&quot;: 3.785329804698544,
   &quot;global_df&quot;: 3,
-  &quot;global_p&quot;: 0.28559713809279813,
+  &quot;global_p&quot;: 0.2855971380928005,
   &quot;predictor_tests&quot;: [
     {
-      &quot;chi_square&quot;: 0.6864880305091978,
+      &quot;chi_square&quot;: 0.6864880305091925,
       &quot;df&quot;: 1,
       &quot;flag_ph_concern&quot;: true,
       &quot;p_holm&quot;: 1.1746780355438758e-05,
       &quot;p_linear_holm&quot;: 1.0,
       &quot;p_spearman_holm&quot;: 1.1746780355438758e-05,
-      &quot;p_value&quot;: 0.4073615067066394,
-      &quot;scaled_residual_time_slope&quot;: 0.6963742721478835,
+      &quot;p_value&quot;: 0.4073615067066412,
+      &quot;scaled_residual_time_slope&quot;: 0.6963742721478806,
       &quot;spearman_p&quot;: 2.3493560710877517e-06,
       &quot;spearman_rho_descriptive&quot;: 0.3198431744034215,
       &quot;term&quot;: &quot;anaemia&quot;
     },
     {
-      &quot;chi_square&quot;: 2.415051456835151,
+      &quot;chi_square&quot;: 2.415051456835134,
       &quot;df&quot;: 1,
       &quot;flag_ph_concern&quot;: true,
       &quot;p_holm&quot;: 9.411364173293975e-09,
-      &quot;p_linear_holm&quot;: 0.48069608437612277,
+      &quot;p_linear_holm&quot;: 0.4806960843761304,
       &quot;p_spearman_holm&quot;: 9.411364173293975e-09,
-      &quot;p_value&quot;: 0.12017402109403069,
-      &quot;scaled_residual_time_slope&quot;: 1.3983026890933805,
+      &quot;p_value&quot;: 0.1201740210940326,
+      &quot;scaled_residual_time_slope&quot;: 1.398302689093376,
       &quot;spearman_p&quot;: 1.568560695548996e-09,
       &quot;spearman_rho_descriptive&quot;: 0.40223802675580417,
       &quot;term&quot;: &quot;caesarean&quot;
     },
     {
-      &quot;chi_square&quot;: 0.3133467915781949,
+      &quot;chi_square&quot;: 0.3133467915781935,
       &quot;df&quot;: 1,
       &quot;flag_ph_concern&quot;: false,
       &quot;p_holm&quot;: 1.0,
       &quot;p_linear_holm&quot;: 1.0,
       &quot;p_spearman_holm&quot;: 1.0,
-      &quot;p_value&quot;: 0.5756336851490687,
-      &quot;scaled_residual_time_slope&quot;: -0.035655306301414585,
+      &quot;p_value&quot;: 0.5756336851490694,
+      &quot;scaled_residual_time_slope&quot;: -0.03565530630141512,
       &quot;spearman_p&quot;: 0.7675657807789709,
       &quot;spearman_rho_descriptive&quot;: -0.020565520630942594,
       &quot;term&quot;: &quot;age&quot;
@@ -6348,7 +7338,7 @@ record(&quot;Q10f&quot;, {
   </main>
 </div>
 <footer>STAT 8100 companion · generated from the same verified code cells as the delivered Jupyter notebook.</footer>
-<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "ADCFD65ACE86B1E11675C033D00B2122093AFBF5283DEF0996C4823EF48A77D1"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "km_exponential_max_abs_gap": 0.03695289031425725, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741907, "hazard_ratio": 1.8939659651453202, "hr_ci_high": 2.485838807576846, "hr_ci_low": 1.4430167660893087, "p_value": 4.160840042410993e-06, "term": "anaemia"}, {"coefficient": 0.45238784941305304, "hazard_ratio": 1.5720615535033604, "hr_ci_high": 2.101361377843225, "hr_ci_low": 1.1760840158487864, "p_value": 0.002247753512905354, "term": "caesarean"}, {"coefficient": 0.019581413484568173, "hazard_ratio": 1.0197743868674467, "hr_ci_high": 1.042495512173695, "hr_ci_low": 0.9975484670840558, "p_value": 0.08157016853328729, "term": "age"}], "Q10f": {"global_chi_square": 3.7853298046985597, "global_df": 3, "global_p": 0.28559713809279813, "predictor_tests": [{"chi_square": 0.6864880305091978, "df": 1, "flag_ph_concern": true, "p_holm": 1.1746780355438758e-05, "p_linear_holm": 1.0, "p_spearman_holm": 1.1746780355438758e-05, "p_value": 0.4073615067066394, "scaled_residual_time_slope": 0.6963742721478835, "spearman_p": 2.3493560710877517e-06, "spearman_rho_descriptive": 0.3198431744034215, "term": "anaemia"}, {"chi_square": 2.415051456835151, "df": 1, "flag_ph_concern": true, "p_holm": 9.411364173293975e-09, "p_linear_holm": 0.48069608437612277, "p_spearman_holm": 9.411364173293975e-09, "p_value": 0.12017402109403069, "scaled_residual_time_slope": 1.3983026890933805, "spearman_p": 1.568560695548996e-09, "spearman_rho_descriptive": 0.40223802675580417, "term": "caesarean"}, {"chi_square": 0.3133467915781949, "df": 1, "flag_ph_concern": false, "p_holm": 1.0, "p_linear_holm": 1.0, "p_spearman_holm": 1.0, "p_value": 0.5756336851490687, "scaled_residual_time_slope": -0.035655306301414585, "spearman_p": 0.7675657807789709, "spearman_rho_descriptive": -0.020565520630942594, "term": "age"}], "residual_type": "scaled Schoenfeld", "time_transform": "km"}, "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"All": {"All": 400, "Preterm": 47, "Term": 353}, "Low birthweight": {"All": 43, "Preterm": 14, "Term": 29}, "Normal birthweight": {"All": 357, "Preterm": 33, "Term": 324}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659685, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "shapiro_no_p": 0.01360664199378894, "shapiro_yes_p": 0.5553229787883028, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "games_howell": [{"ci_high": 1.0409033095214977, "ci_low": 0.23530358703022602, "df": 270.9990308726504, "group1": "Urban", "group2": "Peri-urban", "mean_difference_group1_minus_group2": 0.6381034482758619, "p_adjusted": 0.0006721893248285982, "q": 5.279764347495021, "reject_0.05": true}, {"ci_high": 1.1551566911441287, "ci_low": 0.3352703888938356, "df": 248.48969354694987, "group1": "Urban", "group2": "Rural", "mean_difference_group1_minus_group2": 0.7452135400189821, "p_adjusted": 7.702378391627462e-05, "q": 6.061600469047189, "reject_0.05": true}, {"ci_high": 0.5049906477666626, "ci_low": -0.29077046428042214, "df": 231.83129441787875, "group1": "Peri-urban", "group2": "Rural", "mean_difference_group1_minus_group2": 0.10711009174312025, "p_adjusted": 0.8009836166468572, "q": 0.898040767241706, "reject_0.05": false}], "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.1330146508352814, "terms": [{"ci_high": 1153.7936793341619, "ci_low": -122.41175287303668, "coefficient": 515.6909632305626, "p_value": 0.11289920188664387, "std_error": 324.57855366427464, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854388, "coefficient": 65.64361897495276, "p_value": 4.9808701391471775e-14, "std_error": 8.40053837032518, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846127, "ci_low": -346.3499391540381, "coefficient": 329.6066308152873, "p_value": 0.33830052872504973, "std_error": 343.7979567255097, "term": "Intercept"}, {"ci_high": 259.8611130474666, "ci_low": 94.45542247304435, "coefficient": 177.15826776025546, "p_value": 3.1594234986171854e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034513, "ci_low": 40.76725237978259, "coefficient": 57.39830174506386, "p_value": 4.3762912311257486e-11, "std_error": 8.458710284070845, "term": "gest_age"}, {"ci_high": 22.551852971831153, "ci_low": 1.7642412953425861, "coefficient": 12.15804713358687, "p_value": 0.021989435488299725, "std_error": 5.286388754165399, "term": "bmi"}, {"ci_high": 44.7664866645374, "ci_low": 2.4638385039315054, "coefficient": 23.615162584234454, "p_value": 0.028747496609338, "std_error": 10.757765104904912, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707537, "top_cooks": [{"cooks_d": 0.04901411191795754, "row_index": "243"}, {"cooks_d": 0.04523631658678972, "row_index": "365"}, {"cooks_d": 0.042943720420679905, "row_index": "399"}, {"cooks_d": 0.03775538313179759, "row_index": "158"}, {"cooks_d": 0.037373246208355033, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.0331319399515, "mean_ci_lower": 3102.6903561212866, "mean_ci_upper": 3247.3759077586164, "mean_se": 36.79361969227096, "obs_ci_lower": 2385.272943191048, "obs_ci_upper": 3964.793320688855}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.573502315947, "mean_ci_upper": 3183.129530670287, "mean_se": 26.58909648084926, "obs_ci_lower": 2340.9688158438826, "obs_ci_upper": 3920.734217142351}}, "Q9": {"n": 382, "prediction_curve_age_mean": 26.01047120418848, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250423, "odds_ratio": 0.2656833344081682, "or_ci_high": 1.4941625479041734, "or_ci_low": 0.047242272456403195, "p_value": 0.13252137579011505, "std_error": 0.8811468202534039, "term": "Intercept"}, {"coefficient": -0.0024444422509004135, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306568, "or_ci_low": 0.946470673237607, "p_value": 0.927385711280263, "std_error": 0.02682235561771672, "term": "age"}, {"coefficient": 0.7886745683766332, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541513, "p_value": 0.012734415270477414, "std_error": 0.3165954519817379, "term": "anaemia"}, {"coefficient": -0.18324236394819332, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496605, "or_ci_low": 0.6998931785027275, "p_value": 0.038545725658790796, "std_error": 0.0885655017865679, "term": "anc_visits"}]}}</script>
+<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "ADCFD65ACE86B1E11675C033D00B2122093AFBF5283DEF0996C4823EF48A77D1"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "km_exponential_max_abs_gap": 0.03695289031425725, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741905, "hazard_ratio": 1.8939659651453198, "hr_ci_high": 2.4858388075768456, "hr_ci_low": 1.4430167660893085, "p_value": 4.160840042411009e-06, "term": "anaemia"}, {"coefficient": 0.4523878494130527, "hazard_ratio": 1.57206155350336, "hr_ci_high": 2.1013613778432245, "hr_ci_low": 1.176084015848786, "p_value": 0.0022477535129053717, "term": "caesarean"}, {"coefficient": 0.01958141348456775, "hazard_ratio": 1.0197743868674463, "hr_ci_high": 1.0424955121736947, "hr_ci_low": 0.9975484670840552, "p_value": 0.08157016853329652, "term": "age"}], "Q10f": {"global_chi_square": 3.785329804698544, "global_df": 3, "global_p": 0.2855971380928005, "predictor_tests": [{"chi_square": 0.6864880305091925, "df": 1, "flag_ph_concern": true, "p_holm": 1.1746780355438758e-05, "p_linear_holm": 1.0, "p_spearman_holm": 1.1746780355438758e-05, "p_value": 0.4073615067066412, "scaled_residual_time_slope": 0.6963742721478806, "spearman_p": 2.3493560710877517e-06, "spearman_rho_descriptive": 0.3198431744034215, "term": "anaemia"}, {"chi_square": 2.415051456835134, "df": 1, "flag_ph_concern": true, "p_holm": 9.411364173293975e-09, "p_linear_holm": 0.4806960843761304, "p_spearman_holm": 9.411364173293975e-09, "p_value": 0.1201740210940326, "scaled_residual_time_slope": 1.398302689093376, "spearman_p": 1.568560695548996e-09, "spearman_rho_descriptive": 0.40223802675580417, "term": "caesarean"}, {"chi_square": 0.3133467915781935, "df": 1, "flag_ph_concern": false, "p_holm": 1.0, "p_linear_holm": 1.0, "p_spearman_holm": 1.0, "p_value": 0.5756336851490694, "scaled_residual_time_slope": -0.03565530630141512, "spearman_p": 0.7675657807789709, "spearman_rho_descriptive": -0.020565520630942594, "term": "age"}], "residual_type": "scaled Schoenfeld", "time_transform": "km"}, "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"All": {"All": 400, "Preterm": 47, "Term": 353}, "Low birthweight": {"All": 43, "Preterm": 14, "Term": 29}, "Normal birthweight": {"All": 357, "Preterm": 33, "Term": 324}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659685, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146528e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.9659272959208818}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "shapiro_no_p": 0.013606641993790511, "shapiro_yes_p": 0.5553229787883991, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "games_howell": [{"ci_high": 1.0409033095214977, "ci_low": 0.23530358703022602, "df": 270.9990308726504, "group1": "Urban", "group2": "Peri-urban", "mean_difference_group1_minus_group2": 0.6381034482758619, "p_adjusted": 0.0006721893248288202, "q": 5.279764347495021, "reject_0.05": true}, {"ci_high": 1.1551566911439777, "ci_low": 0.33527038889398647, "df": 248.48969354694987, "group1": "Urban", "group2": "Rural", "mean_difference_group1_minus_group2": 0.7452135400189821, "p_adjusted": 7.702378380258779e-05, "q": 6.061600469047189, "reject_0.05": true}, {"ci_high": 0.504990647766516, "ci_low": -0.2907704642802755, "df": 231.83129441787875, "group1": "Peri-urban", "group2": "Rural", "mean_difference_group1_minus_group2": 0.10711009174312025, "p_adjusted": 0.8009836166468347, "q": 0.898040767241706, "reject_0.05": false}], "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467615, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.13301465083528163, "terms": [{"ci_high": 1153.7936793341623, "ci_low": -122.41175287303668, "coefficient": 515.6909632305628, "p_value": 0.11289920188664387, "std_error": 324.57855366427475, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.128645048543866, "coefficient": 65.64361897495274, "p_value": 4.9808701391472734e-14, "std_error": 8.40053837032518, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.17431518509382127, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077422, "terms": [{"ci_high": 1005.5632007846117, "ci_low": -346.34993915403913, "coefficient": 329.6066308152863, "p_value": 0.338300528725051, "std_error": 343.79795672550966, "term": "Intercept"}, {"ci_high": 259.8611130474667, "ci_low": 94.45542247304486, "coefficient": 177.15826776025577, "p_value": 3.159423498616959e-05, "std_error": 42.063455683875276, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034515, "ci_low": 40.767252379782605, "coefficient": 57.398301745063876, "p_value": 4.3762912311256736e-11, "std_error": 8.458710284070843, "term": "gest_age"}, {"ci_high": 22.55185297183114, "ci_low": 1.7642412953425843, "coefficient": 12.15804713358686, "p_value": 0.02198943548829969, "std_error": 5.286388754165395, "term": "bmi"}, {"ci_high": 44.76648666453748, "ci_low": 2.463838503931594, "coefficient": 23.61516258423454, "p_value": 0.02874749660933741, "std_error": 10.75776510490491, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707541, "top_cooks": [{"cooks_d": 0.049014111917957105, "row_index": "243"}, {"cooks_d": 0.04523631658678923, "row_index": "365"}, {"cooks_d": 0.042943720420679954, "row_index": "399"}, {"cooks_d": 0.037755383131797715, "row_index": "158"}, {"cooks_d": 0.037373246208354964, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.17431518509382127, "adj_r2_extended": 0.17792318336691115, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.8448598154298994, "n": 390, "p_value": 0.15944917874152495}, "Q8e": {"model_with_facility_urban": {"mean": 3175.033131939952, "mean_ci_lower": 3102.6903561212857, "mean_ci_upper": 3247.3759077586183, "mean_se": 36.79361969227149, "obs_ci_lower": 2385.2729431910484, "obs_ci_upper": 3964.7933206888556}, "model_without_facility": {"mean": 3130.851516493117, "mean_ci_lower": 3078.5735023159496, "mean_ci_upper": 3183.129530670284, "mean_se": 26.589096480847907, "obs_ci_lower": 2340.968815843883, "obs_ci_upper": 3920.7342171423506}}, "Q9": {"n": 382, "prediction_curve_age_mean": 26.01047120418848, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.209017792285372, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.325450151525042, "odds_ratio": 0.26568333440816827, "or_ci_high": 1.4941625479041571, "or_ci_low": 0.047242272456403715, "p_value": 0.1325213757901126, "std_error": 0.8811468202533982, "term": "Intercept"}, {"coefficient": -0.0024444422509004226, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306561, "or_ci_low": 0.9464706732376077, "p_value": 0.9273857112802618, "std_error": 0.02682235561771638, "term": "age"}, {"coefficient": 0.7886745683766331, "odds_ratio": 2.200477909528209, "or_ci_high": 4.092640054568089, "or_ci_low": 1.1831245762541511, "p_value": 0.012734415270477422, "std_error": 0.31659545198173794, "term": "anaemia"}, {"coefficient": -0.18324236394819335, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.9903893105496618, "or_ci_low": 0.6998931785027265, "p_value": 0.03854572565879232, "std_error": 0.0885655017865686, "term": "anc_visits"}]}}</script>
 <script>
 (function(){
   const cards=[...document.querySelectorAll('.question-card')];

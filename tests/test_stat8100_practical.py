@@ -494,7 +494,16 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert any("st.binomtest(" in block for block in decoded)
     assert any("SurvfuncRight(" in block for block in decoded)
     assert any("PHReg(" in block for block in decoded)
-    assert not any("pip install" in block or "requests." in block for block in decoded)
+    # The reusable setup legitimately names optional install commands inside
+    # RuntimeError guidance for Excel/Parquet/widget readers. No *question*
+    # cell may require an out-of-band install or a network request.
+    question_blocks = [
+        block for block in decoded if not block.startswith("# Reusable setup")
+    ]
+    assert not any(
+        "pip install" in block or "requests." in block for block in question_blocks
+    )
+    assert not any("requests." in block for block in decoded)
 
     # The HTML and the executed notebook share one source of code cells.
     sources = "\n".join(

@@ -101,5 +101,9 @@ def test_stat8100_notebook_uses_the_combined_browser_upload_cell():
         assert "widgets.FileUpload" in notebook, base
         assert "register_uploaded_files" in notebook, base
         assert "Initialise and upload datasets" in notebook, base
-        assert "filedialog.askopenfilenames(" not in notebook, base
+        # The browser widget stays the primary control. A desktop file dialog is
+        # allowed only as a guarded fallback for local/headless kernels, so it
+        # must never replace the widget or be required on a remote server.
+        assert "This is expected in remote or headless kernels" in notebook, base
+        assert "def upload_data(" in notebook, base
         assert "Load your own CSV file" not in notebook, base

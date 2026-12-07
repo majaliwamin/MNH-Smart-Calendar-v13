@@ -551,6 +551,10 @@ CODE["setup"] = dedent(r'''
                  "text/html": _GLOBAL_ACTIONS_HTML}, raw=True)
         display({"application/javascript": _GLOBAL_ACTIONS_JS}, raw=True)
 
+    import datetime
+    import re
+    import sys
+
     DATA_FILES = {
         "anc": "anc_cohort.csv",
         "bp": "bp_paired.csv",
@@ -572,19 +576,629 @@ CODE["setup"] = dedent(r'''
         "survival": {"id", "time_days", "readmitted", "anaemia", "delivery_mode", "age"},
     }
     QUESTION_IDS = [f"Q{i}" for i in range(1, 11)]
+    QUESTION_SUBIDS = [
+        "Q1a", "Q1b", "Q2a", "Q2b", "Q2c", "Q2d", "Q3a", "Q3b", "Q3c", "Q3d",
+        "Q4a", "Q4b", "Q4c", "Q4d", "Q5a", "Q5b", "Q5c", "Q5d",
+        "Q6a", "Q6b", "Q6c", "Q6d", "Q6e", "Q7a", "Q7b", "Q7c", "Q7d",
+        "Q8a", "Q8b", "Q8c", "Q8d", "Q8e", "Q9a", "Q9b", "Q9c", "Q9d",
+        "Q10a", "Q10b", "Q10c", "Q10d", "Q10e", "Q10f",
+    ]
+
+    # Dataset identifiers are never question identifiers. The short registry keys
+    # (anc/bp/survival) stay the keys used by the existing question cells; the
+    # canonical file-level names resolve to the same entries.
+    CANONICAL_DATASET_NAMES = {
+        "anc": "anc_cohort",
+        "bp": "bp_paired",
+        "survival": "postpartum_survival",
+    }
+    EXTRA_DATASET_ALIASES = {
+        "surv": "survival",
+        "antenatal": "anc",
+        "blood_pressure": "bp",
+        "readmission": "survival",
+    }
+    SUPPORTED_EXTENSIONS = (".csv", ".xlsx", ".xls", ".parquet")
+    PREVIEW_ROWS = 5
+
+
+    class DatasetValidationError(ValueError):
+        """Raised when a table is unsafe to register."""
+
+
+    class DatasetNameConflict(ValueError):
+        """Raised instead of silently overwriting an existing dataset."""
+
+
+    class UnsupportedDatasetFormat(ValueError):
+        """Raised for an extension the reader does not support."""
+
+
+    class UploadUnavailable(RuntimeError):
+        """Raised when no file-selection mechanism is available."""
+
+
+    _DATASET_TOKEN = re.compile(r"[^0-9a-z]+")
+
+
+    def _dataset_token(name):
+        """Normalise a dataset name or file name to one stable token."""
+        text = str(name).strip().lower()
+        if "/" in text or "\\" in text:
+            text = Path(text).stem
+        elif re.search(r"\.[A-Za-z0-9]{1,8}$", text):
+            text = Path(text).stem
+        token = _DATASET_TOKEN.sub("_", text).strip("_")
+        return token or "dataset"
+
+
+    DATASET_ALIASES = {}
+    for _short, _canonical in CANONICAL_DATASET_NAMES.items():
+        for _name in (
+            _short, _canonical, DATA_FILES[_short],
+            f"{_short}.csv", f"{_canonical}.csv",
+        ):
+            DATASET_ALIASES[_dataset_token(_name)] = _short
+    DATASET_ALIASES.update(EXTRA_DATASET_ALIASES)
+
+
+    def _resolve_dataset_name(name):
+        """Resolve any accepted spelling to the registry key, or raise clearly."""
+        if name is None:
+            raise TypeError(
+                "A dataset name is required. Use require_data('anc_cohort') or "
+                "require_data('postpartum_survival'); df is the active dataset only."
+            )
+        raw = str(name).strip()
+        if not raw:
+            raise ValueError("A non-empty dataset name is required.")
+        token = _dataset_token(raw)
+        for candidate in (raw.lower(), token):
+            if candidate in DATASET_ALIASES:
+                return DATASET_ALIASES[candidate]
+            if candidate in DATASETS:
+                return candidate
+        return token
+
+
+    _QUESTION_PATTERN = re.compile(
+        r"^\s*[Qq]\s*([0-9]{1,2})\s*(?:[\(_\-\s]?\s*([A-Za-z]))?\s*[\)]?\s*$"
+    )
+    _SECRET_UPLOAD_STATE = {"last_error": None}
+    _UPLOAD_ERRORS = []
+
+
+    def normalise_question_code(question_id):
+        """One canonical identifier for Q1, Q1a, Q1(a), Q1_a and Q1-a forms.
+
+        Non-question keys such as ``"Audit"`` are returned unchanged. A missing
+        subquestion letter is never inferred: Q9 and Q9c remain different keys.
+        """
+        if question_id is None:
+            raise ValueError("A question identifier is required.")
+        text = str(question_id).strip()
+        if not text:
+            raise ValueError("A non-empty question identifier is required.")
+        match = _QUESTION_PATTERN.match(text)
+        if not match:
+            return text
+        canonical = "Q" + str(int(match.group(1)))
+        letter = match.group(2)
+        if letter:
+            canonical += letter.lower()
+        return canonical
+
+
+    normalize_question_code = normalise_question_code
+
+
+    def question_parent_code(question_id):
+        """Return Q10 for Q10a-f, Q9 for Q9c, and so on."""
+        canonical = normalise_question_code(question_id)
+        match = re.match(r"^(Q[0-9]{1,2})", canonical)
+        return match.group(1) if match else canonical
+
+
+    def set_questions(question_ids):
+        """Replace the tracked parent-question list used by show_progress()."""
+        global QUESTION_IDS
+        cleaned = []
+        for question_id in question_ids:
+            canonical = normalise_question_code(question_id)
+            parent = question_parent_code(canonical)
+            if parent != canonical:
+                canonical = parent
+            if canonical not in cleaned:
+                cleaned.append(canonical)
+        if not cleaned:
+            raise ValueError("set_questions() needs at least one question identifier.")
+        QUESTION_IDS = cleaned
+        return list(QUESTION_IDS)
+
+
+    def _result_key(key):
+        return normalise_question_code(key)
+
+
+    def _clean_nan(value):
+        """Replace every non-finite scalar with None and leave finite values alone."""
+        if value is None or value is pd.NA or value is pd.NaT:
+            return None
+        if isinstance(value, float):
+            return value if math.isfinite(value) else None
+        if isinstance(value, np.floating):
+            number = float(value)
+            return number if math.isfinite(number) else None
+        if isinstance(value, np.integer):
+            return int(value)
+        if isinstance(value, np.bool_):
+            return bool(value)
+        return value
+
+
+    def jsonable(obj):
+        """Convert pandas/numpy results into strictly JSON-safe Python values."""
+        if obj is None or obj is pd.NA or obj is pd.NaT:
+            return None
+        if isinstance(obj, dict):
+            return {str(key): jsonable(_clean_nan(value)) for key, value in obj.items()}
+        if isinstance(obj, (set, frozenset)):
+            return [jsonable(_clean_nan(value)) for value in sorted(obj, key=repr)]
+        if isinstance(obj, (list, tuple)):
+            return [jsonable(_clean_nan(value)) for value in obj]
+        if isinstance(obj, pd.DataFrame):
+            return jsonable(obj.to_dict(orient="records"))
+        if isinstance(obj, pd.Series):
+            return jsonable(obj.to_dict())
+        if isinstance(obj, pd.Index):
+            return [jsonable(_clean_nan(value)) for value in obj.tolist()]
+        if isinstance(obj, np.ndarray):
+            return jsonable(obj.tolist())
+        if isinstance(obj, np.generic):
+            return jsonable(obj.item())
+        if isinstance(obj, complex):
+            raise ValueError("Complex results are not JSON-serialisable.")
+        if isinstance(obj, (pd.Timestamp, datetime.datetime, datetime.date, datetime.time)):
+            return obj.isoformat()
+        if isinstance(obj, Path):
+            return str(obj)
+        return _clean_nan(obj)
+
+
+    RESULTS = {}
+    PROGRESS = set()
+    _EXPLICIT_PROGRESS = set()
+
+
+    def record(key, value):
+        """Store a result under one canonical question key.
+
+        ``record("Q9(c)", value)`` and ``record("Q9_c", value)`` both update the
+        single key ``RESULTS["Q9c"]``; repeated calls replace rather than duplicate.
+        """
+        canonical = _result_key(key)
+        RESULTS[canonical] = jsonable(value)
+        return RESULTS[canonical]
+
+
+    def get_result(key, default=None):
+        """Read a result using any accepted spelling of the same question code."""
+        return RESULTS.get(_result_key(key), default)
+
+
+    def show_progress(detail=False):
+        """Print the parent-question progress bar used by the existing notebook."""
+        bar = "".join("■" if q in PROGRESS else "□" for q in QUESTION_IDS)
+        done = sum(q in PROGRESS for q in QUESTION_IDS)
+        print(f"Progress: {bar}  {done}/{len(QUESTION_IDS)} questions covered")
+        if detail:
+            completed = sorted(
+                code for code in PROGRESS
+                if code not in QUESTION_IDS and question_parent_code(code) in QUESTION_IDS
+            )
+            print("Completed subquestions:", ", ".join(completed) if completed else "none")
+
+
+    def mark_done(question_id):
+        """Mark a question or subquestion complete without duplicating records."""
+        canonical = normalise_question_code(question_id)
+        parent = question_parent_code(canonical)
+        PROGRESS.add(canonical)
+        if parent != canonical:
+            PROGRESS.add(parent)
+        else:
+            _EXPLICIT_PROGRESS.add(parent)
+        show_progress()
+
+
+    def mark_pending(question_id):
+        """Reverse mark_done() for a question or subquestion."""
+        canonical = normalise_question_code(question_id)
+        parent = question_parent_code(canonical)
+        PROGRESS.discard(canonical)
+        if parent != canonical:
+            _EXPLICIT_PROGRESS.discard(canonical)
+            siblings_done = any(
+                code not in (canonical, parent)
+                and question_parent_code(code) == parent
+                for code in PROGRESS
+            )
+            if parent not in _EXPLICIT_PROGRESS and not siblings_done:
+                PROGRESS.discard(parent)
+        else:
+            _EXPLICIT_PROGRESS.discard(parent)
+            for code in list(PROGRESS):
+                if code != parent and question_parent_code(code) == parent:
+                    PROGRESS.discard(code)
+        show_progress()
+
+
+    # ---------------------------------------------------------------------------
+    # Dataset registry
+    # ---------------------------------------------------------------------------
+
+    _uploaded_frames = globals().get("dataframes")
+    if not isinstance(_uploaded_frames, dict):
+        _uploaded_frames = {}
+    dataframes = _uploaded_frames
+    DATASETS = {}
+    DATA_PATHS = {}
+    DATASET_METADATA = {}
+    _active_name = None
+    df = globals().get("df")
+    EXPORT_DIR = Path(
+        os.environ.get("MNH_EXPORT_DIR", str(Path.cwd() / "exports"))
+    ).expanduser().resolve()
+
+
+    def _available_dataset_text():
+        if not DATASETS:
+            return "none (upload or load a dataset first)"
+        names = ", ".join(sorted(DATASETS))
+        aliases = ", ".join(
+            f"{alias}->{target}" for alias, target in sorted(DATASET_ALIASES.items())
+            if target in DATASETS
+        )
+        return f"{names}; aliases: {aliases}" if aliases else names
+
+
+    def _validate_dataframe(frame, name):
+        """Reject empty, headerless or duplicate-column tables before registration."""
+        if not isinstance(frame, pd.DataFrame):
+            raise DatasetValidationError(
+                f"Dataset {name!r} must be a pandas DataFrame, got {type(frame).__name__}."
+            )
+        columns = [str(column).strip() for column in frame.columns]
+        if not columns:
+            raise DatasetValidationError(f"Dataset {name!r} has no columns.")
+        if frame.shape[0] == 0:
+            raise DatasetValidationError(f"Dataset {name!r} has headers but no data rows.")
+        duplicates = sorted({column for column in columns if columns.count(column) > 1})
+        if duplicates:
+            raise DatasetValidationError(
+                f"Dataset {name!r} has duplicate column names: {duplicates}. "
+                "Rename the duplicated columns before registering the file."
+            )
+        missing_headers = [
+            column for column in columns
+            if not column or column.lower().startswith("unnamed:")
+        ]
+        if missing_headers:
+            raise DatasetValidationError(
+                f"Dataset {name!r} has missing headers ({missing_headers}). "
+                "Give every column a header before registering the file."
+            )
+
+
+    def prepare_frame(key, frame, require_schema=True):
+        """Validate and standardise a DataFrame already loaded by the shared uploader."""
+        key = _resolve_dataset_name(key)
+        if not isinstance(frame, pd.DataFrame):
+            raise DatasetValidationError(
+                f"The reader did not return a pandas DataFrame for {key!r}."
+            )
+        frame = frame.copy()
+        frame.columns = [str(column).strip() for column in frame.columns]
+        empty_unnamed = [
+            position for position, column in enumerate(frame.columns)
+            if column.lower().startswith("unnamed:")
+            and frame.iloc[:, position].isna().all()
+        ]
+        if empty_unnamed:
+            keep = [
+                position for position in range(frame.shape[1])
+                if position not in empty_unnamed
+            ]
+            frame = frame.iloc[:, keep]
+        _validate_dataframe(frame, key)
+        required = REQUIRED_COLUMNS.get(key)
+        if required and require_schema:
+            missing = sorted(required - set(frame.columns))
+            if missing:
+                raise ValueError(
+                    f"{DATA_FILES.get(key, key)} is missing required {key} dataset columns: "
+                    f"{', '.join(missing)}."
+                )
+        for column in frame.select_dtypes(include=["object", "string"]).columns:
+            frame[column] = frame[column].str.strip()
+        for column in NUMERIC_COLUMNS.get(key, []):
+            if column in frame.columns:
+                frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        return frame
+
+
+    def _remember_dataset(key, frame, *, source, format=None, aliases=None):
+        source_text = str(source) if source is not None else "memory"
+        canonical = CANONICAL_DATASET_NAMES.get(key, key)
+        alias_list = list(aliases or [])
+        for alias, target in DATASET_ALIASES.items():
+            if target == key and alias not in alias_list:
+                alias_list.append(alias)
+        DATASET_METADATA[key] = {
+            "name": key,
+            "canonical": canonical,
+            "original_name": Path(source_text).name if source is not None else str(key),
+            "source": source_text,
+            "format": format or (Path(source_text).suffix.lower().lstrip(".")
+                                 if "." in Path(source_text).suffix else "dataframe"),
+            "rows": int(frame.shape[0]),
+            "columns": int(frame.shape[1]),
+            "column_names": [str(column) for column in frame.columns],
+            "registered_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "aliases": tuple(alias_list),
+            "dtypes": {str(column): str(dtype) for column, dtype in frame.dtypes.items()},
+            "missing_cells": int(frame.isna().sum().sum()),
+        }
+
+
+    def _sync_legacy_aliases():
+        """Keep anc/bp/surv and df pointing at their explicit registry entries."""
+        global df
+        for short in ("anc", "bp", "survival"):
+            globals()[short] = DATASETS.get(short)
+        globals()["surv"] = DATASETS.get("survival")
+        if _active_name and _active_name in DATASETS:
+            df = DATASETS[_active_name]
+
+
+    def set_active(name):
+        """Explicitly select the active dataset (the only operation that changes df)."""
+        global _active_name
+        key = _resolve_dataset_name(name)
+        if key not in DATASETS:
+            raise KeyError(
+                f"Dataset {name!r} is not registered. Available: {_available_dataset_text()}"
+            )
+        _active_name = key
+        _sync_legacy_aliases()
+        print(f"Active dataset: {_active_name} {DATASETS[_active_name].shape}")
+        return DATASETS[_active_name]
+
+
+    def register_dataset(name, frame, *, source=None, replace=False, activate=None,
+                         copy=False, aliases=None, format=None):
+        """Register one DataFrame under a stable dataset name.
+
+        The registry never overwrites an existing dataset unless ``replace=True``.
+        Explicit lookups through require_data() are independent of the active dataset.
+        """
+        global _active_name
+        key = _resolve_dataset_name(name)
+        stored = prepare_frame(key, frame, require_schema=False)
+        if copy:
+            stored = stored.copy(deep=True)
+        if key in DATASETS and not replace:
+            raise DatasetNameConflict(
+                f"Dataset {key!r} is already registered from "
+                f"{DATASET_METADATA.get(key, {}).get('source')!r}. "
+                "Pass replace=True only when you intend to replace it."
+            )
+        DATASETS[key] = stored
+        if source is not None:
+            DATA_PATHS[key] = Path(str(source).replace("upload:", ""))
+        _remember_dataset(key, stored, source=source, format=format, aliases=aliases)
+        if activate is None:
+            activate = _active_name is None
+        if activate:
+            _active_name = key
+        if source is not None:
+            dataframes[Path(str(source).replace("upload:", "")).name] = stored
+        _sync_legacy_aliases()
+        return key
+
+
+    def require_data(name, *, copy=False):
+        """Return exactly the requested dataset, never the active substitute."""
+        key = _resolve_dataset_name(name)
+        if key not in DATASETS:
+            expected = DATA_FILES.get(key, key)
+            raise RuntimeError(
+                f"This question requires {expected}, which is not loaded. "
+                f"Available: {_available_dataset_text()}. "
+                "Use the dataset uploader in the initialisation cell, then rerun "
+                "this question."
+            )
+        frame = DATASETS[key]
+        return frame.copy(deep=True) if copy else frame
+
+
+    def require_columns(dataset, columns, *, raise_error=True):
+        """Validate required variables before analysis; return the named dataset."""
+        frame = require_data(dataset)
+        wanted = [columns] if isinstance(columns, str) else list(columns)
+        missing = [column for column in wanted if column not in frame.columns]
+        if missing:
+            message = (
+                f"Dataset {dataset!r} is missing required column(s): {missing}. "
+                f"Available columns: {list(frame.columns)}"
+            )
+            if raise_error:
+                raise KeyError(message)
+            return missing
+        return frame
+
+
+    def list_data():
+        """Print and return a metadata table for every registered dataset."""
+        rows = []
+        for key, meta in DATASET_METADATA.items():
+            row = dict(meta)
+            row["active"] = key == _active_name
+            rows.append(row)
+        table = pd.DataFrame(rows)
+        if table.empty:
+            print("No datasets registered. Use upload_data() or load_data(path).")
+        else:
+            columns = [
+                column for column in
+                ("name", "rows", "columns", "format", "active", "source", "registered_at")
+                if column in table.columns
+            ]
+            print(table[columns].to_string(index=False))
+        return table
+
+
+    def dataset_summary(name=None):
+        """Return a metadata table, or a detailed summary for one dataset."""
+        if name is None:
+            return list_data()
+        key = _resolve_dataset_name(name)
+        frame = require_data(key)
+        summary = {
+            "name": key,
+            "shape": tuple(frame.shape),
+            "columns": list(frame.columns),
+            "dtypes": {str(column): str(dtype) for column, dtype in frame.dtypes.items()},
+            "missing_cells": int(frame.isna().sum().sum()),
+            "duplicate_rows": int(frame.duplicated().sum()),
+            "metadata": dict(DATASET_METADATA.get(key, {})),
+        }
+        print(f"Dataset: {key}")
+        print(f"Shape: {frame.shape[0]} rows x {frame.shape[1]} columns")
+        print(f"Missing cells: {summary['missing_cells']}; "
+              f"duplicate rows: {summary['duplicate_rows']}")
+        print("Columns:", ", ".join(str(column) for column in frame.columns))
+        return summary
+
+
+    def remove_data(name, *, missing_ok=False):
+        """Remove one dataset without touching the others."""
+        global _active_name
+        key = _resolve_dataset_name(name)
+        if key not in DATASETS:
+            if missing_ok:
+                return False
+            raise KeyError(
+                f"Dataset {name!r} is not registered. Available: {_available_dataset_text()}"
+            )
+        DATASETS.pop(key, None)
+        DATASET_METADATA.pop(key, None)
+        DATA_PATHS.pop(key, None)
+        if _active_name == key:
+            _active_name = next(iter(DATASETS), None)
+        _sync_legacy_aliases()
+        print(f"Removed dataset: {key}")
+        return True
+
+
+    def pick_data(name=None, *, copy=False, activate=True):
+        """Select a registered dataset explicitly; no upload dialog is opened."""
+        if name is None:
+            if not DATASETS:
+                raise KeyError("No datasets are registered. Use upload_data() or load_data(path).")
+            if _active_name is None:
+                set_active(next(iter(DATASETS)))
+            print(f"Active dataset remains: {_active_name}")
+            return require_data(_active_name, copy=copy)
+        if activate:
+            set_active(name)
+        return require_data(name, copy=copy)
+
+
+    def add_data(name, data=None, *, replace=False, activate=True):
+        """Add a DataFrame or file under a name; flexible backward-compatible form."""
+        if isinstance(name, pd.DataFrame) and data is None:
+            inferred = name.attrs.get("name") or _active_name
+            if not inferred:
+                raise ValueError("add_data(DataFrame) needs a name; use add_data('name', frame).")
+            return register_dataset(inferred, name, replace=replace, activate=activate)
+        if isinstance(name, pd.DataFrame) and isinstance(data, (str, Path)):
+            name, data = data, name
+        if data is None:
+            loaded = load_data(name, replace=replace, activate=activate)
+            return next(iter(loaded), None)
+        if isinstance(data, (str, Path)):
+            loaded = load_data(data, names=[name], replace=replace, activate=activate)
+            return next(iter(loaded), None)
+        return register_dataset(name, data, replace=replace, activate=activate)
+
+
+    active_data = lambda copy=False: require_data(_active_name, copy=copy)
+
+
+    # ---------------------------------------------------------------------------
+    # File readers and direct-path loading
+    # ---------------------------------------------------------------------------
+
+    def _read_csv_source(source):
+        return pd.read_csv(
+            source,
+            keep_default_na=False,
+            na_values=["", "NA", "N/A", "NaN", "nan", "null", "NULL"],
+        )
+
+
+    def _read_excel_source(source):
+        try:
+            return pd.read_excel(source)
+        except ImportError as exc:
+            raise DatasetValidationError(
+                "Reading Excel files needs openpyxl for .xlsx and xlrd for .xls. "
+                "Install with: pip install openpyxl xlrd"
+            ) from exc
+
+
+    def _read_parquet_source(source):
+        try:
+            return pd.read_parquet(source)
+        except ImportError as exc:
+            raise DatasetValidationError(
+                "Reading Parquet files needs an engine such as pyarrow. "
+                "Install with: pip install pyarrow"
+            ) from exc
+
+
+    def _frame_from_source(source, filename):
+        suffix = Path(str(filename)).suffix.lower()
+        if suffix == ".csv":
+            return _read_csv_source(source)
+        if suffix in (".xlsx", ".xls"):
+            return _read_excel_source(source)
+        if suffix == ".parquet":
+            return _read_parquet_source(source)
+        raise UnsupportedDatasetFormat(
+            f"Unsupported file type {suffix or '(none)'!r} for {filename!r}. "
+            f"Supported types: {', '.join(SUPPORTED_EXTENSIONS)}."
+        )
+
+
+    def read_dataset(path):
+        """Read one CSV, XLSX, XLS or Parquet file without registering it."""
+        path = Path(path).expanduser()
+        if not path.is_file():
+            raise FileNotFoundError(f"Dataset file not found: {path}")
+        frame = _frame_from_source(path, path.name)
+        key = _identify_dataset(path.name, frame.columns)
+        if key is None:
+            key = _dataset_token(path.name)
+        return prepare_frame(key, frame)
 
 
     def _identify_dataset(path, columns):
-        """Identify the known teaching dataset from its filename or columns."""
-        filename = Path(path).name.lower()
-        aliases = {
-            "anc": {"anc_cohort.csv", "anc.csv", "antenatal.csv"},
-            "bp": {"bp_paired.csv", "bp.csv", "blood_pressure.csv"},
-            "survival": {"postpartum_survival.csv", "survival.csv", "readmission.csv"},
-        }
-        for key, names in aliases.items():
-            if filename in names:
-                return key
+        """Identify a known teaching dataset from its filename or columns."""
+        token = _dataset_token(path)
+        if token in DATASET_ALIASES:
+            return DATASET_ALIASES[token]
         columns = set(columns)
         signatures = {
             "anc": {"birthweight", "gest_age", "iptp3", "preterm", "low_bw"},
@@ -595,53 +1209,221 @@ CODE["setup"] = dedent(r'''
         return matches[0] if len(matches) == 1 else None
 
 
-    def prepare_frame(key, frame):
-        """Validate and standardise a DataFrame already loaded by the shared uploader."""
-        frame = frame.copy()
-        missing = sorted(REQUIRED_COLUMNS[key] - set(frame.columns))
-        if missing:
-            raise ValueError(
-                f"{DATA_FILES[key]} is missing required {key} dataset columns: "
-                f"{', '.join(missing)}."
+    def _unique_dataset_name(key):
+        if key not in DATASETS:
+            return key
+        number = 2
+        while f"{key}_{number}" in DATASETS:
+            number += 1
+        return f"{key}_{number}"
+
+
+    def _preview_frame(frame, key):
+        preview = frame.head(PREVIEW_ROWS)
+        print(f"\nPreview: {key} ({frame.shape[0]} rows x {frame.shape[1]} columns)")
+        if _IN_NOTEBOOK:
+            try:
+                display(preview)
+                return
+            except Exception:
+                pass
+        print(preview.to_string(index=False))
+
+
+    def _register_loaded_frame(key, frame, *, source, replace=False, activate=False):
+        if key in DATASETS and not replace:
+            key = _unique_dataset_name(key)
+        return register_dataset(
+            key, frame, source=source, replace=replace, activate=activate
+        )
+
+
+    def load_data(*paths, names=None, replace=False, activate=False, preview=True):
+        """Load one or more files by path and register each independently.
+
+        Returns a dictionary mapping registered dataset names to DataFrames. A
+        failed file is reported separately and never replaces a successful one.
+        """
+        flat = []
+        for item in paths:
+            if isinstance(item, (list, tuple, set)):
+                flat.extend(item)
+            else:
+                flat.append(item)
+        if not flat:
+            raise ValueError("load_data() needs at least one file path or directory.")
+        if names is None:
+            name_list = None
+        elif isinstance(names, str):
+            name_list = [names]
+        else:
+            name_list = list(names)
+        if name_list is not None and len(name_list) != len(flat):
+            raise ValueError("names must contain one name for each path.")
+
+        expanded = []
+        for path in flat:
+            path = Path(path).expanduser()
+            if path.is_dir():
+                found = sorted(
+                    child for child in path.iterdir()
+                    if child.is_file() and child.suffix.lower() in SUPPORTED_EXTENSIONS
+                )
+                expanded.extend(found if found else [path])
+            else:
+                expanded.append(path)
+
+        loaded = {}
+        failures = []
+        for index, path in enumerate(expanded):
+            requested_name = (
+                name_list[index] if name_list is not None and index < len(name_list)
+                else None
             )
-        for column in frame.select_dtypes(include=["object", "string"]).columns:
-            frame[column] = frame[column].str.strip()
-        for column in NUMERIC_COLUMNS.get(key, []):
-            if column in frame.columns:
-                frame[column] = pd.to_numeric(frame[column], errors="coerce")
-        return frame
+            try:
+                frame = _frame_from_source(path, path.name)
+                identified = _identify_dataset(path.name, frame.columns)
+                key = (
+                    _resolve_dataset_name(requested_name) if requested_name is not None
+                    else (identified or _dataset_token(path.name))
+                )
+                frame = prepare_frame(key, frame)
+                registered = _register_loaded_frame(
+                    key, frame, source=path, replace=replace, activate=activate
+                )
+                loaded[registered] = DATASETS[registered]
+                print(f"Loaded {path.name} as {registered} {frame.shape}")
+                if preview:
+                    _preview_frame(frame, registered)
+            except Exception as exc:
+                failures.append((str(path), type(exc).__name__, str(exc)))
+                print(f"FAILED {path}: {type(exc).__name__}: {exc}")
+
+        print(f"\nLoaded {len(loaded)} file(s): "
+              f"{', '.join(loaded) if loaded else 'none'}")
+        if failures:
+            print(f"Failed {len(failures)} file(s):")
+            for path_text, kind, message in failures:
+                print(f"  - {path_text}: {kind}: {message}")
+        return loaded
 
 
-    # Combined initialisation + browser upload. One execution creates the
-    # registry and uploader; uploaded DataFrames remain in this kernel for Q1–Q10.
-    _uploaded_frames = globals().get("dataframes")
-    if not isinstance(_uploaded_frames, dict):
-        _uploaded_frames = {}
-    dataframes = _uploaded_frames
-    DATASETS = {}
-    DATA_PATHS = {}
-    for _uploaded_name, _uploaded_frame in _uploaded_frames.items():
-        if not isinstance(_uploaded_frame, pd.DataFrame):
-            continue
-        _dataset_key = _identify_dataset(_uploaded_name, _uploaded_frame.columns)
-        if _dataset_key is None:
-            _dataset_key = _identify_dataset("uploaded.csv", _uploaded_frame.columns)
-        if _dataset_key is None:
-            continue
-        if _dataset_key in DATASETS:
-            raise ValueError(
-                f"More than one uploaded file matches the {_dataset_key} dataset. "
-                "Upload only one file per dataset type."
+    def load_csv(key):
+        """Read a bundled CSV while preserving the literal education level 'None'."""
+        path = DATA_PATHS[key]
+        return prepare_frame(key, _read_csv_source(path))
+
+
+    def resolve_data_paths(required=None):
+        """Find the three bundled CSVs without opening any desktop dialog."""
+        required = dict(DATA_FILES if required is None else required)
+        candidates = []
+        env_dir = os.environ.get("MNH_DATA_DIR")
+        if env_dir:
+            candidates.append(Path(env_dir).expanduser().resolve())
+        here = Path.cwd().resolve()
+        for _ in range(8):
+            candidates.extend([
+                here / "frontend" / "resources" / "samples",
+                here / "resources" / "samples",
+                here / "samples",
+                here,
+            ])
+            here = here.parent
+        seen = set()
+        for candidate in candidates:
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            if candidate.is_dir() and all((candidate / name).is_file()
+                                          for name in required.values()):
+                return {key: (candidate / name).resolve() for key, name in required.items()}
+        raise FileNotFoundError(
+            "Could not find anc_cohort.csv, bp_paired.csv and postpartum_survival.csv. "
+            "Run from the project folder, set MNH_DATA_DIR to their folder, call "
+            "load_data('path/to/file.csv'), or use upload_data() in a Jupyter notebook."
+        )
+
+
+    def load_bundled_data(*, replace=False, activate=True, preview=False):
+        """Explicitly load the three bundled teaching CSVs from disk."""
+        paths = resolve_data_paths()
+        loaded = {}
+        for key, path in paths.items():
+            if key in DATASETS and not replace:
+                loaded[key] = DATASETS[key]
+                continue
+            frame = prepare_frame(key, _read_csv_source(path))
+            registered = register_dataset(
+                key, frame, source=path, replace=replace, activate=activate
             )
-        DATASETS[_dataset_key] = prepare_frame(_dataset_key, _uploaded_frame)
-        DATA_PATHS[_dataset_key] = Path(_uploaded_name)
+            loaded[registered] = DATASETS[registered]
+            if preview:
+                _preview_frame(frame, registered)
+        return loaded
 
-    anc = DATASETS.get("anc")
-    bp = DATASETS.get("bp")
-    surv = DATASETS.get("survival")
-    df = globals().get("df")
-    RESULTS = {}
-    PROGRESS = set()
+
+    # ---------------------------------------------------------------------------
+    # Adaptive notebook uploader
+    # ---------------------------------------------------------------------------
+
+    def detect_notebook_environment():
+        """Return a best-effort frontend label for uploader diagnostics."""
+        if "google.colab" in sys.modules or os.environ.get("COLAB_GPU"):
+            return "colab"
+        if os.environ.get("VSCODE_PID") or os.environ.get("VSCODE_CWD"):
+            return "vscode"
+        if not _IN_NOTEBOOK:
+            return "terminal"
+        try:
+            shell = get_ipython()
+        except NameError:
+            return "terminal"
+        name = type(shell).__name__.lower() if shell is not None else ""
+        if "terminal" in name:
+            return "terminal"
+        if "colab" in name:
+            return "colab"
+        return "jupyter"
+
+
+    def uploader_status():
+        """Report which upload mechanisms are usable in the current kernel."""
+        environment = detect_notebook_environment()
+        try:
+            import ipywidgets  # noqa: F401
+            widgets_ok = True
+        except Exception:
+            widgets_ok = False
+        tkinter_ok = False
+        try:
+            import tkinter as tk
+            root = tk.Tk()
+            root.withdraw()
+            root.destroy()
+            tkinter_ok = True
+        except Exception:
+            tkinter_ok = False
+        status = {
+            "environment": environment,
+            "notebook": _IN_NOTEBOOK,
+            "ipywidgets": widgets_ok,
+            "tkinter_desktop": tkinter_ok,
+            "colab_files": "google.colab" in sys.modules,
+            "last_error": _SECRET_UPLOAD_STATE["last_error"],
+        }
+        print("Uploader status:")
+        for key, value in status.items():
+            print(f"  {key}: {value}")
+        return status
+
+
+    def _upload_widget_instruction():
+        return (
+            "Select one or more CSV, XLSX, XLS or Parquet files with the control below. "
+            "Each file is registered independently; use require_data(name) in the question cell."
+        )
+
 
     def _normalise_upload_items(value):
         if isinstance(value, dict):
@@ -651,61 +1433,324 @@ CODE["setup"] = dedent(r'''
             return list(value)
         return []
 
-    def register_uploaded_files(upload_items):
-        """Validate every selected file before atomically updating the shared registry."""
-        global anc, bp, surv
+
+    def register_uploaded_files(upload_items, *, replace=False, preview=False):
+        """Validate selected files and register each safe success independently."""
+        global _UPLOAD_ERRORS
         staged = []
+        errors = []
         seen = set()
         for item in _normalise_upload_items(upload_items):
             name = str(item.get("name") or item.get("metadata", {}).get("name") or "upload.csv")
             suffix = Path(name).suffix.lower()
-            if suffix not in {".csv", ".xlsx", ".xls"}:
-                raise ValueError(f"{name}: choose a CSV or Excel file.")
+            if suffix not in SUPPORTED_EXTENSIONS:
+                errors.append(f"{name}: choose a CSV, Excel or Parquet file.")
+                continue
             raw = item.get("content", b"")
             if hasattr(raw, "tobytes"):
                 raw = raw.tobytes()
             raw = bytes(raw)
             if not raw:
-                raise ValueError(f"{name}: the selected file is empty.")
-            stream = io.BytesIO(raw)
-            if suffix == ".csv":
-                frame = pd.read_csv(stream)
-            else:
-                frame = pd.read_excel(stream)
-            key = _identify_dataset(name, frame.columns)
-            if key is None:
-                key = _identify_dataset("uploaded.csv", frame.columns)
-            if key is None:
-                raise ValueError(
-                    f"{name}: dataset type not recognised. Check its filename and columns."
-                )
-            if key in seen or key in DATASETS:
-                raise ValueError(
-                    f"Only one file per dataset type is allowed ({key}). "
-                    "Remove the duplicate selection and try again."
-                )
-            seen.add(key)
-            staged.append((key, name, prepare_frame(key, frame)))
+                errors.append(f"{name}: the selected file is empty.")
+                continue
+            try:
+                stream = io.BytesIO(raw)
+                if suffix == ".csv":
+                    frame = pd.read_csv(stream)
+                elif suffix in (".xlsx", ".xls"):
+                    frame = pd.read_excel(stream)
+                else:
+                    frame = _read_parquet_source(stream)
+                identified = _identify_dataset(name, frame.columns)
+                key = identified or _dataset_token(name)
+                if key in seen or (key in DATASETS and not replace):
+                    errors.append(
+                        f"{name}: dataset {key!r} is already selected or registered. "
+                        "Remove the duplicate selection and try again."
+                    )
+                    continue
+                seen.add(key)
+                staged.append((key, name, prepare_frame(key, frame)))
+            except Exception as exc:
+                errors.append(f"{name}: {type(exc).__name__}: {exc}")
+
         if not staged:
-            raise ValueError("Select at least one CSV or Excel dataset.")
+            message = "; ".join(errors) or "Select at least one CSV, Excel or Parquet dataset."
+            _SECRET_UPLOAD_STATE["last_error"] = message
+            _UPLOAD_ERRORS[:] = errors
+            raise ValueError(message)
+
         for key, name, frame in staged:
-            DATASETS[key] = frame
-            DATA_PATHS[key] = Path(name)
-        dataframes.update({name: frame.copy() for _, name, frame in staged})
-        anc, bp, surv = DATASETS.get("anc"), DATASETS.get("bp"), DATASETS.get("survival")
+            register_dataset(
+                key, frame, source=f"upload:{name}", replace=replace, activate=False
+            )
+            if preview:
+                _preview_frame(frame, key)
+        if _active_name is None:
+            set_active(staged[0][0])
+        _SECRET_UPLOAD_STATE["last_error"] = None
+        _UPLOAD_ERRORS[:] = errors
         return staged
+
 
     def _show_dataset_upload(change):
         with _UPLOAD_STATUS:
             _UPLOAD_STATUS.clear_output()
             try:
-                staged = register_uploaded_files(change["new"])
+                staged = register_uploaded_files(change["new"], preview=True)
                 print("Registered dataset(s):")
                 for key, name, frame in staged:
                     print(f"  ✓ {key}: {name} — {len(frame):,} rows × {len(frame.columns):,} columns")
+                for message in _UPLOAD_ERRORS:
+                    print(f"  ! {message}")
                 print("You can now run any Q1–Q10 analysis cell.")
             except Exception as exc:
                 print(f"Upload not registered: {exc}")
+
+
+    def _display_widget_uploader(*, replace=False, preview=True):
+        try:
+            import ipywidgets as widgets
+            from IPython.display import display
+        except Exception as exc:
+            raise UploadUnavailable(
+                "ipywidgets is not available. Install it with: pip install ipywidgets, "
+                "or call load_data('path/to/file.csv') instead."
+            ) from exc
+
+        uploader = widgets.FileUpload(
+            accept=".csv,.xlsx,.xls,.parquet",
+            multiple=True,
+            description="Upload datasets",
+            style={"button_color": "#176b45"},
+            layout=widgets.Layout(width="100%"),
+        )
+        output = widgets.Output()
+        status = widgets.HTML(_upload_widget_instruction())
+        state = {"busy": False}
+
+        def handle(change):
+            if change.get("name") != "value" or state["busy"]:
+                return
+            state["busy"] = True
+            try:
+                with output:
+                    output.clear_output()
+                    _show_dataset_upload(change)
+                uploader.value = ()
+            finally:
+                state["busy"] = False
+
+        uploader.observe(handle, names="value")
+        display(widgets.VBox([status, uploader, output]))
+        print("Uploader ready. If the widget is blank, use load_data('path/to/file.csv').")
+        return uploader
+
+
+    def _process_uploaded_items(items, *, replace=False, preview=True):
+        try:
+            staged = register_uploaded_files(items, replace=replace, preview=preview)
+        except ValueError as exc:
+            print(f"Upload not registered: {exc}")
+            return {}
+        loaded = {key: DATASETS[key] for key, _name, _frame in staged}
+        print(f"\nUploaded {len(loaded)} file(s): "
+              f"{', '.join(loaded) if loaded else 'none'}")
+        if _UPLOAD_ERRORS:
+            print(f"Failed {len(_UPLOAD_ERRORS)} file(s):")
+            for message in _UPLOAD_ERRORS:
+                print(f"  - {message}")
+        return loaded
+
+
+    def _tk_pick_files(title="Select one or more datasets"):
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+        except ImportError as exc:
+            raise UploadUnavailable(
+                "The desktop Tk file dialog is unavailable in this Python kernel."
+            ) from exc
+        try:
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            root.update()
+            selected = filedialog.askopenfilenames(
+                parent=root,
+                title=title,
+                filetypes=[
+                    ("Data files", "*.csv *.xlsx *.xls *.parquet"),
+                    ("CSV files", "*.csv"),
+                    ("Excel files", "*.xlsx *.xls"),
+                    ("Parquet files", "*.parquet"),
+                    ("All files", "*.*"),
+                ],
+            )
+            root.attributes("-topmost", False)
+            root.destroy()
+        except Exception as exc:
+            raise UploadUnavailable(
+                f"The desktop Tk file dialog could not open: {exc}. "
+                "This is expected in remote or headless kernels; use upload_data() "
+                "with ipywidgets or call load_data('path/to/file.csv')."
+            ) from exc
+        return [str(item) for item in selected]
+
+
+    def upload_data(*, names=None, replace=False, preview=True):
+        """Open the best available file picker and register selected datasets."""
+        environment = detect_notebook_environment()
+        widget_error = None
+
+        if environment == "colab":
+            try:
+                from google.colab import files as colab_files
+                uploaded = colab_files.upload()
+                items = [
+                    {"name": filename, "content": content}
+                    for filename, content in uploaded.items()
+                ]
+                return _process_uploaded_items(items, replace=replace, preview=preview)
+            except Exception as exc:
+                widget_error = f"Colab upload unavailable: {exc}"
+
+        if environment != "terminal":
+            try:
+                return _display_widget_uploader(replace=replace, preview=preview)
+            except UploadUnavailable as exc:
+                widget_error = str(exc)
+            except Exception as exc:
+                widget_error = f"ipywidgets uploader unavailable: {exc}"
+
+        try:
+            selected = _tk_pick_files()
+        except UploadUnavailable as exc:
+            _SECRET_UPLOAD_STATE["last_error"] = str(exc)
+            message = str(exc)
+            if widget_error:
+                message += f" Widget uploader also unavailable: {widget_error}"
+            raise UploadUnavailable(
+                message + " Use load_data('path/to/file.csv') for direct path loading."
+            ) from exc
+        if not selected:
+            print("No file selected. The registry was not changed.")
+            return {}
+        return load_data(selected, names=names, replace=replace, activate=False, preview=preview)
+
+
+    def upload_one(**kwargs):
+        """Select one file and return its DataFrame, or None when cancelled."""
+        loaded = upload_data(**kwargs)
+        if not isinstance(loaded, dict) or not loaded:
+            return None
+        return next(iter(loaded.values()))
+
+
+    # ---------------------------------------------------------------------------
+    # Reporting and export helpers used by the existing question cells
+    # ---------------------------------------------------------------------------
+
+    def _export_path(path, default_name):
+        target = Path(path) if path is not None else Path(EXPORT_DIR) / default_name
+        target = target.expanduser().resolve()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        return target
+
+
+    def export_results(path=None, *, results=None):
+        """Write the recorded results as strict JSON; create the directory first."""
+        target = _export_path(path, "stat8100_results.json")
+        payload = jsonable(RESULTS if results is None else results)
+        target.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True,
+                       allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Results exported to {target}")
+        return target
+
+
+    def q4_table_actions(table=None, name="q4_table", path=None):
+        """Q4-compatible table display/export helper."""
+        if table is None:
+            raise ValueError("q4_table_actions() needs a DataFrame.")
+        if not isinstance(table, pd.DataFrame):
+            table = pd.DataFrame(table)
+        if path is not None:
+            target = _export_path(path, f"{name}.csv")
+            table.to_csv(target, index=False)
+            print(f"Table exported to {target}")
+        return show_output(table, name)
+
+
+    def _save_figure(fig, path, dpi=300):
+        target = _export_path(path, "figure.png")
+        fig.savefig(target, dpi=dpi, bbox_inches="tight")
+        print(f"Figure exported to {target}")
+        return target
+
+
+    def q4_figure_actions(fig=None, name="q4_figure", path=None, dpi=300, close=False):
+        """Q4-compatible figure display/export helper."""
+        fig = fig if fig is not None else plt.gcf()
+        if path is not None:
+            _save_figure(fig, path, dpi=dpi)
+        result = show_output(fig, name)
+        if close:
+            plt.close(fig)
+        return result
+
+
+    def q4_report_actions(report=None, name="q4_report", path=None):
+        """Q4-compatible report display/export helper."""
+        if report is None:
+            report = ""
+        if path is not None:
+            target = _export_path(path, f"{name}.txt")
+            target.write_text(str(report), encoding="utf-8")
+            print(f"Report exported to {target}")
+        return show_output(report, name)
+
+
+    # ---------------------------------------------------------------------------
+    # Bootstrap: consume supplied frames, optionally load MNH_DATA_DIR samples
+    # ---------------------------------------------------------------------------
+
+    for _uploaded_name, _uploaded_frame in list(_uploaded_frames.items()):
+        if not isinstance(_uploaded_frame, pd.DataFrame):
+            continue
+        _dataset_key = _identify_dataset(_uploaded_name, _uploaded_frame.columns)
+        if _dataset_key is None:
+            _dataset_key = _identify_dataset("uploaded.csv", _uploaded_frame.columns)
+        if _dataset_key is None:
+            _dataset_key = _dataset_token(_uploaded_name)
+        if _dataset_key in DATASETS:
+            raise ValueError(
+                f"More than one uploaded file matches the {_dataset_key} dataset. "
+                "Upload only one file per dataset type."
+            )
+        DATASETS[_dataset_key] = prepare_frame(_dataset_key, _uploaded_frame)
+        DATA_PATHS[_dataset_key] = Path(_uploaded_name)
+        _remember_dataset(
+            _dataset_key, DATASETS[_dataset_key],
+            source=_uploaded_name, format="dataframe",
+        )
+
+    if not DATASETS and os.environ.get("MNH_DATA_DIR"):
+        try:
+            _bundled_paths = resolve_data_paths()
+        except FileNotFoundError:
+            _bundled_paths = {}
+        for _key, _path in _bundled_paths.items():
+            _frame = prepare_frame(_key, _read_csv_source(_path))
+            DATASETS[_key] = _frame
+            DATA_PATHS[_key] = _path
+            _remember_dataset(_key, _frame, source=_path, format="csv")
+
+    if _active_name is None and DATASETS:
+        _active_name = next(iter(DATASETS))
+    _sync_legacy_aliases()
 
     _UPLOAD_WIDGET = None
     _UPLOAD_STATUS = None
@@ -714,7 +1759,7 @@ CODE["setup"] = dedent(r'''
             import ipywidgets as widgets
             from IPython.display import display
             _UPLOAD_WIDGET = widgets.FileUpload(
-                accept=".csv,.xlsx,.xls", multiple=True,
+                accept=".csv,.xlsx,.xls,.parquet", multiple=True,
                 description="Choose datasets",
                 style={"button_color": "#176b45"},
                 layout=widgets.Layout(width="100%"),
@@ -724,81 +1769,26 @@ CODE["setup"] = dedent(r'''
             display(widgets.VBox([
                 widgets.HTML(
                     "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
-                    "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
-                    "Datasets are validated and registered in this notebook session. "
-                    "Then run any Q1–Q10 cell in any order.</p>"
+                    "<p style='margin:4px 0 8px'>Select one or more CSV, XLSX, XLS or "
+                    "Parquet files. Datasets are validated and registered in this "
+                    "notebook session. Then run any Q1–Q10 cell in any order.</p>"
                 ),
                 _UPLOAD_WIDGET, _UPLOAD_STATUS,
             ]))
         except ImportError:
-            print("Browser upload requires ipywidgets enabled in this Jupyter environment.")
+            print("Browser upload requires ipywidgets enabled in this Jupyter environment. "
+                  "Install with: pip install ipywidgets, or call load_data('path/to/file.csv').")
+        except Exception as _widget_error:
+            print("Browser upload unavailable:", _widget_error)
 
-    def require_data(key):
-        if key not in DATASETS:
-            expected = DATA_FILES.get(key, key)
-            loaded = ", ".join(Path(path).name for path in DATA_PATHS.values()) or "none"
-            raise RuntimeError(
-                f"This question requires {expected}, which is not loaded. "
-                "Use the dataset uploader in the initialisation cell, then rerun "
-                "this question."
-            )
-        return DATASETS[key]
-
-
-    RESULTS = {}
-    PROGRESS = set()
-
-
-    def _clean_nan(value):
-        if isinstance(value, float) and math.isnan(value):
-            return None
-        return value
-
-
-    def jsonable(obj):
-        """Convert pandas/numpy results into JSON-safe plain Python values."""
-        if obj is pd.NA or obj is pd.NaT:
-            return None
-        if isinstance(obj, dict):
-            return {str(k): jsonable(_clean_nan(v)) for k, v in obj.items()}
-        if isinstance(obj, (set, frozenset)):
-            return [jsonable(_clean_nan(v)) for v in sorted(obj, key=repr)]
-        if isinstance(obj, (list, tuple)):
-            return [jsonable(_clean_nan(v)) for v in obj]
-        if isinstance(obj, pd.DataFrame):
-            return jsonable(obj.to_dict(orient="records"))
-        if isinstance(obj, pd.Series):
-            return jsonable(obj.to_dict())
-        if isinstance(obj, np.ndarray):
-            return jsonable(obj.tolist())
-        if isinstance(obj, np.generic):
-            return jsonable(obj.item())
-        if isinstance(obj, complex):
-            raise ValueError("Complex results are not JSON-serialisable.")
-        return _clean_nan(obj)
-
-
-    def record(key, value):
-        """Store a verified result for the companion's output panel."""
-        RESULTS[key] = jsonable(value)
-        return RESULTS[key]
-
-
-    def show_progress():
-        bar = "".join("■" if q in PROGRESS else "□" for q in QUESTION_IDS)
-        done = sum(q in PROGRESS for q in QUESTION_IDS)
-        print(f"Progress: {bar}  {done}/10 questions covered")
-
-
-    def mark_done(question_id):
-        PROGRESS.add(question_id)
-        show_progress()
-
-
-    loaded_shapes = ", ".join(f"{key}={frame.shape}" for key, frame in DATASETS.items())
-    print("Datasets registered from the shared uploader:", loaded_shapes or "none")
+    _loaded_shapes = ", ".join(f"{key}={frame.shape}" for key, frame in DATASETS.items())
+    print("Datasets registered from the shared uploader:", _loaded_shapes or "none")
     if not DATASETS:
         print("No uploaded datasets found. Run the shared CSV uploader, then rerun this setup cell.")
+    else:
+        print("Registered datasets:", ", ".join(sorted(DATASETS)))
+        print("Explicit lookups are independent of the active dataset; "
+              "use require_data('anc_cohort') or require_data('postpartum_survival').")
     show_progress()
 ''').strip() + "\n"
 
@@ -808,7 +1798,9 @@ CODE["audit"] = dedent(r'''
     audit_rows = []
     for key, frame in DATASETS.items():
         audit_rows.append({
-            "dataset": DATA_FILES[key],
+            "dataset": DATA_FILES.get(
+                key, DATASET_METADATA.get(key, {}).get("original_name", key)
+            ),
             "rows": int(frame.shape[0]),
             "columns": int(frame.shape[1]),
             "sha256": hashlib.sha256(frame.to_csv(index=False, lineterminator=chr(10)).encode("utf-8")).hexdigest().upper(),
