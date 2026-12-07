@@ -722,53 +722,113 @@ CODE["setup"] = dedent(r'''
         return load_frame(path, key=key)
 
 
-    _resolved_paths = resolve_data_paths()
-    DATA_PATHS = {key: path for key, path in _resolved_paths.items() if key in DATA_FILES}
+    # One shared registry is initialized before the browser upload control appears.
+    # Uploads are read into memory-backed DataFrames; question cells never need to
+    # reopen files or know where the browser stored them.
+    DATA_PATHS = {}
     DATASETS = {}
     STAT8100_DATASETS = {}
     dataframes = {}
     DATASET_METADATA = {}
+    DATA_DIR = Path.cwd()
+    anc = bp = surv = df = None
+    _UPLOAD_WIDGET = None
+    _UPLOAD_STATUS = None
 
-    _unique_selected_paths = list(dict.fromkeys(
-        Path(path).expanduser().resolve() for path in _resolved_paths.values()
-    ))
-    for path in _unique_selected_paths:
-        selected_keys = [key for key, value in _resolved_paths.items()
-                         if Path(value).expanduser().resolve() == path]
-        selected_key = selected_keys[0] if selected_keys else path.stem
-        sheets = [None]
-        if path.suffix.lower() in {".xlsx", ".xls"}:
-            try:
-                sheets = list(pd.ExcelFile(path).sheet_names)
-            except ImportError as exc:
-                raise ImportError(
-                    "Excel upload requires openpyxl. Install it with: "
-                    "python -m pip install openpyxl"
-                ) from exc
-        for sheet_name in sheets:
-            probe = (pd.read_csv(path, nrows=0).columns if path.suffix.lower() == ".csv"
-                     else pd.read_excel(path, sheet_name=sheet_name, nrows=0).columns)
-            canonical = _identify_dataset(path, probe)
-            if canonical is None and selected_key in DATA_FILES:
-                canonical = selected_key
-            frame = load_frame(path, key=canonical, sheet_name=sheet_name)
-            suffix = f"::{sheet_name}" if sheet_name is not None else ""
-            registry_key = f"{path.name}{suffix}"
+    def _normalise_upload_items(value):
+        """Support ipywidgets 7 (dict) and 8 (tuple of file dictionaries)."""
+        if isinstance(value, dict):
+            return list(value.values())
+        if isinstance(value, (tuple, list)):
+            return list(value)
+        return []
+
+    def register_uploaded_files(upload_items):
+        """Validate, identify and register all selected CSV/Excel files atomically."""
+        global anc, bp, surv, df, DATA_DIR
+        items = _normalise_upload_items(upload_items)
+        if not items:
+            raise ValueError("Choose at least one CSV or Excel file before continuing.")
+
+        staged = []
+        seen_types = set()
+        for item in items:
+            filename = str(item.get("name") or item.get("metadata", {}).get("name") or "upload.csv")
+            suffix = Path(filename).suffix.lower()
+            if suffix not in {".csv", ".xlsx", ".xls"}:
+                raise ValueError(f"Unsupported file type: {filename}. Upload CSV or Excel files.")
+            raw = item.get("content", b"")
+            if hasattr(raw, "tobytes"):
+                raw = raw.tobytes()
+            raw = bytes(raw)
+            if not raw:
+                raise ValueError(f"{filename} is empty or could not be read.")
+
+            # Use a temporary path only as a compatibility bridge to the existing
+            # validated CSV/Excel loader. The registered DataFrame remains in memory.
+            import tempfile
+            temp_dir = Path(tempfile.gettempdir()) / "stat8100_uploads"
+            temp_dir.mkdir(parents=True, exist_ok=True)
+            safe_name = Path(filename).name
+            temp_path = temp_dir / safe_name
+            counter = 2
+            while temp_path.exists():
+                temp_path = temp_dir / f"{Path(safe_name).stem}_{counter}{suffix}"
+                counter += 1
+            temp_path.write_bytes(raw)
+
+            if suffix == ".csv":
+                columns = pd.read_csv(temp_path, nrows=0).columns
+                sheet_names = [None]
+            else:
+                try:
+                    sheet_names = list(pd.ExcelFile(temp_path).sheet_names)
+                except ImportError as exc:
+                    raise ImportError(
+                        "Excel upload requires openpyxl. Install it with: "
+                        "python -m pip install openpyxl"
+                    ) from exc
+                columns = pd.read_excel(temp_path, sheet_name=sheet_names[0], nrows=0).columns
+
+            canonical = _identify_dataset(temp_path.with_name(filename), columns)
+            if canonical and canonical in seen_types:
+                raise ValueError(
+                    f"More than one uploaded file identifies as {canonical!r}. "
+                    "Upload only one file for each recognised teaching dataset."
+                )
+            if canonical:
+                seen_types.add(canonical)
+
+            for sheet_name in sheet_names:
+                sheet_columns = columns if sheet_name is None else pd.read_excel(
+                    temp_path, sheet_name=sheet_name, nrows=0
+                ).columns
+                sheet_type = _identify_dataset(temp_path.with_name(filename), sheet_columns)
+                frame = load_frame(temp_path, key=sheet_type, sheet_name=sheet_name)
+                registry_key = Path(filename).name
+                if sheet_name is not None:
+                    registry_key += f"::{sheet_name}"
+                staged.append((registry_key, filename, sheet_name, sheet_type, temp_path, frame))
+
+        # Commit only after every selected file has loaded and validated successfully.
+        DATASETS.clear()
+        STAT8100_DATASETS.clear()
+        dataframes.clear()
+        DATA_PATHS.clear()
+        DATASET_METADATA.clear()
+        for registry_key, filename, sheet_name, canonical, path_obj, frame in staged:
             if registry_key in STAT8100_DATASETS:
                 raise ValueError(f"Duplicate dataset registry key: {registry_key}")
             STAT8100_DATASETS[registry_key] = frame
             dataframes[registry_key] = frame
             if canonical:
                 if canonical in DATASETS:
-                    raise ValueError(
-                        f"Multiple selected files/sheets map to {canonical!r}. "
-                        "Select one matching dataset for each teaching dataset type."
-                    )
+                    raise ValueError(f"Multiple uploads identify as {canonical!r}.")
                 DATASETS[canonical] = frame
-                DATA_PATHS[canonical] = path
+                DATA_PATHS[canonical] = path_obj
                 dataframes.setdefault(canonical, frame)
             DATASET_METADATA[registry_key] = {
-                "file": path.name,
+                "file": filename,
                 "sheet": sheet_name,
                 "dataset_type": canonical or "general",
                 "rows": int(frame.shape[0]),
@@ -776,12 +836,12 @@ CODE["setup"] = dedent(r'''
                 "missing_cells": int(frame.isna().sum().sum()),
             }
 
-    anc = DATASETS.get("anc")
-    bp = DATASETS.get("bp")
-    surv = DATASETS.get("survival")
-    df = next(iter(STAT8100_DATASETS.values())) if STAT8100_DATASETS else None
-    DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
-
+        anc = DATASETS.get("anc")
+        bp = DATASETS.get("bp")
+        surv = DATASETS.get("survival")
+        df = next(iter(STAT8100_DATASETS.values())) if STAT8100_DATASETS else None
+        DATA_DIR = next(iter(DATA_PATHS.values())).parent if DATA_PATHS else Path.cwd()
+        return len(staged)
 
     def require_data(key):
         """Return a registered dataset by canonical alias, filename or registry key."""
@@ -803,15 +863,14 @@ CODE["setup"] = dedent(r'''
         loaded = ", ".join(STAT8100_DATASETS) or "none"
         raise RuntimeError(
             f"This question requires {expected}, which is not loaded. "
-            f"Currently registered: {loaded}. Rerun the initialization/upload cell "
-            "and select the required CSV or Excel file."
+            "Use the upload control in the first cell and select the required CSV/Excel file. "
+            f"Currently registered: {loaded}."
         )
 
-
     def preview_datasets(rows=6):
-        """Show a compact, per-file preview and data-quality summary."""
+        """Show a compact preview and data-quality summary for every registered file."""
         if not STAT8100_DATASETS:
-            print("No datasets are registered.")
+            print("No datasets are registered yet. Upload one or more files above.")
             return
         for registry_key, frame in STAT8100_DATASETS.items():
             meta = DATASET_METADATA[registry_key]
@@ -825,8 +884,53 @@ CODE["setup"] = dedent(r'''
             if missing.any():
                 display(missing[missing > 0].rename("missing").to_frame())
 
+    def _on_dataset_upload(change):
+        """Widget callback: register uploads, refresh aliases, preview and report errors."""
+        if change.get("name") != "value" or not change.get("new"):
+            return
+        from IPython.display import clear_output
+        with _UPLOAD_STATUS:
+            clear_output(wait=True)
+            try:
+                count = register_uploaded_files(change["new"])
+                print(f"Successfully registered {count} dataset sheet(s).")
+                print("Available aliases:", ", ".join(DATASETS) or "general datasets only")
+                preview_datasets()
+            except Exception as exc:
+                print(f"Upload/validation failed: {type(exc).__name__}: {exc}")
 
-    preview_datasets()
+    try:
+        import ipywidgets as widgets
+        from IPython.display import display
+        _UPLOAD_WIDGET = widgets.FileUpload(
+            accept=".csv,.xlsx,.xls",
+            multiple=True,
+            description="Choose datasets",
+            style={"button_color": "#176b45"},
+            layout=widgets.Layout(width="100%"),
+        )
+        _UPLOAD_STATUS = widgets.Output()
+        _UPLOAD_WIDGET.observe(_on_dataset_upload, names="value")
+        display(widgets.VBox([
+            widgets.HTML(
+                "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
+                "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
+                "Files are identified by filename and column signatures, validated, "
+                "registered once, and previewed below. Then run any Q1–Q10 cell.</p>"
+            ),
+            _UPLOAD_WIDGET,
+            _UPLOAD_STATUS,
+        ]))
+    except ImportError as exc:
+        raise ImportError(
+            "The browser file picker requires ipywidgets. In this Jupyter environment, "
+            "install it with: python -m pip install ipywidgets"
+        ) from exc
+
+    RESULTS = {}
+    PROGRESS = set()
+    print("Shared STAT 8100 analysis environment initialised.")
+    print("Next: select your dataset files in the uploader above. Then run Q1–Q10 in any order.")
     RESULTS = {}
     PROGRESS = set()
 
