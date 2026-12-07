@@ -760,7 +760,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 
     <section class="panel" id="setup-cell">
       <h2>Initialize environment and upload datasets</h2>
-      <p class="muted">Run this single cell once. Choose one or more CSV/Excel files; each file or workbook sheet is registered, checked and previewed. All Q1–Q10 code cells then reuse the shared registry without another upload.</p>
+      <p class="muted">Run this single cell once. Choose one or more CSV/Excel files; use Ctrl-click for separate files or Shift-click for a range. Each file or workbook sheet is registered, checked and previewed. All Q1–Q10 code cells then reuse the shared registry without another upload.</p>
       {_code_block('setup')}
     </section>
 
