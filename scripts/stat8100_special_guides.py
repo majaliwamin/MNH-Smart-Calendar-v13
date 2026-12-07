@@ -1,4 +1,4 @@
-Q5A_SPECIAL_GUIDE_HTML = r'''<section class="card-section paired-special-guide" id="q5a-special-guide">
+Q5A_SPECIAL_GUIDE_HTML = r'''<section class="card-section paired-special-guide">
 <h4>Special guide: Understanding paired data</h4>
 <p>A paired design is used when two observations are linked to the same participant (or deliberately matched participants). It preserves the link and analyses the within-person difference. An independent two-sample test is for two unrelated groups.</p>
 <h5>Example 1 — Maternal health: systolic blood pressure at ANC booking and 36 weeks</h5>
