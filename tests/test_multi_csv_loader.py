@@ -14,7 +14,6 @@ RESOURCE_NAMES = (
     "python-command-library.html",
     "hypothesis-testing-lab.html",
     "chi-square-test-lab.html",
-    "stat8100_practical_companion.html",
 )
 
 
@@ -93,11 +92,19 @@ def test_static_loader_mirrors_keep_relative_asset_paths():
         assert 'fetch("/resources/' not in markup, name
 
 
-def test_stat8100_notebook_includes_the_multiple_file_loader():
+def test_stat8100_notebook_uses_the_combined_browser_upload_cell():
     name = "stat8100_biostatistics_epidemiology_practical.ipynb"
+    companion_name = "stat8100_practical_companion.html"
     for base in ("frontend", "site"):
         notebook = (ROOT / base / "resources" / name).read_text(
             encoding="utf-8", newline=""
         )
-        assert "filedialog.askopenfilenames(" in notebook, base
-        assert "Load your own CSV file" in notebook, base
+        companion = (ROOT / base / "resources" / companion_name).read_text(
+            encoding="utf-8", newline=""
+        )
+        for artifact in (notebook, companion):
+            assert "widgets.FileUpload(" in artifact, base
+            assert "def register_uploaded_files(upload_items)" in artifact, base
+            assert "Initialise and upload datasets" in artifact, base
+            assert "You do not need a separate uploader cell." in artifact or "without another upload" in artifact, base
+        assert "Load your own CSV file" not in notebook, base
