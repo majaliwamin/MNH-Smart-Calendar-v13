@@ -95,6 +95,7 @@
     "events": 209,
     "exponential_s180": 0.5789861839469784,
     "exponential_s90": 0.7609114166228408,
+    "km_exponential_max_abs_gap": 0.03695289031425725,
     "person_time_days": 68841.0,
     "rate_per_1000_person_days": 3.0359814645342165,
     "rate_per_person_day": 0.0030359814645342163
@@ -125,29 +126,45 @@
       "term": "age"
     }
   ],
-  "Q10f": [
-    {
-      "flag_ph_concern": true,
-      "p_holm": 3.021391502156348e-10,
-      "p_value": 1.510695751078174e-10,
-      "spearman_rho": 0.4244187577868859,
-      "term": "anaemia"
-    },
-    {
-      "flag_ph_concern": true,
-      "p_holm": 3.4766126130679167e-14,
-      "p_value": 1.1588708710226389e-14,
-      "spearman_rho": 0.5007106992568828,
-      "term": "caesarean"
-    },
-    {
-      "flag_ph_concern": false,
-      "p_holm": 0.7357945020654691,
-      "p_value": 0.7357945020654691,
-      "spearman_rho": -0.023477950844014106,
-      "term": "age"
-    }
-  ],
+  "Q10f": {
+    "global_chi_square": 3.7853298046985344,
+    "global_df": 3,
+    "global_p": 0.28559713809280185,
+    "predictor_tests": [
+      {
+        "chi_square": 0.6864880305091947,
+        "df": 1,
+        "flag_ph_concern": false,
+        "p_holm": 0.8147230134132808,
+        "p_value": 0.4073615067066404,
+        "scaled_residual_time_slope": 0.6963742721478817,
+        "spearman_rho_descriptive": 0.3198431744034215,
+        "term": "anaemia"
+      },
+      {
+        "chi_square": 2.4150514568351378,
+        "df": 1,
+        "flag_ph_concern": false,
+        "p_holm": 0.3605220632820946,
+        "p_value": 0.12017402109403152,
+        "scaled_residual_time_slope": 1.3983026890933772,
+        "spearman_rho_descriptive": 0.40223802675580417,
+        "term": "caesarean"
+      },
+      {
+        "chi_square": 0.31334679157817236,
+        "df": 1,
+        "flag_ph_concern": false,
+        "p_holm": 0.8147230134132808,
+        "p_value": 0.5756336851490824,
+        "scaled_residual_time_slope": -0.03565530630141416,
+        "spearman_rho_descriptive": -0.020565520630942594,
+        "term": "age"
+      }
+    ],
+    "residual_type": "scaled Schoenfeld",
+    "time_transform": "km"
+  },
   "Q1a": [
     {
       "count": 47,
@@ -351,6 +368,8 @@
     "mann_whitney_u": 23734.5,
     "mean_difference": 201.00256874000706,
     "rank_biserial": 0.24423999370920813,
+    "shapiro_no_p": 0.013606641993790511,
+    "shapiro_yes_p": 0.5553229787883991,
     "welch_ci": [
       112.76290683794944,
       289.24223064206467
@@ -399,6 +418,41 @@
     "anova_df_within": 379,
     "anova_f": 11.364796463021328,
     "anova_p": 1.609424137127712e-05,
+    "games_howell": [
+      {
+        "ci_high": 1.0409033095214977,
+        "ci_low": 0.23530358703022602,
+        "df": 270.9990308726504,
+        "group1": "Urban",
+        "group2": "Peri-urban",
+        "mean_difference_group1_minus_group2": 0.6381034482758619,
+        "p_adjusted": 0.0006721893248285982,
+        "q": 5.279764347495021,
+        "reject_0.05": true
+      },
+      {
+        "ci_high": 1.1551566911441287,
+        "ci_low": 0.3352703888938356,
+        "df": 248.48969354694987,
+        "group1": "Urban",
+        "group2": "Rural",
+        "mean_difference_group1_minus_group2": 0.7452135400189821,
+        "p_adjusted": 7.702378391627462e-05,
+        "q": 6.061600469047189,
+        "reject_0.05": true
+      },
+      {
+        "ci_high": 0.5049906477666626,
+        "ci_low": -0.29077046428042214,
+        "df": 231.83129441787875,
+        "group1": "Peri-urban",
+        "group2": "Rural",
+        "mean_difference_group1_minus_group2": 0.10711009174312025,
+        "p_adjusted": 0.8009836166468572,
+        "q": 0.898040767241706,
+        "reject_0.05": false
+      }
+    ],
     "groups": [
       {
         "facility_type": "Urban",
@@ -673,6 +727,7 @@
   },
   "Q9": {
     "n": 382,
+    "prediction_curve_age_mean": 26.01047120418848,
     "pseudo_r_squared": 0.03797346151718073,
     "scenario_probabilities": {
       "anaemia": 0.2090177922853721,

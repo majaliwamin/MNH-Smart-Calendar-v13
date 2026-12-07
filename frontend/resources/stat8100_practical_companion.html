@@ -173,7 +173,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
       <div style="overflow:auto">
       <table>
         <thead><tr><th>Question/Subquestion</th><th>Practical requirement</th><th>Task classification</th><th>Jupyter action</th><th>Code</th><th>Output to inspect</th><th>Interpretation guidance</th><th>Reporting guidance</th></tr></thead>
-        <tbody><tr><td>Q1a</td><td>Estimate P(preterm) and P(low birth weight) from anc_cohort.csv.</td><td>Calculation</td><td>Run the Q1(a) cell and read the counts, denominators and sample proportions.</td><td>See q1a</td><td>Event counts, denominator 400 and the two sample proportions.</td><td>Treat each proportion as an estimate with sampling variability; only a confidence interval quantifies that variability.</td><td>Report &#x27;In the simulated ANC cohort, 47/400 (0.1175) were preterm and 43/400 (0.1075) had low birth weight.&#x27;</td></tr><tr><td>Q1b</td><td>Estimate P(low birth weight | preterm) and P(low birth weight | term), then assess independence.</td><td>Mixed</td><td>Run Q1(b), inspect the conditional proportions and compare them with the marginal probability.</td><td>See q1b</td><td>Conditional proportions across the two preterm strata and the risk difference/ratio.</td><td>If the conditional probabilities differ materially from each other and from the marginal probability, the events are not independent in this sample.</td><td>Report each conditional probability and say whether they are close, with the observed risk difference.</td></tr><tr><td>Q2a</td><td>State the measurement scale (nominal, ordinal, interval, ratio) of facility_type, education, anc_visits, bmi and birthweight.</td><td>Conceptual</td><td>Study the table; no analysis cell is required.</td><td>Not required</td><td>The classification table only.</td><td>Measurement scale guides the choice of summaries, plots and statistical models.</td><td>Use one of the four options supplied in the question, but write the justification yourself.</td></tr><tr><td>Q2b</td><td>Summarise age, bmi, hb, gest_age and birthweight with n, missing, mean, SD, median and IQR.</td><td>Calculation</td><td>Run Q2(b) and compare the non-missing counts across variables.</td><td>See q2b</td><td>The seven-column summary table (variable plus six summaries), especially the differing n values.</td><td>Where missingness differs, comparisons across summaries must acknowledge the different denominators.</td><td>Report a compact table and explicitly state where the sample size differs.</td></tr><tr><td>Q2c</td><td>Plot and describe the distributions of birthweight and gest_age.</td><td>Mixed</td><td>Run Q2(c), inspect both histograms/KDE curves and the summary table.</td><td>See q2c</td><td>Both plots and the distribution summary table.</td><td>A pronounced tail or marked mean-median gap weakens a normal approximation; robust methods may help.</td><td>Write a short paragraph for each variable describing shape, outliers and mean versus median.</td></tr><tr><td>Q2d</td><td>Examine the relationship between gest_age and birthweight with a scatterplot and two correlations.</td><td>Mixed</td><td>Run Q2(d), inspect the scatterplot and compare Pearson and Spearman estimates.</td><td>See q2d</td><td>Scatterplot and both correlation coefficients.</td><td>A strong positive association means longer gestation tends to accompany higher birthweight in these data; it is not causal proof.</td><td>Report the coefficient(s), p-values if required, and a contextual sentence.</td></tr><tr><td>Q3a</td><td>Calculate and verify the 95% CI for mean birthweight using the t distribution.</td><td>Calculation</td><td>Run Q3(a) and confirm the manual and SciPy endpoints match.</td><td>See q3a</td><td>All intermediate quantities and matching endpoints.</td><td>A 95% confidence procedure captures the true mean in 95% of repeated samples under its assumptions.</td><td>Report the interval with the sample mean and state the confidence level correctly.</td></tr><tr><td>Q3b</td><td>Estimate anaemia prevalence and a 95% binomial confidence interval.</td><td>Calculation</td><td>Run Q3(b) and note the eligible denominator and excluded records.</td><td>See q3b</td><td>Numerator, denominator, prevalence and Wilson CI.</td><td>The interval reflects binomial sampling variability among evaluable records.</td><td>State the prevalence with numerator, denominator and interval method.</td></tr><tr><td>Q3c</td><td>Explain confidence intervals, precision and the effect of a fourfold sample size.</td><td>Interpretation</td><td>Read the guidance and write your answer; no new code is required.</td><td>Not required</td><td>No new output; interpret earlier intervals.</td><td>Confidence describes procedure reliability across repeated samples, not posterior probability for one fixed interval.</td><td>Use the template but write the interpretation in your own words.</td></tr><tr><td>Q3d</td><td>Estimate mean birthweight and 95% CIs by facility type and compare them visually.</td><td>Mixed</td><td>Run Q3(d), inspect the table and the point estimate/CI plot.</td><td>See q3d</td><td>Three subgroup estimates with CIs and the comparison plot.</td><td>Subgroup CIs show precision; a formal comparison requires an appropriate model or test.</td><td>Report the three estimates and avoid a definitive equality/difference claim from overlap alone.</td></tr><tr><td>Q4a</td><td>State the null and alternative hypotheses for comparing birthweight by IPTp3 status.</td><td>Conceptual</td><td>State H0 and H1 before running Q4c.</td><td>Not required</td><td>No new output; use Q4c after stating hypotheses.</td><td>A clear H0/H1 makes the p-value interpretable.</td><td>State H0/H1 and alpha, then report Q4c.</td></tr><tr><td>Q4b</td><td>Check two-sample t-test assumptions (independence, normality, equal variances) with plots and formal tests where appropriate.</td><td>Mixed</td><td>Run Q4c and inspect group summaries, plots, Levene and distribution checks.</td><td>See q4</td><td>Assumption checks and plots from Q4c.</td><td>Welch remains appropriate when variances differ.</td><td>Report assumption checks briefly, then justify the test.</td></tr><tr><td>Q4c</td><td>Carry out the appropriate t-test. Report the difference in means, its 95% confidence interval and the p-value.</td><td>Mixed</td><td>Run Q4c and read Welch t-test output.</td><td>See q4</td><td>Welch t-test output.</td><td>CI excluding 0 with small p supports a mean difference in this simulated cohort.</td><td>Report difference in grams with 95% CI and p-value.</td></tr><tr><td>Q4d</td><td>Repeat the comparison with a Wilcoxon rank-sum test. Do the conclusions agree?</td><td>Mixed</td><td>Run Q4c and compare Mann-Whitney/Wilcoxon p-value with Welch.</td><td>See q4</td><td>Wilcoxon/Mann-Whitney output from Q4c.</td><td>If both tests give small p-values, conclusions agree.</td><td>Report both p-values and interpret agreement cautiously.</td></tr><tr><td>Q5a</td><td>Explain why a paired test, not a two-sample test, is appropriate here.</td><td>Conceptual</td><td>Identify the id linkage and state why observations are paired before running Q5c.</td><td>Not required</td><td>No new output; use Q5c after stating rationale.</td><td>Pairing removes between-woman baseline variability.</td><td>State id linkage and why paired test is required.</td></tr><tr><td>Q5b</td><td>Calculate within-woman SBP change from booking to 36 weeks and check that its distribution is suitable for a paired t-test.</td><td>Mixed</td><td>Run Q5c and inspect the difference summary, histogram/profile plot and Shapiro-Wilk result.</td><td>See q5</td><td>Difference summary and Shapiro-Wilk from Q5c.</td><td>Normality of differences matters, not normality of the two raw columns separately.</td><td>Report Shapiro-Wilk p and visual assessment of differences.</td></tr><tr><td>Q5c</td><td>Test whether mean blood pressure changed between the two visits. Report the mean change with a 95% confidence interval and interpret it.</td><td>Mixed</td><td>Run Q5c and read paired t-test output.</td><td>See q5</td><td>Paired t-test output.</td><td>A CI excluding 0 supports evidence of mean within-woman change.</td><td>Report booking mean, 36-week mean, mean change, 95% CI and p-value.</td></tr><tr><td>Q5d</td><td>Run the (inappropriate) two-sample t-test on the same data. How do the results differ, and why?</td><td>Mixed</td><td>Run Q5c and compare the incorrect independent-test result with the paired result.</td><td>See q5</td><td>Paired vs incorrect independent output from Q5c.</td><td>Ignoring pairing can obscure a real within-person change.</td><td>Explain the difference in SE/p-value and why pairing is required.</td></tr><tr><td>Q6a</td><td>Plot hb by facility_type.</td><td>Mixed</td><td>Run Q6 and inspect the box/violin plot by facility type.</td><td>See q6</td><td>Hb-by-facility plot from Q6.</td><td>Plot first, test second.</td><td>Describe distributional patterns by facility type.</td></tr><tr><td>Q6b</td><td>Fit a one-way ANOVA and check its assumptions (residual normality and equal variances).</td><td>Mixed</td><td>Run Q6 and inspect residual Q-Q/normality checks, Levene&#x27;s test and ANOVA table.</td><td>See q6</td><td>Levene and ANOVA output from Q6.</td><td>ANOVA tests mean differences across groups but depends on assumptions.</td><td>Report F, df, p and assumption checks together. State H0, H1 and alpha before deciding.</td></tr><tr><td>Q6c</td><td>If the overall test is significant, carry out Tukey’s pairwise comparisons. Which facility types differ, and by how much?</td><td>Mixed</td><td>Run Q6 and read the Tukey HSD table if overall evidence warrants post-hoc comparison.</td><td>See q6</td><td>Tukey HSD table from Q6.</td><td>Tukey identifies where differences lie while controlling multiplicity.</td><td>Report pairwise difference, CI, adjusted p and direction.</td></tr><tr><td>Q6d</td><td>Run a Kruskal-Wallis test as a sensitivity check and compare the conclusion.</td><td>Mixed</td><td>Run Q6 and compare Kruskal-Wallis p-value/conclusion with ANOVA.</td><td>See q6</td><td>Kruskal-Wallis output from Q6.</td><td>Rank-based tests are useful when variance/normality assumptions are weak.</td><td>Report H, p-value and comparison with ANOVA.</td></tr><tr><td>Q6e</td><td>What problem arises from separate pairwise t-tests instead of ANOVA? How do Tukey comparisons address it?</td><td>Conceptual</td><td>Explain multiple-comparisons inflation and how Tukey controls family-wise error.</td><td>Not required</td><td>No new output; use Q6c as example.</td><td>Control family-wise error when making multiple pairwise claims.</td><td>Name the multiplicity problem and describe Tukey adjustment.</td></tr><tr><td>Q7a</td><td>Create a two-way table of education and anaemia. Show row percentages.</td><td>Mixed</td><td>Run Q7(a) and inspect the observed table and row percentages.</td><td>See q7a</td><td>Observed table and row percentages from Q7(a).</td><td>Row percentages help compare anaemia prevalence across education groups.</td><td>Present table with counts and row percentages.</td></tr><tr><td>Q7b</td><td>Test whether anaemia is associated with education using a chi-squared test. Check expected counts and state the conclusion.</td><td>Mixed</td><td>Run Q7(a) and inspect expected counts, chi-square statistic, df and p-value.</td><td>See q7a</td><td>Expected counts and chi-square output from Q7(a).</td><td>Large chi-square relative to df gives small p-value, evidence against independence.</td><td>Report test statistic, df, p and assumption check.</td></tr><tr><td>Q7c</td><td>Test the null hypothesis that the proportion of women with anaemia is 30%, using prop.test() or binom.test(). Report estimate and 95% CI.</td><td>Mixed</td><td>Run Q7(b) and read the exact binomial/Wilson CI output.</td><td>See q7b</td><td>Binomial/proportion test output from Q7(b).</td><td>If 0.30 is outside the CI, the two-sided test is usually significant.</td><td>Report estimate, CI and p-value with H0.</td></tr><tr><td>Q7d</td><td>Compare the proportion of preterm births between women with and without anaemia using a two-sample test of proportions. Report difference in proportions with 95% CI.</td><td>Mixed</td><td>Run Q7(c) and read group proportions, difference CI and test p-values.</td><td>See q7c</td><td>Two-proportion output from Q7(c).</td><td>A CI excluding 0 supports evidence of a proportion difference.</td><td>Report group proportions, difference, CI and p-value.</td></tr><tr><td>Q8a</td><td>Fit birthweight ~ gest_age and interpret slope, intercept and R-squared.</td><td>Mixed</td><td>Run Q8(a), inspect the coefficient table and regression plot.</td><td>See q8a</td><td>Coefficient table, R-squared and plot.</td><td>A one-week increase in gestational age is associated with about the fitted slope increase in mean birthweight.</td><td>Report the slope in grams per week with CI and p-value.</td></tr><tr><td>Q8b</td><td>Fit birthweight ~ gest_age + bmi + iptp3 + anc_visits with categorical handling.</td><td>Mixed</td><td>Run Q8(b), inspect complete-case size and adjusted coefficients.</td><td>See q8b</td><td>Adjusted coefficient table and model fit statistics.</td><td>Conditional on the other predictors, each coefficient describes the associated change in mean birthweight.</td><td>Use the regression template with explicit reference levels.</td></tr><tr><td>Q8c</td><td>Assess linearity, residual normality, homoscedasticity, independence and influence.</td><td>Mixed</td><td>Run Q8(b), then Q8(c), and interpret each of the four diagnostic panels.</td><td>See q8c</td><td>Four plots plus numeric influence summary.</td><td>Diagnostics guide model trustworthiness and possible refinement; they are not mechanical pass/fail tests.</td><td>Describe each plot briefly and state any limitation.</td></tr><tr><td>Q8d</td><td>Extend the regression with facility_type and compare nested models.</td><td>Mixed</td><td>Run Q8(b), then Q8(d), and compare the F test, AIC and adjusted R-squared on the same complete cases.</td><td>See q8d</td><td>Nested F test, AIC and adjusted R-squared.</td><td>A small p-value suggests the added facility terms explain extra variation in this sample.</td><td>Report F, df, p, AIC difference and adjusted R-squared difference.</td></tr><tr><td>Q8e</td><td>Predict birthweight for BMI=22, ANC=5, IPTp3=Yes, gest_age=39 and explain interval types.</td><td>Calculation</td><td>Run Q8(b) and Q8(d), then Q8(e), and compare the mean-response CI with the individual prediction interval.</td><td>See q8e</td><td>Prediction table for both models.</td><td>The prediction interval is wider because it adds uncertainty for a new individual observation.</td><td>Report the point prediction, mean CI and individual PI with the model used.</td></tr><tr><td>Q9a</td><td>Fit a logistic regression for preterm with age, anaemia and anc_visits. Present odds ratios with 95% confidence intervals.</td><td>Mixed</td><td>Run Q9 and inspect the coefficient/OR table.</td><td>See q9</td><td>OR table from Q9.</td><td>OR&gt;1 indicates higher odds of preterm at fixed other covariates.</td><td>Report adjusted OR, 95% CI and p-value.</td></tr><tr><td>Q9b</td><td>Interpret odds ratios for anaemia and anc_visits in plain language. Why is an odds ratio not the same as a risk ratio here?</td><td>Conceptual</td><td>Use Q9 ORs to write plain-language interpretations and explain OR vs RR.</td><td>Not required</td><td>No new output; interpret Q9 OR table.</td><td>OR is a ratio of odds, not probabilities.</td><td>State adjusted odds interpretation and why OR differs from RR here.</td></tr><tr><td>Q9c</td><td>Predict probability of preterm birth for a 25-year-old woman with and without anaemia who attends 4 ANC visits.</td><td>Mixed</td><td>Run Q9 and read the scenario predicted probabilities.</td><td>See q9</td><td>Scenario probabilities from Q9.</td><td>Predicted probabilities communicate absolute risk scale better than OR alone.</td><td>Report predicted probability for each scenario with covariate values.</td></tr><tr><td>Q9d</td><td>Plot predicted probability of preterm birth against anc_visits for women with and without anaemia (holding age at its mean).</td><td>Mixed</td><td>Run Q9 and inspect the prediction plot.</td><td>See q9</td><td>Prediction plot from Q9.</td><td>Visualising predictions makes the OR direction concrete.</td><td>Report direction of ANC effect and anaemia gap at mean age.</td></tr><tr><td>Q10a</td><td>Describe participants, events, censoring and distinguish follow-up time from survival time.</td><td>Mixed</td><td>Run Q10(a) and state the event/censoring counts clearly.</td><td>See q10a</td><td>Counts, censoring proportion and median observed follow-up.</td><td>Censored records contribute person-time up to their last known time but no event.</td><td>Report the descriptive survival-data summary with careful terminology.</td></tr><tr><td>Q10b</td><td>Estimate the survival curve, CIs, S(90), S(180) and median survival where estimable.</td><td>Mixed</td><td>Run Q10(b), inspect the step curve, confidence band, risk table and numeric estimates.</td><td>See q10b</td><td>KM plot, CIs, risk table and numeric survival estimates.</td><td>A higher curve means a higher estimated probability of remaining readmission-free to that time.</td><td>Use the Kaplan-Meier template with time-specific estimates.</td></tr><tr><td>Q10c</td><td>Compare Kaplan-Meier curves by anaemia status and perform a log-rank test.</td><td>Mixed</td><td>Run Q10(c), inspect both curves and the log-rank result.</td><td>See q10c</td><td>Stratified KM plot and log-rank output.</td><td>A small p-value suggests different readmission-free survival distributions between groups.</td><td>Use the log-rank template and avoid causal wording.</td></tr><tr><td>Q10d</td><td>Estimate the constant-hazard rate from events and person-time.</td><td>Mixed</td><td>Run Q10(a), then Q10(d), and compare exponential survival with the KM estimates.</td><td>See q10d</td><td>Person-time, rate, CI and exponential-versus-KM comparison.</td><td>A close numerical match at selected times supports descriptive agreement, not proof of constant hazard.</td><td>Use the exponential-rate template with the assumption stated.</td></tr><tr><td>Q10e</td><td>Fit readmitted ~ anaemia + delivery_mode + age and interpret adjusted hazard ratios.</td><td>Mixed</td><td>Run Q10(e), inspect HRs, CIs and p-values with the stated reference levels.</td><td>See q10e</td><td>Cox coefficient/HR table.</td><td>An HR above 1 means a higher instantaneous readmission hazard at fixed covariates.</td><td>Use the Cox template with explicit reference levels and non-causal wording.</td></tr><tr><td>Q10f</td><td>Assess proportional hazards using Schoenfeld residual diagnostics.</td><td>Mixed</td><td>Run Q10(e), then Q10(f), and inspect residual plots and the screening tests.</td><td>See q10f</td><td>Residual plots and screening-test table.</td><td>A time trend suggests the hazard ratio may change over follow-up.</td><td>Report the screen, its limitation and possible remedies such as time-varying effects or stratification.</td></tr></tbody>
+        <tbody><tr><td>Q1a</td><td>Estimate P(preterm) and P(low birth weight) from anc_cohort.csv.</td><td>Calculation</td><td>Run the Q1(a) cell and read the counts, denominators and sample proportions.</td><td>See q1a</td><td>Event counts, denominator 400 and the two sample proportions.</td><td>Treat each proportion as an estimate with sampling variability; only a confidence interval quantifies that variability.</td><td>Report &#x27;In the simulated ANC cohort, 47/400 (0.1175) were preterm and 43/400 (0.1075) had low birth weight.&#x27;</td></tr><tr><td>Q1b</td><td>Estimate P(low birth weight | preterm) and P(low birth weight | term), then assess independence.</td><td>Mixed</td><td>Run Q1(b), inspect the conditional proportions and compare them with the marginal probability.</td><td>See q1b</td><td>Conditional proportions across the two preterm strata and the risk difference/ratio.</td><td>If the conditional probabilities differ materially from each other and from the marginal probability, the events are not independent in this sample.</td><td>Report each conditional probability and say whether they are close, with the observed risk difference.</td></tr><tr><td>Q2a</td><td>State the measurement scale (nominal, ordinal, interval, ratio) of facility_type, education, anc_visits, bmi and birthweight.</td><td>Conceptual</td><td>Study the table; no analysis cell is required.</td><td>Not required</td><td>The classification table only.</td><td>Measurement scale guides the choice of summaries, plots and statistical models.</td><td>Use one of the four options supplied in the question, but write the justification yourself.</td></tr><tr><td>Q2b</td><td>Summarise age, bmi, hb, gest_age and birthweight with n, missing, mean, SD, median and IQR.</td><td>Calculation</td><td>Run Q2(b) and compare the non-missing counts across variables.</td><td>See q2b</td><td>The seven-column summary table (variable plus six summaries), especially the differing n values.</td><td>Where missingness differs, comparisons across summaries must acknowledge the different denominators.</td><td>Report a compact table and explicitly state where the sample size differs.</td></tr><tr><td>Q2c</td><td>Plot and describe the distributions of birthweight and gest_age.</td><td>Mixed</td><td>Run Q2(c), inspect both histograms/KDE curves and the summary table.</td><td>See q2c</td><td>Both plots and the distribution summary table.</td><td>A pronounced tail or marked mean-median gap weakens a normal approximation; robust methods may help.</td><td>Write a short paragraph for each variable describing shape, outliers and mean versus median.</td></tr><tr><td>Q2d</td><td>Examine the relationship between gest_age and birthweight with a scatterplot and two correlations.</td><td>Mixed</td><td>Run Q2(d), inspect the scatterplot and compare Pearson and Spearman estimates.</td><td>See q2d</td><td>Scatterplot and both correlation coefficients.</td><td>A strong positive association means longer gestation tends to accompany higher birthweight in these data; it is not causal proof.</td><td>Report the coefficient(s), p-values if required, and a contextual sentence.</td></tr><tr><td>Q3a</td><td>Calculate and verify the 95% CI for mean birthweight using the t distribution.</td><td>Calculation</td><td>Run Q3(a) and confirm the manual and SciPy endpoints match.</td><td>See q3a</td><td>All intermediate quantities and matching endpoints.</td><td>A 95% confidence procedure captures the true mean in 95% of repeated samples under its assumptions.</td><td>Report the interval with the sample mean and state the confidence level correctly.</td></tr><tr><td>Q3b</td><td>Estimate anaemia prevalence and a 95% binomial confidence interval.</td><td>Calculation</td><td>Run Q3(b) and note the eligible denominator and excluded records.</td><td>See q3b</td><td>Numerator, denominator, prevalence and Wilson CI.</td><td>The interval reflects binomial sampling variability among evaluable records.</td><td>State the prevalence with numerator, denominator and interval method.</td></tr><tr><td>Q3c</td><td>Explain confidence intervals, precision and the effect of a fourfold sample size.</td><td>Interpretation</td><td>Read the guidance and write your answer; no new code is required.</td><td>Not required</td><td>No new output; interpret earlier intervals.</td><td>Confidence describes procedure reliability across repeated samples, not posterior probability for one fixed interval.</td><td>Use the template but write the interpretation in your own words.</td></tr><tr><td>Q3d</td><td>Estimate mean birthweight and 95% CIs by facility type and compare them visually.</td><td>Mixed</td><td>Run Q3(d), inspect the table and the point estimate/CI plot.</td><td>See q3d</td><td>Three subgroup estimates with CIs and the comparison plot.</td><td>Subgroup CIs show precision; a formal comparison requires an appropriate model or test.</td><td>Report the three estimates and avoid a definitive equality/difference claim from overlap alone.</td></tr><tr><td>Q4a</td><td>State the null and alternative hypotheses for comparing birthweight by IPTp3 status.</td><td>Conceptual</td><td>State H0 and H1 before running Q4c.</td><td>Not required</td><td>No new output; use Q4c after stating hypotheses.</td><td>A clear H0/H1 makes the p-value interpretable.</td><td>State H0/H1 and alpha, then report Q4c.</td></tr><tr><td>Q4b</td><td>Check two-sample t-test assumptions (independence, normality, equal variances) with plots and formal tests where appropriate.</td><td>Mixed</td><td>Run Q4c and inspect group summaries, plots, Levene and distribution checks.</td><td>See q4</td><td>Assumption checks and plots from Q4c.</td><td>Welch remains appropriate when variances differ.</td><td>Report assumption checks briefly, then justify the test.</td></tr><tr><td>Q4c</td><td>Carry out the appropriate t-test. Report the difference in means, its 95% confidence interval and the p-value.</td><td>Mixed</td><td>Run Q4c and read Welch t-test output.</td><td>See q4</td><td>Welch t-test output.</td><td>CI excluding 0 with small p supports a mean difference in this simulated cohort.</td><td>Report difference in grams with 95% CI and p-value.</td></tr><tr><td>Q4d</td><td>Repeat the comparison with a Wilcoxon rank-sum test. Do the conclusions agree?</td><td>Mixed</td><td>Run Q4c and compare Mann-Whitney/Wilcoxon p-value with Welch.</td><td>See q4</td><td>Wilcoxon/Mann-Whitney output from Q4c.</td><td>If both tests give small p-values, conclusions agree.</td><td>Report both p-values and interpret agreement cautiously.</td></tr><tr><td>Q5a</td><td>Explain why a paired test, not a two-sample test, is appropriate here.</td><td>Conceptual</td><td>Identify the id linkage and state why observations are paired before running Q5c.</td><td>Not required</td><td>No new output; use Q5c after stating rationale.</td><td>Pairing removes between-woman baseline variability.</td><td>State id linkage and why paired test is required.</td></tr><tr><td>Q5b</td><td>Calculate within-woman SBP change from booking to 36 weeks and check that its distribution is suitable for a paired t-test.</td><td>Mixed</td><td>Run Q5c and inspect the difference summary, histogram/profile plot and Shapiro-Wilk result.</td><td>See q5</td><td>Difference summary and Shapiro-Wilk from Q5c.</td><td>Normality of differences matters, not normality of the two raw columns separately.</td><td>Report Shapiro-Wilk p and visual assessment of differences.</td></tr><tr><td>Q5c</td><td>Test whether mean blood pressure changed between the two visits. Report the mean change with a 95% confidence interval and interpret it.</td><td>Mixed</td><td>Run Q5c and read paired t-test output.</td><td>See q5</td><td>Paired t-test output.</td><td>A CI excluding 0 supports evidence of mean within-woman change.</td><td>Report booking mean, 36-week mean, mean change, 95% CI and p-value.</td></tr><tr><td>Q5d</td><td>Run the (inappropriate) two-sample t-test on the same data. How do the results differ, and why?</td><td>Mixed</td><td>Run Q5c and compare the incorrect independent-test result with the paired result.</td><td>See q5</td><td>Paired vs incorrect independent output from Q5c.</td><td>Ignoring pairing can obscure a real within-person change.</td><td>Explain the difference in SE/p-value and why pairing is required.</td></tr><tr><td>Q6a</td><td>Plot hb by facility_type.</td><td>Mixed</td><td>Run Q6 and inspect the box/violin plot by facility type.</td><td>See q6</td><td>Hb-by-facility plot from Q6.</td><td>Plot first, test second.</td><td>Describe distributional patterns by facility type.</td></tr><tr><td>Q6b</td><td>Fit a one-way ANOVA and check its assumptions (residual normality and equal variances).</td><td>Mixed</td><td>Run Q6 and inspect residual Q-Q/normality checks, Levene&#x27;s test and ANOVA table.</td><td>See q6</td><td>Levene and ANOVA output from Q6.</td><td>ANOVA tests mean differences across groups but depends on assumptions.</td><td>Report F, df, p and assumption checks together. State H0, H1 and alpha before deciding.</td></tr><tr><td>Q6c</td><td>If the overall test is significant, carry out Tukey’s pairwise comparisons. Which facility types differ, and by how much?</td><td>Mixed</td><td>Run Q6 and read the Tukey HSD table if overall evidence warrants post-hoc comparison.</td><td>See q6</td><td>Tukey HSD table from Q6.</td><td>Tukey identifies where differences lie while controlling multiplicity.</td><td>Report pairwise difference, CI, adjusted p and direction.</td></tr><tr><td>Q6d</td><td>Run a Kruskal-Wallis test as a sensitivity check and compare the conclusion.</td><td>Mixed</td><td>Run Q6 and compare Kruskal-Wallis p-value/conclusion with ANOVA.</td><td>See q6</td><td>Kruskal-Wallis output from Q6.</td><td>Rank-based tests are useful when variance/normality assumptions are weak.</td><td>Report H, p-value and comparison with ANOVA.</td></tr><tr><td>Q6e</td><td>What problem arises from separate pairwise t-tests instead of ANOVA? How do Tukey comparisons address it?</td><td>Conceptual</td><td>Explain multiple-comparisons inflation and how Tukey controls family-wise error.</td><td>Not required</td><td>No new output; use Q6c as example.</td><td>Control family-wise error when making multiple pairwise claims.</td><td>Name the multiplicity problem and describe Tukey adjustment.</td></tr><tr><td>Q7a</td><td>Create a two-way table of education and anaemia. Show row percentages.</td><td>Mixed</td><td>Run Q7(a) and inspect the observed table and row percentages.</td><td>See q7a</td><td>Observed table and row percentages from Q7(a).</td><td>Row percentages help compare anaemia prevalence across education groups.</td><td>Present table with counts and row percentages.</td></tr><tr><td>Q7b</td><td>Test whether anaemia is associated with education using a chi-squared test. Check expected counts and state the conclusion.</td><td>Mixed</td><td>Run Q7(a) and inspect expected counts, chi-square statistic, df and p-value.</td><td>See q7a</td><td>Expected counts and chi-square output from Q7(a).</td><td>Large chi-square relative to df gives small p-value, evidence against independence.</td><td>Report test statistic, df, p and assumption check.</td></tr><tr><td>Q7c</td><td>Test the null hypothesis that the proportion of women with anaemia is 30%, using prop.test() or binom.test(). Report estimate and 95% CI.</td><td>Mixed</td><td>Run Q7(b) and read the exact binomial/Wilson CI output.</td><td>See q7b</td><td>Binomial/proportion test output from Q7(b).</td><td>If 0.30 is outside the CI, the two-sided test is usually significant.</td><td>Report estimate, CI and p-value with H0.</td></tr><tr><td>Q7d</td><td>Compare the proportion of preterm births between women with and without anaemia using a two-sample test of proportions. Report difference in proportions with 95% CI.</td><td>Mixed</td><td>Run Q7(c) and read group proportions, difference CI and test p-values.</td><td>See q7c</td><td>Two-proportion output from Q7(c).</td><td>A CI excluding 0 supports evidence of a proportion difference.</td><td>Report group proportions, difference, CI and p-value.</td></tr><tr><td>Q8a</td><td>Fit birthweight ~ gest_age and interpret slope, intercept and R-squared.</td><td>Mixed</td><td>Run Q8(a), inspect the coefficient table and regression plot.</td><td>See q8a</td><td>Coefficient table, R-squared and plot.</td><td>A one-week increase in gestational age is associated with about the fitted slope increase in mean birthweight.</td><td>Report the slope in grams per week with CI and p-value.</td></tr><tr><td>Q8b</td><td>Fit birthweight ~ gest_age + bmi + iptp3 + anc_visits with categorical handling.</td><td>Mixed</td><td>Run Q8(b), inspect complete-case size and adjusted coefficients.</td><td>See q8b</td><td>Adjusted coefficient table and model fit statistics.</td><td>Conditional on the other predictors, each coefficient describes the associated change in mean birthweight.</td><td>Use the regression template with explicit reference levels.</td></tr><tr><td>Q8c</td><td>Assess linearity, residual normality, homoscedasticity, independence and influence.</td><td>Mixed</td><td>Run Q8(b), then Q8(c), and interpret each of the four diagnostic panels.</td><td>See q8c</td><td>Four plots plus numeric influence summary.</td><td>Diagnostics guide model trustworthiness and possible refinement; they are not mechanical pass/fail tests.</td><td>Describe each plot briefly and state any limitation.</td></tr><tr><td>Q8d</td><td>Extend the regression with facility_type and compare nested models.</td><td>Mixed</td><td>Run Q8(b), then Q8(d), and compare the F test, AIC and adjusted R-squared on the same complete cases.</td><td>See q8d</td><td>Nested F test, AIC and adjusted R-squared.</td><td>A small p-value suggests the added facility terms explain extra variation in this sample.</td><td>Report F, df, p, AIC difference and adjusted R-squared difference.</td></tr><tr><td>Q8e</td><td>Predict birthweight for BMI=22, ANC=5, IPTp3=Yes, gest_age=39 and explain interval types.</td><td>Calculation</td><td>Run Q8(b) and Q8(d), then Q8(e), and compare the mean-response CI with the individual prediction interval.</td><td>See q8e</td><td>Prediction table for both models.</td><td>The prediction interval is wider because it adds uncertainty for a new individual observation.</td><td>Report the point prediction, mean CI and individual PI with the model used.</td></tr><tr><td>Q9a</td><td>Fit a logistic regression for preterm with age, anaemia and anc_visits. Present odds ratios with 95% confidence intervals.</td><td>Mixed</td><td>Run Q9 and inspect the coefficient/OR table.</td><td>See q9</td><td>OR table from Q9.</td><td>OR&gt;1 indicates higher odds of preterm at fixed other covariates.</td><td>Report adjusted OR, 95% CI and p-value.</td></tr><tr><td>Q9b</td><td>Interpret odds ratios for anaemia and anc_visits in plain language. Why is an odds ratio not the same as a risk ratio here?</td><td>Conceptual</td><td>Use Q9 ORs to write plain-language interpretations and explain OR vs RR.</td><td>Not required</td><td>No new output; interpret Q9 OR table.</td><td>OR is a ratio of odds, not probabilities.</td><td>State adjusted odds interpretation and why OR differs from RR here.</td></tr><tr><td>Q9c</td><td>Predict probability of preterm birth for a 25-year-old woman with and without anaemia who attends 4 ANC visits.</td><td>Mixed</td><td>Run Q9 and read the scenario predicted probabilities.</td><td>See q9</td><td>Scenario probabilities from Q9.</td><td>Predicted probabilities communicate absolute risk scale better than OR alone.</td><td>Report predicted probability for each scenario with covariate values.</td></tr><tr><td>Q9d</td><td>Plot predicted probability of preterm birth against anc_visits for women with and without anaemia (holding age at its mean).</td><td>Mixed</td><td>Run Q9 and inspect the prediction plot.</td><td>See q9</td><td>Prediction plot from Q9.</td><td>Visualising predictions makes the OR direction concrete.</td><td>Report direction of ANC effect and anaemia gap at mean age.</td></tr><tr><td>Q10a</td><td>Describe participants, events, censoring and distinguish follow-up time from survival time.</td><td>Mixed</td><td>Run Q10(a) and state the event/censoring counts clearly.</td><td>See q10a</td><td>Counts, censoring proportion and median observed follow-up.</td><td>Censored records contribute person-time up to their last known time but no event.</td><td>Report the descriptive survival-data summary with careful terminology.</td></tr><tr><td>Q10b</td><td>Estimate the survival curve, CIs, S(90), S(180) and median survival where estimable.</td><td>Mixed</td><td>Run Q10(b), inspect the step curve, confidence band, risk table and numeric estimates.</td><td>See q10b</td><td>KM plot, CIs, risk table and numeric survival estimates.</td><td>A higher curve means a higher estimated probability of remaining readmission-free to that time.</td><td>Use the Kaplan-Meier template with time-specific estimates.</td></tr><tr><td>Q10c</td><td>Compare Kaplan-Meier curves by anaemia status and perform a log-rank test.</td><td>Mixed</td><td>Run Q10(c), inspect both curves and the log-rank result.</td><td>See q10c</td><td>Stratified KM curves with a number-at-risk table at 0, 90, 180, 270 and 365 days, plus log-rank output.</td><td>A small p-value suggests different readmission-free survival distributions between groups.</td><td>Use the log-rank template and avoid causal wording.</td></tr><tr><td>Q10d</td><td>Estimate the constant-hazard rate from events and person-time.</td><td>Mixed</td><td>Run Q10(a), then Q10(d), and compare exponential survival with the KM estimates.</td><td>See q10d</td><td>Person-time, rate, CI and exponential-versus-KM comparison.</td><td>A close numerical match at selected times supports descriptive agreement, not proof of constant hazard.</td><td>Use the exponential-rate template with the assumption stated.</td></tr><tr><td>Q10e</td><td>Fit readmitted ~ anaemia + delivery_mode + age and interpret adjusted hazard ratios.</td><td>Mixed</td><td>Run Q10(e), inspect HRs, CIs and p-values with the stated reference levels.</td><td>See q10e</td><td>Cox coefficient/HR table.</td><td>An HR above 1 means a higher instantaneous readmission hazard at fixed covariates.</td><td>Use the Cox template with explicit reference levels and non-causal wording.</td></tr><tr><td>Q10f</td><td>Assess proportional hazards using Schoenfeld residual diagnostics.</td><td>Mixed</td><td>Run Q10(e), then Q10(f), and inspect residual plots and the screening tests.</td><td>See q10f</td><td>Residual plots and screening-test table.</td><td>A time trend suggests the hazard ratio may change over follow-up.</td><td>Report the screen, its limitation and possible remedies such as time-varying effects or stratification.</td></tr></tbody>
       </table>
       </div>
     </section>
@@ -2038,7 +2038,7 @@ record(&quot;Q3d&quot;, facility_summary.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Learning guide — the ten questions answered</h4>
-          <ol class="learning"><li>What is being asked? Assess assumptions before selecting the t-test variant.</li><li>Statistical concept: Independence comes from design; normality and variance equality are assessed from data.</li><li>Do you need to write code? Yes — Q4c includes assumption checks.</li><li>What to do in Jupyter: Run Q4c and inspect group n/SD, Levene p, and plots before reading Welch output.</li><li>Code to use: Use the verified Q4c code cell.</li><li>Output to inspect: Group summaries, plots, Levene p and normality evidence.</li><li>Important values or observations: Whether variance/normality concerns warrant Welch or a sensitivity test.</li><li>How to interpret it: Moderate/large samples are fairly robust to mild non-normality; Welch is safer under variance imbalance.</li><li>What to report: State assumptions checked, evidence, and why Welch was used.</li><li>Common mistakes to avoid: Ignoring variance checks or claiming normality without evidence.</li></ol>
+          <ol class="learning"><li>What is being asked? Assess assumptions before selecting the t-test variant.</li><li>Statistical concept: Independence comes from design; normality and variance equality are assessed from data.</li><li>Do you need to write code? Yes — Q4c includes assumption checks.</li><li>What to do in Jupyter: Run Q4c and inspect group n/SD, Shapiro-Wilk results and group-specific Q-Q plots, Levene p, and the study-design basis for independence.</li><li>Code to use: Use the verified Q4c code cell.</li><li>Output to inspect: Group summaries, histograms, group-specific Q-Q plots, Shapiro-Wilk p-values and Levene p.</li><li>Important values or observations: Whether variance/normality concerns warrant Welch or a sensitivity test.</li><li>How to interpret it: Moderate/large samples are fairly robust to mild non-normality; Welch is safer under variance imbalance.</li><li>What to report: State assumptions checked, evidence, and why Welch was used.</li><li>Common mistakes to avoid: Ignoring variance checks or claiming normality without evidence.</li></ol>
         </section>
         
         <section class="card-section">
@@ -2077,18 +2077,27 @@ mean_diff = yes.mean() - no.mean()
 mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
-axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
-sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
-sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
-axes[1].set_title(&quot;Distribution by group&quot;)
-axes[1].legend()
+shapiro_yes = st.shapiro(yes) if 3 &lt;= yes.size &lt;= 5000 else None
+shapiro_no = st.shapiro(no) if 3 &lt;= no.size &lt;= 5000 else None
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0, 0])
+axes[0, 0].set_title(&quot;Birthweight by IPTp3 status&quot;)
+sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[0, 1])
+sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[0, 1])
+axes[0, 1].set_title(&quot;Group distributions&quot;)
+axes[0, 1].legend()
+sm.qqplot(yes, line=&quot;45&quot;, fit=True, ax=axes[1, 0])
+axes[1, 0].set_title(&quot;Q-Q plot: IPTp3 Yes&quot;)
+sm.qqplot(no, line=&quot;45&quot;, fit=True, ax=axes[1, 1])
+axes[1, 1].set_title(&quot;Q-Q plot: IPTp3 No&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q4_iptp3_comparison&quot;)
 plt.close(&quot;all&quot;)
 
 show_publication_table(group_summary, caption=&quot;STAT 8100 group summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;group_summary&quot;, index=False)
+print(&quot;Independence must be justified from the study design; it cannot be established by a test on these outcome values.&quot;)
+print(f&quot;Shapiro-Wilk IPTp3 Yes: {(&#x27;not calculated (n outside 3–5000)&#x27; if shapiro_yes is None else f&#x27;W={shapiro_yes.statistic:.4f}, p={shapiro_yes.pvalue:.4g}&#x27;)}&quot;)
+print(f&quot;Shapiro-Wilk IPTp3 No: {(&#x27;not calculated (n outside 3–5000)&#x27; if shapiro_no is None else f&#x27;W={shapiro_no.statistic:.4f}, p={shapiro_no.pvalue:.4g}&#x27;)}&quot;)
 print(f&quot;Levene p = {levene.pvalue:.4f}&quot;)
 print(f&quot;Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, &quot;
       f&quot;p = {welch.pvalue:.4g}&quot;)
@@ -2099,6 +2108,8 @@ print(f&quot;Wilcoxon rank-sum U = {mann.statistic:.1f}, p = {mann.pvalue:.4g}, 
 record(&quot;Q4&quot;, {
     &quot;groups&quot;: group_summary.to_dict(orient=&quot;records&quot;),
     &quot;levene_p&quot;: float(levene.pvalue),
+    &quot;shapiro_yes_p&quot;: None if shapiro_yes is None else float(shapiro_yes.pvalue),
+    &quot;shapiro_no_p&quot;: None if shapiro_no is None else float(shapiro_no.pvalue),
     &quot;welch_t&quot;: float(welch.statistic), &quot;welch_df&quot;: float(welch.df),
     &quot;welch_p&quot;: float(welch.pvalue), &quot;mean_difference&quot;: float(mean_diff),
     &quot;welch_ci&quot;: [float(welch_ci.low), float(welch_ci.high)],
@@ -2192,18 +2203,27 @@ mean_diff = yes.mean() - no.mean()
 mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
-axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
-sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
-sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
-axes[1].set_title(&quot;Distribution by group&quot;)
-axes[1].legend()
+shapiro_yes = st.shapiro(yes) if 3 &lt;= yes.size &lt;= 5000 else None
+shapiro_no = st.shapiro(no) if 3 &lt;= no.size &lt;= 5000 else None
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0, 0])
+axes[0, 0].set_title(&quot;Birthweight by IPTp3 status&quot;)
+sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[0, 1])
+sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[0, 1])
+axes[0, 1].set_title(&quot;Group distributions&quot;)
+axes[0, 1].legend()
+sm.qqplot(yes, line=&quot;45&quot;, fit=True, ax=axes[1, 0])
+axes[1, 0].set_title(&quot;Q-Q plot: IPTp3 Yes&quot;)
+sm.qqplot(no, line=&quot;45&quot;, fit=True, ax=axes[1, 1])
+axes[1, 1].set_title(&quot;Q-Q plot: IPTp3 No&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q4_iptp3_comparison&quot;)
 plt.close(&quot;all&quot;)
 
 show_publication_table(group_summary, caption=&quot;STAT 8100 group summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;group_summary&quot;, index=False)
+print(&quot;Independence must be justified from the study design; it cannot be established by a test on these outcome values.&quot;)
+print(f&quot;Shapiro-Wilk IPTp3 Yes: {(&#x27;not calculated (n outside 3–5000)&#x27; if shapiro_yes is None else f&#x27;W={shapiro_yes.statistic:.4f}, p={shapiro_yes.pvalue:.4g}&#x27;)}&quot;)
+print(f&quot;Shapiro-Wilk IPTp3 No: {(&#x27;not calculated (n outside 3–5000)&#x27; if shapiro_no is None else f&#x27;W={shapiro_no.statistic:.4f}, p={shapiro_no.pvalue:.4g}&#x27;)}&quot;)
 print(f&quot;Levene p = {levene.pvalue:.4f}&quot;)
 print(f&quot;Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, &quot;
       f&quot;p = {welch.pvalue:.4g}&quot;)
@@ -2214,6 +2234,8 @@ print(f&quot;Wilcoxon rank-sum U = {mann.statistic:.1f}, p = {mann.pvalue:.4g}, 
 record(&quot;Q4&quot;, {
     &quot;groups&quot;: group_summary.to_dict(orient=&quot;records&quot;),
     &quot;levene_p&quot;: float(levene.pvalue),
+    &quot;shapiro_yes_p&quot;: None if shapiro_yes is None else float(shapiro_yes.pvalue),
+    &quot;shapiro_no_p&quot;: None if shapiro_no is None else float(shapiro_no.pvalue),
     &quot;welch_t&quot;: float(welch.statistic), &quot;welch_df&quot;: float(welch.df),
     &quot;welch_p&quot;: float(welch.pvalue), &quot;mean_difference&quot;: float(mean_diff),
     &quot;welch_ci&quot;: [float(welch_ci.low), float(welch_ci.high)],
@@ -2307,18 +2329,27 @@ mean_diff = yes.mean() - no.mean()
 mann = st.mannwhitneyu(yes, no, alternative=&quot;two-sided&quot;)
 rank_biserial = 2 * mann.statistic / (yes.size * no.size) - 1
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0])
-axes[0].set_title(&quot;Birthweight by IPTp3 status&quot;)
-sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[1])
-sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[1])
-axes[1].set_title(&quot;Distribution by group&quot;)
-axes[1].legend()
+shapiro_yes = st.shapiro(yes) if 3 &lt;= yes.size &lt;= 5000 else None
+shapiro_no = st.shapiro(no) if 3 &lt;= no.size &lt;= 5000 else None
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+sns.boxplot(data=anc_data, x=&quot;iptp3&quot;, y=&quot;birthweight&quot;, order=[&quot;No&quot;, &quot;Yes&quot;], ax=axes[0, 0])
+axes[0, 0].set_title(&quot;Birthweight by IPTp3 status&quot;)
+sns.histplot(yes, kde=True, color=&quot;#166534&quot;, label=&quot;IPTp3 Yes&quot;, ax=axes[0, 1])
+sns.histplot(no, kde=True, color=&quot;#b45309&quot;, label=&quot;IPTp3 No&quot;, ax=axes[0, 1])
+axes[0, 1].set_title(&quot;Group distributions&quot;)
+axes[0, 1].legend()
+sm.qqplot(yes, line=&quot;45&quot;, fit=True, ax=axes[1, 0])
+axes[1, 0].set_title(&quot;Q-Q plot: IPTp3 Yes&quot;)
+sm.qqplot(no, line=&quot;45&quot;, fit=True, ax=axes[1, 1])
+axes[1, 1].set_title(&quot;Q-Q plot: IPTp3 No&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q4_iptp3_comparison&quot;)
 plt.close(&quot;all&quot;)
 
 show_publication_table(group_summary, caption=&quot;STAT 8100 group summary&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;group_summary&quot;, index=False)
+print(&quot;Independence must be justified from the study design; it cannot be established by a test on these outcome values.&quot;)
+print(f&quot;Shapiro-Wilk IPTp3 Yes: {(&#x27;not calculated (n outside 3–5000)&#x27; if shapiro_yes is None else f&#x27;W={shapiro_yes.statistic:.4f}, p={shapiro_yes.pvalue:.4g}&#x27;)}&quot;)
+print(f&quot;Shapiro-Wilk IPTp3 No: {(&#x27;not calculated (n outside 3–5000)&#x27; if shapiro_no is None else f&#x27;W={shapiro_no.statistic:.4f}, p={shapiro_no.pvalue:.4g}&#x27;)}&quot;)
 print(f&quot;Levene p = {levene.pvalue:.4f}&quot;)
 print(f&quot;Welch t = {welch.statistic:.4f}, df = {welch.df:.2f}, &quot;
       f&quot;p = {welch.pvalue:.4g}&quot;)
@@ -2329,6 +2360,8 @@ print(f&quot;Wilcoxon rank-sum U = {mann.statistic:.1f}, p = {mann.pvalue:.4g}, 
 record(&quot;Q4&quot;, {
     &quot;groups&quot;: group_summary.to_dict(orient=&quot;records&quot;),
     &quot;levene_p&quot;: float(levene.pvalue),
+    &quot;shapiro_yes_p&quot;: None if shapiro_yes is None else float(shapiro_yes.pvalue),
+    &quot;shapiro_no_p&quot;: None if shapiro_no is None else float(shapiro_no.pvalue),
     &quot;welch_t&quot;: float(welch.statistic), &quot;welch_df&quot;: float(welch.df),
     &quot;welch_p&quot;: float(welch.pvalue), &quot;mean_difference&quot;: float(mean_diff),
     &quot;welch_ci&quot;: [float(welch_ci.low), float(welch_ci.high)],
@@ -2873,8 +2906,30 @@ tukey = pairwise_tukeyhsd(
 )
 tukey_data = tukey.summary().data
 tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
-# Levene is significant on these data, so report a heteroscedastic
-# alternative and treat classical ANOVA/Tukey as assumption-dependent.
+# Keep Tukey because the exercise explicitly requests it; add Games-Howell
+# as the unequal-variance pairwise sensitivity analysis.
+from itertools import combinations
+gh_rows = []
+k_groups = len(hb_groups)
+for i, j in combinations(range(k_groups), 2):
+    g1, g2 = hb_groups[i], hb_groups[j]
+    difference = float(g1.mean() - g2.mean())
+    a = float(g1.var(ddof=1)) / len(g1)
+    b = float(g2.var(ddof=1)) / len(g2)
+    se2 = a + b
+    df_gh = se2**2 / (a**2/(len(g1)-1) + b**2/(len(g2)-1))
+    q_stat = abs(difference) / np.sqrt(se2/2)
+    p_gh = float(st.studentized_range.sf(q_stat, k_groups, df_gh))
+    q_crit = float(st.studentized_range.ppf(0.95, k_groups, df_gh))
+    margin = q_crit * np.sqrt(se2/2)
+    gh_rows.append({
+        &quot;group1&quot;: facility_order[i], &quot;group2&quot;: facility_order[j],
+        &quot;mean_difference_group1_minus_group2&quot;: difference,
+        &quot;ci_low&quot;: difference-margin, &quot;ci_high&quot;: difference+margin,
+        &quot;df&quot;: float(df_gh), &quot;q&quot;: float(q_stat), &quot;p_adjusted&quot;: p_gh,
+        &quot;reject_0.05&quot;: bool(p_gh &lt; 0.05),
+    })
+games_howell_df = pd.DataFrame(gh_rows)
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
@@ -2900,8 +2955,10 @@ print(f&quot;Levene p = {levene_hb.pvalue:.4f}&quot;)
 print(f&quot;One-way ANOVA: F({anova_df_between},{anova_df_within}) = &quot;
       f&quot;{anova.statistic:.3f}, p = {anova.pvalue:.4g}&quot;)
 print(&quot;\nTukey HSD (equal-variance assumption; multiplicity-adjusted):&quot;)
-show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;tukey_df&quot;, index=False)
-print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot;
+show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Tukey HSD assumes equal variances; interpret cautiously because Levene&#x27;s test is significant.&quot;, name=&quot;tukey_df&quot;, index=False)
+print(&quot;\nGames-Howell pairwise comparisons (unequal-variance adjustment):&quot;)
+show_publication_table(games_howell_df, caption=&quot;STAT 8100 Games-Howell&quot;, note=&quot;Welch-Satterthwaite degrees of freedom and studentized-range multiplicity adjustment; use this as the primary pairwise sensitivity analysis when variances differ.&quot;, name=&quot;games_howell_df&quot;, index=False)
+print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot; 
       f&quot;{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}&quot;)
 print(f&quot;Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}&quot;)
 record(&quot;Q6&quot;, {
@@ -2911,6 +2968,7 @@ record(&quot;Q6&quot;, {
     &quot;anova_df_between&quot;: int(anova_df_between),
     &quot;anova_df_within&quot;: int(anova_df_within),
     &quot;tukey&quot;: tukey_df.to_dict(orient=&quot;records&quot;),
+    &quot;games_howell&quot;: games_howell_df.to_dict(orient=&quot;records&quot;),
     &quot;alexander_govern_a&quot;: float(alex_govern.statistic),
     &quot;alexander_govern_p&quot;: float(alex_govern.pvalue),
     &quot;kruskal_h&quot;: float(kruskal.statistic), &quot;kruskal_p&quot;: float(kruskal.pvalue),
@@ -2930,7 +2988,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>Box/violin plot by facility type should be inspected before tests. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
+          <p>Box/violin plot by facility type should be inspected before tests. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001). Games-Howell unequal-variance pairwise results: Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.04, adjusted p=0.0007); Urban minus Rural = 0.75 g/dL (95% CI 0.34 to 1.16, adjusted p&lt;0.0001); Peri-urban minus Rural = 0.11 g/dL (95% CI -0.29 to 0.50, adjusted p=0.8010).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Use the plot to assess spread/outliers; do not draw formal conclusions from it alone.</p>
           
@@ -3006,8 +3064,30 @@ tukey = pairwise_tukeyhsd(
 )
 tukey_data = tukey.summary().data
 tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
-# Levene is significant on these data, so report a heteroscedastic
-# alternative and treat classical ANOVA/Tukey as assumption-dependent.
+# Keep Tukey because the exercise explicitly requests it; add Games-Howell
+# as the unequal-variance pairwise sensitivity analysis.
+from itertools import combinations
+gh_rows = []
+k_groups = len(hb_groups)
+for i, j in combinations(range(k_groups), 2):
+    g1, g2 = hb_groups[i], hb_groups[j]
+    difference = float(g1.mean() - g2.mean())
+    a = float(g1.var(ddof=1)) / len(g1)
+    b = float(g2.var(ddof=1)) / len(g2)
+    se2 = a + b
+    df_gh = se2**2 / (a**2/(len(g1)-1) + b**2/(len(g2)-1))
+    q_stat = abs(difference) / np.sqrt(se2/2)
+    p_gh = float(st.studentized_range.sf(q_stat, k_groups, df_gh))
+    q_crit = float(st.studentized_range.ppf(0.95, k_groups, df_gh))
+    margin = q_crit * np.sqrt(se2/2)
+    gh_rows.append({
+        &quot;group1&quot;: facility_order[i], &quot;group2&quot;: facility_order[j],
+        &quot;mean_difference_group1_minus_group2&quot;: difference,
+        &quot;ci_low&quot;: difference-margin, &quot;ci_high&quot;: difference+margin,
+        &quot;df&quot;: float(df_gh), &quot;q&quot;: float(q_stat), &quot;p_adjusted&quot;: p_gh,
+        &quot;reject_0.05&quot;: bool(p_gh &lt; 0.05),
+    })
+games_howell_df = pd.DataFrame(gh_rows)
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
@@ -3033,8 +3113,10 @@ print(f&quot;Levene p = {levene_hb.pvalue:.4f}&quot;)
 print(f&quot;One-way ANOVA: F({anova_df_between},{anova_df_within}) = &quot;
       f&quot;{anova.statistic:.3f}, p = {anova.pvalue:.4g}&quot;)
 print(&quot;\nTukey HSD (equal-variance assumption; multiplicity-adjusted):&quot;)
-show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;tukey_df&quot;, index=False)
-print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot;
+show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Tukey HSD assumes equal variances; interpret cautiously because Levene&#x27;s test is significant.&quot;, name=&quot;tukey_df&quot;, index=False)
+print(&quot;\nGames-Howell pairwise comparisons (unequal-variance adjustment):&quot;)
+show_publication_table(games_howell_df, caption=&quot;STAT 8100 Games-Howell&quot;, note=&quot;Welch-Satterthwaite degrees of freedom and studentized-range multiplicity adjustment; use this as the primary pairwise sensitivity analysis when variances differ.&quot;, name=&quot;games_howell_df&quot;, index=False)
+print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot; 
       f&quot;{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}&quot;)
 print(f&quot;Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}&quot;)
 record(&quot;Q6&quot;, {
@@ -3044,6 +3126,7 @@ record(&quot;Q6&quot;, {
     &quot;anova_df_between&quot;: int(anova_df_between),
     &quot;anova_df_within&quot;: int(anova_df_within),
     &quot;tukey&quot;: tukey_df.to_dict(orient=&quot;records&quot;),
+    &quot;games_howell&quot;: games_howell_df.to_dict(orient=&quot;records&quot;),
     &quot;alexander_govern_a&quot;: float(alex_govern.statistic),
     &quot;alexander_govern_p&quot;: float(alex_govern.pvalue),
     &quot;kruskal_h&quot;: float(kruskal.statistic), &quot;kruskal_p&quot;: float(kruskal.pvalue),
@@ -3063,7 +3146,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
+          <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001). Games-Howell unequal-variance pairwise results: Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.04, adjusted p=0.0007); Urban minus Rural = 0.75 g/dL (95% CI 0.34 to 1.16, adjusted p&lt;0.0001); Peri-urban minus Rural = 0.11 g/dL (95% CI -0.29 to 0.50, adjusted p=0.8010).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Check Levene and residuals before trusting equal-variance ANOVA; report F(df1,df2) and p with assumption context.</p>
           
@@ -3095,7 +3178,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section">
           <h4>Learning guide — the ten questions answered</h4>
-          <ol class="learning"><li>What is being asked? Identify which group pairs differ after a significant overall test, adjusting for multiplicity.</li><li>Statistical concept: Tukey HSD controls family-wise error for all pairwise mean comparisons under equal-variance assumptions.</li><li>Do you need to write code? Yes — Q6 includes Tukey output.</li><li>What to do in Jupyter: Run Q6 and read each pair&#x27;s mean difference, 95% CI and adjusted p-value.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Tukey HSD table with pair, mean difference, CI, adjusted p, reject decision.</li><li>Important values or observations: Which pairs exclude 0 / have small adjusted p-values and the direction/magnitude of differences.</li><li>How to interpret it: Post-hoc interpretation should follow the overall test and respect assumption limitations.</li><li>What to report: Report adjusted pairwise differences with CIs and p-values for differing pairs.</li><li>Common mistakes to avoid: Running unadjusted pairwise t-tests or reporting all pairs as significant after significant ANOVA.</li></ol>
+          <ol class="learning"><li>What is being asked? Identify which group pairs differ after a significant overall test, adjusting for multiplicity.</li><li>Statistical concept: Tukey HSD controls family-wise error for all pairwise mean comparisons under equal-variance assumptions.</li><li>Do you need to write code? Yes — Q6 includes Tukey output.</li><li>What to do in Jupyter: Run Q6; read Tukey HSD as requested and the additional Games-Howell table because Levene indicates unequal variances.</li><li>Code to use: Use the verified Q6 code cell.</li><li>Output to inspect: Tukey HSD table plus Games-Howell pairwise differences, Welch-Satterthwaite df, simultaneous CIs and adjusted p-values.</li><li>Important values or observations: Which pairs exclude 0 / have small adjusted p-values and the direction/magnitude of differences.</li><li>How to interpret it: Tukey is the requested classical post-hoc method but assumes equal variances; when Levene is significant, use Games-Howell as the unequal-variance sensitivity analysis.</li><li>What to report: Report adjusted pairwise differences with CIs and p-values for differing pairs.</li><li>Common mistakes to avoid: Running unadjusted pairwise t-tests or reporting all pairs as significant after significant ANOVA.</li></ol>
         </section>
         
         <section class="card-section">
@@ -3139,8 +3222,30 @@ tukey = pairwise_tukeyhsd(
 )
 tukey_data = tukey.summary().data
 tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
-# Levene is significant on these data, so report a heteroscedastic
-# alternative and treat classical ANOVA/Tukey as assumption-dependent.
+# Keep Tukey because the exercise explicitly requests it; add Games-Howell
+# as the unequal-variance pairwise sensitivity analysis.
+from itertools import combinations
+gh_rows = []
+k_groups = len(hb_groups)
+for i, j in combinations(range(k_groups), 2):
+    g1, g2 = hb_groups[i], hb_groups[j]
+    difference = float(g1.mean() - g2.mean())
+    a = float(g1.var(ddof=1)) / len(g1)
+    b = float(g2.var(ddof=1)) / len(g2)
+    se2 = a + b
+    df_gh = se2**2 / (a**2/(len(g1)-1) + b**2/(len(g2)-1))
+    q_stat = abs(difference) / np.sqrt(se2/2)
+    p_gh = float(st.studentized_range.sf(q_stat, k_groups, df_gh))
+    q_crit = float(st.studentized_range.ppf(0.95, k_groups, df_gh))
+    margin = q_crit * np.sqrt(se2/2)
+    gh_rows.append({
+        &quot;group1&quot;: facility_order[i], &quot;group2&quot;: facility_order[j],
+        &quot;mean_difference_group1_minus_group2&quot;: difference,
+        &quot;ci_low&quot;: difference-margin, &quot;ci_high&quot;: difference+margin,
+        &quot;df&quot;: float(df_gh), &quot;q&quot;: float(q_stat), &quot;p_adjusted&quot;: p_gh,
+        &quot;reject_0.05&quot;: bool(p_gh &lt; 0.05),
+    })
+games_howell_df = pd.DataFrame(gh_rows)
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
@@ -3166,8 +3271,10 @@ print(f&quot;Levene p = {levene_hb.pvalue:.4f}&quot;)
 print(f&quot;One-way ANOVA: F({anova_df_between},{anova_df_within}) = &quot;
       f&quot;{anova.statistic:.3f}, p = {anova.pvalue:.4g}&quot;)
 print(&quot;\nTukey HSD (equal-variance assumption; multiplicity-adjusted):&quot;)
-show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;tukey_df&quot;, index=False)
-print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot;
+show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Tukey HSD assumes equal variances; interpret cautiously because Levene&#x27;s test is significant.&quot;, name=&quot;tukey_df&quot;, index=False)
+print(&quot;\nGames-Howell pairwise comparisons (unequal-variance adjustment):&quot;)
+show_publication_table(games_howell_df, caption=&quot;STAT 8100 Games-Howell&quot;, note=&quot;Welch-Satterthwaite degrees of freedom and studentized-range multiplicity adjustment; use this as the primary pairwise sensitivity analysis when variances differ.&quot;, name=&quot;games_howell_df&quot;, index=False)
+print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot; 
       f&quot;{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}&quot;)
 print(f&quot;Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}&quot;)
 record(&quot;Q6&quot;, {
@@ -3177,6 +3284,7 @@ record(&quot;Q6&quot;, {
     &quot;anova_df_between&quot;: int(anova_df_between),
     &quot;anova_df_within&quot;: int(anova_df_within),
     &quot;tukey&quot;: tukey_df.to_dict(orient=&quot;records&quot;),
+    &quot;games_howell&quot;: games_howell_df.to_dict(orient=&quot;records&quot;),
     &quot;alexander_govern_a&quot;: float(alex_govern.statistic),
     &quot;alexander_govern_p&quot;: float(alex_govern.pvalue),
     &quot;kruskal_h&quot;: float(kruskal.statistic), &quot;kruskal_p&quot;: float(kruskal.pvalue),
@@ -3196,7 +3304,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
+          <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001). Games-Howell unequal-variance pairwise results: Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.04, adjusted p=0.0007); Urban minus Rural = 0.75 g/dL (95% CI 0.34 to 1.16, adjusted p&lt;0.0001); Peri-urban minus Rural = 0.11 g/dL (95% CI -0.29 to 0.50, adjusted p=0.8010).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Tukey controls family-wise error for pairwise comparisons; report adjusted differences with CIs and adjusted p-values.</p>
           
@@ -3272,8 +3380,30 @@ tukey = pairwise_tukeyhsd(
 )
 tukey_data = tukey.summary().data
 tukey_df = pd.DataFrame(tukey_data[1:], columns=tukey_data[0])
-# Levene is significant on these data, so report a heteroscedastic
-# alternative and treat classical ANOVA/Tukey as assumption-dependent.
+# Keep Tukey because the exercise explicitly requests it; add Games-Howell
+# as the unequal-variance pairwise sensitivity analysis.
+from itertools import combinations
+gh_rows = []
+k_groups = len(hb_groups)
+for i, j in combinations(range(k_groups), 2):
+    g1, g2 = hb_groups[i], hb_groups[j]
+    difference = float(g1.mean() - g2.mean())
+    a = float(g1.var(ddof=1)) / len(g1)
+    b = float(g2.var(ddof=1)) / len(g2)
+    se2 = a + b
+    df_gh = se2**2 / (a**2/(len(g1)-1) + b**2/(len(g2)-1))
+    q_stat = abs(difference) / np.sqrt(se2/2)
+    p_gh = float(st.studentized_range.sf(q_stat, k_groups, df_gh))
+    q_crit = float(st.studentized_range.ppf(0.95, k_groups, df_gh))
+    margin = q_crit * np.sqrt(se2/2)
+    gh_rows.append({
+        &quot;group1&quot;: facility_order[i], &quot;group2&quot;: facility_order[j],
+        &quot;mean_difference_group1_minus_group2&quot;: difference,
+        &quot;ci_low&quot;: difference-margin, &quot;ci_high&quot;: difference+margin,
+        &quot;df&quot;: float(df_gh), &quot;q&quot;: float(q_stat), &quot;p_adjusted&quot;: p_gh,
+        &quot;reject_0.05&quot;: bool(p_gh &lt; 0.05),
+    })
+games_howell_df = pd.DataFrame(gh_rows)
 alex_govern = st.alexandergovern(*hb_groups)
 kruskal = st.kruskal(*hb_groups)
 
@@ -3299,8 +3429,10 @@ print(f&quot;Levene p = {levene_hb.pvalue:.4f}&quot;)
 print(f&quot;One-way ANOVA: F({anova_df_between},{anova_df_within}) = &quot;
       f&quot;{anova.statistic:.3f}, p = {anova.pvalue:.4g}&quot;)
 print(&quot;\nTukey HSD (equal-variance assumption; multiplicity-adjusted):&quot;)
-show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;tukey_df&quot;, index=False)
-print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot;
+show_publication_table(tukey_df, caption=&quot;STAT 8100 tukey df&quot;, note=&quot;Tukey HSD assumes equal variances; interpret cautiously because Levene&#x27;s test is significant.&quot;, name=&quot;tukey_df&quot;, index=False)
+print(&quot;\nGames-Howell pairwise comparisons (unequal-variance adjustment):&quot;)
+show_publication_table(games_howell_df, caption=&quot;STAT 8100 Games-Howell&quot;, note=&quot;Welch-Satterthwaite degrees of freedom and studentized-range multiplicity adjustment; use this as the primary pairwise sensitivity analysis when variances differ.&quot;, name=&quot;games_howell_df&quot;, index=False)
+print(f&quot;\nAlexander-Govern test for unequal variances: A = &quot; 
       f&quot;{alex_govern.statistic:.4f}, p = {alex_govern.pvalue:.4g}&quot;)
 print(f&quot;Kruskal-Wallis H = {kruskal.statistic:.4f}, p = {kruskal.pvalue:.4g}&quot;)
 record(&quot;Q6&quot;, {
@@ -3310,6 +3442,7 @@ record(&quot;Q6&quot;, {
     &quot;anova_df_between&quot;: int(anova_df_between),
     &quot;anova_df_within&quot;: int(anova_df_within),
     &quot;tukey&quot;: tukey_df.to_dict(orient=&quot;records&quot;),
+    &quot;games_howell&quot;: games_howell_df.to_dict(orient=&quot;records&quot;),
     &quot;alexander_govern_a&quot;: float(alex_govern.statistic),
     &quot;alexander_govern_p&quot;: float(alex_govern.pvalue),
     &quot;kruskal_h&quot;: float(kruskal.statistic), &quot;kruskal_p&quot;: float(kruskal.pvalue),
@@ -3329,7 +3462,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
+          <p>One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001). Games-Howell unequal-variance pairwise results: Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.04, adjusted p=0.0007); Urban minus Rural = 0.75 g/dL (95% CI 0.34 to 1.16, adjusted p&lt;0.0001); Peri-urban minus Rural = 0.11 g/dL (95% CI -0.29 to 0.50, adjusted p=0.8010).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> Kruskal-Wallis is a rank-based sensitivity check; compare its conclusion with ANOVA when Levene suggests variance heterogeneity.</p>
           
@@ -3381,7 +3514,7 @@ record(&quot;Q6&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>Separate pairwise t-tests inflate family-wise Type I error. Tukey HSD adjusts pairwise CIs/p-values for multiple comparisons. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p>
+          <p>Separate pairwise t-tests inflate family-wise Type I error. Tukey HSD adjusts pairwise CIs/p-values for multiple comparisons. One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001). Games-Howell unequal-variance pairwise results: Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.04, adjusted p=0.0007); Urban minus Rural = 0.75 g/dL (95% CI 0.34 to 1.16, adjusted p&lt;0.0001); Peri-urban minus Rural = 0.11 g/dL (95% CI -0.29 to 0.50, adjusted p=0.8010).</p>
           <p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> With three groups there are three pairwise comparisons; Tukey addresses multiplicity.</p>
           
@@ -4579,16 +4712,17 @@ scenarios = pd.DataFrame({
 })
 scenario_probabilities = model_logit.predict(scenarios)
 
+mean_age = float(logit_df[&quot;age&quot;].mean())
 visits_grid = np.arange(1, 11, dtype=float)
 curve = pd.DataFrame({
     &quot;anc_visits&quot;: np.tile(visits_grid, 2),
     &quot;anaemia&quot;: np.repeat([0, 1], visits_grid.size),
-    &quot;age&quot;: 25.0,
+    &quot;age&quot;: mean_age,
 })
 curve[&quot;predicted_probability&quot;] = model_logit.predict(curve)
 sns.lineplot(data=curve, x=&quot;anc_visits&quot;, y=&quot;predicted_probability&quot;,
              hue=&quot;anaemia&quot;, marker=&quot;o&quot;)
-plt.title(&quot;Model-based preterm probability by ANC visits and anaemia (age = 25)&quot;)
+plt.title(f&quot;Model-based preterm probability by ANC visits and anaemia (age = mean {mean_age:.2f})&quot;)
 plt.ylabel(&quot;Predicted probability&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q9_logistic_probability&quot;)
@@ -4596,12 +4730,14 @@ plt.close(&quot;all&quot;)
 
 show_publication_table(logit_terms, caption=&quot;STAT 8100 logit terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;logit_terms&quot;, index=False)
 print(f&quot;Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}&quot;)
+print(f&quot;Q9d prediction curve holds age constant at the analysis-sample mean: {mean_age:.2f} years.&quot;)
 for label, probability in zip([&quot;No anaemia&quot;, &quot;Anaemia&quot;], scenario_probabilities):
     print(f&quot;{label}: predicted probability = {probability:.4f}&quot;)
 record(&quot;Q9&quot;, {
     &quot;terms&quot;: logit_terms.to_dict(orient=&quot;records&quot;),
     &quot;pseudo_r_squared&quot;: float(model_logit.prsquared),
     &quot;n&quot;: int(model_logit.nobs),
+    &quot;prediction_curve_age_mean&quot;: mean_age,
     &quot;scenario_probabilities&quot;: {
         &quot;no_anaemia&quot;: float(scenario_probabilities.iloc[0]),
         &quot;anaemia&quot;: float(scenario_probabilities.iloc[1]),
@@ -4747,16 +4883,17 @@ scenarios = pd.DataFrame({
 })
 scenario_probabilities = model_logit.predict(scenarios)
 
+mean_age = float(logit_df[&quot;age&quot;].mean())
 visits_grid = np.arange(1, 11, dtype=float)
 curve = pd.DataFrame({
     &quot;anc_visits&quot;: np.tile(visits_grid, 2),
     &quot;anaemia&quot;: np.repeat([0, 1], visits_grid.size),
-    &quot;age&quot;: 25.0,
+    &quot;age&quot;: mean_age,
 })
 curve[&quot;predicted_probability&quot;] = model_logit.predict(curve)
 sns.lineplot(data=curve, x=&quot;anc_visits&quot;, y=&quot;predicted_probability&quot;,
              hue=&quot;anaemia&quot;, marker=&quot;o&quot;)
-plt.title(&quot;Model-based preterm probability by ANC visits and anaemia (age = 25)&quot;)
+plt.title(f&quot;Model-based preterm probability by ANC visits and anaemia (age = mean {mean_age:.2f})&quot;)
 plt.ylabel(&quot;Predicted probability&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q9_logistic_probability&quot;)
@@ -4764,12 +4901,14 @@ plt.close(&quot;all&quot;)
 
 show_publication_table(logit_terms, caption=&quot;STAT 8100 logit terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;logit_terms&quot;, index=False)
 print(f&quot;Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}&quot;)
+print(f&quot;Q9d prediction curve holds age constant at the analysis-sample mean: {mean_age:.2f} years.&quot;)
 for label, probability in zip([&quot;No anaemia&quot;, &quot;Anaemia&quot;], scenario_probabilities):
     print(f&quot;{label}: predicted probability = {probability:.4f}&quot;)
 record(&quot;Q9&quot;, {
     &quot;terms&quot;: logit_terms.to_dict(orient=&quot;records&quot;),
     &quot;pseudo_r_squared&quot;: float(model_logit.prsquared),
     &quot;n&quot;: int(model_logit.nobs),
+    &quot;prediction_curve_age_mean&quot;: mean_age,
     &quot;scenario_probabilities&quot;: {
         &quot;no_anaemia&quot;: float(scenario_probabilities.iloc[0]),
         &quot;anaemia&quot;: float(scenario_probabilities.iloc[1]),
@@ -4863,16 +5002,17 @@ scenarios = pd.DataFrame({
 })
 scenario_probabilities = model_logit.predict(scenarios)
 
+mean_age = float(logit_df[&quot;age&quot;].mean())
 visits_grid = np.arange(1, 11, dtype=float)
 curve = pd.DataFrame({
     &quot;anc_visits&quot;: np.tile(visits_grid, 2),
     &quot;anaemia&quot;: np.repeat([0, 1], visits_grid.size),
-    &quot;age&quot;: 25.0,
+    &quot;age&quot;: mean_age,
 })
 curve[&quot;predicted_probability&quot;] = model_logit.predict(curve)
 sns.lineplot(data=curve, x=&quot;anc_visits&quot;, y=&quot;predicted_probability&quot;,
              hue=&quot;anaemia&quot;, marker=&quot;o&quot;)
-plt.title(&quot;Model-based preterm probability by ANC visits and anaemia (age = 25)&quot;)
+plt.title(f&quot;Model-based preterm probability by ANC visits and anaemia (age = mean {mean_age:.2f})&quot;)
 plt.ylabel(&quot;Predicted probability&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q9_logistic_probability&quot;)
@@ -4880,12 +5020,14 @@ plt.close(&quot;all&quot;)
 
 show_publication_table(logit_terms, caption=&quot;STAT 8100 logit terms&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;logit_terms&quot;, index=False)
 print(f&quot;Pseudo R-squared = {model_logit.prsquared:.4f}; n = {int(model_logit.nobs)}&quot;)
+print(f&quot;Q9d prediction curve holds age constant at the analysis-sample mean: {mean_age:.2f} years.&quot;)
 for label, probability in zip([&quot;No anaemia&quot;, &quot;Anaemia&quot;], scenario_probabilities):
     print(f&quot;{label}: predicted probability = {probability:.4f}&quot;)
 record(&quot;Q9&quot;, {
     &quot;terms&quot;: logit_terms.to_dict(orient=&quot;records&quot;),
     &quot;pseudo_r_squared&quot;: float(model_logit.prsquared),
     &quot;n&quot;: int(model_logit.nobs),
+    &quot;prediction_curve_age_mean&quot;: mean_age,
     &quot;scenario_probabilities&quot;: {
         &quot;no_anaemia&quot;: float(scenario_probabilities.iloc[0]),
         &quot;anaemia&quot;: float(scenario_probabilities.iloc[1]),
@@ -4906,7 +5048,7 @@ record(&quot;Q9&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%. The prediction plot holds age at its mean and varies anc_visits by anaemia status.</p>
+          <p>Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%. The prediction plot holds age at the analysis-sample mean (26.01 years) and varies anc_visits by anaemia status.</p>
           <p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv</p>
           <p class="muted"><strong>Teaching note:</strong> State which covariates were held constant in the plot.</p>
           
@@ -5251,16 +5393,32 @@ if variance &lt;= 0:
 logrank_chi2 = (observed - expected) ** 2 / variance
 logrank_p = float(st.chi2.sf(logrank_chi2, df=1))
 
-fig, ax = plt.subplots(figsize=(9, 5.2))
+fig, (ax, risk_ax) = plt.subplots(
+    2, 1, figsize=(9, 6.5), sharex=True,
+    gridspec_kw={&quot;height_ratios&quot;: [3, 1]},
+)
 colors = {&quot;Anaemia&quot;: &quot;#b45309&quot;, &quot;No anaemia&quot;: &quot;#0b4f8a&quot;}
+risk_times = [0, 90, 180, 270, 365]
+risk_rows = []
 for group in strata:
     km = km_by_group[group]
     ax.step(np.r_[0, km.surv_times], np.r_[1, km.surv_prob], where=&quot;post&quot;,
             label=group, color=colors[group])
+    group_times = survival_data.loc[survival_data[&quot;anaemia&quot;] == group, &quot;time_days&quot;]
+    risk_rows.append([group] + [str(int((group_times &gt;= t).sum())) for t in risk_times])
 ax.set(title=&quot;Kaplan-Meier curves by anaemia status&quot;,
-       xlabel=&quot;Days post-partum&quot;, ylabel=&quot;Survival probability&quot;)
+       ylabel=&quot;Survival probability&quot;)
 ax.set_ylim(0, 1.02)
 ax.legend()
+risk_ax.set_axis_off()
+risk_table = risk_ax.table(
+    cellText=[[&quot;Anaemia group / day&quot;] + [str(t) for t in risk_times]] + risk_rows,
+    cellLoc=&quot;center&quot;, loc=&quot;top&quot;,
+)
+risk_table.auto_set_font_size(False)
+risk_table.set_fontsize(9)
+risk_table.scale(1, 1.6)
+risk_ax.set_xlabel(&quot;Days post-partum&quot;)
 plt.tight_layout()
 show_output(plt.gcf(), &quot;q10c_km_by_anaemia&quot;)
 plt.close(&quot;all&quot;)
@@ -5341,7 +5499,7 @@ record(&quot;Q10c&quot;, {
         </section>
         <section class="card-section">
           <h4>Learning guide — the ten questions answered</h4>
-          <ol class="learning"><li>What is being asked? Estimate a readmission rate under an exponential survival model.</li><li>Statistical concept: The exponential model assumes a constant hazard; the rate is events divided by total person-time.</li><li>Do you need to write code? Yes — one rate calculation cell.</li><li>What to do in Jupyter: Run Q10(a), then Q10(d), and compare S(90)/S(180) with the earlier KM values.</li><li>Code to use: Use the verified Q10(d) code cell.</li><li>Output to inspect: Events, person-time, rate, per-1,000 rate, exact CI and exponential S(90)/S(180).</li><li>Important values or observations: Whether the exponential probabilities are close to the KM probabilities.</li><li>How to interpret it: The constant-hazard assumption is strong and should be checked against the KM curve.</li><li>What to report: Report the rate with person-time and CI, then compare with KM.</li><li>Common mistakes to avoid: Using events/population instead of events/person-time, or ignoring the constant-hazard assumption.</li></ol>
+          <ol class="learning"><li>What is being asked? Estimate a readmission rate under an exponential survival model.</li><li>Statistical concept: The exponential model assumes a constant hazard; the rate is events divided by total person-time.</li><li>Do you need to write code? Yes — one rate calculation cell.</li><li>What to do in Jupyter: Run Q10(a), then Q10(d), and compare S(90)/S(180) with the earlier KM values.</li><li>Code to use: Use the verified Q10(d) code cell.</li><li>Output to inspect: Events, person-time, rate, per-1,000 rate, exact CI, exponential S(90)/S(180), and a plot comparing the fitted exponential curve with the observed KM curve.</li><li>Important values or observations: Whether the exponential probabilities are close to the KM probabilities.</li><li>How to interpret it: The constant-hazard assumption is strong and should be checked against the KM curve.</li><li>What to report: Report the rate with person-time and CI, then compare with KM.</li><li>Common mistakes to avoid: Using events/population instead of events/person-time, or ignoring the constant-hazard assumption.</li></ol>
         </section>
         
         <section class="card-section">
@@ -5374,6 +5532,25 @@ rate_ci = (
 )
 exponential_s90 = float(np.exp(-rate * 90))
 exponential_s180 = float(np.exp(-rate * 180))
+km_exp = SurvfuncRight(survival_data[&quot;time_days&quot;], survival_data[&quot;readmitted&quot;])
+exp_grid = np.linspace(0, float(survival_data[&quot;time_days&quot;].max()), 250)
+km_step_times = np.r_[0, km_exp.surv_times]
+km_step_probs = np.r_[1.0, km_exp.surv_prob]
+exp_at_km_times = np.exp(-rate * km_exp.surv_times)
+max_abs_gap = float(np.max(np.abs(km_exp.surv_prob - exp_at_km_times)))
+fig, ax = plt.subplots(figsize=(8.5, 5))
+ax.step(km_step_times, km_step_probs, where=&quot;post&quot;,
+        label=&quot;Observed Kaplan-Meier&quot;, color=&quot;#0b4f8a&quot;)
+ax.plot(exp_grid, np.exp(-rate * exp_grid), linestyle=&quot;--&quot;,
+        label=&quot;Exponential model exp(-rate × time)&quot;, color=&quot;#b45309&quot;)
+ax.set(title=&quot;Exponential assumption: Kaplan-Meier versus constant-hazard model&quot;,
+       xlabel=&quot;Days post-partum&quot;, ylabel=&quot;Readmission-free survival&quot;)
+ax.set_ylim(0, 1.02)
+ax.legend()
+plt.tight_layout()
+show_output(plt.gcf(), &quot;q10d_exponential_vs_km&quot;)
+plt.close(&quot;all&quot;)
+print(f&quot;Maximum absolute KM–exponential difference at event times = {max_abs_gap:.4f}&quot;)
 print(f&quot;Events = {events}&quot;)
 print(f&quot;Total person-time = {total_person_time:,.0f} person-days&quot;)
 print(f&quot;Rate = {rate:.6f} per person-day = {rate_per_1000:.3f} per 1,000 person-days&quot;)
@@ -5387,6 +5564,7 @@ record(&quot;Q10d&quot;, {
     &quot;ci_per_1000_person_days&quot;: [rate_ci[0] * 1000, rate_ci[1] * 1000],
     &quot;exponential_s90&quot;: exponential_s90,
     &quot;exponential_s180&quot;: exponential_s180,
+    &quot;km_exponential_max_abs_gap&quot;: max_abs_gap,
 })
 </code></pre></div>
         </section>
@@ -5398,6 +5576,7 @@ record(&quot;Q10d&quot;, {
   &quot;events&quot;: 209,
   &quot;exponential_s180&quot;: 0.5789861839469784,
   &quot;exponential_s90&quot;: 0.7609114166228408,
+  &quot;km_exponential_max_abs_gap&quot;: 0.03695289031425725,
   &quot;person_time_days&quot;: 68841.0,
   &quot;rate_per_1000_person_days&quot;: 3.0359814645342165,
   &quot;rate_per_person_day&quot;: 0.0030359814645342163
@@ -5414,7 +5593,7 @@ record(&quot;Q10d&quot;, {
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>There were 209 readmissions over 68,841 person-days, giving a rate of 3.036 per 1,000 person-days (95% CI 2.638 to 3.477). Under the constant-hazard exponential model, S(90)=0.7609 and S(180)=0.5790; compare these with the non-parametric Kaplan-Meier estimates before relying on the model.</p>
+          <p>There were 209 readmissions over 68,841 person-days, giving a rate of 3.036 per 1,000 person-days (95% CI 2.638 to 3.477). Under the constant-hazard exponential model, S(90)=0.7609 and S(180)=0.5790; compare these with the non-parametric Kaplan-Meier estimates before relying on the model. The maximum absolute difference at observed event times was 0.0370.</p>
           <p class="muted"><strong>Verified source:</strong> Q10b and Q10d outputs · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> The rate is events per person-time, not events per person. A close match at two times supports descriptive agreement but does not prove a constant hazard.</p>
           
@@ -5797,7 +5976,7 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>In the Cox model, adjusted hazard ratios were anaemia HR 1.894 (95% CI 1.443 to 2.486, p&lt;0.0001) — higher hazard at fixed covariates; caesarean HR 1.572 (95% CI 1.176 to 2.101, p=0.0022) — higher hazard at fixed covariates; age HR 1.020 (95% CI 0.998 to 1.042, p=0.0816) — no clear change in hazard at fixed covariates (analysis of 500 women and 209 events). Reference levels are anaemia = No anaemia, delivery_mode = Vaginal and age = per one-year increase. Q10f&#x27;s Schoenfeld screen flags a time trend for anaemia and caesarean, so constant hazard ratios for those terms should be treated cautiously.</p>
+          <p>In the Cox model, adjusted hazard ratios were anaemia HR 1.894 (95% CI 1.443 to 2.486, p&lt;0.0001) — higher hazard at fixed covariates; caesarean HR 1.572 (95% CI 1.176 to 2.101, p=0.0022) — higher hazard at fixed covariates; age HR 1.020 (95% CI 0.998 to 1.042, p=0.0816) — no clear change in hazard at fixed covariates (analysis of 500 women and 209 events). Reference levels are anaemia = No anaemia, delivery_mode = Vaginal and age = per one-year increase. Q10f did not flag a time trend, although the screen cannot prove proportional hazards.</p>
           <p class="muted"><strong>Verified source:</strong> Q10a, Q10e and Q10f outputs · postpartum_survival.csv</p>
           <p class="muted"><strong>Teaching note:</strong> A hazard ratio is a relative instantaneous event rate, not a risk ratio. The age point estimate is above 1 but its interval includes 1 and p&gt;0.05, so it is not clear evidence at the 5% level.</p>
           
@@ -5829,7 +6008,7 @@ record(&quot;Q10e&quot;, cox_terms.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section">
           <h4>Learning guide — the ten questions answered</h4>
-          <ol class="learning"><li>What is being asked? Check whether the Cox proportional hazards assumption is plausible.</li><li>Statistical concept: Proportional hazards means covariate hazard ratios are constant over follow-up; Schoenfeld residuals should show no time trend.</li><li>Do you need to write code? Yes — one diagnostic cell.</li><li>What to do in Jupyter: Run Q10(e), then Q10(f), and look for trends in each residual plot.</li><li>Code to use: Use the verified Q10(f) code cell.</li><li>Output to inspect: Schoenfeld residual plots, correlations with log(time), p-values and Holm-adjusted p-values.</li><li>Important values or observations: Any significant time trend after multiplicity adjustment.</li><li>How to interpret it: This statsmodels-based screen is an approximate Python diagnostic, not a definitive proportional-hazards test.</li><li>What to report: Report the diagnostic method, p-values and what a violation would imply.</li><li>Common mistakes to avoid: Declaring PH validated solely because one plot looks flat, or ignoring a clear time trend.</li></ol>
+          <ol class="learning"><li>What is being asked? Check whether the Cox proportional hazards assumption is plausible.</li><li>Statistical concept: Proportional hazards means covariate hazard ratios are constant over follow-up; Schoenfeld residuals should show no time trend.</li><li>Do you need to write code? Yes — one diagnostic cell.</li><li>What to do in Jupyter: Run Q10(e), then Q10(f), and look for trends in each residual plot.</li><li>Code to use: Use the verified Q10(f) code cell.</li><li>Output to inspect: Scaled Schoenfeld residual plots against Kaplan-Meier-transformed event time, predictor-specific time-trend tests, Holm-adjusted p-values and a global test.</li><li>Important values or observations: Any significant time trend after multiplicity adjustment.</li><li>How to interpret it: This is a Grambsch–Therneau-style Python analogue using scaled Schoenfeld residuals and Kaplan-Meier-time-transformed trend tests; it is not an exact implementation of R survival::cox.zph().</li><li>What to report: Report the scaled-residual plots, predictor-specific and global test results, adjustment method, limitation and what a violation implies.</li><li>Common mistakes to avoid: Declaring PH validated solely because one plot looks flat, or ignoring a clear time trend.</li></ol>
         </section>
         
         <section class="card-section">
@@ -5859,69 +6038,151 @@ if missing_columns:
     raise ValueError(f&quot;Q10F dataset is missing required columns: {sorted(missing_columns)}&quot;)
 
 
-schoenfeld = pd.DataFrame(
-    cox_model.schoenfeld_residuals, columns=cox_design.columns
+raw_schoenfeld = np.asarray(cox_model.schoenfeld_residuals, dtype=float)
+if raw_schoenfeld.shape != (len(survival_data), len(cox_design.columns)):
+    raise ValueError(
+        &quot;Unexpected Schoenfeld residual dimensions: &quot;
+        f&quot;{raw_schoenfeld.shape}; expected {(len(survival_data), len(cox_design.columns))}.&quot;
+    )
+event_mask = survival_data[&quot;readmitted&quot;].to_numpy(dtype=int) == 1
+event_times = survival_data.loc[event_mask, &quot;time_days&quot;].to_numpy(dtype=float)
+event_residuals = raw_schoenfeld[event_mask, :]
+finite_rows = np.isfinite(event_residuals).all(axis=1) &amp; np.isfinite(event_times)
+event_times = event_times[finite_rows]
+event_residuals = event_residuals[finite_rows, :]
+if len(event_times) &lt; 4 or (event_times &lt;= 0).any():
+    raise ValueError(&quot;At least four event-time Schoenfeld residuals with positive follow-up times are required.&quot;)
+
+# Grambsch–Therneau-style scaling and time-trend tests. The fitted
+# coefficient covariance matrix scales the Schoenfeld residual vectors.
+covariance = np.asarray(cox_model.cov_params(), dtype=float)
+scaled_values = event_residuals @ covariance * len(event_times)
+scaled = pd.DataFrame(scaled_values, columns=cox_design.columns)
+scaled[&quot;time_days&quot;] = event_times
+km_transform_fit = SurvfuncRight(
+    survival_data[&quot;time_days&quot;], survival_data[&quot;readmitted&quot;]
 )
-schoenfeld[&quot;time_days&quot;] = survival_data[&quot;time_days&quot;].to_numpy()
-plot_data = schoenfeld.dropna(subset=list(cox_design.columns)).copy()
-if len(plot_data) &lt; 3 or (plot_data[&quot;time_days&quot;] &lt;= 0).any():
-    raise ValueError(&quot;At least three Schoenfeld residual rows with positive follow-up times are required.&quot;)
-plot_data[&quot;log_time&quot;] = np.log(plot_data[&quot;time_days&quot;])
+km_indices = np.searchsorted(
+    km_transform_fit.surv_times, event_times, side=&quot;right&quot;
+) - 1
+time_transform = np.where(
+    km_indices &gt;= 0,
+    1.0 - km_transform_fit.surv_prob[np.maximum(km_indices, 0)],
+    0.0,
+)
+scaled[&quot;time_transform&quot;] = time_transform
 
 ph_rows = []
 for term in cox_design.columns:
-    rho, p_value = st.spearmanr(plot_data[term], plot_data[&quot;log_time&quot;])
+    trend = sm.OLS(
+        scaled[term].to_numpy(),
+        sm.add_constant(scaled[&quot;time_transform&quot;].to_numpy()),
+    ).fit()
+    statistic = float(trend.tvalues[1] ** 2)
+    p_value = float(st.chi2.sf(statistic, df=1))
+    rho, _ = st.spearmanr(scaled[term], scaled[&quot;time_transform&quot;])
     ph_rows.append({
         &quot;term&quot;: term,
-        &quot;spearman_rho&quot;: float(rho),
-        &quot;p_value&quot;: float(p_value),
+        &quot;scaled_residual_time_slope&quot;: float(trend.params[1]),
+        &quot;chi_square&quot;: statistic,
+        &quot;df&quot;: 1,
+        &quot;p_value&quot;: p_value,
+        &quot;spearman_rho_descriptive&quot;: float(rho),
     })
 ph_tests = pd.DataFrame(ph_rows)
 reject, p_holm, _, _ = multipletests(ph_tests[&quot;p_value&quot;], method=&quot;holm&quot;)
 ph_tests[&quot;p_holm&quot;] = p_holm
 ph_tests[&quot;flag_ph_concern&quot;] = reject
+# Joint multivariate Wald test for a common time trend across all
+# covariates. This preserves covariance between predictor-specific slopes.
+trend_design = sm.add_constant(scaled[&quot;time_transform&quot;].to_numpy())
+trend_beta = np.linalg.lstsq(trend_design, scaled_values, rcond=None)[0]
+trend_residuals = scaled_values - trend_design @ trend_beta
+residual_covariance = (
+    trend_residuals.T @ trend_residuals
+    / (len(trend_design) - trend_design.shape[1])
+)
+slope_variance_factor = float(np.linalg.inv(trend_design.T @ trend_design)[1, 1])
+slope_covariance = residual_covariance * slope_variance_factor
+global_slope = trend_beta[1, :]
+global_stat = float(
+    global_slope @ np.linalg.pinv(slope_covariance) @ global_slope
+)
+global_df = int(len(cox_design.columns))
+global_p = float(st.chi2.sf(global_stat, global_df))
 
-fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 3.8))
+fig, axes = plt.subplots(1, len(cox_design.columns), figsize=(13, 4))
 for axis, term in zip(np.atleast_1d(axes), cox_design.columns):
-    axis.scatter(plot_data[&quot;log_time&quot;], plot_data[term], alpha=0.5, s=18)
-    slope, intercept = np.polyfit(plot_data[&quot;log_time&quot;], plot_data[term], 1)
-    x_line = np.linspace(plot_data[&quot;log_time&quot;].min(),
-                         plot_data[&quot;log_time&quot;].max(), 50)
-    axis.plot(x_line, intercept + slope * x_line, color=&quot;#dc2626&quot;)
-    axis.set(title=f&quot;Schoenfeld: {term}&quot;, xlabel=&quot;log(time)&quot;, ylabel=&quot;Residual&quot;)
+    axis.scatter(scaled[&quot;time_transform&quot;], scaled[term], alpha=0.55, s=18)
+    smooth = sm.nonparametric.lowess(
+        scaled[term].to_numpy(), scaled[&quot;time_transform&quot;].to_numpy(),
+        frac=0.65, return_sorted=True,
+    )
+    axis.plot(smooth[:, 0], smooth[:, 1], color=&quot;#dc2626&quot;, linewidth=2)
+    axis.axhline(0, color=&quot;#64748b&quot;, linestyle=&quot;--&quot;, linewidth=1)
+    axis.set(title=f&quot;Scaled Schoenfeld: {term}&quot;,
+             xlabel=&quot;KM-transformed event time&quot;, ylabel=&quot;Scaled residual&quot;)
 plt.tight_layout()
-show_output(plt.gcf(), &quot;q10f_schoenfeld&quot;)
+show_output(plt.gcf(), &quot;q10f_scaled_schoenfeld&quot;)
 plt.close(&quot;all&quot;)
 
-show_publication_table(ph_tests, caption=&quot;STAT 8100 ph tests&quot;, note=&quot;Descriptive or model-derived estimates; interpret alongside the accompanying methods, assumptions and missing-data rules.&quot;, name=&quot;ph_tests&quot;, index=False)
-print(&quot;This is a Schoenfeld-residual screening test using statsmodels 0.15; &quot;
-      &quot;it is an approximate Python diagnostic, not a definitive proportional-hazards test.&quot;)
-record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
+show_publication_table(
+    ph_tests, caption=&quot;STAT 8100 scaled Schoenfeld PH tests&quot;,
+    note=&quot;Each 1-df trend test assesses whether scaled Schoenfeld residuals vary systematically with KM-transformed event time; Holm adjustment controls the family-wise error across predictors.&quot;,
+    name=&quot;ph_tests&quot;, index=False,
+)
+print(&quot;Formal Python diagnostic: 1-df time-trend tests of scaled Schoenfeld residuals (KM-transformed event time); this is a Grambsch–Therneau-style analogue, not an exact implementation of R survival::cox.zph().&quot;)
+print(f&quot;Global PH trend test: chi-square({global_df}) = {global_stat:.3f}, p = {global_p:.4g}&quot;)
+for row in ph_tests.itertuples(index=False):
+    print(f&quot;{row.term}: Holm-adjusted p = {row.p_holm:.4g}; &quot;
+          f&quot;{&#x27;potential PH violation&#x27; if row.flag_ph_concern else &#x27;no detected time trend&#x27;}&quot;)
+record(&quot;Q10f&quot;, {
+    &quot;predictor_tests&quot;: ph_tests.to_dict(orient=&quot;records&quot;),
+    &quot;global_chi_square&quot;: global_stat, &quot;global_df&quot;: global_df,
+    &quot;global_p&quot;: global_p, &quot;residual_type&quot;: &quot;scaled Schoenfeld&quot;,
+    &quot;time_transform&quot;: &quot;km&quot;,
+})
 </code></pre></div>
         </section>
-        <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">[
-  {
-    &quot;flag_ph_concern&quot;: true,
-    &quot;p_holm&quot;: 3.021391502156348e-10,
-    &quot;p_value&quot;: 1.510695751078174e-10,
-    &quot;spearman_rho&quot;: 0.4244187577868859,
-    &quot;term&quot;: &quot;anaemia&quot;
-  },
-  {
-    &quot;flag_ph_concern&quot;: true,
-    &quot;p_holm&quot;: 3.4766126130679167e-14,
-    &quot;p_value&quot;: 1.1588708710226389e-14,
-    &quot;spearman_rho&quot;: 0.5007106992568828,
-    &quot;term&quot;: &quot;caesarean&quot;
-  },
-  {
-    &quot;flag_ph_concern&quot;: false,
-    &quot;p_holm&quot;: 0.7357945020654691,
-    &quot;p_value&quot;: 0.7357945020654691,
-    &quot;spearman_rho&quot;: -0.023477950844014106,
-    &quot;term&quot;: &quot;age&quot;
-  }
-]</pre></section>
+        <section class="card-section"><h4>Verified output from the executed notebook</h4><pre class="verified-output">{
+  &quot;global_chi_square&quot;: 3.7853298046985344,
+  &quot;global_df&quot;: 3,
+  &quot;global_p&quot;: 0.28559713809280185,
+  &quot;predictor_tests&quot;: [
+    {
+      &quot;chi_square&quot;: 0.6864880305091947,
+      &quot;df&quot;: 1,
+      &quot;flag_ph_concern&quot;: false,
+      &quot;p_holm&quot;: 0.8147230134132808,
+      &quot;p_value&quot;: 0.4073615067066404,
+      &quot;scaled_residual_time_slope&quot;: 0.6963742721478817,
+      &quot;spearman_rho_descriptive&quot;: 0.3198431744034215,
+      &quot;term&quot;: &quot;anaemia&quot;
+    },
+    {
+      &quot;chi_square&quot;: 2.4150514568351378,
+      &quot;df&quot;: 1,
+      &quot;flag_ph_concern&quot;: false,
+      &quot;p_holm&quot;: 0.3605220632820946,
+      &quot;p_value&quot;: 0.12017402109403152,
+      &quot;scaled_residual_time_slope&quot;: 1.3983026890933772,
+      &quot;spearman_rho_descriptive&quot;: 0.40223802675580417,
+      &quot;term&quot;: &quot;caesarean&quot;
+    },
+    {
+      &quot;chi_square&quot;: 0.31334679157817236,
+      &quot;df&quot;: 1,
+      &quot;flag_ph_concern&quot;: false,
+      &quot;p_holm&quot;: 0.8147230134132808,
+      &quot;p_value&quot;: 0.5756336851490824,
+      &quot;scaled_residual_time_slope&quot;: -0.03565530630141416,
+      &quot;spearman_rho_descriptive&quot;: -0.020565520630942594,
+      &quot;term&quot;: &quot;age&quot;
+    }
+  ],
+  &quot;residual_type&quot;: &quot;scaled Schoenfeld&quot;,
+  &quot;time_transform&quot;: &quot;km&quot;
+}</pre></section>
         <section class="card-section two-col">
           <div>
             <h4>Interpretation guidance</h4>
@@ -5934,9 +6195,9 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>The Schoenfeld-residual screen gave anaemia: Spearman rho=0.424, raw p&lt;0.0001, Holm p&lt;0.0001 (concern); caesarean: Spearman rho=0.501, raw p&lt;0.0001, Holm p&lt;0.0001 (concern); age: Spearman rho=-0.023, raw p=0.7358, Holm p=0.7358 (no flagged concern). A time trend remains for anaemia, caesarean after adjustment, so constant hazard ratios are questionable for those terms.</p>
+          <p>Scaled Schoenfeld residual diagnostics gave anaemia: scaled-residual time-trend chi-square=0.686, raw p=0.4074, Holm p=0.8147 (no detected trend); caesarean: scaled-residual time-trend chi-square=2.415, raw p=0.1202, Holm p=0.3605 (no detected trend); age: scaled-residual time-trend chi-square=0.313, raw p=0.5756, Holm p=0.8147 (no detected trend). No predictor has a flagged time trend after Holm adjustment, but this does not prove proportional hazards. Global trend test: chi-square(3)=3.785, p=0.2856.</p>
           <p class="muted"><strong>Verified source:</strong> Q10f output · postpartum_survival.csv</p>
-          <p class="muted"><strong>Teaching note:</strong> This is an approximate statsmodels screening test in Python, not a definitive proportional-hazards test. A violation suggests time-varying effects or stratification.</p>
+          <p class="muted"><strong>Teaching note:</strong> The Python code uses scaled Schoenfeld residuals and Kaplan-Meier-time-transformed trend tests as a Grambsch–Therneau-style analogue; it is not an exact implementation of R survival::cox.zph(). Inspect the residual plots and consider time-varying effects or stratification when a violation is indicated.</p>
           
         </section>
         <section class="card-section">
@@ -5953,7 +6214,7 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
     <section class="panel" id="reporting-templates">
       <h2>Reporting templates with worked verified examples</h2>
       <p class="muted">Each generic pattern keeps placeholders as a reusable sentence frame. Directly underneath, a worked example fills every placeholder with values from the executed notebook; the same examples also appear in the individual question cards.</p>
-      <details class="template-example"><summary>Descriptive statistics</summary><h5>Reusable pattern</h5><pre>In the simulated teaching cohort, {variable} had n={n} non-missing observations (mean={mean}, SD={sd}, median={median}, IQR={iqr}). {n_missing} records were missing.</pre><h5>Worked example from <a href="#Q2b">Q2b</a></h5><p class="worked-report">Haemoglobin used 382 non-missing values (mean 11.49 g/dL, SD 1.42, median 11.50, IQR 1.97); 18 records were missing. BMI had 10 missing values, whereas birthweight used all 400 records (mean 3,046.89 g, SD 442.44).</p><p class="muted"><strong>Verified source:</strong> Q2b output · anc_cohort.csv · <strong>Teaching note:</strong> Report n beside each summary. The differing denominators explain why later anaemia analyses use fewer than the full cohort.</p></details><details class="template-example"><summary>Probability</summary><h5>Reusable pattern</h5><pre>The sample proportion of {event} was {x}/{n} = {p:.4f}. This estimates the underlying probability but is not itself a theoretical probability.</pre><h5>Worked example from <a href="#Q1a">Q1a</a></h5><p class="worked-report">In the simulated ANC cohort (n=400), 47/400 (0.1175) preterm delivery and 43/400 (0.1075) low birth weight. These are observed sample proportions from the recorded outcome flags, not known population probabilities.</p><p class="muted"><strong>Verified source:</strong> Q1a output · anc_cohort.csv · <strong>Teaching note:</strong> Both outcome flags are complete for every record here. Do not switch to the smaller anaemia denominator used later.</p></details><details class="template-example"><summary>Correlation</summary><h5>Reusable pattern</h5><pre>{x} and {y} showed {strength} {direction} association (Pearson r={r}, p={p}; Spearman rho={rho}). Because the data are observational, this is not causal.</pre><h5>Worked example from <a href="#Q2d">Q2d</a></h5><p class="worked-report">Gestational age and birthweight showed a positive association (Pearson r=0.365, 95% CI 0.277 to 0.447, p&lt;0.0001; Spearman rho=0.331, p&lt;0.0001; n=400). The rank-based estimate is close to the Pearson estimate, which is reassuring, but the scatterplot and influence diagnostics are still needed before ruling out influential points.</p><p class="muted"><strong>Verified source:</strong> Q2c and Q2d outputs · anc_cohort.csv · <strong>Teaching note:</strong> Report both coefficients and inspect the scatterplot first. An observational association is not evidence that gestational age causes birthweight.</p></details><details class="template-example"><summary>Confidence interval</summary><h5>Reusable pattern</h5><pre>The estimated {parameter} was {estimate} with a 95% confidence interval of ({low}, {high}), computed using {method}.</pre><h5>Worked example from <a href="#Q3a">Q3a</a></h5><p class="worked-report">Mean birthweight was 3,046.89 g (SD 442.44, n=400, df=399); SE = SD/sqrt(n) = 22.12 g and the critical t value is 1.966. The 95% t interval was 3,003.40 to 3,090.38 g, matching the SciPy endpoints 3,003.40 to 3,090.38 g.</p><p class="muted"><strong>Verified source:</strong> Q3a output · anc_cohort.csv · <strong>Teaching note:</strong> The interval targets the population mean, not the range of individual births. A 95% procedure has long-run coverage under its assumptions.</p></details><details class="template-example"><summary>Independent t-test</summary><h5>Reusable pattern</h5><pre>Mean {outcome} was {mean1} in {group1} (n={n1}) and {mean2} in {group2} (n={n2}). Welch&#x27;s t-test gave a mean difference of {diff} (95% CI {low} to {high}), t={t}, df={df}, p={p}.</pre><h5>Worked example from <a href="#Q4">Q4</a></h5><p class="worked-report">Mean birthweight was 3,125.79 g with IPTp3 Yes (n=243) and 2,924.78 g with No (n=157), a difference of 201.00 g (Yes minus No; Welch 95% CI 112.76 to 289.24; t=4.48, df=317.4, p&lt;0.0001). Levene p=0.8128 and rank-sum p&lt;0.0001 give context for the assumption check and sensitivity analysis.</p><p class="muted"><strong>Verified source:</strong> Q4 output · anc_cohort.csv · <strong>Teaching note:</strong> Welch&#x27;s test does not assume equal variances. Report the size and precision of the difference and keep the wording observational, not causal.</p></details><details class="template-example"><summary>Paired t-test</summary><h5>Reusable pattern</h5><pre>Among {n} paired women, mean {outcome} changed by {change} (95% CI {low} to {high}); paired t={t}, p={p}.</pre><h5>Worked example from <a href="#Q5">Q5</a></h5><p class="worked-report">Among 60 paired women, mean systolic blood pressure was 112.20 mmHg at booking and 115.87 mmHg at 36 weeks. The mean within-woman change was 3.67 mmHg (95% CI 1.36 to 5.98; paired t=3.17, p=0.0024), whereas the incorrect independent test gives p=0.0848 because it ignores the id linkage.</p><p class="muted"><strong>Verified source:</strong> Q5 output · bp_paired.csv · <strong>Teaching note:</strong> Analyse the 60 paired differences, not 120 independent observations. Shapiro-Wilk and the paired-difference plot support checking the t assumption.</p></details><details class="template-example"><summary>ANOVA</summary><h5>Reusable pattern</h5><pre>One-way ANOVA comparing {outcome} across {groups} gave F({df_between},{df_within})={F}, p={p}. Tukey-adjusted pairwise comparisons are reported with 95% CIs and adjusted p-values.</pre><h5>Worked example from <a href="#Q6">Q6</a></h5><p class="worked-report">One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001).</p><p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv · <strong>Teaching note:</strong> Because Levene is significant, treat equal-variance ANOVA/Tukey as assumption-dependent and give Alexander-Govern/Kruskal-Wallis more weight. Tukey differences are reported as group2 minus group1, matching statsmodels&#x27; direction.</p></details><details class="template-example"><summary>Chi-square test</summary><h5>Reusable pattern</h5><pre>The association between {variable1} and {variable2} was examined in a {r}x{c} table (minimum expected count={min_expected}). Chi-square={chi2}, df={df}, p={p}.</pre><h5>Worked example from <a href="#Q7a">Q7a</a></h5><p class="worked-report">By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p><p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv · <strong>Teaching note:</strong> Report counts and row percentages; table is descriptive before chi-square inference.</p></details><details class="template-example"><summary>Proportion test</summary><h5>Reusable pattern</h5><pre>The observed proportion was {x}/{n}={p_hat:.4f}. Against the null value {p0}, {test} gave p={p_value}; the 95% {ci_method} interval was ({low}, {high}).</pre><h5>Worked example from <a href="#Q7b">Q7b</a></h5><p class="worked-report">By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p><p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv · <strong>Teaching note:</strong> Check expected counts before trusting chi-square approximation; association is not causation.</p></details><details class="template-example"><summary>Linear regression</summary><h5>Reusable pattern</h5><pre>In the model {formula}, the adjusted coefficient for {term} was {coef} (95% CI {low} to {high}, p={p}). R-squared={r2} and adjusted R-squared={adj_r2}; n={n}.</pre><h5>Worked example from <a href="#Q8b">Q8b</a></h5><p class="worked-report">In the adjusted model (n=390 after excluding 10 records with missing BMI), estimated mean birthweight differences were IPTp3 Yes versus No: 177.16 g (95% CI 94.46 to 259.86, p&lt;0.0001); per additional week of gestational age: 57.40 g (95% CI 40.77 to 74.03, p&lt;0.0001); per unit of BMI: 12.16 g (95% CI 1.76 to 22.55, p=0.0220); per additional ANC visit: 23.62 g (95% CI 2.46 to 44.77, p=0.0287). R-squared=0.183 and adjusted R-squared=0.174.</p><p class="muted"><strong>Verified source:</strong> Q8b output · anc_cohort.csv · <strong>Teaching note:</strong> Name the reference level &#x27;IPTp3 No&#x27; and the complete-case denominator. Coefficients are conditional associations from observational data.</p></details><details class="template-example"><summary>Logistic regression</summary><h5>Reusable pattern</h5><pre>In the logistic model {formula}, {term} had an adjusted odds ratio of {or} (95% CI {low} to {high}, p={p}). Odds ratios are not risk ratios; the data are observational.</pre><h5>Worked example from <a href="#Q9">Q9</a></h5><p class="worked-report">Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p><p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv · <strong>Teaching note:</strong> Odds ratios are not risk ratios, and the data are observational. Report adjusted ORs with CIs/p and scenario probabilities.</p></details><details class="template-example"><summary>Kaplan-Meier analysis</summary><h5>Reusable pattern</h5><pre>Kaplan-Meier estimated event-free survival of {s1:.4f} at {t1} days (95% CI {l1} to {u1}) and {s2:.4f} at {t2} days (95% CI {l2} to {u2}). Median survival was {median}.</pre><h5>Worked example from <a href="#Q10b">Q10b</a></h5><p class="worked-report">Kaplan-Meier estimated readmission-free survival as 0.7637 at 90 days (95% CI 0.7225 to 0.7996) and 0.5894 at 180 days (95% CI 0.5377 to 0.6374). Median survival was 233 days (95% CI 202 to 260); 313 women remained at risk at day 90 and 152 at day 180.</p><p class="muted"><strong>Verified source:</strong> Q10b output · postpartum_survival.csv · <strong>Teaching note:</strong> Median observed follow-up and median survival are different quantities. Numbers at risk show where the tail of the curve is least precise.</p></details><details class="template-example"><summary>Log-rank test</summary><h5>Reusable pattern</h5><pre>Survival curves differed by {grouping} (log-rank chi-square={chi2}, df={df}, p={p}). This unadjusted test does not establish causation.</pre><h5>Worked example from <a href="#Q10c">Q10c</a></h5><p class="worked-report">Kaplan-Meier curves differed by anaemia status (log-rank chi-square=22.57, df=1, p&lt;0.0001); median readmission-free survival was Anaemia 169 days; No anaemia 311 days. The test compares the entire observed curve history, not only the medians.</p><p class="muted"><strong>Verified source:</strong> Q10c output · postpartum_survival.csv · <strong>Teaching note:</strong> The log-rank test is unadjusted and observational. Q10e adds covariates and Q10f checks the proportional-hazards assumption.</p></details><details class="template-example"><summary>Exponential survival rate</summary><h5>Reusable pattern</h5><pre>There were {events} events over {person_time} person-days, giving a rate of {rate:.6f} per person-day ({rate1000:.2f} per 1,000 person-days; 95% CI {low} to {high}). This assumes a constant hazard.</pre><h5>Worked example from <a href="#Q10d">Q10d</a></h5><p class="worked-report">There were 209 readmissions over 68,841 person-days, giving a rate of 3.036 per 1,000 person-days (95% CI 2.638 to 3.477). Under the constant-hazard exponential model, S(90)=0.7609 and S(180)=0.5790; compare these with the non-parametric Kaplan-Meier estimates before relying on the model.</p><p class="muted"><strong>Verified source:</strong> Q10b and Q10d outputs · postpartum_survival.csv · <strong>Teaching note:</strong> The rate is events per person-time, not events per person. A close match at two times supports descriptive agreement but does not prove a constant hazard.</p></details><details class="template-example"><summary>Cox regression</summary><h5>Reusable pattern</h5><pre>In the Cox model {formula}, {term} had an adjusted hazard ratio of {hr} (95% CI {low} to {high}, p={p}). A hazard ratio is not a risk ratio.</pre><h5>Worked example from <a href="#Q10e">Q10e</a></h5><p class="worked-report">In the Cox model, adjusted hazard ratios were anaemia HR 1.894 (95% CI 1.443 to 2.486, p&lt;0.0001) — higher hazard at fixed covariates; caesarean HR 1.572 (95% CI 1.176 to 2.101, p=0.0022) — higher hazard at fixed covariates; age HR 1.020 (95% CI 0.998 to 1.042, p=0.0816) — no clear change in hazard at fixed covariates (analysis of 500 women and 209 events). Reference levels are anaemia = No anaemia, delivery_mode = Vaginal and age = per one-year increase. Q10f&#x27;s Schoenfeld screen flags a time trend for anaemia and caesarean, so constant hazard ratios for those terms should be treated cautiously.</p><p class="muted"><strong>Verified source:</strong> Q10a, Q10e and Q10f outputs · postpartum_survival.csv · <strong>Teaching note:</strong> A hazard ratio is a relative instantaneous event rate, not a risk ratio. The age point estimate is above 1 but its interval includes 1 and p&gt;0.05, so it is not clear evidence at the 5% level.</p></details>
+      <details class="template-example"><summary>Descriptive statistics</summary><h5>Reusable pattern</h5><pre>In the simulated teaching cohort, {variable} had n={n} non-missing observations (mean={mean}, SD={sd}, median={median}, IQR={iqr}). {n_missing} records were missing.</pre><h5>Worked example from <a href="#Q2b">Q2b</a></h5><p class="worked-report">Haemoglobin used 382 non-missing values (mean 11.49 g/dL, SD 1.42, median 11.50, IQR 1.97); 18 records were missing. BMI had 10 missing values, whereas birthweight used all 400 records (mean 3,046.89 g, SD 442.44).</p><p class="muted"><strong>Verified source:</strong> Q2b output · anc_cohort.csv · <strong>Teaching note:</strong> Report n beside each summary. The differing denominators explain why later anaemia analyses use fewer than the full cohort.</p></details><details class="template-example"><summary>Probability</summary><h5>Reusable pattern</h5><pre>The sample proportion of {event} was {x}/{n} = {p:.4f}. This estimates the underlying probability but is not itself a theoretical probability.</pre><h5>Worked example from <a href="#Q1a">Q1a</a></h5><p class="worked-report">In the simulated ANC cohort (n=400), 47/400 (0.1175) preterm delivery and 43/400 (0.1075) low birth weight. These are observed sample proportions from the recorded outcome flags, not known population probabilities.</p><p class="muted"><strong>Verified source:</strong> Q1a output · anc_cohort.csv · <strong>Teaching note:</strong> Both outcome flags are complete for every record here. Do not switch to the smaller anaemia denominator used later.</p></details><details class="template-example"><summary>Correlation</summary><h5>Reusable pattern</h5><pre>{x} and {y} showed {strength} {direction} association (Pearson r={r}, p={p}; Spearman rho={rho}). Because the data are observational, this is not causal.</pre><h5>Worked example from <a href="#Q2d">Q2d</a></h5><p class="worked-report">Gestational age and birthweight showed a positive association (Pearson r=0.365, 95% CI 0.277 to 0.447, p&lt;0.0001; Spearman rho=0.331, p&lt;0.0001; n=400). The rank-based estimate is close to the Pearson estimate, which is reassuring, but the scatterplot and influence diagnostics are still needed before ruling out influential points.</p><p class="muted"><strong>Verified source:</strong> Q2c and Q2d outputs · anc_cohort.csv · <strong>Teaching note:</strong> Report both coefficients and inspect the scatterplot first. An observational association is not evidence that gestational age causes birthweight.</p></details><details class="template-example"><summary>Confidence interval</summary><h5>Reusable pattern</h5><pre>The estimated {parameter} was {estimate} with a 95% confidence interval of ({low}, {high}), computed using {method}.</pre><h5>Worked example from <a href="#Q3a">Q3a</a></h5><p class="worked-report">Mean birthweight was 3,046.89 g (SD 442.44, n=400, df=399); SE = SD/sqrt(n) = 22.12 g and the critical t value is 1.966. The 95% t interval was 3,003.40 to 3,090.38 g, matching the SciPy endpoints 3,003.40 to 3,090.38 g.</p><p class="muted"><strong>Verified source:</strong> Q3a output · anc_cohort.csv · <strong>Teaching note:</strong> The interval targets the population mean, not the range of individual births. A 95% procedure has long-run coverage under its assumptions.</p></details><details class="template-example"><summary>Independent t-test</summary><h5>Reusable pattern</h5><pre>Mean {outcome} was {mean1} in {group1} (n={n1}) and {mean2} in {group2} (n={n2}). Welch&#x27;s t-test gave a mean difference of {diff} (95% CI {low} to {high}), t={t}, df={df}, p={p}.</pre><h5>Worked example from <a href="#Q4">Q4</a></h5><p class="worked-report">Mean birthweight was 3,125.79 g with IPTp3 Yes (n=243) and 2,924.78 g with No (n=157), a difference of 201.00 g (Yes minus No; Welch 95% CI 112.76 to 289.24; t=4.48, df=317.4, p&lt;0.0001). Levene p=0.8128 and rank-sum p&lt;0.0001 give context for the assumption check and sensitivity analysis.</p><p class="muted"><strong>Verified source:</strong> Q4 output · anc_cohort.csv · <strong>Teaching note:</strong> Welch&#x27;s test does not assume equal variances. Report the size and precision of the difference and keep the wording observational, not causal.</p></details><details class="template-example"><summary>Paired t-test</summary><h5>Reusable pattern</h5><pre>Among {n} paired women, mean {outcome} changed by {change} (95% CI {low} to {high}); paired t={t}, p={p}.</pre><h5>Worked example from <a href="#Q5">Q5</a></h5><p class="worked-report">Among 60 paired women, mean systolic blood pressure was 112.20 mmHg at booking and 115.87 mmHg at 36 weeks. The mean within-woman change was 3.67 mmHg (95% CI 1.36 to 5.98; paired t=3.17, p=0.0024), whereas the incorrect independent test gives p=0.0848 because it ignores the id linkage.</p><p class="muted"><strong>Verified source:</strong> Q5 output · bp_paired.csv · <strong>Teaching note:</strong> Analyse the 60 paired differences, not 120 independent observations. Shapiro-Wilk and the paired-difference plot support checking the t assumption.</p></details><details class="template-example"><summary>ANOVA</summary><h5>Reusable pattern</h5><pre>One-way ANOVA comparing {outcome} across {groups} gave F({df_between},{df_within})={F}, p={p}. Tukey-adjusted pairwise comparisons are reported with 95% CIs and adjusted p-values.</pre><h5>Worked example from <a href="#Q6">Q6</a></h5><p class="worked-report">One-way ANOVA comparing haemoglobin across facility type gave F(2,379)=11.36, p&lt;0.0001; Levene p=0.0433, Alexander-Govern A=20.57 (p&lt;0.0001) and Kruskal-Wallis H=18.54, p&lt;0.0001. Tukey-adjusted pairwise differences: Rural minus Peri-urban = -0.11 g/dL (95% CI -0.53 to 0.32, adjusted p=0.8222); Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.03, adjusted p=0.0005); Urban minus Rural = 0.75 g/dL (95% CI 0.33 to 1.16, adjusted p=0.0001). Games-Howell unequal-variance pairwise results: Urban minus Peri-urban = 0.64 g/dL (95% CI 0.24 to 1.04, adjusted p=0.0007); Urban minus Rural = 0.75 g/dL (95% CI 0.34 to 1.16, adjusted p&lt;0.0001); Peri-urban minus Rural = 0.11 g/dL (95% CI -0.29 to 0.50, adjusted p=0.8010).</p><p class="muted"><strong>Verified source:</strong> Q6 output — anc_cohort.csv · <strong>Teaching note:</strong> Because Levene is significant, treat equal-variance ANOVA/Tukey as assumption-dependent and give Alexander-Govern/Kruskal-Wallis more weight. Tukey differences are reported as group2 minus group1, matching statsmodels&#x27; direction.</p></details><details class="template-example"><summary>Chi-square test</summary><h5>Reusable pattern</h5><pre>The association between {variable1} and {variable2} was examined in a {r}x{c} table (minimum expected count={min_expected}). Chi-square={chi2}, df={df}, p={p}.</pre><h5>Worked example from <a href="#Q7a">Q7a</a></h5><p class="worked-report">By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p><p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv · <strong>Teaching note:</strong> Report counts and row percentages; table is descriptive before chi-square inference.</p></details><details class="template-example"><summary>Proportion test</summary><h5>Reusable pattern</h5><pre>The observed proportion was {x}/{n}={p_hat:.4f}. Against the null value {p0}, {test} gave p={p_value}; the 95% {ci_method} interval was ({low}, {high}).</pre><h5>Worked example from <a href="#Q7b">Q7b</a></h5><p class="worked-report">By education, anaemia prevalence was None 24/53 (45.28%); Primary 67/201 (33.33%); Secondary+ 48/128 (37.50%). Chi-square=2.69, df=2, p=0.2605; minimum expected count 19.29.</p><p class="muted"><strong>Verified source:</strong> Q7a output — anc_cohort.csv · <strong>Teaching note:</strong> Check expected counts before trusting chi-square approximation; association is not causation.</p></details><details class="template-example"><summary>Linear regression</summary><h5>Reusable pattern</h5><pre>In the model {formula}, the adjusted coefficient for {term} was {coef} (95% CI {low} to {high}, p={p}). R-squared={r2} and adjusted R-squared={adj_r2}; n={n}.</pre><h5>Worked example from <a href="#Q8b">Q8b</a></h5><p class="worked-report">In the adjusted model (n=390 after excluding 10 records with missing BMI), estimated mean birthweight differences were IPTp3 Yes versus No: 177.16 g (95% CI 94.46 to 259.86, p&lt;0.0001); per additional week of gestational age: 57.40 g (95% CI 40.77 to 74.03, p&lt;0.0001); per unit of BMI: 12.16 g (95% CI 1.76 to 22.55, p=0.0220); per additional ANC visit: 23.62 g (95% CI 2.46 to 44.77, p=0.0287). R-squared=0.183 and adjusted R-squared=0.174.</p><p class="muted"><strong>Verified source:</strong> Q8b output · anc_cohort.csv · <strong>Teaching note:</strong> Name the reference level &#x27;IPTp3 No&#x27; and the complete-case denominator. Coefficients are conditional associations from observational data.</p></details><details class="template-example"><summary>Logistic regression</summary><h5>Reusable pattern</h5><pre>In the logistic model {formula}, {term} had an adjusted odds ratio of {or} (95% CI {low} to {high}, p={p}). Odds ratios are not risk ratios; the data are observational.</pre><h5>Worked example from <a href="#Q9">Q9</a></h5><p class="worked-report">Logistic regression (n=382) gave anaemia OR 2.200 (95% CI 1.183 to 4.093, p=0.0127) and anc_visits OR 0.833 (95% CI 0.700 to 0.990, p=0.0385). Predicted preterm probability at age 25, ANC 4: anaemia Yes 20.90%, No 10.72%.</p><p class="muted"><strong>Verified source:</strong> Q9 output — anc_cohort.csv · <strong>Teaching note:</strong> Odds ratios are not risk ratios, and the data are observational. Report adjusted ORs with CIs/p and scenario probabilities.</p></details><details class="template-example"><summary>Kaplan-Meier analysis</summary><h5>Reusable pattern</h5><pre>Kaplan-Meier estimated event-free survival of {s1:.4f} at {t1} days (95% CI {l1} to {u1}) and {s2:.4f} at {t2} days (95% CI {l2} to {u2}). Median survival was {median}.</pre><h5>Worked example from <a href="#Q10b">Q10b</a></h5><p class="worked-report">Kaplan-Meier estimated readmission-free survival as 0.7637 at 90 days (95% CI 0.7225 to 0.7996) and 0.5894 at 180 days (95% CI 0.5377 to 0.6374). Median survival was 233 days (95% CI 202 to 260); 313 women remained at risk at day 90 and 152 at day 180.</p><p class="muted"><strong>Verified source:</strong> Q10b output · postpartum_survival.csv · <strong>Teaching note:</strong> Median observed follow-up and median survival are different quantities. Numbers at risk show where the tail of the curve is least precise.</p></details><details class="template-example"><summary>Log-rank test</summary><h5>Reusable pattern</h5><pre>Survival curves differed by {grouping} (log-rank chi-square={chi2}, df={df}, p={p}). This unadjusted test does not establish causation.</pre><h5>Worked example from <a href="#Q10c">Q10c</a></h5><p class="worked-report">Kaplan-Meier curves differed by anaemia status (log-rank chi-square=22.57, df=1, p&lt;0.0001); median readmission-free survival was Anaemia 169 days; No anaemia 311 days. The test compares the entire observed curve history, not only the medians.</p><p class="muted"><strong>Verified source:</strong> Q10c output · postpartum_survival.csv · <strong>Teaching note:</strong> The log-rank test is unadjusted and observational. Q10e adds covariates and Q10f checks the proportional-hazards assumption.</p></details><details class="template-example"><summary>Exponential survival rate</summary><h5>Reusable pattern</h5><pre>There were {events} events over {person_time} person-days, giving a rate of {rate:.6f} per person-day ({rate1000:.2f} per 1,000 person-days; 95% CI {low} to {high}). This assumes a constant hazard.</pre><h5>Worked example from <a href="#Q10d">Q10d</a></h5><p class="worked-report">There were 209 readmissions over 68,841 person-days, giving a rate of 3.036 per 1,000 person-days (95% CI 2.638 to 3.477). Under the constant-hazard exponential model, S(90)=0.7609 and S(180)=0.5790; compare these with the non-parametric Kaplan-Meier estimates before relying on the model. The maximum absolute difference at observed event times was 0.0370.</p><p class="muted"><strong>Verified source:</strong> Q10b and Q10d outputs · postpartum_survival.csv · <strong>Teaching note:</strong> The rate is events per person-time, not events per person. A close match at two times supports descriptive agreement but does not prove a constant hazard.</p></details><details class="template-example"><summary>Cox regression</summary><h5>Reusable pattern</h5><pre>In the Cox model {formula}, {term} had an adjusted hazard ratio of {hr} (95% CI {low} to {high}, p={p}). A hazard ratio is not a risk ratio.</pre><h5>Worked example from <a href="#Q10e">Q10e</a></h5><p class="worked-report">In the Cox model, adjusted hazard ratios were anaemia HR 1.894 (95% CI 1.443 to 2.486, p&lt;0.0001) — higher hazard at fixed covariates; caesarean HR 1.572 (95% CI 1.176 to 2.101, p=0.0022) — higher hazard at fixed covariates; age HR 1.020 (95% CI 0.998 to 1.042, p=0.0816) — no clear change in hazard at fixed covariates (analysis of 500 women and 209 events). Reference levels are anaemia = No anaemia, delivery_mode = Vaginal and age = per one-year increase. Q10f did not flag a time trend, although the screen cannot prove proportional hazards.</p><p class="muted"><strong>Verified source:</strong> Q10a, Q10e and Q10f outputs · postpartum_survival.csv · <strong>Teaching note:</strong> A hazard ratio is a relative instantaneous event rate, not a risk ratio. The age point estimate is above 1 but its interval includes 1 and p&gt;0.05, so it is not clear evidence at the 5% level.</p></details>
     </section>
 
     <section class="panel">
@@ -5968,7 +6229,7 @@ record(&quot;Q10f&quot;, ph_tests.to_dict(orient=&quot;records&quot;))
   </main>
 </div>
 <footer>STAT 8100 companion · generated from the same verified code cells as the delivered Jupyter notebook.</footer>
-<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "ADCFD65ACE86B1E11675C033D00B2122093AFBF5283DEF0996C4823EF48A77D1"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741897, "hazard_ratio": 1.8939659651453182, "hr_ci_high": 2.485838807576844, "hr_ci_low": 1.4430167660893074, "p_value": 4.160840042411131e-06, "term": "anaemia"}, {"coefficient": 0.4523878494130524, "hazard_ratio": 1.5720615535033595, "hr_ci_high": 2.1013613778432236, "hr_ci_low": 1.1760840158487855, "p_value": 0.0022477535129053865, "term": "caesarean"}, {"coefficient": 0.019581413484567753, "hazard_ratio": 1.0197743868674463, "hr_ci_high": 1.0424955121736947, "hr_ci_low": 0.9975484670840551, "p_value": 0.08157016853329746, "term": "age"}], "Q10f": [{"flag_ph_concern": true, "p_holm": 3.021391502156348e-10, "p_value": 1.510695751078174e-10, "spearman_rho": 0.4244187577868859, "term": "anaemia"}, {"flag_ph_concern": true, "p_holm": 3.4766126130679167e-14, "p_value": 1.1588708710226389e-14, "spearman_rho": 0.5007106992568828, "term": "caesarean"}, {"flag_ph_concern": false, "p_holm": 0.7357945020654691, "p_value": 0.7357945020654691, "spearman_rho": -0.023477950844014106, "term": "age"}], "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"All": {"All": 400, "Preterm": 47, "Term": 353}, "Low birthweight": {"All": 43, "Preterm": 14, "Term": 29}, "Normal birthweight": {"All": 357, "Preterm": 33, "Term": 324}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659685, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.13301465083528163, "terms": [{"ci_high": 1153.7936793341626, "ci_low": -122.4117528730369, "coefficient": 515.6909632305628, "p_value": 0.11289920188664401, "std_error": 324.57855366427486, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854386, "coefficient": 65.64361897495274, "p_value": 4.9808701391473213e-14, "std_error": 8.400538370325181, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.1743151850938215, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077444, "terms": [{"ci_high": 1005.5632007846111, "ci_low": -346.3499391540395, "coefficient": 329.6066308152858, "p_value": 0.3383005287250518, "std_error": 343.79795672550966, "term": "Intercept"}, {"ci_high": 259.86111304746714, "ci_low": 94.45542247304495, "coefficient": 177.15826776025605, "p_value": 3.1594234986170024e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034509, "ci_low": 40.76725237978259, "coefficient": 57.39830174506384, "p_value": 4.376291231125636e-11, "std_error": 8.458710284070836, "term": "gest_age"}, {"ci_high": 22.551852971831156, "ci_low": 1.7642412953426074, "coefficient": 12.158047133586882, "p_value": 0.021989435488299493, "std_error": 5.286388754165395, "term": "bmi"}, {"ci_high": 44.766486664537474, "ci_low": 2.463838503931541, "coefficient": 23.615162584234508, "p_value": 0.02874749660933778, "std_error": 10.757765104904921, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707541, "top_cooks": [{"cooks_d": 0.04901411191795738, "row_index": "243"}, {"cooks_d": 0.045236316586789505, "row_index": "365"}, {"cooks_d": 0.04294372042068007, "row_index": "399"}, {"cooks_d": 0.03775538313179754, "row_index": "158"}, {"cooks_d": 0.03737324620835488, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.1743151850938215, "adj_r2_extended": 0.17792318336691126, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.844859815429876, "n": 390, "p_value": 0.15944917874152859}, "Q8e": {"model_with_facility_urban": {"mean": 3175.033131939953, "mean_ci_lower": 3102.6903561212916, "mean_ci_upper": 3247.375907758614, "mean_se": 36.79361969226899, "obs_ci_lower": 2385.2729431910498, "obs_ci_upper": 3964.793320688856}, "model_without_facility": {"mean": 3130.851516493116, "mean_ci_lower": 3078.5735023159514, "mean_ci_upper": 3183.1295306702805, "mean_se": 26.58909648084638, "obs_ci_lower": 2340.968815843882, "obs_ci_upper": 3920.7342171423497}}, "Q9": {"n": 382, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250425, "odds_ratio": 0.26568333440816816, "or_ci_high": 1.4941625479041707, "or_ci_low": 0.04724227245640326, "p_value": 0.13252137579011466, "std_error": 0.881146820253403, "term": "Intercept"}, {"coefficient": -0.0024444422509003996, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306564, "or_ci_low": 0.9464706732376074, "p_value": 0.9273857112802629, "std_error": 0.026822355617716544, "term": "age"}, {"coefficient": 0.7886745683766331, "odds_ratio": 2.200477909528209, "or_ci_high": 4.09264005456809, "or_ci_low": 1.1831245762541507, "p_value": 0.01273441527047747, "std_error": 0.3165954519817381, "term": "anaemia"}, {"coefficient": -0.18324236394819335, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.990389310549662, "or_ci_low": 0.6998931785027265, "p_value": 0.03854572565879247, "std_error": 0.08856550178656866, "term": "anc_visits"}]}}</script>
+<script type="application/json" id="verified-results">{"Audit": {"anaemia_mismatches": 0, "datasets": [{"columns": 14, "dataset": "anc_cohort.csv", "duplicate_rows": 0, "missing_cells": 46, "rows": 400, "sha256": "ADCFD65ACE86B1E11675C033D00B2122093AFBF5283DEF0996C4823EF48A77D1"}, {"columns": 3, "dataset": "bp_paired.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 60, "sha256": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786"}, {"columns": 6, "dataset": "postpartum_survival.csv", "duplicate_rows": 0, "missing_cells": 0, "rows": 500, "sha256": "0099FFCFCC226141DD762E6ABD338343325DC360A8011FFC571CAB06AC332EF2"}], "education_levels": {"None": 55, "Primary": 212, "Secondary+": 133}, "facility_levels": {"Peri-urban": 133, "Rural": 113, "Urban": 154}, "iptp3_levels": {"No": 157, "Yes": 243}, "lowbw_mismatches": 0, "preterm_mismatches": 9}, "Q10a": {"censored": 291, "censoring_proportion": 0.582, "events": 209, "median_observed_follow_up": 119.0, "participants": 500}, "Q10b": {"ci_180": [0.5376967802281104, 0.6374260529022242], "ci_90": [0.7225135000491342, 0.7996274218041816], "median_ci": [202.0, 260.0], "median_survival": 233.0, "number_at_risk": {"0": 500, "180": 152, "270": 55, "365": 0, "90": 313}, "survival_180": 0.589437429541154, "survival_90": 0.7636945713896193}, "Q10c": {"groups": ["Anaemia", "No anaemia"], "logrank_chi2": 22.567150027588177, "logrank_p": 2.029248805613964e-06, "median_survival": {"Anaemia": 169.0, "No anaemia": 311.0}}, "Q10d": {"ci_per_1000_person_days": [2.6383091376616434, 3.476671597703874], "events": 209, "exponential_s180": 0.5789861839469784, "exponential_s90": 0.7609114166228408, "km_exponential_max_abs_gap": 0.03695289031425725, "person_time_days": 68841.0, "rate_per_1000_person_days": 3.0359814645342165, "rate_per_person_day": 0.0030359814645342163}, "Q10e": [{"coefficient": 0.6386730247741897, "hazard_ratio": 1.8939659651453182, "hr_ci_high": 2.485838807576844, "hr_ci_low": 1.4430167660893074, "p_value": 4.160840042411131e-06, "term": "anaemia"}, {"coefficient": 0.4523878494130524, "hazard_ratio": 1.5720615535033595, "hr_ci_high": 2.1013613778432236, "hr_ci_low": 1.1760840158487855, "p_value": 0.0022477535129053865, "term": "caesarean"}, {"coefficient": 0.019581413484567753, "hazard_ratio": 1.0197743868674463, "hr_ci_high": 1.0424955121736947, "hr_ci_low": 0.9975484670840551, "p_value": 0.08157016853329746, "term": "age"}], "Q10f": {"global_chi_square": 3.7853298046985344, "global_df": 3, "global_p": 0.28559713809280185, "predictor_tests": [{"chi_square": 0.6864880305091947, "df": 1, "flag_ph_concern": false, "p_holm": 0.8147230134132808, "p_value": 0.4073615067066404, "scaled_residual_time_slope": 0.6963742721478817, "spearman_rho_descriptive": 0.3198431744034215, "term": "anaemia"}, {"chi_square": 2.4150514568351378, "df": 1, "flag_ph_concern": false, "p_holm": 0.3605220632820946, "p_value": 0.12017402109403152, "scaled_residual_time_slope": 1.3983026890933772, "spearman_rho_descriptive": 0.40223802675580417, "term": "caesarean"}, {"chi_square": 0.31334679157817236, "df": 1, "flag_ph_concern": false, "p_holm": 0.8147230134132808, "p_value": 0.5756336851490824, "scaled_residual_time_slope": -0.03565530630141416, "spearman_rho_descriptive": -0.020565520630942594, "term": "age"}], "residual_type": "scaled Schoenfeld", "time_transform": "km"}, "Q1a": [{"count": 47, "denominator": 400, "event": "Preterm delivery", "sample_proportion": 0.1175}, {"count": 43, "denominator": 400, "event": "Low birth weight", "sample_proportion": 0.1075}], "Q1b": {"contingency": {"All": {"All": 400, "Preterm": 47, "Term": 353}, "Low birthweight": {"All": 43, "Preterm": 14, "Term": 29}, "Normal birthweight": {"All": 357, "Preterm": 33, "Term": 324}}, "risk_difference": 0.2157193659212826, "risk_ratio": 3.62582538517975, "table": [{"P(low_bw | stratum)": 0.2978723404255319, "low_bw_count": 14, "stratum": "Preterm (preterm=1)", "stratum_n": 47}, {"P(low_bw | stratum)": 0.0821529745042493, "low_bw_count": 29, "stratum": "Term (preterm=0)", "stratum_n": 353}]}, "Q2b": [{"IQR": 8.0, "mean": 26.01, "median": 26.0, "n_missing": 0, "n_non_missing": 400, "sd": 5.878033531334158, "variable": "age"}, {"IQR": 5.650000000000002, "mean": 22.732564102564105, "median": 22.4, "n_missing": 10, "n_non_missing": 390, "sd": 3.857685693490599, "variable": "bmi"}, {"IQR": 1.9749999999999996, "mean": 11.486649214659685, "median": 11.5, "n_missing": 18, "n_non_missing": 382, "sd": 1.4152913605179895, "variable": "hb"}, {"IQR": 1.8999999999999986, "mean": 38.55975, "median": 39.2, "n_missing": 0, "n_non_missing": 400, "sd": 2.4581519919522568, "variable": "gest_age"}, {"IQR": 561.75, "mean": 3046.8925, "median": 3040.5, "n_missing": 0, "n_non_missing": 400, "sd": 442.43707162671626, "variable": "birthweight"}], "Q2c": [{"iqr_outliers_high": 1, "iqr_outliers_low": 5, "mean": 3046.8925, "median": 3040.5, "n": 400, "sd": 442.43707162671626, "skewness": -0.30775860211429856, "variable": "birthweight"}, {"iqr_outliers_high": 0, "iqr_outliers_low": 36, "mean": 38.55975, "median": 39.2, "n": 400, "sd": 2.4581519919522568, "skewness": -1.9393228809325516, "variable": "gest_age"}], "Q2d": {"n": 400, "pearson_ci": [0.2765496000320724, 0.4467861112286768], "pearson_p": 4.980870139146467e-14, "pearson_r": 0.36471173662946693, "spearman_p": 1.1043025045435383e-11, "spearman_rho": 0.3310247699384513}, "Q3a": {"ci": [3003.4025442080865, 3090.3824557919133], "df": 399, "mean": 3046.8925, "n": 400, "scipy_ci": [3003.4025442080865, 3090.3824557919133], "sd": 442.43707162671626, "se": 22.121853581335813, "t_critical": 1.965927295920882}, "Q3b": {"ci": [0.3172050127096916, 0.4132542274199954], "denominator": 382, "events": 139, "missing_excluded": 18, "prevalence": 0.36387434554973824}, "Q3d": [{"ci_high": 3182.4111810483905, "ci_low": 3038.471935834726, "facility_type": "Urban", "mean": 3110.4415584415583, "n": 154, "sd": 452.0772966907057}, {"ci_high": 3063.7675490574056, "ci_low": 2915.435458461391, "facility_type": "Peri-urban", "mean": 2989.6015037593984, "n": 133, "sd": 432.39728049507863}, {"ci_high": 3108.533510617193, "ci_low": 2946.900117701391, "facility_type": "Rural", "mean": 3027.716814159292, "n": 113, "sd": 433.58508534383066}], "Q4": {"groups": [{"iptp3": "Yes", "mean": 3125.786008230453, "median": 3126.0, "n": 243, "sd": 420.646535392015}, {"iptp3": "No", "mean": 2924.7834394904457, "median": 2947.0, "n": 157, "sd": 448.86395515435635}], "levene_p": 0.8127607421602898, "mann_whitney_p": 3.693814467947495e-05, "mann_whitney_u": 23734.5, "mean_difference": 201.00256874000706, "rank_biserial": 0.24423999370920813, "shapiro_no_p": 0.013606641993790511, "shapiro_yes_p": 0.5553229787883991, "welch_ci": [112.76290683794944, 289.24223064206467], "welch_df": 317.3866489321943, "welch_p": 1.0351764378014585e-05, "welch_t": 4.481724050216285}, "Q5": {"ci": [1.3553004979575256, 5.978032835375807], "incorrect_independent_p": 0.08476830371404064, "incorrect_independent_t": 1.7388548850262389, "mean_change": 3.6666666666666665, "paired_p": 0.0023870066397307338, "paired_t": 3.1743058076721327, "shapiro_p": 0.3026484033803393, "shapiro_w": 0.9766186743585408, "summary": [{"mean": 112.2, "measure": "sbp_booking", "n": 60, "sd": 10.357671356642062}, {"mean": 115.86666666666666, "measure": "sbp_36wk", "n": 60, "sd": 12.629621713763573}, {"mean": 3.6666666666666665, "measure": "paired difference", "n": 60, "sd": 8.947429640692416}]}, "Q6": {"alexander_govern_a": 20.569731524539566, "alexander_govern_p": 3.414597769739199e-05, "anova_df_between": 2, "anova_df_within": 379, "anova_f": 11.364796463021328, "anova_p": 1.609424137127712e-05, "games_howell": [{"ci_high": 1.0409033095214977, "ci_low": 0.23530358703022602, "df": 270.9990308726504, "group1": "Urban", "group2": "Peri-urban", "mean_difference_group1_minus_group2": 0.6381034482758619, "p_adjusted": 0.0006721893248285982, "q": 5.279764347495021, "reject_0.05": true}, {"ci_high": 1.1551566911441287, "ci_low": 0.3352703888938356, "df": 248.48969354694987, "group1": "Urban", "group2": "Rural", "mean_difference_group1_minus_group2": 0.7452135400189821, "p_adjusted": 7.702378391627462e-05, "q": 6.061600469047189, "reject_0.05": true}, {"ci_high": 0.5049906477666626, "ci_low": -0.29077046428042214, "df": 231.83129441787875, "group1": "Peri-urban", "group2": "Rural", "mean_difference_group1_minus_group2": 0.10711009174312025, "p_adjusted": 0.8009836166468572, "q": 0.898040767241706, "reject_0.05": false}], "groups": [{"facility_type": "Urban", "mean": 11.913103448275862, "median": 12.0, "n": 145, "sd": 1.498946628859274}, {"facility_type": "Peri-urban", "mean": 11.275, "median": 11.2, "n": 128, "sd": 1.3251058492856422}, {"facility_type": "Rural", "mean": 11.16788990825688, "median": 11.3, "n": 109, "sd": 1.267242612769724}], "kruskal_h": 18.54280470996295, "kruskal_p": 9.407649265313935e-05, "levene_p": 0.04328237430035785, "tukey": [{"group1": "Peri-urban", "group2": "Rural", "lower": -0.5298, "meandiff": -0.1071, "p-adj": 0.8222, "reject": false, "upper": 0.3156}, {"group1": "Peri-urban", "group2": "Urban", "lower": 0.2448, "meandiff": 0.6381, "p-adj": 0.0005, "reject": true, "upper": 1.0314}, {"group1": "Rural", "group2": "Urban", "lower": 0.3341, "meandiff": 0.7452, "p-adj": 0.0001, "reject": true, "upper": 1.1563}]}, "Q7a": {"chi2": 2.6903026379269273, "column_percent": {"0.0": {"None": 11.934, "Primary": 55.144, "Secondary+": 32.922}, "1.0": {"None": 17.266, "Primary": 48.201, "Secondary+": 34.532}}, "df": 2, "expected": [[33.71465968586387, 19.285340314136125], [127.86125654450262, 73.13874345549738], [81.42408376963351, 46.575916230366495]], "min_expected": 19.285340314136125, "monte_carlo_p": null, "observed": {"0.0": {"None": 29, "Primary": 134, "Secondary+": 80}, "1.0": {"None": 24, "Primary": 67, "Secondary+": 48}}, "p": 0.26050028624413535, "row_percent": {"0.0": {"None": 54.717, "Primary": 66.667, "Secondary+": 62.5}, "1.0": {"None": 45.283, "Primary": 33.333, "Secondary+": 37.5}}}, "Q7b": {"ci": [0.3172050127096916, 0.4132542274199954], "exact_p": 0.007322830837467637, "n": 382, "null_p": 0.3, "p_hat": 0.36387434554973824, "x": 139}, "Q7c": {"ci": [0.01970387633946194, 0.16748155119074942], "difference": 0.08932113568404534, "fisher_p": 0.014594044167015211, "groups": [{"denominator": 139, "group": "Anaemia", "preterm_events": 25, "proportion": 0.17985611510791366}, {"denominator": 243, "group": "No anaemia", "preterm_events": 22, "proportion": 0.09053497942386832}], "z": 2.556966994840861, "z_p": 0.010558923544111731}, "Q8a": {"n": 400, "r_squared": 0.13301465083528163, "terms": [{"ci_high": 1153.7936793341626, "ci_low": -122.4117528730369, "coefficient": 515.6909632305628, "p_value": 0.11289920188664401, "std_error": 324.57855366427486, "term": "Intercept"}, {"ci_high": 82.15859290136163, "ci_low": 49.12864504854386, "coefficient": 65.64361897495274, "p_value": 4.9808701391473213e-14, "std_error": 8.400538370325181, "term": "gest_age"}]}, "Q8b": {"adj_r_squared": 0.1743151850938215, "missing_bmi_excluded": 10, "n": 390, "r_squared": 0.18280551738077444, "terms": [{"ci_high": 1005.5632007846111, "ci_low": -346.3499391540395, "coefficient": 329.6066308152858, "p_value": 0.3383005287250518, "std_error": 343.79795672550966, "term": "Intercept"}, {"ci_high": 259.86111304746714, "ci_low": 94.45542247304495, "coefficient": 177.15826776025605, "p_value": 3.1594234986170024e-05, "std_error": 42.06345568387538, "term": "C(iptp3, Treatment(reference='No'))[T.Yes]"}, {"ci_high": 74.02935111034509, "ci_low": 40.76725237978259, "coefficient": 57.39830174506384, "p_value": 4.376291231125636e-11, "std_error": 8.458710284070836, "term": "gest_age"}, {"ci_high": 22.551852971831156, "ci_low": 1.7642412953426074, "coefficient": 12.158047133586882, "p_value": 0.021989435488299493, "std_error": 5.286388754165395, "term": "bmi"}, {"ci_high": 44.766486664537474, "ci_low": 2.463838503931541, "coefficient": 23.615162584234508, "p_value": 0.02874749660933778, "std_error": 10.757765104904921, "term": "anc_visits"}]}, "Q8c": {"cooks_threshold": 0.010256410256410256, "durbin_watson": 1.9872089311707541, "top_cooks": [{"cooks_d": 0.04901411191795738, "row_index": "243"}, {"cooks_d": 0.045236316586789505, "row_index": "365"}, {"cooks_d": 0.04294372042068007, "row_index": "399"}, {"cooks_d": 0.03775538313179754, "row_index": "158"}, {"cooks_d": 0.03737324620835488, "row_index": "100"}]}, "Q8d": {"adj_r2_base": 0.1743151850938215, "adj_r2_extended": 0.17792318336691126, "aic_base": 5786.759247579495, "aic_extended": 5787.02007413781, "df_diff": 2, "f_statistic": 1.844859815429876, "n": 390, "p_value": 0.15944917874152859}, "Q8e": {"model_with_facility_urban": {"mean": 3175.033131939953, "mean_ci_lower": 3102.6903561212916, "mean_ci_upper": 3247.375907758614, "mean_se": 36.79361969226899, "obs_ci_lower": 2385.2729431910498, "obs_ci_upper": 3964.793320688856}, "model_without_facility": {"mean": 3130.851516493116, "mean_ci_lower": 3078.5735023159514, "mean_ci_upper": 3183.1295306702805, "mean_se": 26.58909648084638, "obs_ci_lower": 2340.968815843882, "obs_ci_upper": 3920.7342171423497}}, "Q9": {"n": 382, "prediction_curve_age_mean": 26.01047120418848, "pseudo_r_squared": 0.03797346151718073, "scenario_probabilities": {"anaemia": 0.2090177922853721, "no_anaemia": 0.1072129863178099}, "terms": [{"coefficient": -1.3254501515250425, "odds_ratio": 0.26568333440816816, "or_ci_high": 1.4941625479041707, "or_ci_low": 0.04724227245640326, "p_value": 0.13252137579011466, "std_error": 0.881146820253403, "term": "Intercept"}, {"coefficient": -0.0024444422509003996, "odds_ratio": 0.9975585429651671, "or_ci_high": 1.0514039946306564, "or_ci_low": 0.9464706732376074, "p_value": 0.9273857112802629, "std_error": 0.026822355617716544, "term": "age"}, {"coefficient": 0.7886745683766331, "odds_ratio": 2.200477909528209, "or_ci_high": 4.09264005456809, "or_ci_low": 1.1831245762541507, "p_value": 0.01273441527047747, "std_error": 0.3165954519817381, "term": "anaemia"}, {"coefficient": -0.18324236394819335, "odds_ratio": 0.8325663472154797, "or_ci_high": 0.990389310549662, "or_ci_low": 0.6998931785027265, "p_value": 0.03854572565879247, "std_error": 0.08856550178656866, "term": "anc_visits"}]}}</script>
 <script>
 (function(){
   const cards=[...document.querySelectorAll('.question-card')];
