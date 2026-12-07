@@ -480,13 +480,70 @@ CODE["setup"] = dedent(r'''
         bar.appendChild(exportButton);
         input.insertBefore(bar, input.firstChild);
       }
+      function questionOutputActions(cell) {
+        var area = cell.querySelector(".jp-OutputArea");
+        if (!area || area.getAttribute("data-mnh-question-actions") === "1") { return; }
+        var content = area.querySelector(".jp-OutputArea-child, .jp-OutputArea-output") || area;
+        if (!(content.textContent || "").trim() && !content.querySelector("img,svg,table,canvas")) { return; }
+        area.setAttribute("data-mnh-question-actions", "1");
+        var bar = document.createElement("div");
+        bar.setAttribute("data-mnh-question-toolbar", "1");
+        bar.style.cssText = "display:flex;justify-content:flex-end;gap:7px;margin:0 0 8px;padding:5px 7px;border-bottom:1px solid #cbd5e1";
+        var copy = actionButton("📋 Copy complete output", "Copy the complete question output", "question-output-copy", function () {
+          var clone = area.cloneNode(true);
+          var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
+          if (toolbar) { toolbar.remove(); }
+          var plain = (clone.innerText || clone.textContent || "").trim();
+          var rich = "<html><body>" + clone.innerHTML + "</body></html>";
+          if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            navigator.clipboard.write([new ClipboardItem({
+              "text/html": new Blob([rich], {type:"text/html"}),
+              "text/plain": new Blob([plain], {type:"text/plain"})
+            })]).then(function(){setLabel(copy,"✓ Copied");},function(){copyText(plain,copy);});
+          } else { copyText(plain,copy); }
+        });
+        var exportButton = actionButton("⇩ Export complete output", "Export narrative, tables and figures as HTML", "question-output-export", function () {
+          var clone = area.cloneNode(true);
+          var toolbar = clone.querySelector("[data-mnh-question-toolbar]");
+          if (toolbar) { toolbar.remove(); }
+          var html = "<!doctype html><html><head><meta charset='utf-8'><title>STAT 8100 question output</title></head><body>" + clone.innerHTML + "</body></html>";
+          download(html, "stat8100_question_output.html", "text/html;charset=utf-8", false);
+          setLabel(exportButton, "✓ Exported");
+        });
+        bar.appendChild(copy);
+        bar.appendChild(exportButton);
+        area.insertBefore(bar, area.firstChild);
+      }
       function scan() {
         [].forEach.call(document.querySelectorAll(".jp-OutputArea-output"), addOutputActions);
-        [].forEach.call(document.querySelectorAll(".jp-Cell.jp-CodeCell"), addCellActions);
+        [].forEach.call(document.querySelectorAll(".jp-Cell.jp-CodeCell"), function(cell) {
+          addCellActions(cell);
+          questionOutputActions(cell);
+        });
       }
-      // Run one deterministic pass. JupyterLab re-renders cell content on its
-      // own, so observing its DOM would create a re-render loop here.
       scan();
+      // Watch only newly-created/updated output cells. Existing action markers
+      // prevent duplicate toolbars when JupyterLab re-renders the notebook.
+      var observer = new MutationObserver(function(records) {
+        records.forEach(function(record) {
+          [].forEach.call(record.addedNodes || [], function(node) {
+            if (!node || node.nodeType !== 1) { return; }
+            if (node.matches && node.matches(".jp-Cell.jp-CodeCell")) {
+              addCellActions(node);
+              questionOutputActions(node);
+            }
+            if (node.querySelectorAll) {
+              [].forEach.call(node.querySelectorAll(".jp-Cell.jp-CodeCell"), function(cell) {
+                addCellActions(cell);
+                questionOutputActions(cell);
+              });
+            }
+          });
+          var target = record.target && record.target.closest ? record.target.closest(".jp-Cell.jp-CodeCell") : null;
+          if (target) { questionOutputActions(target); }
+        });
+      });
+      observer.observe(document.body, {childList:true,subtree:true});
     })();
     """
     if _IN_NOTEBOOK:
@@ -555,8 +612,8 @@ CODE["setup"] = dedent(r'''
         return frame
 
 
-    # The shared CSV uploader owns file selection and loading. This setup cell
-    # only registers its in-memory DataFrames; it never opens a dialog or reads files.
+    # Combined initialisation + browser upload. One execution creates the
+    # registry and uploader; uploaded DataFrames remain in this kernel for Q1–Q10.
     _uploaded_frames = globals().get("dataframes")
     if not isinstance(_uploaded_frames, dict):
         _uploaded_frames = {}
@@ -585,6 +642,95 @@ CODE["setup"] = dedent(r'''
     RESULTS = {}
     PROGRESS = set()
 
+    def _normalise_upload_items(value):
+        if isinstance(value, dict):
+            return [{"name": name, **(item if isinstance(item, dict) else {})}
+                    for name, item in value.items()]
+        if isinstance(value, (tuple, list)):
+            return list(value)
+        return []
+
+    def register_uploaded_files(upload_items):
+        """Validate every selected file before atomically updating the shared registry."""
+        global anc, bp, surv
+        staged = []
+        seen = set()
+        for item in _normalise_upload_items(upload_items):
+            name = str(item.get("name") or item.get("metadata", {}).get("name") or "upload.csv")
+            suffix = Path(name).suffix.lower()
+            if suffix not in {".csv", ".xlsx", ".xls"}:
+                raise ValueError(f"{name}: choose a CSV or Excel file.")
+            raw = item.get("content", b"")
+            if hasattr(raw, "tobytes"):
+                raw = raw.tobytes()
+            raw = bytes(raw)
+            if not raw:
+                raise ValueError(f"{name}: the selected file is empty.")
+            stream = io.BytesIO(raw)
+            if suffix == ".csv":
+                frame = pd.read_csv(stream)
+            else:
+                frame = pd.read_excel(stream)
+            key = _identify_dataset(name, frame.columns)
+            if key is None:
+                key = _identify_dataset("uploaded.csv", frame.columns)
+            if key is None:
+                raise ValueError(
+                    f"{name}: dataset type not recognised. Check its filename and columns."
+                )
+            if key in seen or key in DATASETS:
+                raise ValueError(
+                    f"Only one file per dataset type is allowed ({key}). "
+                    "Remove the duplicate selection and try again."
+                )
+            seen.add(key)
+            staged.append((key, name, prepare_frame(key, frame)))
+        if not staged:
+            raise ValueError("Select at least one CSV or Excel dataset.")
+        for key, name, frame in staged:
+            DATASETS[key] = frame
+            DATA_PATHS[key] = Path(name)
+        dataframes.update({name: frame.copy() for _, name, frame in staged})
+        anc, bp, surv = DATASETS.get("anc"), DATASETS.get("bp"), DATASETS.get("survival")
+        return staged
+
+    def _show_dataset_upload(change):
+        with _UPLOAD_STATUS:
+            _UPLOAD_STATUS.clear_output()
+            try:
+                staged = register_uploaded_files(change["new"])
+                print("Registered dataset(s):")
+                for key, name, frame in staged:
+                    print(f"  ✓ {key}: {name} — {len(frame):,} rows × {len(frame.columns):,} columns")
+                print("You can now run any Q1–Q10 analysis cell.")
+            except Exception as exc:
+                print(f"Upload not registered: {exc}")
+
+    _UPLOAD_WIDGET = None
+    _UPLOAD_STATUS = None
+    try:
+        import ipywidgets as widgets
+        from IPython.display import display
+        _UPLOAD_WIDGET = widgets.FileUpload(
+            accept=".csv,.xlsx,.xls", multiple=True,
+            description="Choose datasets",
+            style={"button_color": "#176b45"},
+            layout=widgets.Layout(width="100%"),
+        )
+        _UPLOAD_STATUS = widgets.Output()
+        _UPLOAD_WIDGET.observe(_show_dataset_upload, names="value")
+        display(widgets.VBox([
+            widgets.HTML(
+                "<h3 style='margin:0'>STAT 8100 · Initialise and upload datasets</h3>"
+                "<p style='margin:4px 0 8px'>Select one or more CSV or Excel files. "
+                "Datasets are validated and registered in this notebook session. "
+                "Then run any Q1–Q10 cell in any order.</p>"
+            ),
+            _UPLOAD_WIDGET, _UPLOAD_STATUS,
+        ]))
+    except ImportError:
+        print("Browser upload is unavailable in this kernel. Load the files into "
+              "the notebook's dataframes dictionary, then rerun this cell.")
 
     def require_data(key):
         if key not in DATASETS:
@@ -592,9 +738,8 @@ CODE["setup"] = dedent(r'''
             loaded = ", ".join(Path(path).name for path in DATA_PATHS.values()) or "none"
             raise RuntimeError(
                 f"This question requires {expected}, which is not loaded. "
-                f"Currently registered: {loaded}. Run the shared CSV uploader "
-                "first, then rerun Reusable setup. Upload only the dataset needed "
-                "for this question or multiple datasets for combined analyses."
+                "Use the dataset uploader in the initialisation cell, then rerun "
+                "this question."
             )
         return DATASETS[key]
 
