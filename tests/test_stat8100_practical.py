@@ -906,3 +906,18 @@ def test_every_code_required_question_displays_its_executable_cell():
     assert all(QUESTION_CODE[qid] == ["q6"] for qid in ("Q6a", "Q6b", "Q6c", "Q6d"))
     assert QUESTION_CODE["Q7b"] == ["q7a"]
     assert all(QUESTION_CODE[qid] == ["q9"] for qid in ("Q9a", "Q9c", "Q9d"))
+
+    # Regression guards for the previously identified substantive gaps.
+    assert "sm.qqplot(yes" in CODE["q4"] and "sm.qqplot(no" in CODE["q4"]
+    assert "st.shapiro(yes)" in CODE["q4"] and "st.shapiro(no)" in CODE["q4"]
+    assert "games_howell_df" in CODE["q6"]
+    assert "st.studentized_range.sf" in CODE["q6"]
+    assert "Tukey HSD assumes equal variances" in CODE["q6"]
+    assert '"age": mean_age' in CODE["q9"]
+    assert '"age": [25.0, 25.0]' in CODE["q9"]  # Q9c profile remains age 25.
+    assert "SurvfuncRight" in CODE["q10d"]
+    assert "q10d_exponential_vs_km" in CODE["q10d"]
+    assert "rank-transformed event time" in CODE["q10f"]
+    assert "cox_model.cov_params()" in CODE["q10f"]
+    assert "scaled Schoenfeld" in CODE["q10f"]
+    assert "q10c" in CODE["q10c"] and "risk_table" in CODE["q10c"]
