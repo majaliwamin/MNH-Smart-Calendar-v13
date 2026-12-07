@@ -581,9 +581,6 @@ CODE["setup"] = dedent(r'''
             "bp": {"bp_paired", "bp", "blood_pressure"},
             "survival": {"postpartum_survival", "survival", "readmission"},
         }
-        for key, names in aliases.items():
-            if filename in names:
-                return key
         columns = set(columns)
         signatures = {
             "anc": {"birthweight", "gest_age", "iptp3", "preterm", "low_bw"},
@@ -591,7 +588,12 @@ CODE["setup"] = dedent(r'''
             "survival": {"time_days", "readmitted", "delivery_mode"},
         }
         matches = [key for key, required in signatures.items() if required.issubset(columns)]
-        return matches[0] if len(matches) == 1 else None
+        if len(matches) == 1:
+            return matches[0]
+        for key, names in aliases.items():
+            if filename in names:
+                return key
+        return None
 
 
     def resolve_data_paths():
