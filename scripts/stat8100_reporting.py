@@ -303,6 +303,12 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             f"(95% CI {_ci([r.get('lower'), r.get('upper')])}, adjusted {_p_eq(r.get('p-adj'))})"
             for r in tukey
         )
+        gh_rows = value.get("games_howell", [])
+        gh_pairs = "; ".join(
+            f"{r.get('group1')} minus {r.get('group2')} = {_num(r.get('mean_difference_group1_minus_group2'))} g/dL "
+            f"(95% CI {_ci([r.get('ci_low'), r.get('ci_high')])}, adjusted {_p_eq(r.get('p_adjusted'))})"
+            for r in gh_rows
+        )
         base = (
             f"One-way ANOVA comparing haemoglobin across facility type gave "
             f"F({_i(value.get('anova_df_between'))},{_i(value.get('anova_df_within'))})="
@@ -310,7 +316,8 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             f"{_p_eq(value.get('levene_p'))}, Alexander-Govern A={_num(value.get('alexander_govern_a'), 2)} "
             f"({_p_eq(value.get('alexander_govern_p'))}) and Kruskal-Wallis H="
             f"{_num(value.get('kruskal_h'), 2)}, {_p_eq(value.get('kruskal_p'))}. "
-            f"Tukey-adjusted pairwise differences: {pairs}."
+            f"Tukey-adjusted pairwise differences: {pairs}. "
+            f"Games-Howell unequal-variance pairwise results: {gh_pairs}."
         )
         if qid == "Q6a":
             return _work(qid, "Box/violin plot by facility type should be inspected before tests. " + base, "Q6 output \u2014 anc_cohort.csv",
@@ -495,7 +502,7 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
         if qid == "Q9c":
             return _work(qid, base, "Q9 output \u2014 anc_cohort.csv", "Report predicted probabilities for the specified covariate profile; predictions are model-based.")
         if qid == "Q9d":
-            return _work(qid, base + " The prediction plot holds age at its mean and varies anc_visits by anaemia status.", "Q9 output \u2014 anc_cohort.csv",
+            return _work(qid, base + f" The prediction plot holds age at the analysis-sample mean ({_num(value.get('prediction_curve_age_mean'), 2)} years) and varies anc_visits by anaemia status.", "Q9 output \u2014 anc_cohort.csv",
                          "State which covariates were held constant in the plot.")
         return _work(qid, base, "Q9 output \u2014 anc_cohort.csv",
                      "Odds ratios are not risk ratios, and the data are observational. Report adjusted ORs with CIs/p and scenario probabilities.")
@@ -555,7 +562,7 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
             f"{_ci(value.get('ci_per_1000_person_days'), 3)}). Under the constant-hazard exponential model, "
             f"S(90)={_f(value.get('exponential_s90')):.4f} and S(180)="
             f"{_f(value.get('exponential_s180')):.4f}; compare these with the non-parametric Kaplan-Meier "
-            "estimates before relying on the model.",
+            f"estimates before relying on the model. The maximum absolute difference at observed event times was {_num(value.get('km_exponential_max_abs_gap'), 4)}.",
             "Q10b and Q10d outputs · postpartum_survival.csv",
             "The rate is events per person-time, not events per person. A close match at two times supports descriptive agreement but does not prove a constant hazard.",
         )
@@ -577,8 +584,10 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
                 f"{r.get('term')} HR {_num(hr, 3)} (95% CI {_num(low, 3)} to {_num(high, 3)}, "
                 f"{_p_eq(r.get('p_value'))}) — {direction} hazard at fixed covariates"
             )
+        ph_payload = data.get("Q10f", {})
+        ph_rows = ph_payload.get("predictor_tests", []) if isinstance(ph_payload, dict) else ph_payload
         flagged = [
-            str(r.get("term")) for r in data.get("Q10f", [])
+            str(r.get("term")) for r in ph_rows
             if r.get("flag_ph_concern")
         ]
         if len(flagged) == 1:
@@ -605,24 +614,30 @@ def work_report(qid: str, results: dict[str, Any] | None) -> dict[str, str]:
         )
 
     if qid == "Q10f":
-        rows = data.get("Q10f", [])
+        value = data.get("Q10f", {})
+        rows = value.get("predictor_tests", []) if isinstance(value, dict) else value
         parts = [
-            f"{r.get('term')}: Spearman rho={_num(r.get('spearman_rho'), 3)}, raw "
-            f"{_p_eq(r.get('p_value'))}, Holm {_p_eq(r.get('p_holm'))} "
-            f"({'concern' if r.get('flag_ph_concern') else 'no flagged concern'})"
+            f"{r.get('term')}: scaled-residual time-trend chi-square={_num(r.get('chi_square'), 3)}, "
+            f"raw {_p_eq(r.get('p_value'))}, Holm {_p_eq(r.get('p_holm'))} "
+            f"({'potential concern' if r.get('flag_ph_concern') else 'no detected trend'})"
             for r in rows
         ]
         flagged = [str(r.get("term")) for r in rows if r.get("flag_ph_concern")]
         verdict = (
-            f"A time trend remains for {', '.join(flagged)} after adjustment, so constant hazard ratios are questionable for those terms."
+            f"A time trend remains for {', '.join(flagged)} after Holm adjustment, so constant hazard ratios are questionable for those terms."
             if flagged else
-            "No term shows a flagged time trend after adjustment, but the screen still cannot prove proportional hazards."
+            "No predictor has a flagged time trend after Holm adjustment, but this does not prove proportional hazards."
+        )
+        global_text = (
+            f" Global trend test: chi-square({_i(value.get('global_df'))})="
+            f"{_num(value.get('global_chi_square'), 3)}, {_p_eq(value.get('global_p'))}."
+            if isinstance(value, dict) else ""
         )
         return _work(
             qid,
-            "The Schoenfeld-residual screen gave " + "; ".join(parts) + ". " + verdict,
+            "Scaled Schoenfeld residual diagnostics gave " + "; ".join(parts) + ". " + verdict + global_text,
             "Q10f output · postpartum_survival.csv",
-            "This is an approximate statsmodels screening test in Python, not a definitive proportional-hazards test. A violation suggests time-varying effects or stratification.",
+            "The Python code uses scaled Schoenfeld residuals and rank-time trend tests as a Grambsch–Therneau-style analogue; it is not an exact implementation of R survival::cox.zph(). Inspect the residual plots and consider time-varying effects or stratification when a violation is indicated.",
         )
 
     guide = GUIDES.get(qid, {})
