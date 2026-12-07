@@ -10,6 +10,7 @@ from pathlib import Path
 from multi_csv_loader import CODE as MULTI_CSV_CODE
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
+from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML
 from stat8100_reporting import work_report, worked_template_examples
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,6 +106,7 @@ def navigation_rows(question_id):
             guide["output_to_inspect"],
             guide["interpretation"],
             guide["reporting"],
+            "[Open paired-data special guide](#q5a-special-guide)" if qid == "Q5a" else "—",
         ])
     return rows
 
@@ -177,6 +179,8 @@ def guide_markdown(qid, results):
             ),
             "",
         ])
+    if qid == "Q5a":
+        lines.extend(["", Q5A_SPECIAL_GUIDE_HTML, ""])
     lines.append(f"**Common mistakes.** {guide['common_mistakes']}")
     lines.append("")
     return "\n".join(lines)
@@ -249,7 +253,7 @@ def build_notebook():
             _md_table(
                 ["Question/Subquestion", "Practical requirement", "Task classification",
                  "Jupyter action", "Code", "Output to inspect",
-                 "Interpretation guidance", "Reporting guidance"],
+                 "Interpretation guidance", "Reporting guidance", "Special guide"],
                 nav,
             ),
             "",
@@ -396,6 +400,7 @@ def _guide_html(qid, results):
     guide = GUIDES[qid]
     report = work_report(qid, results)
     learned = "".join(f"<li>{html.escape(point)}</li>" for point in guide["learning"])
+    special_guide_html = Q5A_SPECIAL_GUIDE_HTML if qid == "Q5a" else ""
     concept_table = ""
     if qid == "Q2a":
         rows = classification_rows(results)
@@ -453,6 +458,7 @@ def _guide_html(qid, results):
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning">{learned}</ol>
         </section>
+        {special_guide_html}
         <section class="card-section">
           <h4>Code</h4>
           {codes}
@@ -550,6 +556,7 @@ def build_html(results=None):
             qid, guide["requirement"], guide["classification"],
             guide["jupyter_action"], code_text, guide["output_to_inspect"],
             guide["interpretation"], guide["reporting"],
+            "Open special guide" if qid == "Q5a" else "—",
         ])
 
     index_links = "".join(
@@ -768,8 +775,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
       <h2>Required navigation table — every subquestion</h2>
       <div style="overflow:auto">
       <table>
-        <thead><tr><th>Question/Subquestion</th><th>Practical requirement</th><th>Task classification</th><th>Jupyter action</th><th>Code</th><th>Output to inspect</th><th>Interpretation guidance</th><th>Reporting guidance</th></tr></thead>
-        <tbody>{"".join("<tr>" + "".join(f"<td>{html.escape(cell)}</td>" for cell in row) + "</tr>" for row in nav_rows)}</tbody>
+        <thead><tr><th>Question/Subquestion</th><th>Practical requirement</th><th>Task classification</th><th>Jupyter action</th><th>Code</th><th>Output to inspect</th><th>Interpretation guidance</th><th>Reporting guidance</th><th>Special guide</th></tr></thead>
+        <tbody>{"".join("<tr>" + "".join(('<td><a href=\"#q5a-special-guide\">Open special guide</a></td>' if row[0] == \"Q5a\" and cell == \"Open special guide\" else f\"<td>{html.escape(cell)}</td>\") for cell in row) + "</tr>" for row in nav_rows)}</tbody>
       </table>
       </div>
     </section>
