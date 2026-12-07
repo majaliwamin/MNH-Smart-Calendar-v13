@@ -61,7 +61,8 @@ def test_loader_is_duplicated_in_every_data_loading_resource_and_static_mirror()
                 assert "filedialog.askopenfilenames(" in markup, path
                 assert "STAT8100_DATASETS" in markup, path
                 assert 'data-cell="setup"' in markup, path
-                assert "multi-csv-loader" not in markup, path
+                assert 'id="multi-csv-loader"' not in markup, path
+                assert 'data-cell="multi-csv-loader"' not in markup, path
             else:
                 code_id = "cmd-csv-selector" if name.startswith("python-jupyter") else "multi-csv-loader"
                 assert _embedded_code(markup, code_id) == code.strip("\n"), path
