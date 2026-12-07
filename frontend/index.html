@@ -611,6 +611,7 @@
   const registerOptions = { scope: "/", updateViaCache: "none" };
   let hadController = !!navigator.serviceWorker.controller;
   let reloadQueued = false;
+  const watchedRegistrations = new WeakSet();
 
   function reloadAfterControllerChange() {
     if (!hadController || reloadQueued) return;
@@ -635,7 +636,9 @@
 
   function watchRegistration(registration) {
     if (!registration) return;
-    registration.addEventListener("updatefound", function () {
+    if (!watchedRegistrations.has(registration)) {
+      watchedRegistrations.add(registration);
+      registration.addEventListener("updatefound", function () {
       const installing = registration.installing;
       if (!installing) return;
       installing.addEventListener("statechange", function () {
@@ -644,7 +647,8 @@
           if (registration.waiting) registration.waiting.postMessage("SKIP_WAITING");
         }
       });
-    });
+      });
+    }
     registration.update().catch(function (error) {
       console.warn("MNH Calendar service-worker update check failed:", error);
     });
