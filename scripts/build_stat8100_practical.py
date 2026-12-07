@@ -10,7 +10,7 @@ from pathlib import Path
 from multi_csv_loader import CODE as MULTI_CSV_CODE
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
-from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML, Q10E_SPECIAL_GUIDE_HTML
+from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML, Q10E_SPECIAL_GUIDE_HTML, Q7_CHI_SQUARE_SPECIAL_GUIDE_HTML
 from stat8100_reporting import work_report, worked_template_examples
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -415,6 +415,12 @@ def _guide_html(qid, results):
             "heading": "Special guide: Cox regression for 28-day neonatal mortality",
             "aria": "Special guide: Cox regression for 28-day neonatal mortality",
         },
+        "Q7": {
+            "content": Q7_CHI_SQUARE_SPECIAL_GUIDE_HTML,
+            "eyebrow": "STAT 8100 · Q7",
+            "heading": "Special guide: Geophagy in pregnancy and maternal-newborn outcomes",
+            "aria": "Special guide: Geophagy and chi-square analysis",
+        },
     }
     if qid in special_guides:
         item = special_guides[qid]
@@ -422,7 +428,7 @@ def _guide_html(qid, results):
             '<section class="card-section paired-guide-launch-section">'
             '<button type="button" class="paired-guide-launch" '
             'data-open-paired-guide aria-haspopup="dialog">'
-            'Open special guide <span aria-hidden="true">↗</span></button>'
+            ('Special guide with example/s <span aria-hidden="true">↗</span></button>' if qid == "Q7" else 'Open special guide <span aria-hidden="true">↗</span></button>')
             '<div class="paired-guide-overlay" data-paired-guide-overlay hidden '
             'role="dialog" aria-modal="true" aria-label="' + html.escape(item["aria"]) + '">'
             '<div class="paired-guide-dialog"><header class="paired-guide-header">'
