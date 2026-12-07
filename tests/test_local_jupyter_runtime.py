@@ -18,7 +18,7 @@ def load_launcher():
 
 def test_launcher_is_a_real_jupyter_server_entrypoint():
     source = LAUNCHER.read_text(encoding="utf-8")
-    assert 'sys.executable, "-m", "jupyter", "lab"' in source
+    assert 'sys.executable, "-m", "jupyterlab"' in source
     assert "--ip=127.0.0.1" in source
     assert "--ServerApp.allow_remote_access=False" in source
     assert "--ServerApp.disable_check_xsrf=False" in source
@@ -28,6 +28,8 @@ def test_launcher_is_a_real_jupyter_server_entrypoint():
     assert "/mnh-dashboard?token={token}" in source
     assert "JUPYTER_CONFIG_DIR" in source
     assert "PYTHONPATH" in source
+    # Launch the venv's own JupyterLab, not a jupyter-lab.exe from PATH.
+    assert '"jupyter", "lab"' not in source
 
 
 def test_workspace_defaults_to_documents_folder():

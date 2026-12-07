@@ -80,7 +80,7 @@ def main() -> int:
     url = f"http://127.0.0.1:{port}/mnh-dashboard?token={token}"
 
     command = [
-        sys.executable, "-m", "jupyter", "lab",
+        sys.executable, "-m", "jupyterlab",
         "--no-browser",
         "--ip=127.0.0.1",
         f"--port={port}",
@@ -100,6 +100,24 @@ def main() -> int:
     print("Security:  localhost only; token authentication enabled.")
     print("Keep this terminal open while using JupyterLab. Press Ctrl+C to stop.")
 
+    server_env = {
+        **os.environ,
+        "JUPYTER_PLATFORM_DIRS": "1",
+        "IPYTHONDIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "ipython"),
+        "JUPYTER_CONFIG_DIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "jupyter-config"),
+        "PYTHONPATH": str(Path(__file__).resolve().parent),
+    }
+    # OpenBLAS aborts with "Memory allocation still failed" on low-memory
+    # Windows sessions when it sizes thread buffers for every core. One thread
+    # per library keeps the kernel inside the available memory.
+    for key in (
+        "OPENBLAS_NUM_THREADS",
+        "OMP_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    ):
+        server_env.setdefault(key, "1")
+
     with log_path.open("a", encoding="utf-8") as log:
         log.write("\n--- MNH JupyterLab session started ---\n")
         process = subprocess.Popen(
@@ -108,7 +126,7 @@ def main() -> int:
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            env={**os.environ, "JUPYTER_PLATFORM_DIRS": "1", "IPYTHONDIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "ipython"), "JUPYTER_CONFIG_DIR": str(Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MNHCalendar" / "jupyter-config"), "PYTHONPATH": str(Path(__file__).resolve().parent) + os.pathsep + os.environ.get("PYTHONPATH", "")},
+            env=server_env,
         )
         if not wait_until_ready(url, token, process, args.startup_timeout):
             process.terminate()

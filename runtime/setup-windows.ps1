@@ -49,6 +49,20 @@ if ($LASTEXITCODE -ne 0) { throw "Jupyter/scientific package installation failed
 & $Python -m ipykernel install --user --name mnh-stat8100 --display-name "Python (MNH STAT 8100)"
 if ($LASTEXITCODE -ne 0) { throw "Could not register the MNH kernel." }
 
+# Limit numerical thread pools so NumPy/OpenBLAS start reliably on machines
+# with little free memory. jupyter_client merges these into the kernel env.
+$KernelSpec = Join-Path $env:APPDATA "jupyter\kernels\mnh-stat8100\kernel.json"
+if (Test-Path $KernelSpec) {
+    $KernelConfig = Get-Content -Raw $KernelSpec | ConvertFrom-Json
+    $KernelConfig.env = [pscustomobject]@{
+        OPENBLAS_NUM_THREADS = "1"
+        OMP_NUM_THREADS = "1"
+        MKL_NUM_THREADS = "1"
+        NUMEXPR_NUM_THREADS = "1"
+    }
+    $KernelConfig | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $KernelSpec
+}
+
 $Launcher = Join-Path $RuntimeRoot "Start-MNH-JupyterLab.ps1"
 $LauncherContent = @'
 $ErrorActionPreference = "Stop"

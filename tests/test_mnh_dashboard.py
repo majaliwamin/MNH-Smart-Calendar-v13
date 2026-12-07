@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import sys
 import types
@@ -52,7 +53,7 @@ class FakeContents:
     def get(self, path, content=True):
         data = {
             "": [
-                {"path": "STAT8100.ipynb", "type": "file", "last_modified": "2026-12-07T10:00:00Z"},
+                {"path": "STAT8100.ipynb", "type": "notebook", "last_modified": "2026-12-07T10:00:00Z"},
                 {"path": "anc_cohort.csv", "type": "file", "last_modified": "2026-12-06T10:00:00Z"},
                 {"path": "scripts", "type": "directory"},
             ],
@@ -65,7 +66,7 @@ class FakeContents:
 
 def test_overview_counts_workspace_file_types_and_recent_files():
     module = load_module()
-    result = module._overview(FakeContents())
+    result = asyncio.run(module._overview(FakeContents()))
     assert result["counts"]["notebooks"] == 1
     assert result["counts"]["datasets"] == 1
     assert result["counts"]["scripts"] == 1

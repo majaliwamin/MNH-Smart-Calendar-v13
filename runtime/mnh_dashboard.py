@@ -1,6 +1,7 @@
 """Lightweight MNH home dashboard served by the authenticated Jupyter Server."""
 from __future__ import annotations
 
+import inspect
 import json
 import platform
 from datetime import datetime, timezone
@@ -13,7 +14,7 @@ from tornado import web
 DATA_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".feather", ".tsv"}
 
 
-def _overview(contents_manager, max_items: int = 600) -> dict:
+async def _overview(contents_manager, max_items: int = 600) -> dict:
     """Return a bounded, read-only summary of workspace files."""
     files = []
     counts = {"notebooks": 0, "datasets": 0, "scripts": 0, "figures": 0}
@@ -23,6 +24,8 @@ def _overview(contents_manager, max_items: int = 600) -> dict:
         parent, depth = stack.pop()
         try:
             model = contents_manager.get(parent, content=True)
+            if inspect.isawaitable(model):
+                model = await model
         except Exception:
             continue
         for item in model.get("content") or []:
@@ -37,7 +40,7 @@ def _overview(contents_manager, max_items: int = 600) -> dict:
             if kind == "directory" and depth < 3:
                 stack.append((path, depth + 1))
                 continue
-            if kind != "file":
+            if kind not in {"file", "notebook"}:
                 continue
             suffix = PurePosixPath(name).suffix.lower()
             if suffix == ".ipynb":
@@ -85,9 +88,9 @@ class DashboardHandler(JupyterHandler):
 
 class OverviewHandler(JupyterHandler):
     @web.authenticated
-    def get(self):
+    async def get(self):
         self.set_header("Content-Type", "application/json")
-        self.finish(json.dumps(_overview(self.contents_manager)))
+        self.finish(json.dumps(await _overview(self.contents_manager)))
 
 
 DASHBOARD_HTML = r"""<!doctype html>
