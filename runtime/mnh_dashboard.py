@@ -58,7 +58,11 @@ def _overview(contents_manager, max_items: int = 600) -> dict:
                 "name": name,
                 "path": path,
                 "type": category,
-                "last_modified": item.get("last_modified"),
+                "last_modified": (
+                    item.get("last_modified").isoformat()
+                    if hasattr(item.get("last_modified"), "isoformat")
+                    else item.get("last_modified")
+                ),
                 "size": item.get("size"),
             })
     files.sort(key=lambda x: x.get("last_modified") or "", reverse=True)
