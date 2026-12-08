@@ -11,6 +11,9 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
+import shutil
+import subprocess
+import sys
 from app.config import (PROJECT_ROOT, CORS_ORIGINS, BUILD_ID, APP_VERSION,
                         CLOUD_MIRROR_URL, ensure_directories)
 from app.cloud_mirror import (LOCAL_API_PASSTHROUGH, MIRROR_HEADER,
@@ -236,6 +239,72 @@ def build_info() -> dict:
 async def readiness():
     """Health + build identity for local checks, hosting probes and the frontend stale-copy check."""
     return build_info()
+
+
+_JUPYTER_PROC = None
+
+
+def _is_local_request(request: Request) -> bool:
+    host = (request.client.host if request.client else "") or ""
+    return host in {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+@app.post("/api/local/jupyter/open", include_in_schema=False)
+async def open_local_jupyter(request: Request):
+    """Start Jupyter Lab locally and open the requested STAT 8100 notebook.
+
+    This only works when the app/backend is running on a local machine with
+    Jupyter installed. It is intentionally unavailable on hosted deployments.
+    """
+    global _JUPYTER_PROC
+    # Hosted deployment cannot start programs on a user's machine.
+    if os.getenv("RENDER"):
+        return JSONResponse(status_code=403, content={"ok": False, "error": "Local Jupyter launch is only available on a local MNH Calendar server."})
+    if not _is_local_request(request):
+        return JSONResponse(status_code=403, content={"ok": False, "error": "Local Jupyter launch is only allowed from this machine."})
+
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    name = str((payload or {}).get("notebook") or "stat8100_biostatistics_epidemiology_practical.ipynb").strip()
+    allowed = {
+        "stat8100_biostatistics_epidemiology_practical.ipynb",
+    }
+    if name not in allowed:
+        return JSONResponse(status_code=400, content={"ok": False, "error": "Notebook not allowed."})
+
+    nb_path = (FRONTEND_DIR / "resources" / name).resolve()
+    resources_dir = (FRONTEND_DIR / "resources").resolve()
+    if resources_dir not in nb_path.parents and nb_path.parent != resources_dir:
+        return JSONResponse(status_code=400, content={"ok": False, "error": "Invalid notebook path."})
+    if not nb_path.exists():
+        return JSONResponse(status_code=404, content={"ok": False, "error": f"Notebook not found: {name}"})
+
+    jupyter_cmd = shutil.which("jupyter")
+    cmd = [jupyter_cmd, "lab", str(nb_path)] if jupyter_cmd else [sys.executable, "-m", "jupyter", "lab", str(nb_path)]
+
+    # If a previous process we started is still alive, don't spawn duplicates; Jupyter will open a browser tab.
+    if _JUPYTER_PROC is not None and _JUPYTER_PROC.poll() is None:
+        return {"ok": True, "status": "already_running", "message": "Jupyter Lab is already running. Opening the notebook...", "notebook": name}
+
+    try:
+        kwargs = {
+            "cwd": str(resources_dir),
+            "stdout": subprocess.DEVNULL,
+            "stderr": subprocess.DEVNULL,
+        }
+        if os.name == "nt":
+            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0)
+        else:
+            kwargs["start_new_session"] = True
+        _JUPYTER_PROC = subprocess.Popen(cmd, **kwargs)
+    except FileNotFoundError:
+        return JSONResponse(status_code=500, content={"ok": False, "error": "Jupyter is not installed. Install it with: python -m pip install jupyterlab", "install": "python -m pip install jupyterlab"})
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"ok": False, "error": f"Could not start Jupyter Lab: {exc}"})
+
+    return {"ok": True, "status": "started", "message": "Starting Jupyter Lab...", "notebook": name}
 
 
 @app.get("/service-worker.js", include_in_schema=False)

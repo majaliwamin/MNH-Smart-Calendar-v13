@@ -3039,6 +3039,49 @@ function initHeader(){
  document.getElementById("python-library-back")?.addEventListener("click",()=>showView("resources"));
  document.getElementById("open-python-setup-guide")?.addEventListener("click",()=>showView("python-setup-simulation"));
  document.getElementById("python-setup-simulation-back")?.addEventListener("click",()=>showView(previousNonSimulationView||"resources"));
+
+  async function openLocalJupyterNotebook(name, fallbackHref){
+   const btn=document.getElementById("open-stat8100-jupyter-notebook");
+   const status=(msg,kind="")=>{const node=document.getElementById("status");if(node){node.textContent=msg;node.className="status "+kind;}};
+   if(btn) btn.disabled=true;
+   status("Starting JupyterLab...","");
+   try{
+    const res=await fetch("/api/local/jupyter/open",{
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({notebook:name})
+    });
+    const data=await res.json().catch(()=>({}));
+    if(res.ok && data && data.ok){
+     status(data.message||"JupyterLab is starting. Your browser should open it.","ok");
+     return;
+    }
+    const err=(data && (data.error||data.detail)) || ("Could not start JupyterLab (HTTP "+res.status+").");
+    // Hosted/static deployments cannot start a local server; fall back to download.
+    // Hosted/static deployments cannot start programs on the user's computer.
+    if(res.status===403 || res.status===404 || res.status===405 || res.status===501){
+     const local = location.hostname==="127.0.0.1" || location.hostname==="localhost";
+     status(local
+      ? "Local Jupyter launcher is not available (restart the local MNH Calendar server to enable it). Downloading the notebook instead."
+      : "JupyterLab can only be auto-started from the local MNH Calendar desktop app. Downloading the notebook instead.","warn");
+     if(fallbackHref){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+     return;
+    }
+    status(err,"error");
+    if(fallbackHref && confirm(err+"\n\nDownload the notebook instead?")){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+   }catch(e){
+    // No backend (e.g. static GitHub Pages) or network error: download fallback.
+    status("Local Jupyter server is not available here. Downloading the notebook instead.","warn");
+    if(fallbackHref){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+   }finally{
+    if(btn) btn.disabled=false;
+   }
+  }
+  document.getElementById("open-stat8100-jupyter-notebook")?.addEventListener("click",()=>{
+   const el=document.getElementById("open-stat8100-jupyter-notebook");
+   const name=el?.dataset?.notebook||"stat8100_biostatistics_epidemiology_practical.ipynb";
+   openLocalJupyterNotebook(name, "resources/"+name);
+  });
   document.getElementById("open-stat8100-practical")?.addEventListener("click",()=>showView("stat8100-practical"));
   document.getElementById("stat8100-practical-back")?.addEventListener("click",()=>showView("resources"));
   document.getElementById("open-hypothesis-lab")?.addEventListener("click",()=>showView("hypothesis-lab"));
