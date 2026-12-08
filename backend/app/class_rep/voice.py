@@ -55,6 +55,25 @@ _QWEN3_MODEL_ID = None
 _QWEN3_LOCK = None
 
 
+def _cloudflare_error_summary(body: bytes) -> str:
+    """Return a short provider diagnostic without logging request/audio data."""
+    try:
+        payload = json.loads(body.decode("utf-8", errors="replace"))
+    except (TypeError, ValueError):
+        return body.decode("utf-8", errors="replace")[:500].replace("\\n", " ")
+    errors = payload.get("errors") if isinstance(payload, dict) else None
+    if isinstance(errors, list) and errors:
+        parts = []
+        for item in errors[:3]:
+            if isinstance(item, dict):
+                code = item.get("code")
+                message = str(item.get("message") or "")[:220]
+                parts.append(f"code={code} message={message}")
+        if parts:
+            return " | ".join(parts)[:500]
+    return json.dumps(payload, ensure_ascii=False)[:500]
+
+
 def _run(model: str, payload: dict, timeout: int = 60) -> dict:
     account = os.getenv("MNH_CLASSREP_CLOUDFLARE_ACCOUNT_ID", "").strip()
     key = os.getenv("MNH_CLASSREP_CLOUDFLARE_API_KEY", "").strip()
@@ -68,12 +87,24 @@ def _run(model: str, payload: dict, timeout: int = 60) -> dict:
         with urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read().decode())
     except HTTPError as exc:
+        diagnostic = _cloudflare_error_summary(exc.read(4096))
+        logger.warning("CRARA Cloudflare voice upstream HTTP %s model=%s detail=%s",
+                       exc.code, model, diagnostic)
         status = 429 if exc.code == 429 else (503 if exc.code >= 500 else 502)
         raise VoiceError(f"Cloudflare voice service returned HTTP {exc.code}.", status) from exc
     except (URLError, TimeoutError, OSError, ValueError) as exc:
+        logger.warning("CRARA Cloudflare voice transport/response failure model=%s type=%s",
+                       model, type(exc).__name__)
         raise VoiceError("Cloudflare voice service is unavailable.", 503) from exc
-    if result.get("success") is False:
+    if isinstance(result, dict) and result.get("success") is False:
+        diagnostic = _cloudflare_error_summary(json.dumps(result).encode("utf-8"))
+        logger.warning("CRARA Cloudflare voice upstream rejected request model=%s detail=%s",
+                       model, diagnostic)
         raise VoiceError("Cloudflare voice service rejected the request.", 502)
+    if not isinstance(result, dict):
+        logger.warning("CRARA Cloudflare voice returned unexpected response type model=%s type=%s",
+                       model, type(result).__name__)
+        raise VoiceError("Cloudflare voice service returned an invalid response.", 502)
     return result.get("result") or result
 
 
@@ -136,8 +167,15 @@ def _normalize_transcribe_content_type(content_type: str, filename: str = "") ->
     name = str(filename or "").lower()
     if raw in _AUDIO_CONTENT_TYPES or raw.startswith("audio/"):
         return "audio/webm" if raw in {"video/webm", "application/octet-stream", ""} else raw
-    if name.endswith((".webm", ".ogg", ".opus", ".mp3", ".wav", ".m4a", ".aac", ".flac", ".mp4", ".mpeg", ".mpga")):
-        return "audio/webm"
+    extension_types = {
+        ".webm": "audio/webm", ".ogg": "audio/ogg", ".opus": "audio/ogg",
+        ".mp3": "audio/mpeg", ".mpeg": "audio/mpeg", ".mpga": "audio/mpeg",
+        ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp4": "audio/mp4",
+        ".aac": "audio/aac", ".flac": "audio/flac",
+    }
+    for extension, media_type in extension_types.items():
+        if name.endswith(extension):
+            return media_type
     if not raw:
         return "audio/webm"
     raise VoiceError("Please record or upload a supported audio format.")
@@ -146,7 +184,7 @@ def _normalize_transcribe_content_type(content_type: str, filename: str = "") ->
 def transcribe(audio: bytes, content_type: str, filename: str = "", language: str = "EN") -> str:
     if not audio or len(audio) > 5 * 1024 * 1024:
         raise VoiceError("Audio must be present and no larger than 5 MB.")
-    _normalize_transcribe_content_type(content_type, filename)
+    normalized_type = _normalize_transcribe_content_type(content_type, filename)
     model = (os.getenv("MNH_CLASSREP_CLOUDFLARE_STT_MODEL") or STT_MODEL_DEFAULT).strip()
     if not model:
         raise VoiceError("Speech-to-text is not configured for CRARA.")
@@ -158,7 +196,25 @@ def transcribe(audio: bytes, content_type: str, filename: str = "", language: st
     # Let Whisper identify Chichewa when the user has selected Chichewa.
     if str(language or "EN").upper() != "CH":
         payload["language"] = "en"
-    result = _run(model, payload, timeout=30)
+    logger.info("CRARA transcription request model=%s bytes=%s media_type=%s language=%s",
+                model, len(audio), normalized_type, str(language or "EN").upper())
+    # Workers AI occasionally returns transient 429/5xx responses. One bounded
+    # retry is kept within the route's 35-second ceiling; permanent 4xx errors
+    # are logged with the provider's diagnostic and are not retried.
+    result = None
+    for attempt in range(2):
+        try:
+            result = _run(model, payload, timeout=14)
+            break
+        except VoiceError as exc:
+            if attempt == 0 and getattr(exc, "status_code", 0) in (429, 503):
+                logger.warning("CRARA transcription transient failure; retrying once status=%s",
+                               exc.status_code)
+                time.sleep(0.6)
+                continue
+            raise
+    if not isinstance(result, dict):
+        raise VoiceError("Speech recognition returned an invalid response. Please try again.", 502)
     text = result.get("text", "")
     if not isinstance(text, str) or not text.strip():
         raise VoiceError("No speech could be transcribed. Check the microphone and try speaking again.")
