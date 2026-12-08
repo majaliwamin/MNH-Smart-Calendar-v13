@@ -141,6 +141,40 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
   .download-btn{width:100%;justify-content:center;text-align:center}
 }
 @media print{.topbar,.toc,.copy,.fix{display:none!important}body{background:#fff;color:#111}.phase,.hero{background:#fff;border-color:#aaa;box-shadow:none}.note,.warn,.method,.illus{background:#fff;color:#111}pre{background:#f5f5f5;color:#111}}
+
+.mnh-auto-setup{margin:16px 0 14px;padding:16px;border:1px solid #3f6894;border-radius:16px;background:linear-gradient(180deg,#112a44,#0d2138);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.mnh-auto-setup-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.mnh-auto-setup-sub{margin:8px 0 0;color:var(--muted);max-width:900px}
+.mnh-auto-badge{padding:8px 12px;border-radius:999px;background:#17395a;border:1px solid #3e6a95;color:#d8ecff;font-weight:800;font-size:.86rem;white-space:nowrap}
+.mnh-auto-badge.ok{background:#123926;border-color:#2d8a5d;color:#bff0d6}
+.mnh-auto-badge.warn{background:#3a2a10;border-color:#9a6d1f;color:#ffe2a8}
+.mnh-auto-badge.err{background:#3a1717;border-color:#9a3a3a;color:#ffd0cc}
+.mnh-auto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.mnh-auto-card{padding:12px 14px;border-radius:12px;background:#0b1d30;border:1px solid #2a4f74}
+.mnh-auto-label{font-size:.76rem;color:#9fc0df;text-transform:uppercase;letter-spacing:.05em;font-weight:800}
+.mnh-auto-value{margin-top:6px;font-size:1.02rem;font-weight:800;color:#f3f8ff}
+.mnh-auto-msg{margin-top:6px;color:var(--muted);font-size:.92rem;white-space:pre-wrap}
+.mnh-auto-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mnh-btn{appearance:none;border:1px solid #3e6a95;background:#163453;color:#edf6ff;padding:10px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.mnh-btn:hover{filter:brightness(1.08)}
+.mnh-btn:disabled{opacity:.55;cursor:not-allowed}
+.mnh-btn-primary{background:var(--gold);color:#1a1a1a;border-color:#d2aa18}
+.mnh-auto-progress-wrap{margin-top:14px}
+.mnh-auto-progress-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;margin-bottom:6px}
+.mnh-auto-progress{height:12px;border-radius:999px;background:#09192a;border:1px solid #2a4f74;overflow:hidden}
+.mnh-auto-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#2f9e66,#67d69a);transition:width .25s ease}
+.mnh-auto-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:14px}
+.mnh-auto-stage{padding:10px 12px;border-radius:10px;border:1px solid #2a4f74;background:#0a1b2d}
+.mnh-auto-stage .s-name{font-weight:700;font-size:.88rem;color:#e8f2fc}
+.mnh-auto-stage .s-state{margin-top:4px;font-size:.8rem;color:#9fc0df}
+.mnh-auto-stage.done{border-color:#2f7a56}.mnh-auto-stage.done .s-state{color:#9ee6bf}
+.mnh-auto-stage.running{border-color:#8a6a1f}.mnh-auto-stage.running .s-state{color:#ffd98f}
+.mnh-auto-stage.error{border-color:#8f3d3d}.mnh-auto-stage.error .s-state{color:#ffb8b2}
+.mnh-auto-details{margin-top:12px}
+.mnh-auto-details summary{cursor:pointer;color:#beddff;font-weight:700}
+.mnh-auto-log{margin:10px 0 0;max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:#071522;color:#d8e8f8;border:1px solid #244765;font-size:.8rem;white-space:pre-wrap}
+.mnh-auto-note{margin-top:12px;color:#c6d8ea;font-size:.9rem}
+@media (max-width:800px){.mnh-auto-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -150,11 +184,51 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
 </header>
 
 <main class="wrap">
-  <section class="hero" id="top">
+    <section class="hero" id="top">
     <p class="eyebrow">Complete guided workflow</p>
     <h1>From no installation to your first CSV dataset</h1>
     <p>Follow the phases in order. You will download Python Manager, install Python, install and verify JupyterLab, create a Desktop shortcut, open a notebook, select a CSV file with a Windows file picker, and inspect the data.</p>
-    <a class="download-btn" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">↓</span></a>
+
+    <div id="mnh-auto-setup" class="mnh-auto-setup" aria-live="polite">
+      <div class="mnh-auto-setup-head">
+        <div>
+          <p class="eyebrow" style="margin:0 0 4px">MNH Statistical Computing Studio</p>
+          <h2 style="margin:0;font-size:1.25rem">Automatic setup assistant (local device)</h2>
+          <p class="mnh-auto-setup-sub">This assistant checks this device and can install/repair the MNH-managed Python + JupyterLab runtime when you are running MNH Calendar locally. It never claims a hosted web page can install software on your device.</p>
+        </div>
+        <div id="mnh-auto-badge" class="mnh-auto-badge">Checking...</div>
+      </div>
+      <div class="mnh-auto-grid">
+        <div class="mnh-auto-card">
+          <div class="mnh-auto-label">Detected status</div>
+          <div id="mnh-auto-state" class="mnh-auto-value">Detecting...</div>
+          <div id="mnh-auto-message" class="mnh-auto-msg">Checking local MNH runtime components.</div>
+        </div>
+        <div class="mnh-auto-card">
+          <div class="mnh-auto-label">Action</div>
+          <div id="mnh-auto-action" class="mnh-auto-value">Please wait</div>
+          <div id="mnh-auto-missing" class="mnh-auto-msg"></div>
+        </div>
+      </div>
+      <div class="mnh-auto-actions">
+        <button type="button" class="mnh-btn mnh-btn-primary" id="mnh-auto-install">Install / Resume automatic setup</button>
+        <button type="button" class="mnh-btn" id="mnh-auto-repair">Repair / Verify</button>
+        <button type="button" class="mnh-btn" id="mnh-auto-open">Open JupyterLab</button>
+        <button type="button" class="mnh-btn" id="mnh-auto-refresh">Refresh status</button>
+      </div>
+      <div id="mnh-auto-progress-wrap" class="mnh-auto-progress-wrap" hidden>
+        <div class="mnh-auto-progress-meta"><span id="mnh-auto-progress-label">Preparing...</span><span id="mnh-auto-progress-pct">0%</span></div>
+        <div class="mnh-auto-progress"><div id="mnh-auto-progress-bar" class="mnh-auto-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div id="mnh-auto-stages" class="mnh-auto-stages"></div>
+      <details class="mnh-auto-details">
+        <summary>Diagnostics / details</summary>
+        <pre id="mnh-auto-log" class="mnh-auto-log">No diagnostics yet.</pre>
+      </details>
+      <div id="mnh-auto-note" class="mnh-auto-note">Windows automatic install uses the official Python Manager download and the local MNH installer. You may see Windows security/UAC prompts; approve them to continue. No secrets/tokens are shown.</div>
+    </div>
+
+    <a class="download-btn" id="mnh-download-python-manager" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">&#8595;</span></a>
     <ol class="roadmap" aria-label="Tutorial phases — tap any phase to jump to it">
       <li><a href="#phase-1"><b>01</b> Download Python Manager</a></li>
       <li><a href="#phase-2"><b>02</b> Install Python Manager</a></li>
@@ -675,6 +749,246 @@ show_output(summary, "summary_table")</code></pre></div>
 })();
 </script>
 <script src="./js/code-edit-config.js?v=2026.12.07-q10e-neonatal-cox-guide-v1"></script>
-<script src="./js/code-edit.js?v=2026.12.07-q10e-neonatal-cox-guide-v1"></script>
+<script src="./js/code-edit.js?v=2026.12.07-q10e-neonatal-cox-guide-v1">
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const badge = $('mnh-auto-badge');
+  const stateEl = $('mnh-auto-state');
+  const msgEl = $('mnh-auto-message');
+  const actionEl = $('mnh-auto-action');
+  const missingEl = $('mnh-auto-missing');
+  const logEl = $('mnh-auto-log');
+  const stagesEl = $('mnh-auto-stages');
+  const wrap = $('mnh-auto-progress-wrap');
+  const bar = $('mnh-auto-progress-bar');
+  const pct = $('mnh-auto-progress-pct');
+  const label = $('mnh-auto-progress-label');
+  const btnInstall = $('mnh-auto-install');
+  const btnRepair = $('mnh-auto-repair');
+  const btnOpen = $('mnh-auto-open');
+  const btnRefresh = $('mnh-auto-refresh');
+  const downloadBtn = $('mnh-download-python-manager');
+  if(!badge || !stateEl) return;
+
+  const params = new URLSearchParams(location.search);
+  const wantsSetup = params.get('mnh_setup') === '1';
+  const localHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  let pollTimer = null;
+
+  function setBadge(text, kind){
+    badge.textContent = text;
+    badge.className = 'mnh-auto-badge' + (kind ? ' ' + kind : '');
+  }
+  function esc(s){ return String(s==null?'':s); }
+  function fmtState(state){
+    const map = {
+      not_installed:'Not installed',
+      partially_installed:'Partially installed',
+      installed_but_unhealthy:'Installed but unhealthy',
+      installed_and_operational:'Installed and operational',
+      installation_requiring_an_update:'Needs update/repair'
+    };
+    return map[state] || state || 'Unknown';
+  }
+  function renderStages(status){
+    const stages = (status && status.stages) || {};
+    const order = ['detect_platform','obtain_python','create_venv','install_packages','register_kernel','create_workspace','create_shortcut','verify_runtime','launch_jupyter'];
+    const labels = {
+      detect_platform:'Detect device/runtime',
+      obtain_python:'Python / Python Manager',
+      create_venv:'MNH virtual environment',
+      install_packages:'JupyterLab + packages',
+      register_kernel:'STAT 8100 kernel',
+      create_workspace:'Workspace + config',
+      create_shortcut:'Desktop shortcut (Step 06)',
+      verify_runtime:'Verify runtime',
+      launch_jupyter:'Open JupyterLab (Step 07)'
+    };
+    stagesEl.innerHTML = '';
+    order.forEach((k)=>{
+      const st = stages[k] || {};
+      const div = document.createElement('div');
+      const cls = (st.state || 'pending');
+      div.className = 'mnh-auto-stage ' + (cls === 'done' ? 'done' : cls === 'running' ? 'running' : cls === 'error' ? 'error' : '');
+      const name = document.createElement('div'); name.className='s-name'; name.textContent = labels[k] || k;
+      const sstate = document.createElement('div'); sstate.className='s-state'; sstate.textContent = (st.state || 'pending') + (st.message ? ': ' + st.message : '');
+      div.appendChild(name); div.appendChild(sstate); stagesEl.appendChild(div);
+    });
+  }
+  function renderProgress(status){
+    const st = status || {};
+    const running = st.state === 'running' || st.state === 'starting';
+    wrap.hidden = !running && !st.stage;
+    const p = Math.max(0, Math.min(100, Number(st.percent || 0)));
+    bar.style.width = p + '%';
+    pct.textContent = p + '%';
+    label.textContent = st.message || st.stage_label || (st.state || 'Idle');
+    renderStages(st);
+  }
+  function renderRuntime(payload){
+    const s = payload || {};
+    const st = s.state || 'unknown';
+    stateEl.textContent = fmtState(st);
+    msgEl.textContent = s.message || '';
+    actionEl.textContent = s.action || '';
+    const missing = Array.isArray(s.missing) ? s.missing : [];
+    missingEl.textContent = missing.length ? ('Missing/unhealthy: ' + missing.join(', ')) : 'No missing core components detected.';
+    if(st === 'installed_and_operational'){ setBadge('Operational', 'ok'); }
+    else if(st === 'not_installed'){ setBadge('Not installed', 'warn'); }
+    else if(st === 'partially_installed'){ setBadge('Partially installed', 'warn'); }
+    else if(st === 'installed_but_unhealthy'){ setBadge('Needs repair', 'err'); }
+    else { setBadge(String(st), 'warn'); }
+
+    const lines = [];
+    lines.push('State: ' + st);
+    lines.push('Action: ' + (s.action||''));
+    lines.push('Message: ' + (s.message||''));
+    lines.push('Platform auto-install supported: ' + (s.platform_supported_for_auto_install ? 'yes' : 'no'));
+    lines.push('Local host: ' + (localHost ? 'yes' : 'no'));
+    if(s.paths){
+      lines.push('');
+      lines.push('Paths:');
+      Object.keys(s.paths).forEach((k)=> lines.push('- ' + k + ': ' + s.paths[k]));
+    }
+    if(s.checks){
+      lines.push('');
+      lines.push('Checks:');
+      lines.push(JSON.stringify(s.checks, null, 2));
+    }
+    logEl.textContent = lines.join('\n');
+    if(s.install_status) renderProgress(s.install_status);
+  }
+
+  async function api(path, opts){
+    const res = await fetch(path, Object.assign({credentials:'same-origin', headers:{'Accept':'application/json'}}, opts||{}));
+    const data = await res.json().catch(()=>({}));
+    return {res, data};
+  }
+
+  async function refresh(deep){
+    if(!localHost){
+      setBadge('Hosted / non-local', 'warn');
+      stateEl.textContent = 'Local MNH server required';
+      msgEl.textContent = 'This page is open outside the local MNH Calendar server. A hosted web page cannot inspect or install software on your device. Run MNH Calendar locally on this Windows device, then open this guide from there.';
+      actionEl.textContent = 'Run MNH Calendar locally';
+      missingEl.textContent = 'Automatic detection/install requires the local MNH Calendar backend on the same device.';
+      btnInstall.disabled = true; btnRepair.disabled = true; btnOpen.disabled = true;
+      logEl.textContent = 'Local-only endpoints are unavailable in hosted/static mode.';
+      return null;
+    }
+    try{
+      const {res, data} = await api('/api/local/jupyter/status?deep=' + (deep ? '1':'0'));
+      if(!res.ok){ throw new Error(data.error || ('HTTP ' + res.status)); }
+      renderRuntime(data);
+      return data;
+    }catch(e){
+      setBadge('Local API unavailable', 'err');
+      stateEl.textContent = 'Cannot contact local MNH server';
+      msgEl.textContent = 'The setup assistant could not contact the local MNH Calendar backend. Make sure MNH Calendar is running locally on this device (not just the static page).';
+      actionEl.textContent = 'Start local MNH Calendar server';
+      missingEl.textContent = esc(e && e.message || e);
+      btnOpen.disabled = false;
+      logEl.textContent = 'Error: ' + esc(e && e.message || e);
+      return null;
+    }
+  }
+
+  async function pollInstall(){
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async ()=>{
+      try{
+        const {res, data} = await api('/api/local/jupyter/install/status');
+        if(!res.ok) return;
+        if(data.status) renderProgress(data.status);
+        if(data.runtime) renderRuntime(Object.assign({}, data.runtime, {install_status: data.status || data.runtime.install_status}));
+        const st = data.status && data.status.state;
+        if(st === 'success' || st === 'error'){
+          clearInterval(pollTimer); pollTimer = null;
+          await refresh(true);
+          if(st === 'success'){
+            // After verified install, auto-open JupyterLab.
+            setTimeout(()=>{ openJupyter(); }, 800);
+          }
+        }
+      }catch(_e){}
+    }, 1500);
+  }
+
+  async function startInstall(force){
+    if(!localHost) return;
+    btnInstall.disabled = true; btnRepair.disabled = true;
+    setBadge('Installing...', 'warn');
+    stateEl.textContent = 'Installation in progress';
+    msgEl.textContent = 'Starting local MNH runtime installation/repair...';
+    wrap.hidden = false;
+    try{
+      const {res, data} = await api('/api/local/jupyter/install', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({force: !!force})});
+      if(!res.ok && !data.status){
+        throw new Error(data.error || ('HTTP ' + res.status));
+      }
+      if(data.status) renderProgress(data.status);
+      await pollInstall();
+    }catch(e){
+      setBadge('Install error', 'err');
+      msgEl.textContent = 'Installation could not be started: ' + esc(e && e.message || e);
+      logEl.textContent += '\n\nInstall start error: ' + esc(e && e.message || e);
+    }finally{
+      btnInstall.disabled = false; btnRepair.disabled = false;
+    }
+  }
+
+  async function openJupyter(){
+    if(!localHost){
+      alert('Open MNH Calendar locally on this device to launch JupyterLab automatically.');
+      return;
+    }
+    btnOpen.disabled = true;
+    try{
+      const {res, data} = await api('/api/local/jupyter/open', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({notebook:'stat8100_biostatistics_epidemiology_practical.ipynb'})});
+      if(res.ok && data.ok){
+        setBadge('Launching JupyterLab', 'ok');
+        msgEl.textContent = data.message || 'JupyterLab is starting.';
+        return;
+      }
+      if(data && data.needs_setup){
+        renderRuntime(data.status || {state:data.state, message:data.message, action:data.action, missing:data.missing});
+        await startInstall(false);
+        return;
+      }
+      throw new Error(data.error || ('HTTP ' + res.status));
+    }catch(e){
+      setBadge('Launch error', 'err');
+      msgEl.textContent = 'Could not open JupyterLab: ' + esc(e && e.message || e);
+    }finally{
+      btnOpen.disabled = false;
+    }
+  }
+
+  btnInstall.addEventListener('click', ()=>startInstall(false));
+  btnRepair.addEventListener('click', ()=>startInstall(true));
+  btnOpen.addEventListener('click', openJupyter);
+  btnRefresh.addEventListener('click', ()=>refresh(true));
+
+  // Make the existing Python Manager download button visible and also use it as manual fallback.
+  if(downloadBtn){
+    downloadBtn.addEventListener('click', ()=>{ /* normal download */ });
+  }
+
+  // Auto-check on load. If opened with mnh_setup=1 and runtime missing, start automatically.
+  (async ()=>{
+    const runtime = await refresh(false);
+    if(!runtime) return;
+    if(wantsSetup && runtime.state !== 'installed_and_operational'){
+      // Auto-start setup/repair when redirected from the Jupyter button.
+      await startInstall(runtime.state === 'installed_but_unhealthy');
+    } else if(wantsSetup && runtime.state === 'installed_and_operational'){
+      // If already operational, continue to Step 07/open.
+      await openJupyter();
+    }
+  })();
+})();
+</script>
+</script>
 </body>
 </html>

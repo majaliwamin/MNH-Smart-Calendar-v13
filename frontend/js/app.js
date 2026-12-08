@@ -3043,8 +3043,17 @@ function initHeader(){
   async function openLocalJupyterNotebook(name, fallbackHref){
    const btn=document.getElementById("open-stat8100-jupyter-notebook");
    const status=(msg,kind="")=>{const node=document.getElementById("status");if(node){node.textContent=msg;node.className="status "+kind;}};
+   const localHost=(location.hostname==="127.0.0.1"||location.hostname==="localhost");
+   const openSetupGuide=(reason)=>{
+    const u=new URL("resources/python-jupyter-windows-setup-simulation.html?mnh_setup=1", location.href);
+    if(reason) u.searchParams.set("reason", reason);
+    const frame=document.getElementById("python-setup-simulation-frame");
+    if(frame) frame.src=u.pathname.replace(location.origin,"").replace(/^\/+/, "") + u.search;
+    try{ showView("python-setup-simulation"); }catch(_e){}
+    status("MNH Statistical Computing Studio needs setup on this device. Opening the Setup Guide...","warn");
+   };
    if(btn) btn.disabled=true;
-   status("Checking JupyterLab (will install automatically if missing)...","");
+   status("Checking MNH Statistical Computing Studio on this device...","");
    try{
     const res=await fetch("/api/local/jupyter/open",{
      method:"POST",
@@ -3056,22 +3065,23 @@ function initHeader(){
      status(data.message||"JupyterLab is starting. Your browser should open it.","ok");
      return;
     }
-    const err=(data && (data.error||data.detail)) || ("Could not start JupyterLab (HTTP "+res.status+").");
-    // Hosted/static deployments cannot start a local server; fall back to download.
-    // Hosted/static deployments cannot start programs on the user's computer.
+    if((res.status===409 || res.status===503) && data && data.needs_setup){
+     openSetupGuide(data.state||"needs_setup");
+     return;
+    }
+    const err=(data && (data.error||data.detail||data.message)) || ("Could not start JupyterLab (HTTP "+res.status+").");
     if(res.status===403 || res.status===404 || res.status===405 || res.status===501){
-     const local = location.hostname==="127.0.0.1" || location.hostname==="localhost";
-     status(local
-      ? "Local Jupyter launcher is not available (restart the local MNH Calendar server to enable it). Downloading the notebook instead."
-      : "JupyterLab can only be auto-started from the local MNH Calendar desktop app. Downloading the notebook instead.","warn");
+     if(localHost){ openSetupGuide("local_unavailable"); return; }
+     status("This live web version cannot inspect or install software on your device. Downloading the notebook instead. For automatic install/launch, run MNH Calendar locally on this device.","warn");
      if(fallbackHref){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
      return;
     }
+    if(localHost){ status(err, "error"); openSetupGuide("error"); return; }
     status(err,"error");
     if(fallbackHref && confirm(err+"\n\nDownload the notebook instead?")){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
    }catch(e){
-    // No backend (e.g. static GitHub Pages) or network error: download fallback.
-    status("Local Jupyter server is not available here. Downloading the notebook instead.","warn");
+    if(localHost){ openSetupGuide("backend_unreachable"); return; }
+    status("Local MNH server is not available here. Downloading the notebook instead. For automatic install/launch, run MNH Calendar locally on this device.","warn");
     if(fallbackHref){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
    }finally{
     if(btn) btn.disabled=false;

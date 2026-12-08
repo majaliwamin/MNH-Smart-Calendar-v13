@@ -2909,8 +2909,8 @@ async function previewResource(r){
  if(ext==="pdf"){const frame=document.createElement("iframe");frame.className="resource-pdf-frame";frame.src=URL.createObjectURL(blob);frame.title=r.title;body.appendChild(frame);}
  else if(["jpg","jpeg","png","webp"].includes(ext)){const img=document.createElement("img");img.className="resource-image-preview";img.src=URL.createObjectURL(blob);img.alt=r.title;body.appendChild(img);}
  else if(ext==="csv"){csvTable(await blob.text(),body);}
- else if(ext==="docx"){await resourceScript("./vendor/mammoth.browser.min.js",()=>!!window.mammoth);const result=await window.mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()});const article=el("article","resource-docx-preview");article.innerHTML=result.value;body.appendChild(article);}
- else if(ext==="xlsx"||ext==="xls"){await resourceScript("./vendor/xlsx.full.min.js",()=>!!window.XLSX);const wb=window.XLSX.read(await blob.arrayBuffer(),{type:"array"});const tabs=el("div","resource-sheet-tabs"),sheet=el("div","resource-sheet-content");wb.SheetNames.forEach((name,i)=>{const btn=el("button",i===0?"active":"",name);btn.type="button";btn.addEventListener("click",()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");sheet.innerHTML=window.XLSX.utils.sheet_to_html(wb.Sheets[name]);});tabs.appendChild(btn);});body.append(tabs,sheet);if(wb.SheetNames.length)sheet.innerHTML=window.XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[0]]);}
+ else if(ext==="docx"){await resourceScript("/vendor/mammoth.browser.min.js",()=>!!window.mammoth);const result=await window.mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()});const article=el("article","resource-docx-preview");article.innerHTML=result.value;body.appendChild(article);}
+ else if(ext==="xlsx"||ext==="xls"){await resourceScript("/vendor/xlsx.full.min.js",()=>!!window.XLSX);const wb=window.XLSX.read(await blob.arrayBuffer(),{type:"array"});const tabs=el("div","resource-sheet-tabs"),sheet=el("div","resource-sheet-content");wb.SheetNames.forEach((name,i)=>{const btn=el("button",i===0?"active":"",name);btn.type="button";btn.addEventListener("click",()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");sheet.innerHTML=window.XLSX.utils.sheet_to_html(wb.Sheets[name]);});tabs.appendChild(btn);});body.append(tabs,sheet);if(wb.SheetNames.length)sheet.innerHTML=window.XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[0]]);}
  else if(ext==="doc"){body.appendChild(el("p","muted","Legacy DOC files cannot be previewed reliably in a browser. Download and open in Word or LibreOffice, or convert to DOCX for an in-app preview."));}
  else{body.appendChild(el("p","muted","Preview is not available for this file type. Download the original file to read it."));}
  }catch(e){body.textContent=e.message||"Unable to read this resource.";body.appendChild(el("p","muted","Use Download to open the original file."));}
@@ -3034,17 +3034,26 @@ function initHeader(){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!panel.hidden){closeBell();bell.focus();}hideDialog("header-dialog");}});
  document.querySelectorAll(".view-tab[data-view],.hd-tab[data-view],.menu-nav[data-view]").forEach(t=>t.addEventListener("click",e=>{e.preventDefault();closeMenu();closeBell();showView(t.dataset.view);}));
  document.getElementById("open-statistical-glossary")?.addEventListener("click",()=>showView("statistical-glossary"));
- document.getElementById("statistical-glossary-back")?.addEventListener("click",()=>showView("resources"));
+ document.getElementById("statistical-glossary-back")?.addEventListener("click",()=>showView(previousNonGlossaryView||"resources"));
  document.getElementById("open-python-library")?.addEventListener("click",()=>showView("python-library"));
- document.getElementById("python-library-back")?.addEventListener("click",()=>showView("resources"));
  document.getElementById("open-python-setup-guide")?.addEventListener("click",()=>showView("python-setup-simulation"));
+ document.getElementById("python-library-back")?.addEventListener("click",()=>showView(previousNonLibraryView));
  document.getElementById("python-setup-simulation-back")?.addEventListener("click",()=>showView(previousNonSimulationView||"resources"));
 
   async function openLocalJupyterNotebook(name, fallbackHref){
    const btn=document.getElementById("open-stat8100-jupyter-notebook");
    const status=(msg,kind="")=>{const node=document.getElementById("status");if(node){node.textContent=msg;node.className="status "+kind;}};
+   const localHost=(location.hostname==="127.0.0.1"||location.hostname==="localhost");
+   const openSetupGuide=(reason)=>{
+    const u=new URL("resources/python-jupyter-windows-setup-simulation.html?mnh_setup=1", location.href);
+    if(reason) u.searchParams.set("reason", reason);
+    const frame=document.getElementById("python-setup-simulation-frame");
+    if(frame) frame.src=u.pathname.replace(location.origin,"").replace(/^\/+/, "") + u.search;
+    try{ showView("python-setup-simulation"); }catch(_e){}
+    status("MNH Statistical Computing Studio needs setup on this device. Opening the Setup Guide...","warn");
+   };
    if(btn) btn.disabled=true;
-   status("Checking JupyterLab (will install automatically if missing)...","");
+   status("Checking MNH Statistical Computing Studio on this device...","");
    try{
     const res=await fetch("/api/local/jupyter/open",{
      method:"POST",
@@ -3056,22 +3065,23 @@ function initHeader(){
      status(data.message||"JupyterLab is starting. Your browser should open it.","ok");
      return;
     }
-    const err=(data && (data.error||data.detail)) || ("Could not start JupyterLab (HTTP "+res.status+").");
-    // Hosted/static deployments cannot start a local server; fall back to download.
-    // Hosted/static deployments cannot start programs on the user's computer.
+    if((res.status===409 || res.status===503) && data && data.needs_setup){
+     openSetupGuide(data.state||"needs_setup");
+     return;
+    }
+    const err=(data && (data.error||data.detail||data.message)) || ("Could not start JupyterLab (HTTP "+res.status+").");
     if(res.status===403 || res.status===404 || res.status===405 || res.status===501){
-     const local = location.hostname==="127.0.0.1" || location.hostname==="localhost";
-     status(local
-      ? "Local Jupyter launcher is not available (restart the local MNH Calendar server to enable it). Downloading the notebook instead."
-      : "JupyterLab can only be auto-started from the local MNH Calendar desktop app. Downloading the notebook instead.","warn");
+     if(localHost){ openSetupGuide("local_unavailable"); return; }
+     status("This live web version cannot inspect or install software on your device. Downloading the notebook instead. For automatic install/launch, run MNH Calendar locally on this device.","warn");
      if(fallbackHref){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
      return;
     }
+    if(localHost){ status(err, "error"); openSetupGuide("error"); return; }
     status(err,"error");
     if(fallbackHref && confirm(err+"\n\nDownload the notebook instead?")){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
    }catch(e){
-    // No backend (e.g. static GitHub Pages) or network error: download fallback.
-    status("Local Jupyter server is not available here. Downloading the notebook instead.","warn");
+    if(localHost){ openSetupGuide("backend_unreachable"); return; }
+    status("Local MNH server is not available here. Downloading the notebook instead. For automatic install/launch, run MNH Calendar locally on this device.","warn");
     if(fallbackHref){ const a=document.createElement("a"); a.href=fallbackHref; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
    }finally{
     if(btn) btn.disabled=false;
@@ -3083,11 +3093,11 @@ function initHeader(){
    openLocalJupyterNotebook(name, "resources/"+name);
   });
   document.getElementById("open-stat8100-practical")?.addEventListener("click",()=>showView("stat8100-practical"));
-  document.getElementById("stat8100-practical-back")?.addEventListener("click",()=>showView("resources"));
+  document.getElementById("stat8100-practical-back")?.addEventListener("click",()=>showView(previousNonPracticalView||"resources"));
   document.getElementById("open-hypothesis-lab")?.addEventListener("click",()=>showView("hypothesis-lab"));
-  document.getElementById("hypothesis-lab-back")?.addEventListener("click",()=>showView("resources"));
+  document.getElementById("hypothesis-lab-back")?.addEventListener("click",()=>showView(previousNonHypothesisView||"resources"));
   document.getElementById("open-chi-square-lab")?.addEventListener("click",()=>showView("chi-square-lab"));
-  document.getElementById("chi-square-lab-back")?.addEventListener("click",()=>showView("resources"));
+  document.getElementById("chi-square-lab-back")?.addEventListener("click",()=>showView(previousNonChiSquareView||"resources"));
  window.addEventListener("message",event=>{if(event.origin!==location.origin||!event.data)return;if(event.source!==document.querySelector("#view-python-library iframe")?.contentWindow)return;if(event.data.type==="MNH_OPEN_SETUP_SIM")showView("python-setup-simulation");else if(event.data.type==="MNH_OPEN_STATISTICAL_GLOSSARY")showView("statistical-glossary");});
  // Section navigation is intentionally kept out of the URL so refresh always returns Home.
  // header editing

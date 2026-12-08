@@ -20,7 +20,14 @@ HOP_BY_HOP = frozenset({
     "proxy-authenticate", "proxy-authorization", "te", "trailer",
     "transfer-encoding", "upgrade",
 })
-LOCAL_API_PASSTHROUGH = frozenset({"/api/build", "/api/health/ready", "/api/local/jupyter/open"})
+LOCAL_API_PASSTHROUGH = frozenset({
+    "/api/build",
+    "/api/health/ready",
+    "/api/local/jupyter/open",
+    "/api/local/jupyter/status",
+    "/api/local/jupyter/install",
+    "/api/local/jupyter/install/status",
+})
 MIRROR_HEADER = "X-MNH-Cloud-Mirror"
 TIMEOUT = httpx.Timeout(120.0, connect=10.0)
 

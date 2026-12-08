@@ -243,140 +243,91 @@ async def readiness():
     return build_info()
 
 
-_JUPYTER_PROC = None
-_JUPYTER_INSTALL_LOCK = threading.Lock()
-
-
 def _is_local_request(request: Request) -> bool:
     host = (request.client.host if request.client else "") or ""
     return host in {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
-def _jupyter_available() -> bool:
-    if shutil.which("jupyter") or shutil.which("jupyter-lab"):
-        return True
-    try:
-        probe = subprocess.run(
-            [sys.executable, "-m", "jupyter", "lab", "--version"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=20,
-            check=False,
-        )
-        return probe.returncode == 0
-    except Exception:
-        return False
+def _local_only_denied(request: Request):
+    if os.getenv("RENDER"):
+        return JSONResponse(status_code=403, content={"ok": False, "error": "This action is only available on a local MNH Calendar server running on your own device."})
+    if not _is_local_request(request):
+        return JSONResponse(status_code=403, content={"ok": False, "error": "This action is only allowed from this machine (localhost)."})
+    return None
 
-
-def _install_jupyterlab() -> tuple[bool, str]:
-    """Install JupyterLab into the running Python environment."""
-    cmd = [sys.executable, "-m", "pip", "install", "jupyterlab"]
-    try:
-        proc = subprocess.run(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            timeout=600,
-            check=False,
-        )
-    except Exception as exc:
-        return False, f"Could not run installer: {exc}"
-    if proc.returncode == 0:
-        return True, "JupyterLab installed."
-    tail = (proc.stdout or "").strip().splitlines()[-6:]
-    detail = " | ".join(tail) if tail else f"pip exited with code {proc.returncode}"
-    return False, f"Automatic install failed ({detail}). Run manually: python -m pip install jupyterlab"
+from app.services.jupyter_runtime import (
+    get_runtime_status,
+    start_install_or_repair,
+    launch_jupyter,
+    get_install_status,
+    NOTEBOOK_NAME as _MNH_NOTEBOOK_NAME,
+)
 
 
 @app.post("/api/local/jupyter/open", include_in_schema=False)
 async def open_local_jupyter(request: Request):
-    """Start Jupyter Lab locally and open the requested STAT 8100 notebook.
-
-    This only works when the app/backend is running on a local machine.
-    If JupyterLab is missing, it is installed automatically first.
-    It is intentionally unavailable on hosted deployments.
-    """
-    global _JUPYTER_PROC
-    # Hosted deployment cannot start programs on a user's machine.
-    if os.getenv("RENDER"):
-        return JSONResponse(status_code=403, content={"ok": False, "error": "Local Jupyter launch is only available on a local MNH Calendar server."})
-    if not _is_local_request(request):
-        return JSONResponse(status_code=403, content={"ok": False, "error": "Local Jupyter launch is only allowed from this machine."})
+    """Open MNH Statistical Computing Studio (JupyterLab) locally."""
+    denied = _local_only_denied(request)
+    if denied:
+        return denied
 
     try:
         payload = await request.json()
     except Exception:
         payload = {}
-    name = str((payload or {}).get("notebook") or "stat8100_biostatistics_epidemiology_practical.ipynb").strip()
-    allowed = {
-        "stat8100_biostatistics_epidemiology_practical.ipynb",
-    }
-    if name not in allowed:
-        return JSONResponse(status_code=400, content={"ok": False, "error": "Notebook not allowed."})
+    name = str((payload or {}).get("notebook") or _MNH_NOTEBOOK_NAME).strip()
+    if name != _MNH_NOTEBOOK_NAME:
+        return JSONResponse(status_code=400, content={"ok": False, "error": "Unsupported notebook name."})
 
-    nb_path = (FRONTEND_DIR / "resources" / name).resolve()
-    resources_dir = (FRONTEND_DIR / "resources").resolve()
-    if resources_dir not in nb_path.parents and nb_path.parent != resources_dir:
-        return JSONResponse(status_code=400, content={"ok": False, "error": "Invalid notebook path."})
-    if not nb_path.exists():
-        return JSONResponse(status_code=404, content={"ok": False, "error": f"Notebook not found: {name}"})
+    status = await asyncio.to_thread(get_runtime_status, deep=False)
+    if status.get("state") != "installed_and_operational":
+        return JSONResponse(status_code=409, content={
+            "ok": False,
+            "needs_setup": True,
+            "state": status.get("state"),
+            "action": status.get("action"),
+            "missing": status.get("missing", []),
+            "message": status.get("message") or "MNH runtime needs setup.",
+            "setup_url": "/resources/python-jupyter-windows-setup-simulation.html?mnh_setup=1",
+            "status": status,
+        })
 
-    # Auto-install JupyterLab if missing (local machine only).
-    installed_now = False
-    if not _jupyter_available():
-        def _do_install():
-            with _JUPYTER_INSTALL_LOCK:
-                if _jupyter_available():
-                    return True, "JupyterLab is already installed.", False
-                ok, msg = _install_jupyterlab()
-                return ok, msg, ok
-        ok, msg, installed_now = await asyncio.to_thread(_do_install)
-        if not ok:
-            return JSONResponse(status_code=500, content={"ok": False, "error": msg, "install": "python -m pip install jupyterlab"})
+    result = await asyncio.to_thread(launch_jupyter, open_browser=True)
+    if not result.get("ok"):
+        return JSONResponse(status_code=500, content={"ok": False, "error": result.get("error") or "Could not start JupyterLab.", "status": await asyncio.to_thread(get_runtime_status, deep=False)})
+    return {"ok": True, "started": not result.get("already_running"), "already_running": bool(result.get("already_running")), "message": result.get("message") or "JupyterLab is starting.", "notebook": name, "workspace": result.get("workspace")}
 
-    jupyter_cmd = shutil.which("jupyter") or shutil.which("jupyter-lab")
-    cmd = [jupyter_cmd, "lab", str(nb_path)] if jupyter_cmd else [sys.executable, "-m", "jupyter", "lab", str(nb_path)]
 
-    # If a previous process we started is still alive, don't spawn duplicates; Jupyter will open a browser tab.
-    if _JUPYTER_PROC is not None and _JUPYTER_PROC.poll() is None:
-        return {"ok": True, "status": "already_running", "message": "Jupyter Lab is already running. Opening the notebook...", "notebook": name, "installed": installed_now}
+@app.get("/api/local/jupyter/status", include_in_schema=False)
+async def local_jupyter_status(request: Request, deep: bool = False):
+    denied = _local_only_denied(request)
+    if denied:
+        return denied
+    return await asyncio.to_thread(get_runtime_status, deep=bool(deep))
 
+
+@app.post("/api/local/jupyter/install", include_in_schema=False)
+async def local_jupyter_install(request: Request):
+    denied = _local_only_denied(request)
+    if denied:
+        return denied
+    if os.name != "nt":
+        return JSONResponse(status_code=400, content={"ok": False, "error": "Automatic installation is currently supported on Windows only. See the setup guide for manual steps on this OS.", "status": await asyncio.to_thread(get_runtime_status, deep=False)})
     try:
-        kwargs = {
-            "cwd": str(resources_dir),
-            "stdout": subprocess.DEVNULL,
-            "stderr": subprocess.DEVNULL,
-        }
-        if os.name == "nt":
-            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0)
-        else:
-            kwargs["start_new_session"] = True
-        _JUPYTER_PROC = subprocess.Popen(cmd, **kwargs)
-    except FileNotFoundError:
-        # Final fallback: try installing then launching via python -m.
-        def _do_install():
-            with _JUPYTER_INSTALL_LOCK:
-                ok, msg = _install_jupyterlab()
-                return ok, msg, ok
-        ok, msg, installed_now = await asyncio.to_thread(_do_install)
-        if not ok:
-            return JSONResponse(status_code=500, content={"ok": False, "error": msg, "install": "python -m pip install jupyterlab"})
-        try:
-            kwargs = {"cwd": str(resources_dir), "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
-            if os.name == "nt":
-                kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0)
-            else:
-                kwargs["start_new_session"] = True
-            _JUPYTER_PROC = subprocess.Popen([sys.executable, "-m", "jupyter", "lab", str(nb_path)], **kwargs)
-        except Exception as exc:
-            return JSONResponse(status_code=500, content={"ok": False, "error": f"Could not start Jupyter Lab after install: {exc}"})
-    except Exception as exc:
-        return JSONResponse(status_code=500, content={"ok": False, "error": f"Could not start Jupyter Lab: {exc}"})
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    force = bool((payload or {}).get("force"))
+    result = await asyncio.to_thread(start_install_or_repair, force=force)
+    return result
 
-    msg = "JupyterLab was installed and is starting..." if installed_now else "Starting Jupyter Lab..."
-    return {"ok": True, "status": "started", "message": msg, "notebook": name, "installed": installed_now}
 
+@app.get("/api/local/jupyter/install/status", include_in_schema=False)
+async def local_jupyter_install_status(request: Request):
+    denied = _local_only_denied(request)
+    if denied:
+        return denied
+    return {"ok": True, "status": await asyncio.to_thread(get_install_status), "runtime": await asyncio.to_thread(get_runtime_status, deep=False)}
 
 @app.get("/service-worker.js", include_in_schema=False)
 async def service_worker():
