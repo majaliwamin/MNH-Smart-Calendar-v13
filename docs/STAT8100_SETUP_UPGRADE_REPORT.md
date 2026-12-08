@@ -356,7 +356,9 @@ python -m pytest tests/ -q
 
 ## 11. Screenshot
 
-![STAT 8100 adaptive uploader](../stat8100_uploader_screenshot_v13.png)
+Screenshot captured from the real `ipywidgets.FileUpload` setup widget (headless
+Chrome render of the same widget code): `stat8100_uploader_screenshot_v13.png`
+(workspace root during this run).
 
 The panel shows the real `ipywidgets.FileUpload` control (green "Choose
 datasets" button), the multi-format instruction text, and the empty registry
