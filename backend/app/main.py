@@ -14,6 +14,8 @@ import os
 import shutil
 import subprocess
 import sys
+import asyncio
+import threading
 from app.config import (PROJECT_ROOT, CORS_ORIGINS, BUILD_ID, APP_VERSION,
                         CLOUD_MIRROR_URL, ensure_directories)
 from app.cloud_mirror import (LOCAL_API_PASSTHROUGH, MIRROR_HEADER,
@@ -242,6 +244,7 @@ async def readiness():
 
 
 _JUPYTER_PROC = None
+_JUPYTER_INSTALL_LOCK = threading.Lock()
 
 
 def _is_local_request(request: Request) -> bool:
@@ -249,12 +252,50 @@ def _is_local_request(request: Request) -> bool:
     return host in {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
+def _jupyter_available() -> bool:
+    if shutil.which("jupyter") or shutil.which("jupyter-lab"):
+        return True
+    try:
+        probe = subprocess.run(
+            [sys.executable, "-m", "jupyter", "lab", "--version"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=20,
+            check=False,
+        )
+        return probe.returncode == 0
+    except Exception:
+        return False
+
+
+def _install_jupyterlab() -> tuple[bool, str]:
+    """Install JupyterLab into the running Python environment."""
+    cmd = [sys.executable, "-m", "pip", "install", "jupyterlab"]
+    try:
+        proc = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+    except Exception as exc:
+        return False, f"Could not run installer: {exc}"
+    if proc.returncode == 0:
+        return True, "JupyterLab installed."
+    tail = (proc.stdout or "").strip().splitlines()[-6:]
+    detail = " | ".join(tail) if tail else f"pip exited with code {proc.returncode}"
+    return False, f"Automatic install failed ({detail}). Run manually: python -m pip install jupyterlab"
+
+
 @app.post("/api/local/jupyter/open", include_in_schema=False)
 async def open_local_jupyter(request: Request):
     """Start Jupyter Lab locally and open the requested STAT 8100 notebook.
 
-    This only works when the app/backend is running on a local machine with
-    Jupyter installed. It is intentionally unavailable on hosted deployments.
+    This only works when the app/backend is running on a local machine.
+    If JupyterLab is missing, it is installed automatically first.
+    It is intentionally unavailable on hosted deployments.
     """
     global _JUPYTER_PROC
     # Hosted deployment cannot start programs on a user's machine.
@@ -281,12 +322,25 @@ async def open_local_jupyter(request: Request):
     if not nb_path.exists():
         return JSONResponse(status_code=404, content={"ok": False, "error": f"Notebook not found: {name}"})
 
-    jupyter_cmd = shutil.which("jupyter")
+    # Auto-install JupyterLab if missing (local machine only).
+    installed_now = False
+    if not _jupyter_available():
+        def _do_install():
+            with _JUPYTER_INSTALL_LOCK:
+                if _jupyter_available():
+                    return True, "JupyterLab is already installed.", False
+                ok, msg = _install_jupyterlab()
+                return ok, msg, ok
+        ok, msg, installed_now = await asyncio.to_thread(_do_install)
+        if not ok:
+            return JSONResponse(status_code=500, content={"ok": False, "error": msg, "install": "python -m pip install jupyterlab"})
+
+    jupyter_cmd = shutil.which("jupyter") or shutil.which("jupyter-lab")
     cmd = [jupyter_cmd, "lab", str(nb_path)] if jupyter_cmd else [sys.executable, "-m", "jupyter", "lab", str(nb_path)]
 
     # If a previous process we started is still alive, don't spawn duplicates; Jupyter will open a browser tab.
     if _JUPYTER_PROC is not None and _JUPYTER_PROC.poll() is None:
-        return {"ok": True, "status": "already_running", "message": "Jupyter Lab is already running. Opening the notebook...", "notebook": name}
+        return {"ok": True, "status": "already_running", "message": "Jupyter Lab is already running. Opening the notebook...", "notebook": name, "installed": installed_now}
 
     try:
         kwargs = {
@@ -300,11 +354,28 @@ async def open_local_jupyter(request: Request):
             kwargs["start_new_session"] = True
         _JUPYTER_PROC = subprocess.Popen(cmd, **kwargs)
     except FileNotFoundError:
-        return JSONResponse(status_code=500, content={"ok": False, "error": "Jupyter is not installed. Install it with: python -m pip install jupyterlab", "install": "python -m pip install jupyterlab"})
+        # Final fallback: try installing then launching via python -m.
+        def _do_install():
+            with _JUPYTER_INSTALL_LOCK:
+                ok, msg = _install_jupyterlab()
+                return ok, msg, ok
+        ok, msg, installed_now = await asyncio.to_thread(_do_install)
+        if not ok:
+            return JSONResponse(status_code=500, content={"ok": False, "error": msg, "install": "python -m pip install jupyterlab"})
+        try:
+            kwargs = {"cwd": str(resources_dir), "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+            if os.name == "nt":
+                kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0)
+            else:
+                kwargs["start_new_session"] = True
+            _JUPYTER_PROC = subprocess.Popen([sys.executable, "-m", "jupyter", "lab", str(nb_path)], **kwargs)
+        except Exception as exc:
+            return JSONResponse(status_code=500, content={"ok": False, "error": f"Could not start Jupyter Lab after install: {exc}"})
     except Exception as exc:
         return JSONResponse(status_code=500, content={"ok": False, "error": f"Could not start Jupyter Lab: {exc}"})
 
-    return {"ok": True, "status": "started", "message": "Starting Jupyter Lab...", "notebook": name}
+    msg = "JupyterLab was installed and is starting..." if installed_now else "Starting Jupyter Lab..."
+    return {"ok": True, "status": "started", "message": msg, "notebook": name, "installed": installed_now}
 
 
 @app.get("/service-worker.js", include_in_schema=False)

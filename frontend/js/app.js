@@ -3044,7 +3044,7 @@ function initHeader(){
    const btn=document.getElementById("open-stat8100-jupyter-notebook");
    const status=(msg,kind="")=>{const node=document.getElementById("status");if(node){node.textContent=msg;node.className="status "+kind;}};
    if(btn) btn.disabled=true;
-   status("Starting JupyterLab...","");
+   status("Checking JupyterLab (will install automatically if missing)...","");
    try{
     const res=await fetch("/api/local/jupyter/open",{
      method:"POST",
