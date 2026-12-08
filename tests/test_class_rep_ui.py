@@ -529,7 +529,7 @@ def test_crara_voice_transcription_is_bounded_and_language_aware():
     assert 'asyncio.wait_for(' in routes
     assert 'asyncio.to_thread(transcribe' in routes
     assert 'timeout=35' in routes
-    assert 'timeout=30' in voice
+    assert "timeout=14" in voice and "range(2)" in voice
     assert 'if str(language or "EN").upper() != "CH":' in voice
 
 
