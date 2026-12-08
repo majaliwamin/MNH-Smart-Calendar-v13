@@ -306,7 +306,7 @@ def test_voice_transcription_uses_default_model_when_not_pinned(monkeypatch):
     monkeypatch.setattr(voice, "_run", fake_run)
     assert voice.transcribe(b"audio-bytes", "audio/mpeg") == "Recorded lecture"
     assert seen["model"] == voice.STT_MODEL_DEFAULT
-    assert seen["timeout"] == 30
+    assert seen["timeout"] == 14
     assert seen["payload"]["language"] == "en"
     assert voice.transcribe(b"audio-bytes", "audio/webm", language="CH") == "Recorded lecture"
     assert "language" not in seen["payload"]

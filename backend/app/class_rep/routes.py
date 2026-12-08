@@ -636,7 +636,7 @@ async def transcribe_audio(request: Request, file: UploadFile = File(...),
         # Whisper's HTTP call is blocking; keep it off the ASGI event loop and
         # put a hard ceiling on the server-side request as well.
         text = await asyncio.wait_for(
-            asyncio.to_thread(transcribe, content, content_type, "", language),
+            asyncio.to_thread(transcribe, content, content_type, file.filename or "", language),
             timeout=35,
         )
         return {"text": text}
