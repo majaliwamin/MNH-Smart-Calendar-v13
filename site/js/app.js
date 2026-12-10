@@ -1131,7 +1131,10 @@ function loadAncManualContent(){
      root.append(katexCss);
      const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
      root.append(sheet);
-     const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
+     const content=document.createElement("div");
+     content.className="anc-manual-document";
+     content.style.cssText="display:block;width:100%;max-width:100%;min-width:0;overflow-x:hidden";
+     content.innerHTML=parsed.body.innerHTML;
      root.append(content);
      if(typeof window.renderMathInElement==="function"){
       window.renderMathInElement(content,{
