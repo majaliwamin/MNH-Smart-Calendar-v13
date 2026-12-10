@@ -1,0 +1,17 @@
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14263b;--muted:#586b80;--line:#d8e1ec;--blue:#0b4f8a;--pale:#eaf3fc;--green:#eaf7ef;--amber:#fff6df}
+body[data-theme=dark]{--bg:#0b1220;--card:#111e30;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--blue:#9ed0ff;--pale:#152a42;--green:#153526;--amber:#3b2f13}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI",Arial,sans-serif}
+header{padding:25px clamp(16px,4vw,48px);background:linear-gradient(130deg,#082f6b,#0d5b9f);color:#fff}
+header h1{margin:0 0 5px;font-size:1.65rem}header p{margin:4px 0;color:#e7f0fb}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a,.action{display:inline-block;padding:7px 11px;border-radius:8px;background:#fff;color:#082f6b;text-decoration:none;font-weight:650;font-size:.88rem}
+main{max-width:1100px;margin:auto;padding:20px}
+section,.intro{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:0 0 16px;scroll-margin-top:12px}
+h2{margin:0 0 10px;color:var(--blue);font-size:1.25rem}h3{margin:18px 0 6px;color:var(--blue);font-size:1rem}
+p{margin:7px 0}.formula{padding:10px 13px;background:var(--pale);border-left:4px solid var(--blue);border-radius:7px;overflow-wrap:anywhere}
+.result{padding:10px 13px;background:var(--green);border-left:4px solid #26965a;border-radius:7px;margin:10px 0}
+.note{padding:10px 13px;background:var(--amber);border-left:4px solid #c28a19;border-radius:7px;margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:9px 0;font-size:.9rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}th{background:var(--pale);color:var(--blue)}
+.small{color:var(--muted);font-size:.88rem}.steps{padding-left:22px}.steps li{margin:5px 0}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
+@media(max-width:650px){main{padding:12px}section,.intro{padding:14px}table{font-size:.8rem}th,td{padding:6px}}
+@media print{body{background:#fff;color:#111}header{background:#fff;color:#111;border-bottom:2px solid #123}header p{color:#333}nav{display:none}section,.intro{break-inside:avoid;box-shadow:none}}
