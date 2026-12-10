@@ -7,7 +7,7 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a,.action{display:in
 main{max-width:1100px;margin:auto;padding:20px}
 section,.intro{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:0 0 16px;scroll-margin-top:12px}
 h2{margin:0 0 10px;color:var(--blue);font-size:1.25rem}h3{margin:18px 0 6px;color:var(--blue);font-size:1rem}
-p{margin:7px 0}.formula{padding:12px 14px;background:var(--pale);border-left:4px solid var(--blue);border-radius:7px;overflow-x:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.85}
+p{margin:7px 0}.formula{padding:12px 14px;background:var(--pale);border-left:4px solid var(--blue);border-radius:7px;overflow-x:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.85}.formula .katex-display{margin:.45em 0;text-align:left;overflow-x:auto;overflow-y:hidden}.formula .katex{font-size:1.02em}.formula.math-display{min-width:0}
 .result{padding:10px 13px;background:var(--green);border-left:4px solid #26965a;border-radius:7px;margin:10px 0}
 .note{padding:10px 13px;background:var(--amber);border-left:4px solid #c28a19;border-radius:7px;margin:10px 0}
 .table-wrap{width:100%;overflow-x:auto;margin:9px 0;-webkit-overflow-scrolling:touch}.table-wrap table{border-collapse:collapse;width:100%;min-width:520px;margin:0;font-size:.9rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--pale);color:var(--blue);white-space:nowrap}
