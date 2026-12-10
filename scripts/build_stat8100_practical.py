@@ -9,7 +9,7 @@ from pathlib import Path
 
 from stat8100_code_cells import CODE, QUESTION_CODE, QUESTION_TITLES
 from stat8100_guides import GUIDES
-from stat8100_special_guides import Q5A_SPECIAL_GUIDE_HTML, Q10E_SPECIAL_GUIDE_HTML, Q7_CHI_SQUARE_SPECIAL_GUIDE_HTML
+from stat8100_special_guides import Q2B_IQR_CALCULATION_GUIDE_HTML, Q5A_SPECIAL_GUIDE_HTML, Q10E_SPECIAL_GUIDE_HTML, Q7_CHI_SQUARE_SPECIAL_GUIDE_HTML
 from stat8100_reporting import work_report, worked_template_examples
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,6 +165,35 @@ def guide_markdown(qid, results):
     lines.append("")
     lines.append(f"*Verified source:* {report['source']}. *Teaching note:* {report['teach']}")
     lines.append("")
+    if qid == "Q2b":
+        q2b_rows = results.get("Q2b", [])
+        units = {
+            "age": "years", "bmi": "kg/m²", "hb": "g/dL",
+            "gest_age": "weeks", "birthweight": "g",
+        }
+        lines.extend([
+            "### Worked calculation: interquartile range (IQR)",
+            "",
+            "The IQR measures the spread of the middle 50% of the observations. First identify the 25th percentile (Q1) and 75th percentile (Q3), then subtract: **IQR = Q3 − Q1**.",
+            "",
+            "1. Work with one variable at a time and exclude only that variable's missing values.",
+            "2. Order the remaining observations from smallest to largest.",
+            "3. Find Q1 (25th percentile) and Q3 (75th percentile). The software's quantile convention may interpolate between adjacent observations.",
+            "4. Subtract Q1 from Q3. Keep the unit of the original variable.",
+            "",
+            "**Illustrative calculation only (not the ANC quartile endpoints):** if Q1 = 22 years and Q3 = 30 years, IQR = 30 − 22 = **8 years**. This says the middle half of the illustrative ages spans 8 years; it is not the full minimum-to-maximum range.",
+            "",
+            "**Verified ANC dataset IQRs**",
+            "",
+            _md_table(
+                ["Variable", "Non-missing n", "IQR", "Unit"],
+                [[row["variable"], row["n_non_missing"], f'{row["IQR"]:g}', units.get(row["variable"], "")]
+                 for row in q2b_rows],
+            ),
+            "",
+            "For potential outlier screening, the lower fence is Q1 − 1.5 × IQR and the upper fence is Q3 + 1.5 × IQR. Values outside these fences should be inspected, not automatically deleted.",
+            "",
+        ])
     if qid == "Q2a":
         lines.extend([
             "**Measurement-scale classification table (verified against the supplied file)**",
@@ -381,6 +410,7 @@ def _guide_html(qid, results):
     report = work_report(qid, results)
     learned = "".join(f"<li>{html.escape(point)}</li>" for point in guide["learning"])
     special_guide_html = ""
+    calculation_guide_html = Q2B_IQR_CALCULATION_GUIDE_HTML if qid == "Q2b" else ""
     special_guides = {
         "Q5a": {
             "content": Q5A_SPECIAL_GUIDE_HTML.replace(' id="q5a-special-guide"', ""),
@@ -474,6 +504,7 @@ def _guide_html(qid, results):
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning">{learned}</ol>
         </section>
+        {calculation_guide_html}
         {special_guide_html}
         <section class="card-section">
           <h4>Code</h4>
@@ -680,6 +711,35 @@ input[type=search]{{flex:1;min-width:220px;padding:11px 13px;border:1px solid va
 .warning{{background:var(--warning-bg);color:var(--ink);border-left:4px solid var(--gold);padding:9px 12px;border-radius:6px}}
 .worked-report{{background:var(--worked-bg);color:var(--ink);border:1px solid var(--worked-line);border-left:4px solid var(--blue);border-radius:8px;padding:11px 13px}}
 .worked-report p:first-of-type{{margin-top:0}}
+
+.calculation-guide{{margin:18px 0!important;padding:16px!important;background:var(--summary);border:1px solid var(--worked-line);border-radius:12px}}
+.calculation-guide>h4{{font-size:1rem!important;letter-spacing:.04em!important;margin-bottom:12px!important}}
+.calculation-steps{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}}
+.calculation-step{{min-width:0;padding:14px 15px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px #0000000a}}
+.calculation-step h5{{margin:0 0 9px;color:var(--navy);font-size:.92rem;line-height:1.4}}
+.calculation-step p{{margin:9px 0;line-height:1.7}}
+.equation-panel{{display:flex;flex-direction:column;gap:9px;margin:12px 0;padding:13px 15px;background:var(--subtle);border:1px solid var(--line);border-radius:9px}}
+.equation-line{{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line);line-height:1.55}}
+.equation-line:last-child{{border-bottom:0}}
+.equation-line span{{color:var(--muted);font-size:.88rem}}
+.equation-line strong{{font-size:1rem;font-variant-numeric:tabular-nums}}
+.equation-main{{align-items:center;text-align:center;padding:18px}}
+.equation-main strong{{font-size:1.35rem;letter-spacing:.01em}}
+.equation-main span{{font-size:.86rem;color:var(--muted)}}
+.calculation-takeaway{{margin-top:14px;padding:13px 15px;background:var(--tag-calc-bg);color:var(--ink);border-left:4px solid var(--blue);border-radius:8px;line-height:1.7}}
+.calculation-guide .table-wrap{{margin:12px 0}}
+.calculation-guide table{{min-width:0;width:100%}}
+.calculation-guide th,.calculation-guide td{{padding:9px 11px}}
+@media(max-width:760px){{
+ .calculation-guide{{padding:11px!important}}
+ .calculation-steps{{grid-template-columns:minmax(0,1fr);gap:11px}}
+ .calculation-step{{padding:12px}}
+ .equation-panel{{padding:11px}}
+ .equation-line{{align-items:flex-start;flex-direction:column;gap:3px}}
+ .equation-main strong{{font-size:1.18rem}}
+ .calculation-guide th,.calculation-guide td{{padding:7px 8px}}
+}}
+
 .template-example{{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:10px 0;background:var(--card)}}
 .template-example h5{{margin:12px 0 5px;color:var(--navy);font-size:.86rem;text-transform:uppercase;letter-spacing:.05em}}
 .code-wrap{{border-radius:10px;overflow:hidden;background:var(--code);border:1px solid #334155;color-scheme:dark;scrollbar-color:#475569 var(--code)}}
@@ -719,6 +779,7 @@ code{{font-family:"Cascadia Code",Consolas,monospace}}
 body[data-companion-theme="dark"] .theme-switch button{{background:#ffffff14;color:#eaf1f9;border-color:#ffffff44}}
 body[data-companion-theme="dark"] .theme-switch button.active{{background:#eaf1f9;color:#0b1220}}
 .paired-guide-launch-section{{padding:16px 0!important;border-bottom:0!important}}.paired-guide-launch{{display:inline-flex;align-items:center;gap:7px;background:#4c1d95;color:#fff;border:1px solid #6d28d9;border-radius:8px;padding:8px 13px;font-size:.9rem;font-weight:600;cursor:pointer;box-shadow:0 2px 7px #2e106522;transition:background .15s,transform .15s}}.paired-guide-launch:hover{{background:#5b21b6;transform:translateY(-1px)}}.special-guide-tab{{display:inline-flex;align-items:center;background:#4c1d95;color:#fff!important;border:1px solid #6d28d9;border-radius:7px;padding:5px 10px;font-size:.78rem;font-weight:600;text-decoration:none;cursor:pointer}}.special-guide-tab:hover{{background:#5b21b6}}.special-guide-tab:focus-visible{{outline:3px solid #c4b5fd;outline-offset:3px}}.paired-guide-launch:focus-visible,.paired-guide-close:focus-visible{{outline:3px solid #c4b5fd;outline-offset:3px}}.paired-guide-overlay[hidden]{{display:none!important}}.paired-guide-overlay{{position:fixed;inset:0;z-index:10000;background:rgba(5,8,20,.88);display:flex;align-items:stretch;justify-content:stretch}}.paired-guide-dialog{{width:100%;height:100%;height:100dvh;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}}.paired-guide-header{{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px clamp(16px,4vw,48px);background:#241044;color:#fff;border-bottom:1px solid #6d28d9}}.paired-guide-header h2{{margin:0;font-size:clamp(1.1rem,2vw,1.55rem);color:#fff}}.paired-guide-eyebrow{{margin:0 0 3px;color:#d8b4fe;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}}.paired-guide-close{{flex:none;background:#fff;color:#32145f;border:0;border-radius:9px;padding:10px 15px;font-weight:800;cursor:pointer}}.paired-guide-content{{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,48px)}}.paired-guide-content .paired-special-guide{{border:0;padding:0}}.paired-guide-content h5{{margin-top:26px}}.paired-guide-content table{{margin:12px 0}}@media(max-width:600px){{.paired-guide-header{{align-items:flex-start;padding:12px}}.paired-guide-close{{padding:8px 10px}}.paired-guide-content{{padding:16px}}
+}}
 @media(prefers-contrast:more){{
   .card-section,.question-card,.panel,aside{{border-width:2px}}
   .muted{{color:var(--ink)}}
