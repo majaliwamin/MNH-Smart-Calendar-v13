@@ -1095,18 +1095,31 @@ function loadResourceFrame(name){
  return frame;
 }
 function ensureAncManualKatex(){
+ if(window.__ancManualKatexPromise)return window.__ancManualKatexPromise;
  const appScript=Array.from(document.scripts).find(script=>script.src.includes("/js/app.js"));
  const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);
  const load=(file,globalName)=>new Promise((resolve,reject)=>{
   if(globalName&&window[globalName]){resolve();return;}
   const src=new URL("vendor/katex/"+file,appBase).href;
   let script=Array.from(document.scripts).find(item=>item.src===src);
-  if(!script){script=document.createElement("script");script.src=src;script.async=false;document.head.appendChild(script);}
-  script.addEventListener("load",()=>resolve(),{once:true});
+  if(script){
+   if(globalName&&window[globalName]){resolve();return;}
+   if(script.dataset.ancKatexLoaded==="true"){resolve();return;}
+   if(script.dataset.ancKatexLoading==="true"){
+    script.addEventListener("load",()=>resolve(),{once:true});
+    script.addEventListener("error",()=>reject(new Error("Unable to load "+file)),{once:true});
+    return;
+   }
+  }else{
+   script=document.createElement("script");
+   script.src=src;script.async=false;script.dataset.ancKatexLoading="true";
+  }
+  script.addEventListener("load",()=>{script.dataset.ancKatexLoaded="true";resolve();},{once:true});
   script.addEventListener("error",()=>reject(new Error("Unable to load "+file)),{once:true});
-  if(globalName&&window[globalName])resolve();
+  if(!script.isConnected)document.head.appendChild(script);
  });
- return load("katex.min.js","katex").then(()=>load("auto-render.min.js","renderMathInElement"));
+ window.__ancManualKatexPromise=load("katex.min.js","katex").then(()=>load("auto-render.min.js","renderMathInElement")).catch(error=>{window.__ancManualKatexPromise=null;throw error;});
+ return window.__ancManualKatexPromise;
 }
 function loadAncManualContent(){
  const mount=document.getElementById("anc-manual-mount");
@@ -1142,7 +1155,8 @@ function loadAncManualContent(){
      const katexCss=document.createElement("link");
      katexCss.rel="stylesheet";
      const appScript=Array.from(document.scripts).find(script=>script.src.includes("/js/app.js"));
-     const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);\n     katexCss.href=new URL("vendor/katex/katex.min.css",appBase).href;
+     const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);
+     katexCss.href=new URL("vendor/katex/katex.min.css",appBase).href;
      root.append(katexCss);
      const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
      root.append(sheet);
