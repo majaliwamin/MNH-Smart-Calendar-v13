@@ -1080,7 +1080,7 @@ function loadResourceFrame(name){
  return frame;
 }
 function ensureAncManualKatex(){
- const appScript=Array.from(document.scripts).find(script=>/\\/js\\/app\\.js(?:[?#]|$)/.test(script.src));
+ const appScript=Array.from(document.scripts).find(script=>script.src.includes("/js/app.js"));
  const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);
  const load=(file,globalName)=>new Promise((resolve,reject)=>{
   if(globalName&&window[globalName]){resolve();return;}
@@ -1118,7 +1118,7 @@ function loadAncManualContent(){
      root.innerHTML="";
      const katexCss=document.createElement("link");
      katexCss.rel="stylesheet";
-     const appScript=Array.from(document.scripts).find(script=>/\\/js\\/app\\.js(?:[?#]|$)/.test(script.src));\n     const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);\n     katexCss.href=new URL("vendor/katex/katex.min.css",appBase).href;
+     const appScript=Array.from(document.scripts).find(script=>script.src.includes("/js/app.js"));\n     const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);\n     katexCss.href=new URL("vendor/katex/katex.min.css",appBase).href;
      root.append(katexCss);
      const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
      root.append(sheet);
@@ -1138,8 +1138,8 @@ function loadAncManualContent(){
       if(typeof window.renderMathInElement!=="function")throw new Error("KaTeX auto-render did not initialise");
       window.renderMathInElement(content,{
        delimiters:[
-        {left:"\\\\[",right:"\\\\]",display:true},
-        {left:"\\\\(",right:"\\\\)",display:false}
+        {left:"\\[",right:"\\]",display:true},
+        {left:"\\(",right:"\\)",display:false}
        ],
        throwOnError:false,
        strict:"warn"
