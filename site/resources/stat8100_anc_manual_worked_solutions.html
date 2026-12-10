@@ -88,7 +88,7 @@ M&=t_{0.975,399}\,SE=1.965927(22.1219)=43.48996\ \mathrm{g}\\
 95\%\ \mathrm{Wilson\ CI}&=(0.317205,\ 0.413254)\\
 &=(31.72\%,\ 41.33\%)
 \end{aligned}\]</div>
-<p>For reference, a Wald interval uses p̂ ± 1.96√[p̂(1−p̂)/n]; Wilson is preferred here and is the interval reported above. Always name the method.</p>
+<p>For reference, a Wald interval uses \(\hat{p}\pm1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\); Wilson is preferred here and is the interval reported above. Always name the method.</p>
 <h3>Q3(c) Interpretation</h3>
 <p>A 95% confidence procedure has 95% long-run coverage under its assumptions. It is not correct to say there is a 95% probability that this already-computed fixed interval contains the fixed population parameter.</p>
 <h3>Q3(d) Birthweight by facility</h3>
@@ -167,7 +167,7 @@ df&=(2,379),\quad p=0.0000161
 <h2>Q7. Categorical association and proportions</h2>
 <h3>Education and anaemia: contingency table</h3>
 <div class="table-wrap"><table><tr><th>Education</th><th>No anaemia</th><th>Anaemia</th><th>Total</th></tr><tr><td>None</td><td>29</td><td>24</td><td>53</td></tr><tr><td>Primary</td><td>134</td><td>67</td><td>201</td></tr><tr><td>Secondary+</td><td>80</td><td>48</td><td>128</td></tr><tr><td>Total</td><td>243</td><td>139</td><td>382</td></tr></table></div>
-<p>Expected count formula: Eᵢⱼ = (row total × column total)/382. Expected counts are 33.715/19.285 (None), 127.861/73.139 (Primary), and 81.424/46.576 (Secondary+). The smallest expected count is 19.285, so the usual expected-count condition is satisfied.</p>
+<p>Expected count formula: \(E_{ij}=\frac{(\text{row total})_i(\text{column total})_j}{382}\). Expected counts are 33.715/19.285 (None), 127.861/73.139 (Primary), and 81.424/46.576 (Secondary+). The smallest expected count is 19.285, so the usual expected-count condition is satisfied.</p>
 <div class="formula math-display">\[\begin{aligned}
 E_{ij}&=\frac{(\text{row total})_i(\text{column total})_j}{N}\\
 \chi^2&=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}=2.6903\\
@@ -283,7 +283,7 @@ n_j=\text{number at risk immediately before }t_j
 \end{aligned}\]</div>
 <p>The exponential model assumes a constant hazard over time. Its estimates are close to Kaplan–Meier values at days 90 and 180 (0.7637 and 0.5894), but agreement at selected times does not prove the constant-hazard assumption. Compare the full exponential curve with the Kaplan–Meier curve.</p>
 <h3>Q10(e) Cox proportional-hazards regression</h3>
-<p>Cox model: \(h(t\mid\mathbf{X})=h_0(t)\exp\{\beta_1X_1+\beta_2X_2+\beta_3X_3\}\), where the covariates are anaemia, caesarean delivery and age. Reference groups are <strong>No anaemia</strong> and <strong>Vaginal delivery</strong>. Hazard ratios are exp(β) and describe relative instantaneous readmission rates among women still readmission-free, conditional on included covariates.</p>
+<p>Cox model: \(h(t\mid\mathbf{X})=h_0(t)\exp\{\beta_1X_1+\beta_2X_2+\beta_3X_3\}\), where the covariates are anaemia, caesarean delivery and age. Reference groups are <strong>No anaemia</strong> and <strong>Vaginal delivery</strong>. Hazard ratios are \(HR=e^{\beta}\) and describe relative instantaneous readmission rates among women still readmission-free, conditional on included covariates.</p>
 <div class="table-wrap"><table><tr><th>Predictor</th><th>Adjusted HR</th><th>95% CI</th><th>p</th><th>Interpretation</th></tr><tr><td>Anaemia (vs no anaemia)</td><td>1.894</td><td>1.443–2.486</td><td>0.00000416</td><td>Higher adjusted readmission hazard in the anaemia group.</td></tr><tr><td>Caesarean (vs vaginal)</td><td>1.572</td><td>1.176–2.101</td><td>0.00225</td><td>Higher adjusted readmission hazard for caesarean delivery.</td></tr><tr><td>Age (per year)</td><td>1.020</td><td>0.998–1.042</td><td>0.08157</td><td>Insufficient evidence at 5% for an age association.</td></tr></table></div>
 <p>Holding the other model variables constant, the estimated hazard is about 1.89 times as high for anaemia versus no anaemia and 1.57 times as high for caesarean versus vaginal delivery. Age is not statistically significant at 5%. A hazard ratio is not a risk ratio or absolute probability; these observational associations are not causal effects.</p>
 <h3>Q10(f) Check the proportional-hazards assumption</h3>
