@@ -3244,3 +3244,9 @@ body[data-theme="red"] :focus-visible{
   outline:2px solid #963744;
   outline-offset:2px;
 }
+
+/* Native ANC manual: full-width, responsive view within the calendar shell. */
+.anc-manual-view{width:100%;max-width:none;min-width:0;margin:0;padding:clamp(6px,2vw,22px);overflow-x:hidden}
+.anc-manual-mount{display:block;width:100%;max-width:100%;min-width:0;margin:0 auto;overflow-x:hidden}
+.anc-manual-mount[aria-busy="true"]{min-height:45vh}
+@media(max-width:650px){.anc-manual-view{padding:5px}.anc-manual-mount{width:100%;max-width:100%}}
