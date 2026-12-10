@@ -40,3 +40,24 @@ img,svg,video,canvas{max-width:100%;height:auto}
  .formula{font-size:.9rem;padding:8px}
  .formula .katex{font-size:.88em}
 }
+
+
+/* Calculation readability: separate steps and give equations room to breathe. */
+h3{margin-top:22px;margin-bottom:10px}
+p{margin:10px 0;line-height:1.72}
+.formula{margin:16px 0;padding:15px 17px;line-height:1.9}
+.formula .katex-display{margin:1em 0;text-align:left;line-height:1.8}
+.formula .katex{line-height:1.7}
+.result,.note{margin:14px 0;padding:12px 15px;line-height:1.7}
+.iqr-walkthrough{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:9px;background:var(--card);line-height:1.7}
+.iqr-walkthrough h4,.iqr-walkthrough h5{margin:0 0 12px;color:var(--blue);font-size:1rem;line-height:1.4}
+.calculation-steps{padding-left:1.5rem;margin:12px 0}
+.calculation-steps li{padding-left:4px;margin:0 0 12px;line-height:1.72}
+.calculation-steps li:last-child{margin-bottom:0}
+@media(max-width:650px){
+ .formula{margin:13px 0;padding:12px 11px;line-height:1.75}
+ .formula .katex-display{margin:.9em 0}
+ .iqr-walkthrough{margin:14px 0;padding:12px}
+ .calculation-steps li{margin-bottom:10px}
+ p{line-height:1.68}
+}
