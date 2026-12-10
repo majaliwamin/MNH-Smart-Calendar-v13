@@ -1068,7 +1068,7 @@ function syncCurrentAcademicWeek(){
  else refreshLiveTimetable();
  refreshHeader();
 }
-const RESOURCE_FRAME_VIEWS={"python-library":"view-python-library","python-setup-simulation":"view-python-setup-simulation","stat8100-practical":"view-stat8100-practical","stat8100-anc-manual":"view-stat8100-anc-manual","hypothesis-lab":"view-hypothesis-lab","chi-square-lab":"view-chi-square-lab","statistical-glossary":"view-statistical-glossary"};
+const RESOURCE_FRAME_VIEWS={"python-library":"view-python-library","python-setup-simulation":"view-python-setup-simulation","stat8100-practical":"view-stat8100-practical","hypothesis-lab":"view-hypothesis-lab","chi-square-lab":"view-chi-square-lab","statistical-glossary":"view-statistical-glossary"};
 function loadResourceFrame(name){
  const id=RESOURCE_FRAME_VIEWS[name];
  if(!id)return null;
@@ -1078,6 +1078,35 @@ function loadResourceFrame(name){
   if(source)frame.setAttribute("src",source);
  }
  return frame;
+}
+function loadAncManualContent(){
+ const mount=document.getElementById("anc-manual-mount");
+ if(!mount)return;
+ mount.setAttribute("aria-busy","true");
+ mount.textContent="Loading ANC manual worked solutions…";
+ const url="/resources/stat8100_anc_manual_worked_solutions.html?embed=1&ts="+Date.now();
+ fetch(url,{cache:"no-store",credentials:"same-origin"})
+  .then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();})
+  .then(source=>{
+   const parsed=new DOMParser().parseFromString(source,"text/html");
+   const style=parsed.querySelector("head style");
+   const css=(style?.textContent||"").replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\bbody\b/g,":host");
+   parsed.body.querySelectorAll("script").forEach(node=>node.remove());
+   const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
+   const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v1")||"dark";}catch(e){return "dark";}})();
+   mount.setAttribute("data-theme",theme);
+   root.innerHTML="";
+   const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
+   root.append(sheet);
+   const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
+   root.append(content);
+   mount.removeAttribute("aria-busy");
+  })
+  .catch(error=>{
+   mount.textContent="The ANC manual could not be loaded. Please check your connection and try again.";
+   mount.removeAttribute("aria-busy");
+   console.error("ANC manual resource load failed:",error);
+  });
 }
 function showView(name){
  // A tap-to-see-name tip is fixed above the page. Dismiss it before rendering
@@ -1106,6 +1135,7 @@ function showView(name){
  else if(name!=="statistical-glossary")previousNonGlossaryView=name;
  currentView=name;
  const resourceFrame=loadResourceFrame(name);
+ if(name==="stat8100-anc-manual")loadAncManualContent();
  document.body.classList.toggle("weekly-view",name==="weekly");
   const menuPageView=["monthly","modules","public-chat","examinations","exams","analytics","communications","history","resources","recurring","export","silver-dashboard"].includes(name);
   document.body.classList.toggle("menu-page-view",menuPageView);
