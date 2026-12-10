@@ -3094,6 +3094,8 @@ function initHeader(){
   });
   document.getElementById("open-stat8100-practical")?.addEventListener("click",()=>showView("stat8100-practical"));
   document.getElementById("stat8100-practical-back")?.addEventListener("click",()=>showView(previousNonPracticalView||"resources"));
+  document.getElementById("open-stat8100-anc-manual")?.addEventListener("click",()=>showView("stat8100-anc-manual"));
+  document.getElementById("stat8100-anc-manual-back")?.addEventListener("click",()=>showView("resources"));
   document.getElementById("open-hypothesis-lab")?.addEventListener("click",()=>showView("hypothesis-lab"));
   document.getElementById("hypothesis-lab-back")?.addEventListener("click",()=>showView(previousNonHypothesisView||"resources"));
   document.getElementById("open-chi-square-lab")?.addEventListener("click",()=>showView("chi-square-lab"));
