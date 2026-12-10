@@ -9,8 +9,8 @@
 <header>
 <h1>STAT 8100 — ANC Cohort Manual Worked Solutions</h1>
 <p>Step-by-step statistical reasoning and arithmetic for the ANC dataset (400 women).</p>
-<p><strong>Scope:</strong> Q1, Q2, Q3, Q4, Q6, Q7, Q8 and Q9. Q5 and Q10 use separate datasets and are intentionally excluded.</p>
-<nav><a href="./stat8100_practical_companion.html">← Practical Companion</a><a href="#Q1">Q1</a><a href="#Q2">Q2</a><a href="#Q3">Q3</a><a href="#Q4">Q4</a><a href="#Q6">Q6</a><a href="#Q7">Q7</a><a href="#Q8">Q8</a><a href="#Q9">Q9</a><a href="#audit">Notes</a></nav>
+<p><strong>Scope:</strong> All ten practical questions. Q1–Q4 and Q6–Q9 use anc_cohort.csv; Q5 uses bp_paired.csv; Q10 uses postpartum_survival.csv.</p>
+<nav><a href="./stat8100_practical_companion.html">← Practical Companion</a><a href="#Q1">Q1</a><a href="#Q2">Q2</a><a href="#Q3">Q3</a><a href="#Q4">Q4</a><a href="#Q5">Q5</a><a href="#Q6">Q6</a><a href="#Q7">Q7</a><a href="#Q8">Q8</a><a href="#Q9">Q9</a><a href="#Q10">Q10</a><a href="#audit">Notes</a></nav>
 </header>
 <main>
 <div class="intro">
@@ -148,6 +148,50 @@
 <p class="note">Logistic regression coefficients are estimated by maximum likelihood (iterative numerical optimisation). The exponentiation from β to OR is shown, but the fitted β values themselves are not obtained by a simple one-line hand calculation.</p>
 </section>
 
+
+<section id="Q5">
+<h2>Q5. Paired systolic blood pressure at booking and 36 weeks</h2>
+<p><strong>Dataset:</strong> <code>bp_paired.csv</code> (60 women; 60 matched pairs). The participant ID links each woman's booking measurement to her 36-week measurement. Define change as <strong>d = SBP<sub>36wk</sub> − SBP<sub>booking</sub></strong>.</p>
+<h3>Q5(a) Why is this a paired design?</h3>
+<p>Each woman contributes two measurements. The observations are related within woman; the independent unit is the woman/pair, not each of the 120 readings. A paired analysis preserves the ID linkage and evaluates within-woman change. An independent two-sample test would incorrectly treat the two columns as unrelated groups.</p>
+<h3>Q5(b) Describe and assess the paired differences</h3>
+<table><tr><th>Measure</th><th>n</th><th>Mean (mmHg)</th><th>SD (mmHg)</th></tr><tr><td>Booking SBP</td><td>60</td><td>112.200</td><td>10.358</td></tr><tr><td>36-week SBP</td><td>60</td><td>115.867</td><td>12.630</td></tr><tr><td>Difference (36 weeks − booking)</td><td>60</td><td>3.667</td><td>8.947</td></tr></table>
+<p>Shapiro–Wilk on the <em>differences</em>: W = 0.9766, p = 0.3026. At 5%, there is no evidence against normality of the differences. This does not prove normality; also inspect the histogram, Q–Q plot and outliers. Normality of the two original SBP columns is not the paired t-test assumption.</p>
+<h3>Q5(c) Paired t-test and 95% confidence interval</h3>
+<p>Let μ<sub>d</sub> be the population mean within-woman change.</p>
+<div class="formula">H₀: μd = 0; H₁: μd ≠ 0<br>Mean difference = 3.667 mmHg; SD = 8.947 mmHg; n = 60; df = 59<br>SE(d̄) = SD(d)/√n = 8.9474/√60 ≈ 1.155 mmHg<br>t = d̄/SE = 3.6667/1.155 ≈ 3.1743<br>95% CI = d̄ ± t(0.975,59) × SE = 1.3553 to 5.9780 mmHg<br>Paired t-test: t(59) = 3.1743, p = 0.002387</div>
+<p><strong>Conclusion:</strong> reject H₀ at α = 0.05. Mean systolic blood pressure at 36 weeks was estimated to be 3.67 mmHg higher than at booking; the 95% CI (1.36 to 5.98 mmHg) excludes zero. This within-cohort difference does not identify its cause or establish a clinical diagnosis.</p>
+<h3>Q5(d) Why the independent two-sample test is inappropriate</h3>
+<div class="formula">Incorrect Welch independent-samples comparison on the same two columns: t = 1.7389, p = 0.08477<br>Correct paired comparison: t(59) = 3.1743, p = 0.002387</div>
+<p>The independent test discards the within-woman matching and uses a different standard error. The paired result is appropriate for this repeated-measures design. Do not choose a test based on which p-value is smaller; choose it from the study design.</p>
+</section>
+<section id="Q10">
+<h2>Q10. Postpartum readmission-free survival analysis</h2>
+<p><strong>Dataset:</strong> <code>postpartum_survival.csv</code> (500 women). <code>time_days</code> is follow-up time; <code>readmitted</code> is the event indicator (1 = readmission, 0 = right-censored); covariates are anaemia, delivery mode and age. The survival function is the probability of remaining readmission-free beyond time t.</p>
+<h3>Q10(a) Describe the survival data</h3>
+<div class="formula">Participants = 500; readmission events = 209; censored observations = 291<br>Censoring proportion = 291/500 = 0.582 = 58.2%<br>Median observed follow-up time = 119 days</div>
+<p>Censored participants contribute information up to their last observed follow-up time. They must not be counted as readmissions or assumed to remain readmission-free indefinitely. Median observed follow-up is not median readmission-free survival.</p>
+<h3>Q10(b) Kaplan–Meier estimate</h3>
+<p>At each distinct event time tⱼ, the Kaplan–Meier estimator multiplies the conditional probability of surviving that event time:</p>
+<div class="formula">Ŝ(t) = ∏(1 − dⱼ/nⱼ), for tⱼ ≤ t<br>dⱼ = readmissions at tⱼ; nⱼ = number at risk immediately before tⱼ.</div>
+<table><tr><th>Quantity</th><th>Estimate</th><th>95% CI</th></tr><tr><td>Readmission-free survival at day 90, Ŝ(90)</td><td>0.7637 (76.37%)</td><td>0.7225–0.7996</td></tr><tr><td>Readmission-free survival at day 180, Ŝ(180)</td><td>0.5894 (58.94%)</td><td>0.5377–0.6374</td></tr><tr><td>Median readmission-free survival</td><td>233 days</td><td>202–260 days</td></tr></table>
+<p>Estimated numbers at risk at days 0, 90, 180, 270 and 365 were 500, 313, 152, 55 and 0. The median is the first time the estimated survival curve reaches or falls below 0.50. The confidence interval for the median describes uncertainty in the survival estimate, not follow-up duration.</p>
+<h3>Q10(c) Compare Kaplan–Meier curves by anaemia</h3>
+<table><tr><th>Group</th><th>Median readmission-free survival</th></tr><tr><td>Anaemia</td><td>169 days</td></tr><tr><td>No anaemia</td><td>311 days</td></tr></table>
+<div class="formula">Log-rank test: χ²(1) = 22.5672; p = 0.00000203 (≈ 2.03 × 10⁻⁶)</div>
+<p>The curves differ statistically in this simulated cohort. The anaemia group has a shorter estimated median readmission-free time. The log-rank test compares survival experience over follow-up; it is unadjusted and does not establish that anaemia caused readmission.</p>
+<h3>Q10(d) Exponential event-rate estimate</h3>
+<div class="formula">Total observed person-time = 68,841 person-days; events = 209<br>λ̂ = events/person-time = 209/68,841 = 0.003036 per person-day<br>= 3.036 readmissions per 1,000 person-days<br>Exact Poisson 95% CI = 2.638 to 3.477 per 1,000 person-days<br>Exponential model: Ŝ(t) = exp(−λ̂t)<br>Ŝ(90) = 0.7609; Ŝ(180) = 0.5790</div>
+<p>The exponential model assumes a constant hazard over time. Its estimates are close to Kaplan–Meier values at days 90 and 180 (0.7637 and 0.5894), but agreement at selected times does not prove the constant-hazard assumption. Compare the full exponential curve with the Kaplan–Meier curve.</p>
+<h3>Q10(e) Cox proportional-hazards regression</h3>
+<p>Model: <code>h(t|X) = h₀(t) exp(β₁ anaemia + β₂ caesarean + β₃ age)</code>. Reference groups are <strong>No anaemia</strong> and <strong>Vaginal delivery</strong>. Hazard ratios are exp(β) and describe relative instantaneous readmission rates among women still readmission-free, conditional on included covariates.</p>
+<table><tr><th>Predictor</th><th>Adjusted HR</th><th>95% CI</th><th>p</th><th>Interpretation</th></tr><tr><td>Anaemia (vs no anaemia)</td><td>1.894</td><td>1.443–2.486</td><td>0.00000416</td><td>Higher adjusted readmission hazard in the anaemia group.</td></tr><tr><td>Caesarean (vs vaginal)</td><td>1.572</td><td>1.176–2.101</td><td>0.00225</td><td>Higher adjusted readmission hazard for caesarean delivery.</td></tr><tr><td>Age (per year)</td><td>1.020</td><td>0.998–1.042</td><td>0.08157</td><td>Insufficient evidence at 5% for an age association.</td></tr></table>
+<p>Holding the other model variables constant, the estimated hazard is about 1.89 times as high for anaemia versus no anaemia and 1.57 times as high for caesarean versus vaginal delivery. Age is not statistically significant at 5%. A hazard ratio is not a risk ratio or absolute probability; these observational associations are not causal effects.</p>
+<h3>Q10(f) Check the proportional-hazards assumption</h3>
+<div class="formula">Global scaled Schoenfeld-residual test: χ²(3) = 3.7853; p = 0.2856<br>Predictor-level residual-time tests: anaemia p = 0.4074; caesarean p = 0.1202; age p = 0.5756<br>Additional rank-based residual-time sensitivity flagged anaemia (Holm-adjusted p = 0.0000117) and caesarean (Holm-adjusted p = 9.41 × 10⁻⁹); age was not flagged.</div>
+<p>The global test does not provide evidence against proportional hazards at 5%, and predictor-level scaled-residual tests are also non-significant. However, the additional rank-based sensitivity checks flag possible time trends for anaemia and caesarean. The diagnostics are not fully concordant. Do not claim the assumption is definitively satisfied: inspect scaled Schoenfeld residual plots against time, consider time-varying effects or stratification where scientifically justified, and report the diagnostic disagreement transparently.</p>
+</section>
+
 <section id="audit">
 <h2>Verification and interpretation notes</h2>
 <ul class="steps">
@@ -156,7 +200,7 @@
 <li>Q3 anaemia interval is the Wilson interval 31.72%–41.33%; do not mix it with a Wald interval.</li>
 <li>Q6 Levene's test is significant, so Games–Howell is the preferred pairwise method over equal-variance Tukey comparisons. The Kruskal–Wallis sensitivity result supports the overall difference.</li>
 <li>Q7 output keys in the original results record do not align perfectly with all current card labels; analyses are named here by their actual task and counts.</li>
-<li>These data are simulated teaching data. Statistical significance does not imply clinical importance or causation.</li>
+<li>All three datasets are simulated teaching data. Statistical significance does not imply clinical importance or causation.</li>
 </ul>
 <p class="small">Companion resource only. The existing practical questions, notebook, code cells and results file remain separate and unchanged.</p>
 </section>
