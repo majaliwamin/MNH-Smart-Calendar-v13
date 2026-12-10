@@ -1079,6 +1079,20 @@ function loadResourceFrame(name){
  }
  return frame;
 }
+function ensureAncManualKatex(){
+ const appScript=Array.from(document.scripts).find(script=>script.src.includes("/js/app.js"));
+ const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);
+ const load=(file,globalName)=>new Promise((resolve,reject)=>{
+  if(globalName&&window[globalName]){resolve();return;}
+  const src=new URL("vendor/katex/"+file,appBase).href;
+  let script=Array.from(document.scripts).find(item=>item.src===src);
+  if(!script){script=document.createElement("script");script.src=src;script.async=false;document.head.appendChild(script);}
+  script.addEventListener("load",()=>resolve(),{once:true});
+  script.addEventListener("error",()=>reject(new Error("Unable to load "+file)),{once:true});
+  if(globalName&&window[globalName])resolve();
+ });
+ return load("katex.min.js","katex").then(()=>load("auto-render.min.js","renderMathInElement"));
+}
 function loadAncManualContent(){
  const mount=document.getElementById("anc-manual-mount");
  if(!mount)return;
@@ -1104,7 +1118,8 @@ function loadAncManualContent(){
      root.innerHTML="";
      const katexCss=document.createElement("link");
      katexCss.rel="stylesheet";
-     katexCss.href="/vendor/katex/katex.min.css";
+     const appScript=Array.from(document.scripts).find(script=>script.src.includes("/js/app.js"));
+     const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);\n     katexCss.href=new URL("vendor/katex/katex.min.css",appBase).href;
      root.append(katexCss);
      const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
      root.append(sheet);
@@ -1120,7 +1135,8 @@ function loadAncManualContent(){
       event.preventDefault();
       target.scrollIntoView({behavior:"smooth",block:"start"});
      });
-     if(typeof window.renderMathInElement==="function"){
+     ensureAncManualKatex().then(()=>{
+      if(typeof window.renderMathInElement!=="function")throw new Error("KaTeX auto-render did not initialise");
       window.renderMathInElement(content,{
        delimiters:[
         {left:"\\[",right:"\\]",display:true},
@@ -1129,10 +1145,15 @@ function loadAncManualContent(){
        throwOnError:false,
        strict:"warn"
       });
-     }else{
-      console.error("KaTeX auto-render is unavailable; manual equations remain in source notation.");
-     }
-     mount.removeAttribute("aria-busy");
+      mount.removeAttribute("aria-busy");
+     }).catch(error=>{
+      console.error("ANC manual equation rendering failed:",error);
+      mount.removeAttribute("aria-busy");
+      const warning=document.createElement("p");
+      warning.className="note";
+      warning.textContent="Mathematical notation could not be rendered. Please reload the manual.";
+      root.prepend(warning);
+     });
     });
   })
   .catch(error=>{
