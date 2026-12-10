@@ -913,7 +913,7 @@ const LEGACY_HEADER_SUFFIX=" : 3rd Cohort, 3rd Block";
 function cleanHeaderTitle(value){let title=String(value==null?"":value).trim();if(title.endsWith(LEGACY_HEADER_SUFFIX))title=title.slice(0,-LEGACY_HEADER_SUFFIX.length).trim();return title;}
 const HEADER_DEFAULT={title:"PhD in Maternal and Neonatal Health",subtitle:"Academic Calendar"};
 const headerKey="phd_mnh_header",resKey="phd_mnh_resources",resCloudKey="phd_mnh_res_cloud";
-const VIEWS=["weekly","silver-dashboard","monthly","modules","public-chat","examinations","exams","recurring","communications","analytics","history","export","resources","python-library","python-setup-simulation","stat8100-practical","hypothesis-lab","chi-square-lab","statistical-glossary"];
+const VIEWS=["weekly","silver-dashboard","monthly","modules","public-chat","examinations","exams","recurring","communications","analytics","history","export","resources","python-library","python-setup-simulation","stat8100-practical","stat8100-anc-manual","hypothesis-lab","chi-square-lab","statistical-glossary"];
 function updateRoleNav(){document.querySelectorAll('.view-tab[data-view="analytics"]').forEach(x=>{x.title="Open access — no password required";});}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 let headerCfg={...HEADER_DEFAULT},resources=[],currentView="weekly",previousNonResourcesView="weekly",previousNonLibraryView="weekly",previousNonSimulationView="resources",previousNonPracticalView="resources",previousNonHypothesisView="resources",previousNonChiSquareView="resources",previousNonGlossaryView="resources";
@@ -1068,7 +1068,7 @@ function syncCurrentAcademicWeek(){
  else refreshLiveTimetable();
  refreshHeader();
 }
-const RESOURCE_FRAME_VIEWS={"python-library":"view-python-library","python-setup-simulation":"view-python-setup-simulation","stat8100-practical":"view-stat8100-practical","hypothesis-lab":"view-hypothesis-lab","chi-square-lab":"view-chi-square-lab","statistical-glossary":"view-statistical-glossary"};
+const RESOURCE_FRAME_VIEWS={"python-library":"view-python-library","python-setup-simulation":"view-python-setup-simulation","stat8100-practical":"view-stat8100-practical","stat8100-anc-manual":"view-stat8100-anc-manual","hypothesis-lab":"view-hypothesis-lab","chi-square-lab":"view-chi-square-lab","statistical-glossary":"view-statistical-glossary"};
 function loadResourceFrame(name){
  const id=RESOURCE_FRAME_VIEWS[name];
  if(!id)return null;
@@ -1111,8 +1111,8 @@ function showView(name){
   document.body.classList.toggle("menu-page-view",menuPageView);
   document.body.classList.toggle("public-chat-view",name==="public-chat");
   if(typeof window.setCRARALandingVisible==="function")window.setCRARALandingVisible(name==="weekly");
- const weekly=document.getElementById("view-weekly"),workspace=document.getElementById("view-workspace"),analytics=document.getElementById("view-analytics"),silver=document.getElementById("view-silver-dashboard"),resources=document.getElementById("view-resources"),library=document.getElementById("view-python-library"),simulation=document.getElementById("view-python-setup-simulation"),practical=document.getElementById("view-stat8100-practical"),hypothesis=document.getElementById("view-hypothesis-lab"),chiSquare=document.getElementById("view-chi-square-lab"),glossary=document.getElementById("view-statistical-glossary"),exams=document.getElementById("view-exams");
- weekly.hidden=name!=="weekly";analytics.hidden=name!=="analytics";silver.hidden=name!=="silver-dashboard";resources.hidden=name!=="resources";library.hidden=name!=="python-library";simulation.hidden=name!=="python-setup-simulation";practical.hidden=name!=="stat8100-practical";hypothesis.hidden=name!=="hypothesis-lab";chiSquare.hidden=name!=="chi-square-lab";glossary.hidden=name!=="statistical-glossary";if(exams)exams.hidden=name!=="exams";
+ const weekly=document.getElementById("view-weekly"),workspace=document.getElementById("view-workspace"),analytics=document.getElementById("view-analytics"),silver=document.getElementById("view-silver-dashboard"),resources=document.getElementById("view-resources"),library=document.getElementById("view-python-library"),simulation=document.getElementById("view-python-setup-simulation"),practical=document.getElementById("view-stat8100-practical"),ancManual=document.getElementById("view-stat8100-anc-manual"),hypothesis=document.getElementById("view-hypothesis-lab"),chiSquare=document.getElementById("view-chi-square-lab"),glossary=document.getElementById("view-statistical-glossary"),exams=document.getElementById("view-exams");
+ weekly.hidden=name!=="weekly";analytics.hidden=name!=="analytics";silver.hidden=name!=="silver-dashboard";resources.hidden=name!=="resources";library.hidden=name!=="python-library";simulation.hidden=name!=="python-setup-simulation";practical.hidden=name!=="stat8100-practical";if(ancManual)ancManual.hidden=name!=="stat8100-anc-manual";hypothesis.hidden=name!=="hypothesis-lab";chiSquare.hidden=name!=="chi-square-lab";glossary.hidden=name!=="statistical-glossary";if(exams)exams.hidden=name!=="exams";
  if(name==="python-setup-simulation"){
     const simFrame=resourceFrame||simulation.querySelector("iframe"),fitSim=()=>{try{simFrame.contentWindow.fit?.()}catch(e){}};
     if(enteringSimulation){
@@ -1126,7 +1126,7 @@ function showView(name){
     }
     requestAnimationFrame(fitSim);setTimeout(fitSim,80);
   }
-  const resourcesMode=name==="resources",libraryMode=name==="python-library"||name==="python-setup-simulation"||name==="stat8100-practical"||name==="hypothesis-lab"||name==="chi-square-lab"||name==="statistical-glossary";
+  const resourcesMode=name==="resources",libraryMode=name==="python-library"||name==="python-setup-simulation"||name==="stat8100-practical"||name==="stat8100-anc-manual"||name==="hypothesis-lab"||name==="chi-square-lab"||name==="statistical-glossary";
  document.body.classList.toggle("resources-view",resourcesMode);
  document.body.classList.toggle("python-library-view",libraryMode);
  document.body.classList.toggle("python-setup-simulation-view",name==="python-setup-simulation");
