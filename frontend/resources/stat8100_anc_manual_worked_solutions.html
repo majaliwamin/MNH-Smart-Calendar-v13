@@ -59,6 +59,20 @@ OR&=\frac{14\times324}{33\times29}=4.740
 <tr><td>Gestational age (weeks)</td><td>400</td><td>0</td><td>38.56</td><td>2.46</td><td>39.20</td><td>1.90</td></tr>
 <tr><td>Birthweight (g)</td><td>400</td><td>0</td><td>3046.89</td><td>442.44</td><td>3040.50</td><td>561.75</td></tr></table></div>
 <p><strong>How to calculate:</strong> Mean: \(\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i\); sample standard deviation: \(s=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}\); median is the 50th percentile; \(IQR=Q_3-Q_1\). Missing values are excluded variable-by-variable, so n differs. The reported quartiles use the notebook's quantile convention.</p>
+<div class="iqr-walkthrough">
+<h4>Worked explanation: how the interquartile range (IQR) is calculated</h4>
+<p><strong>What IQR tells us:</strong> the IQR measures the spread of the middle 50% of observations. It is the distance from the first quartile (Q1, the 25th percentile) to the third quartile (Q3, the 75th percentile). It is a measure of spread, not another name for the median.</p>
+<ol class="calculation-steps">
+<li><strong>Arrange the observed values</strong> from the smallest to the largest. Exclude missing values for that variable only. For example, BMI has 390 observed values because 10 of the 400 records are missing BMI.</li>
+<li><strong>Locate the lower quartile (Q1).</strong> Q1 is the value at the 25th percentile: approximately one-quarter of the observations lie at or below it.</li>
+<li><strong>Locate the upper quartile (Q3).</strong> Q3 is the value at the 75th percentile: approximately three-quarters of the observations lie at or below it.</li>
+<li><strong>Subtract Q1 from Q3.</strong> The difference is the IQR, expressed in the original variable's units.</li>
+</ol>
+<div class="formula math-display">\[\boxed{IQR=Q_3-Q_1}\]</div>
+<p><strong>Small hand-worked example (eight ordered values, for learning the method):</strong> 2, 4, 5, 7, 8, 9, 10, 12. Split the values into two equal halves. The lower half is 2, 4, 5, 7, so Q1 = (4 + 5)/2 = 4.5. The upper half is 8, 9, 10, 12, so Q3 = (9 + 10)/2 = 9.5. Therefore IQR = 9.5 − 4.5 = <strong>5 units</strong>. This small example illustrates the idea; it is not a subset of the ANC dataset.</p>
+<p><strong>Apply the result to the ANC summary:</strong> age has IQR = 8.00 years, meaning the middle half of the 400 recorded ages spans 8 years. BMI has IQR = 5.65 kg/m² (390 observed values); haemoglobin has IQR = 1.975 g/dL (382 observed values); gestational age has IQR = 1.90 weeks; and birthweight has IQR = 561.75 g. The notebook uses pandas' 25th and 75th percentiles with linear interpolation, so its quartiles can be decimal values even when the raw measurements are whole numbers.</p>
+<p class="note"><strong>Important:</strong> different textbooks and software can use different quartile conventions, especially with small samples. Use the convention stated by the analysis software when reproducing these results. Do not calculate IQR as Q3 divided by Q1, and do not subtract the median from Q3.</p>
+</div>
 <h3>Q2(c) Distribution shape</h3>
 <p>Birthweight skewness = −0.308 (slightly left-skewed); gestational-age skewness = −1.939 (markedly left-skewed). The gestational-age distribution has a longer lower tail. For a negatively skewed distribution, lower-tail observations pull the mean below the median in a pronounced case; inspect the histogram/boxplot before choosing a summary.</p>
 <h3>Q2(d) Correlation of gestational age and birthweight</h3>
