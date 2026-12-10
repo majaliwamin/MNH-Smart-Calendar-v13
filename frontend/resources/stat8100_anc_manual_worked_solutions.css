@@ -7,11 +7,11 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a,.action{display:in
 main{max-width:1100px;margin:auto;padding:20px}
 section,.intro{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:0 0 16px;scroll-margin-top:12px}
 h2{margin:0 0 10px;color:var(--blue);font-size:1.25rem}h3{margin:18px 0 6px;color:var(--blue);font-size:1rem}
-p{margin:7px 0}.formula{padding:10px 13px;background:var(--pale);border-left:4px solid var(--blue);border-radius:7px;overflow-wrap:anywhere}
+p{margin:7px 0}.formula{padding:12px 14px;background:var(--pale);border-left:4px solid var(--blue);border-radius:7px;overflow-x:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.85}
 .result{padding:10px 13px;background:var(--green);border-left:4px solid #26965a;border-radius:7px;margin:10px 0}
 .note{padding:10px 13px;background:var(--amber);border-left:4px solid #c28a19;border-radius:7px;margin:10px 0}
-table{border-collapse:collapse;width:100%;margin:9px 0;font-size:.9rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}th{background:var(--pale);color:var(--blue)}
+.table-wrap{width:100%;overflow-x:auto;margin:9px 0;-webkit-overflow-scrolling:touch}.table-wrap table{border-collapse:collapse;width:100%;min-width:520px;margin:0;font-size:.9rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--pale);color:var(--blue);white-space:nowrap}
 .small{color:var(--muted);font-size:.88rem}.steps{padding-left:22px}.steps li{margin:5px 0}
 footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
-@media(max-width:650px){main{padding:12px}section,.intro{padding:14px}table{font-size:.8rem}th,td{padding:6px}}
+@media(max-width:650px){body{font-size:14px}main{padding:10px}section,.intro{padding:12px}header{padding:20px 14px}header h1{font-size:1.35rem}nav{gap:6px}nav a{padding:6px 8px;font-size:.82rem}.table-wrap table{font-size:.8rem}th,td{padding:6px}.formula{padding:10px;font-size:.92rem}}
 @media print{body{background:#fff;color:#111}header{background:#fff;color:#111;border-bottom:2px solid #123}header p{color:#333}nav{display:none}section,.intro{break-inside:avoid;box-shadow:none}}
