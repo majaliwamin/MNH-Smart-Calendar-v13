@@ -98,3 +98,25 @@ p{margin:10px 0;line-height:1.72}
  .calculation-steps li{margin-bottom:10px}
  p{line-height:1.68}
 }
+
+/* Manual-local theme switch: works both as a standalone page and in the app's Shadow DOM mount. */
+#anc-manual-root{--bg:#0b1220;--card:#111e30;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--blue:#9ed0ff;--pale:#152a42;--green:#153526;--amber:#3b2f13;background:var(--bg);color:var(--ink);min-height:100vh}
+#anc-manual-root[data-theme="light"]{--bg:#f4f7fb;--card:#fff;--ink:#14263b;--muted:#586b80;--line:#d8e1ec;--blue:#0b4f8a;--pale:#eaf3fc;--green:#eaf7ef;--amber:#fff6df}
+#anc-manual-root[data-theme="dark"]{--bg:#0b1220;--card:#111e30;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--blue:#9ed0ff;--pale:#152a42;--green:#153526;--amber:#3b2f13}
+#anc-manual-root header{position:relative}
+#anc-manual-root .theme-controls{display:flex;justify-content:flex-end;margin-top:10px}
+#anc-manual-root .theme-controls .action{border:1px solid rgba(255,255,255,.35);cursor:pointer;font:inherit}
+#anc-manual-root[data-theme="light"] .theme-controls .action{background:#fff;color:#082f6b;border-color:#b8cbe0}
+#anc-manual-root[data-theme="dark"] .theme-controls .action{background:#172c45;color:#eaf1f9;border-color:#56708c}
+#anc-manual-root section,#anc-manual-root .intro{background:var(--card);color:var(--ink);border-color:var(--line)}
+#anc-manual-root p,#anc-manual-root li,#anc-manual-root td{color:var(--ink)}
+#anc-manual-root .small,#anc-manual-root footer{color:var(--muted)}
+#anc-manual-root h2,#anc-manual-root h3,#anc-manual-root .iqr-walkthrough h4{color:var(--blue)}
+#anc-manual-root .formula{background:var(--pale);color:var(--ink)}
+#anc-manual-root .result{background:var(--green);color:var(--ink)}
+#anc-manual-root .note{background:var(--amber);color:var(--ink)}
+#anc-manual-root th{background:var(--pale);color:var(--blue);border-color:var(--line)}
+#anc-manual-root td{border-color:var(--line)}
+#anc-manual-root .iqr-walkthrough{background:var(--card);border-color:var(--line)}
+#anc-manual-root footer{color:var(--muted)}
+@media print{#anc-manual-root{--bg:#fff;--card:#fff;--ink:#111;--muted:#333;--line:#ccc;--blue:#123;--pale:#f5f5f5;--green:#fff;--amber:#fff;background:#fff;color:#111}#anc-manual-root .theme-controls{display:none}}
