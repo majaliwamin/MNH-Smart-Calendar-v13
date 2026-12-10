@@ -1084,7 +1084,15 @@ function loadAncManualContent(){
  if(!mount)return;
  mount.setAttribute("aria-busy","true");
  mount.textContent="Loading ANC manual worked solutions…";
- const url="/resources/stat8100_anc_manual_worked_solutions.html?embed=1&ts="+Date.now();
+ // Resolve resources from this deployed app's own directory. GitHub Pages
+ // project sites live below /<repository>/, so a root-absolute /resources/
+ // URL incorrectly points outside the repository and returns the wrong page.
+ const appScript=Array.from(document.scripts).find(script=>/\/js\/app\.js(?:[?#]|$)/.test(script.src));
+ const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);
+ const resourceUrl=new URL("resources/stat8100_anc_manual_worked_solutions.html",appBase);
+ resourceUrl.searchParams.set("embed","1");
+ resourceUrl.searchParams.set("ts",String(Date.now()));
+ const url=resourceUrl.href;
  fetch(url,{cache:"no-store",credentials:"same-origin"})
   .then(response=>{if(!response.ok)throw new Error("HTML HTTP "+response.status);return response.text();})
   .then(source=>{
