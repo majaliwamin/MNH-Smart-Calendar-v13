@@ -1069,13 +1069,28 @@ function syncCurrentAcademicWeek(){
  refreshHeader();
 }
 const RESOURCE_FRAME_VIEWS={"python-library":"view-python-library","python-setup-simulation":"view-python-setup-simulation","stat8100-practical":"view-stat8100-practical","hypothesis-lab":"view-hypothesis-lab","chi-square-lab":"view-chi-square-lab","statistical-glossary":"view-statistical-glossary"};
+function getMNHAppBase(){
+ // Resolve every static resource from the deployed app directory. This is
+ // essential on GitHub Pages project sites, where /resources/ is outside
+ // the repository and returns a 404.
+ const script=Array.from(document.scripts).find(item=>/\/js\/app\.js(?:[?#]|$)/.test(item.src));
+ return script?new URL("../",script.src):new URL("./",document.baseURI);
+}
 function loadResourceFrame(name){
  const id=RESOURCE_FRAME_VIEWS[name];
  if(!id)return null;
  const frame=document.getElementById(id)?.querySelector("iframe.python-library-frame");
  if(frame&&!frame.getAttribute("src")){
   const source=frame.getAttribute("data-src");
-  if(source)frame.setAttribute("src",source);
+  if(source){
+   try{
+    const target=new URL(source,getMNHAppBase());
+    frame.setAttribute("src",target.href);
+   }catch(error){
+    console.error("MNH resource URL could not be resolved:",name,error);
+    frame.setAttribute("src","about:blank");
+   }
+  }
  }
  return frame;
 }
