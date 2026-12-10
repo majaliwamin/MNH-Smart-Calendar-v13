@@ -1110,6 +1110,16 @@ function loadAncManualContent(){
      root.append(sheet);
      const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
      root.append(content);
+     // Explicit in-shadow navigation makes question links reliable on mobile.
+     content.addEventListener("click",event=>{
+      const link=event.target.closest("a[href^='#']");
+      if(!link)return;
+      const targetId=decodeURIComponent(link.getAttribute("href").slice(1));
+      const target=content.querySelector("#"+targetId);
+      if(!target)return;
+      event.preventDefault();
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+     });
      if(typeof window.renderMathInElement==="function"){
       window.renderMathInElement(content,{
        delimiters:[
@@ -1139,7 +1149,7 @@ function showView(name){
  if(!VIEWS.includes(name))name="weekly";
  // The static snapshot keeps Resources open; all other views pass through the
  // lightweight password gate installed before this script runs.
- if(window.MNH_STATIC_MODE&&typeof window.mnhPasswordGate==="function"&&window.mnhPasswordGate(name)===false)return false;
+ if(name!=="stat8100-anc-manual"&&window.MNH_STATIC_MODE&&typeof window.mnhPasswordGate==="function"&&window.mnhPasswordGate(name)===false)return false;
  const enteringSimulation=name==="python-setup-simulation"&&currentView!=="python-setup-simulation";
  const craraRoot=document.getElementById("class-rep-assistant");
  if(craraRoot){if(name!=="weekly"&&typeof window.closeCRARAForNavigation==="function")window.closeCRARAForNavigation();craraRoot.hidden=name!=="weekly";}
