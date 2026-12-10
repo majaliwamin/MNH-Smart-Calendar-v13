@@ -26,11 +26,20 @@
 <h2>Q1. Marginal and conditional probabilities; independence</h2>
 <h3>Q1(a) Marginal probabilities</h3>
 <p>There are 400 women. The dataset contains 47 preterm births and 43 low-birth-weight (LBW) births.</p>
-<div class="formula">P(preterm) = number preterm / total = 47 / 400 = 0.1175 = 11.75%<br>P(LBW) = number LBW / total = 43 / 400 = 0.1075 = 10.75%</div>
+<div class="formula math-display">\[\begin{aligned}
+P(\text{preterm})&=\frac{47}{400}=0.1175=11.75\%\\
+P(\text{LBW})&=\frac{43}{400}=0.1075=10.75\%
+\end{aligned}\]</div>
 <p><strong>Interpretation:</strong> in this cohort, 11.75% of births were preterm and 10.75% were classified as LBW.</p>
 <h3>Q1(b) Conditional probabilities</h3>
 <div class="table-wrap"><table><tr><th>Gestational group</th><th>LBW</th><th>Not LBW</th><th>Total</th></tr><tr><td>Preterm</td><td>14</td><td>33</td><td>47</td></tr><tr><td>Term</td><td>29</td><td>324</td><td>353</td></tr><tr><td>Total</td><td>43</td><td>357</td><td>400</td></tr></table></div>
-<div class="formula">P(LBW | preterm) = 14/47 = 0.297872 = 29.79%<br>P(LBW | term) = 29/353 = 0.082153 = 8.22%<br>Risk difference = 0.297872 − 0.082153 = 0.215719 = 21.57 percentage points<br>Risk ratio = 0.297872 / 0.082153 = 3.626</div>
+<div class="formula math-display">\[\begin{aligned}
+P(\text{LBW}\mid\text{preterm})&=\frac{14}{47}=0.297872=29.79\%\\
+P(\text{LBW}\mid\text{term})&=\frac{29}{353}=0.082153=8.22\%\\
+RD&=0.297872-0.082153=0.215719\\
+RR&=\frac{0.297872}{0.082153}=3.626\\
+OR&=\frac{14\times324}{33\times29}=4.740
+\end{aligned}\]</div>
 <p>Odds ratio = (14 × 324) / (33 × 29) = 4536/957 = <strong>4.740</strong>.</p>
 <p>The observed joint probability is P(LBW and preterm) = 14/400 = 0.035. If independent, the product of marginal probabilities would be 0.1175 × 0.1075 = 0.012631. These are not equal.</p>
 <div class="result"><strong>Conclusion:</strong> LBW was more common among preterm births in this cohort. The observed LBW risk was about 3.63 times the term-birth risk. This is an association, not proof that preterm birth caused LBW.</div>
@@ -49,11 +58,15 @@
 <tr><td>Haemoglobin (g/dL)</td><td>382</td><td>18</td><td>11.49</td><td>1.42</td><td>11.50</td><td>1.975</td></tr>
 <tr><td>Gestational age (weeks)</td><td>400</td><td>0</td><td>38.56</td><td>2.46</td><td>39.20</td><td>1.90</td></tr>
 <tr><td>Birthweight (g)</td><td>400</td><td>0</td><td>3046.89</td><td>442.44</td><td>3040.50</td><td>561.75</td></tr></table></div>
-<p><strong>How to calculate:</strong> mean = Σx/n; sample SD = √[Σ(x−x̄)²/(n−1)]; median is the 50th percentile; IQR = Q3−Q1. Missing values are excluded variable-by-variable, so n differs. The reported quartiles use the notebook's quantile convention.</p>
+<p><strong>How to calculate:</strong> Mean: \(\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i\); sample standard deviation: \(s=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}\); median is the 50th percentile; \(IQR=Q_3-Q_1\). Missing values are excluded variable-by-variable, so n differs. The reported quartiles use the notebook's quantile convention.</p>
 <h3>Q2(c) Distribution shape</h3>
 <p>Birthweight skewness = −0.308 (slightly left-skewed); gestational-age skewness = −1.939 (markedly left-skewed). The gestational-age distribution has a longer lower tail. For a negatively skewed distribution, lower-tail observations pull the mean below the median in a pronounced case; inspect the histogram/boxplot before choosing a summary.</p>
 <h3>Q2(d) Correlation of gestational age and birthweight</h3>
-<div class="formula">Pearson r = 0.3647; 95% CI = 0.2765 to 0.4468; p = 4.98 × 10⁻¹⁴<br>Spearman ρ = 0.3310; p = 1.10 × 10⁻¹¹; n = 400</div>
+<div class="formula math-display">\[\begin{aligned}
+r_{\mathrm{Pearson}}&=0.3647,\quad 95\%\ \mathrm{CI}=(0.2765,\,0.4468)\\
+p&=4.98\times10^{-14},\quad n=400\\
+\rho_{\mathrm{Spearman}}&=0.3310,\quad p=1.10\times10^{-11}
+\end{aligned}\]</div>
 <p>Pearson measures linear association using the original values; Spearman measures monotonic association using ranks. Both show a statistically significant, modest positive association: longer gestation tends to accompany higher birthweight. Correlation does not establish causation.</p>
 </section>
 
@@ -61,12 +74,21 @@
 <h2>Q3. Confidence intervals and facility-specific estimates</h2>
 <h3>Q3(a) 95% CI for mean birthweight</h3>
 <p>Given n=400, x̄=3046.8925 g, s=442.4371 g, df=399 and t*=1.965927.</p>
-<div class="formula">SE = s/√n = 442.4371/√400 = 442.4371/20 = 22.1219 g<br>Margin = t* × SE = 1.965927 × 22.1219 = 43.48996 g<br>95% CI = x̄ ± margin = 3046.8925 ± 43.48996<br>= (3003.40 g, 3090.38 g)</div>
+<div class="formula math-display">\[\begin{aligned}
+SE(\bar{x})&=\frac{s}{\sqrt{n}}=\frac{442.4371}{\sqrt{400}}=22.1219\ \mathrm{g}\\
+M&=t_{0.975,399}\,SE=1.965927(22.1219)=43.48996\ \mathrm{g}\\
+95\%\ \mathrm{CI}&=\bar{x}\pm M=3046.8925\pm43.48996\\
+&=(3003.40,\ 3090.38)\ \mathrm{g}
+\end{aligned}\]</div>
 <div class="result">Interpretation: using this method, the interval of plausible values for the population mean birthweight is approximately 3003–3090 g.</div>
 <h3>Q3(b) 95% CI for anaemia prevalence (Wilson)</h3>
 <p>There are 139 anaemia cases among 382 non-missing observations; 18 of the 400 records have missing anaemia status.</p>
-<div class="formula">p̂ = x/n = 139/382 = 0.363874 = 36.39%<br>Wilson interval = 0.317205 to 0.413254 = 31.72% to 41.33%</div>
-<p>For reference, a Wald interval uses p̂ ± 1.96√[p̂(1−p̂)/n]; Wilson is preferred here and is the interval reported above. Always name the method.</p>
+<div class="formula math-display">\[\begin{aligned}
+\hat{p}&=\frac{x}{n}=\frac{139}{382}=0.363874=36.39\%\\
+95\%\ \mathrm{Wilson\ CI}&=(0.317205,\ 0.413254)\\
+&=(31.72\%,\ 41.33\%)
+\end{aligned}\]</div>
+<p>For reference, a Wald interval uses \(\hat{p}\pm1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\); Wilson is preferred here and is the interval reported above. Always name the method.</p>
 <h3>Q3(c) Interpretation</h3>
 <p>A 95% confidence procedure has 95% long-run coverage under its assumptions. It is not correct to say there is a 95% probability that this already-computed fixed interval contains the fixed population parameter.</p>
 <h3>Q3(d) Birthweight by facility</h3>
@@ -79,10 +101,16 @@
 <h2>Q4. IPTp3 status and birthweight</h2>
 <p>Independent groups: IPTp3 Yes (n=243, mean=3125.79 g, SD=420.65) and No (n=157, mean=2924.78 g, SD=448.86).</p>
 <h3>Welch independent-samples t-test</h3>
-<div class="formula">Difference (Yes − No) = 3125.786 − 2924.783 = 201.003 g<br>SE(diff) = √(s₁²/n₁ + s₀²/n₀) ≈ 44.849 g<br>t = difference/SE = 201.003/44.849 = 4.482; df ≈ 317.39<br>95% CI = 112.76 to 289.24 g; p = 0.0000104</div>
+<div class="formula math-display">\[\begin{aligned}
+\Delta&=\bar{x}_1-\bar{x}_0=3125.786-2924.783=201.003\ \mathrm{g}\\
+SE(\Delta)&=\sqrt{\frac{s_1^2}{n_1}+\frac{s_0^2}{n_0}}=44.849\ \mathrm{g}\\
+t&=\frac{\Delta}{SE(\Delta)}=\frac{201.003}{44.849}=4.482\\
+df&\approx317.39,\quad 95\%\ \mathrm{CI}=(112.76,\ 289.24)\ \mathrm{g}\\
+p&=0.0000104
+\end{aligned}\]</div>
 <p>Levene p=0.813 gives no evidence against equal variances, but Welch's test remains a sound default. Shapiro tests: No group p=0.0136 and Yes group p=0.5553; the No group shows a normality departure, so compare the sensitivity result too.</p>
 <h3>Wilcoxon/Mann–Whitney sensitivity</h3>
-<div class="formula">U = 23734.5; p = 0.0000369; rank-biserial correlation = 0.244</div>
+<div class="formula math-display">\[U=23734.5,\quad p=0.0000369,\quad r_{\mathrm{rb}}=0.244\]</div>
 <div class="result">Conclusion: the sample shows higher mean birthweight in the IPTp3 Yes group by about 201 g, with strong statistical evidence in both Welch and rank-based comparisons. This observational comparison cannot establish a causal treatment effect; confounding and treatment-selection differences may remain.</div>
 </section>
 
@@ -96,10 +124,21 @@
 <p>Shapiro–Wilk on the <em>differences</em>: W = 0.9766, p = 0.3026. At 5%, there is no evidence against normality of the differences. This does not prove normality; also inspect the histogram, Q–Q plot and outliers. Normality of the two original SBP columns is not the paired t-test assumption.</p>
 <h3>Q5(c) Paired t-test and 95% confidence interval</h3>
 <p>Let μ<sub>d</sub> be the population mean within-woman change.</p>
-<div class="formula">H₀: μd = 0; H₁: μd ≠ 0<br>Mean difference = 3.667 mmHg; SD = 8.947 mmHg; n = 60; df = 59<br>SE(d̄) = SD(d)/√n = 8.9474/√60 ≈ 1.155 mmHg<br>t = d̄/SE = 3.6667/1.155 ≈ 3.1743<br>95% CI = d̄ ± t(0.975,59) × SE = 1.3553 to 5.9780 mmHg<br>Paired t-test: t(59) = 3.1743, p = 0.002387</div>
+<div class="formula math-display">\[\begin{aligned}
+H_0&:\mu_d=0,\qquad H_1:\mu_d\ne0\\
+\bar{d}&=3.667\ \mathrm{mmHg},\quad s_d=8.947\ \mathrm{mmHg},\quad n=60\\
+SE(\bar{d})&=\frac{s_d}{\sqrt{n}}=\frac{8.9474}{\sqrt{60}}\approx1.155\ \mathrm{mmHg}\\
+t&=\frac{\bar{d}}{SE(\bar{d})}=\frac{3.6667}{1.155}\approx3.1743,\quad df=59\\
+95\%\ \mathrm{CI}&=\bar{d}\pm t_{0.975,59}SE(\bar{d})\\
+&=(1.3553,\ 5.9780)\ \mathrm{mmHg}\\
+p&=0.002387
+\end{aligned}\]</div>
 <p><strong>Conclusion:</strong> reject H₀ at α = 0.05. Mean systolic blood pressure at 36 weeks was estimated to be 3.67 mmHg higher than at booking; the 95% CI (1.36 to 5.98 mmHg) excludes zero. This within-cohort difference does not identify its cause or establish a clinical diagnosis.</p>
 <h3>Q5(d) Why the independent two-sample test is inappropriate</h3>
-<div class="formula">Incorrect Welch independent-samples comparison on the same two columns: t = 1.7389, p = 0.08477<br>Correct paired comparison: t(59) = 3.1743, p = 0.002387</div>
+<div class="formula math-display">\[\begin{aligned}
+t_{\mathrm{Welch,\ independent}}&=1.7389,\quad p=0.08477\\
+t_{\mathrm{paired}}(59)&=3.1743,\quad p=0.002387
+\end{aligned}\]</div>
 <p>The independent test discards the within-woman matching and uses a different standard error. The paired result is appropriate for this repeated-measures design. Do not choose a test based on which p-value is smaller; choose it from the study design.</p>
 </section>
 
@@ -108,11 +147,19 @@
 <div class="table-wrap"><table><tr><th>Facility</th><th>n</th><th>Mean Hb (g/dL)</th><th>SD</th></tr><tr><td>Urban</td><td>145</td><td>11.913</td><td>1.499</td></tr><tr><td>Peri-urban</td><td>128</td><td>11.275</td><td>1.325</td></tr><tr><td>Rural</td><td>109</td><td>11.168</td><td>1.267</td></tr></table></div>
 <h3>One-way ANOVA</h3>
 <p>H₀: all three population means are equal. H₁: at least one mean differs.</p>
-<div class="formula">Grand mean = Σ(nᵢx̄ᵢ)/N = 11.48665 g/dL<br>SS between = Σnᵢ(x̄ᵢ−grand mean)² = 43.1792<br>SS within = Σ(nᵢ−1)sᵢ² = 719.9827<br>MS between = 43.1792/2 = 21.5896<br>MS within = 719.9827/379 = 1.89969<br>F = 21.5896/1.89969 = 11.3648; df=(2,379); p=0.0000161</div>
+<div class="formula math-display">\[\begin{aligned}
+\bar{x}_{\mathrm{grand}}&=\frac{\sum_i n_i\bar{x}_i}{N}=11.48665\ \mathrm{g/dL}\\
+SS_{\mathrm{between}}&=\sum_i n_i(\bar{x}_i-\bar{x}_{\mathrm{grand}})^2=43.1792\\
+SS_{\mathrm{within}}&=\sum_i(n_i-1)s_i^2=719.9827\\
+MS_{\mathrm{between}}&=\frac{43.1792}{2}=21.5896\\
+MS_{\mathrm{within}}&=\frac{719.9827}{379}=1.89969\\
+F&=\frac{MS_{\mathrm{between}}}{MS_{\mathrm{within}}}=11.3648\\
+df&=(2,379),\quad p=0.0000161
+\end{aligned}\]</div>
 <p>Levene p=0.0433 indicates unequal variances at the 5% level. The classical ANOVA result is therefore accompanied by a variance-robust sensitivity analysis.</p>
 <h3>Pairwise comparisons and sensitivity</h3>
 <p>Games–Howell (appropriate with unequal variances): Urban − Peri-urban = 0.638 g/dL (95% CI 0.235 to 1.041), adjusted p=0.000672; Urban − Rural = 0.745 (95% CI 0.335 to 1.155), adjusted p=0.000077; Peri-urban − Rural = 0.107 (95% CI −0.291 to 0.505), adjusted p=0.801.</p>
-<div class="formula">Kruskal–Wallis H = 18.543, df=2, p=0.0000941</div>
+<div class="formula math-display">\[H=18.543,\quad df=2,\quad p=0.0000941\]</div>
 <div class="result">Conclusion: haemoglobin differs by facility type overall. Urban mean Hb is higher than both peri-urban and rural means; peri-urban and rural do not differ significantly in the Games–Howell comparisons. The rank-based sensitivity analysis agrees that group distributions differ.</div>
 </section>
 
@@ -120,15 +167,31 @@
 <h2>Q7. Categorical association and proportions</h2>
 <h3>Education and anaemia: contingency table</h3>
 <div class="table-wrap"><table><tr><th>Education</th><th>No anaemia</th><th>Anaemia</th><th>Total</th></tr><tr><td>None</td><td>29</td><td>24</td><td>53</td></tr><tr><td>Primary</td><td>134</td><td>67</td><td>201</td></tr><tr><td>Secondary+</td><td>80</td><td>48</td><td>128</td></tr><tr><td>Total</td><td>243</td><td>139</td><td>382</td></tr></table></div>
-<p>Expected count formula: Eᵢⱼ = (row total × column total)/382. Expected counts are 33.715/19.285 (None), 127.861/73.139 (Primary), and 81.424/46.576 (Secondary+). The smallest expected count is 19.285, so the usual expected-count condition is satisfied.</p>
-<div class="formula">χ² = Σ(O−E)²/E = 2.6903; df=(3−1)(2−1)=2; p=0.2605</div>
+<p>Expected count formula: \(E_{ij}=\frac{(\text{row total})_i(\text{column total})_j}{382}\). Expected counts are 33.715/19.285 (None), 127.861/73.139 (Primary), and 81.424/46.576 (Secondary+). The smallest expected count is 19.285, so the usual expected-count condition is satisfied.</p>
+<div class="formula math-display">\[\begin{aligned}
+E_{ij}&=\frac{(\text{row total})_i(\text{column total})_j}{N}\\
+\chi^2&=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}=2.6903\\
+df&=(3-1)(2-1)=2,\quad p=0.2605
+\end{aligned}\]</div>
 <div class="result">Fail to reject independence at α=0.05. This sample does not provide sufficient evidence of an association between education category and anaemia status.</div>
 <h3>One-sample anaemia prevalence test against 30%</h3>
-<div class="formula">H₀: p=0.30; H₁: p≠0.30<br>p̂ = 139/382 = 0.3639 (36.39%)<br>Exact two-sided binomial p = 0.007323<br>95% Wilson CI = 31.72% to 41.33%</div>
+<div class="formula math-display">\[\begin{aligned}
+H_0&:p=0.30,\qquad H_1:p\ne0.30\\
+\hat{p}&=\frac{139}{382}=0.3639=36.39\%\\
+p_{\mathrm{exact,\ two-sided}}&=0.007323\\
+95\%\ \mathrm{Wilson\ CI}&=(31.72\%,\ 41.33\%)
+\end{aligned}\]</div>
 <p>Since p&lt;0.05 and the interval excludes 30%, reject H₀. The observed prevalence is statistically higher than 30% in this simulated cohort.</p>
 <h3>Preterm birth by anaemia status: two independent proportions</h3>
 <div class="table-wrap"><table><tr><th>Group</th><th>Preterm</th><th>Total</th><th>Proportion</th></tr><tr><td>Anaemia</td><td>25</td><td>139</td><td>0.1799 (17.99%)</td></tr><tr><td>No anaemia</td><td>22</td><td>243</td><td>0.0905 (9.05%)</td></tr></table></div>
-<div class="formula">Difference = 25/139 − 22/243 = 0.08932 = 8.93 percentage points<br>Two-proportion z = 2.557; p = 0.01056<br>95% CI for difference = 0.01970 to 0.16748 (1.97 to 16.75 percentage points)<br>Fisher exact sensitivity p = 0.01459</div>
+<div class="formula math-display">\[\begin{aligned}
+\hat{p}_1-\hat{p}_0&=\frac{25}{139}-\frac{22}{243}=0.08932\\
+&=8.93\ \text{percentage points}\\
+z&=2.557,\quad p=0.01056\\
+95\%\ \mathrm{CI}_{\mathrm{difference}}&=(0.01970,\ 0.16748)\\
+&=(1.97,\ 16.75)\ \text{percentage points}\\
+p_{\mathrm{Fisher}}&=0.01459
+\end{aligned}\]</div>
 <div class="result">Preterm birth was more frequent among women with anaemia in this cohort. The association is statistically significant; it does not demonstrate that anaemia caused preterm birth.</div>
 <p class="note">Question-label alignment: the current companion's Q7 subpart labels and stored output keys are not perfectly aligned for the one-proportion and two-proportion tests. This workbook identifies each analysis by its actual statistical task to avoid attributing an output to the wrong subquestion.</p>
 </section>
@@ -136,17 +199,26 @@
 <section id="Q8">
 <h2>Q8. Linear regression</h2>
 <h3>Q8(a) Simple linear regression</h3>
-<p>Model: birthweight = β₀ + β₁(gestational age) + error.</p>
-<div class="formula">Estimated equation: birthweight = 515.691 + 65.644 × gestational age (weeks)<br>Slope SE = 8.401; 95% CI = 49.129 to 82.159; p = 4.98 × 10⁻¹⁴<br>R² = 0.1330; n = 400</div>
+<p>Model: \(Y_i=\beta_0+\beta_1X_i+\varepsilon_i\), where \(Y_i\) is birthweight and \(X_i\) is gestational age.</p>
+<div class="formula math-display">\[\begin{aligned}
+\widehat{\mathrm{Birthweight}}&=515.691+65.644(\mathrm{gestational\ age})\\
+SE(\hat{\beta}_1)&=8.401\\
+95\%\ \mathrm{CI}_{\beta_1}&=(49.129,\ 82.159)\\
+R^2&=0.1330,\quad n=400,\quad p=4.98\times10^{-14}
+\end{aligned}\]</div>
 <p>For each additional gestational week, mean birthweight is estimated to be 65.6 g higher on average. The model explains about 13.3% of sample variation in birthweight. The intercept is the predicted value at zero weeks and is not clinically meaningful within this dataset.</p>
 <h3>Q8(b) Multiple linear regression</h3>
-<p>Model: birthweight = β₀ + β₁(gestational age) + β₂(BMI) + β₃(IPTp3 Yes) + β₄(ANC visits) + error. Ten records with missing BMI are excluded; n=390. IPTp3 No is the reference category.</p>
+<p>Model: \(Y_i=\beta_0+\beta_1X_{1i}+\beta_2X_{2i}+\beta_3X_{3i}+\beta_4X_{4i}+\varepsilon_i\), where the predictors are gestational age, BMI, IPTp3 status and ANC visits. Ten records with missing BMI are excluded; n=390. IPTp3 No is the reference category.</p>
 <div class="table-wrap"><table><tr><th>Term</th><th>Coefficient (g)</th><th>95% CI</th><th>p</th></tr><tr><td>IPTp3 Yes vs No</td><td>177.158</td><td>94.455 to 259.861</td><td>0.0000316</td></tr><tr><td>Gestational age (per week)</td><td>57.398</td><td>40.767 to 74.029</td><td>&lt;0.001</td></tr><tr><td>BMI (per unit)</td><td>12.158</td><td>1.764 to 22.552</td><td>0.02199</td></tr><tr><td>ANC visits (per visit)</td><td>23.615</td><td>2.464 to 44.766</td><td>0.02875</td></tr></table></div>
 <p>R²=0.1828; adjusted R²=0.1743. Holding the other listed predictors constant, IPTp3 Yes is associated with an estimated 177 g higher birthweight than No. These are adjusted associations, not causal effects.</p>
 <h3>Q8(c) Diagnostics</h3>
 <p>Durbin–Watson = 1.987, which is close to 2 and does not suggest strong first-order residual autocorrelation. Cook's distance flags several potentially influential observations (largest values approximately 0.049, 0.045 and 0.043); inspect them rather than automatically deleting them. Also inspect residual-versus-fitted and Q–Q plots for linearity, constant variance and residual shape.</p>
 <h3>Q8(d) Add facility type</h3>
-<div class="formula">Nested model comparison: F(2, 383) = 1.8449; p = 0.15945<br>Adjusted R²: base = 0.17432; extended = 0.17792<br>AIC: base = 5786.76; extended = 5787.02</div>
+<div class="formula math-display">\[\begin{aligned}
+F(2,383)&=1.8449,\quad p=0.15945\\
+R^2_{\mathrm{adj,\ base}}&=0.17432,\quad R^2_{\mathrm{adj,\ extended}}=0.17792\\
+AIC_{\mathrm{base}}&=5786.76,\quad AIC_{\mathrm{extended}}=5787.02
+\end{aligned}\]</div>
 <p>The numerator df is 2 because a three-level facility variable contributes two indicator terms. The denominator df is 383 from the extended model (390 complete cases minus 7 estimated parameters, including the intercept). Since p=0.15945 exceeds α=0.05, there is insufficient evidence that adding facility type improves fit. AIC is also marginally higher for the extended model. Retain the simpler model unless there is a prespecified subject-matter reason to include facility type.</p>
 <h3>Q8(e) Prediction</h3>
 <p>For BMI=22, ANC visits=5, IPTp3=Yes and gestational age=39 weeks:</p>
@@ -158,11 +230,18 @@
 <h2>Q9. Logistic regression for preterm birth</h2>
 <p>Outcome: preterm birth (1/0). Predictors: age, anaemia and ANC visits. There are 382 complete observations for anaemia.</p>
 <h3>Model and odds ratios</h3>
-<div class="formula">logit[P(preterm=1)] = β₀ + β₁(age) + β₂(anaemia) + β₃(ANC visits)<br>Odds ratio = exp(β); 95% OR CI = exp[β ± 1.96×SE(β)]</div>
+<div class="formula math-display">\[\begin{aligned}
+\operatorname{logit}\{P(Y=1)\}
+&=\log\left(\frac{P(Y=1)}{1-P(Y=1)}\right)\\
+&=\beta_0+\beta_1(\mathrm{age})+\beta_2(\mathrm{anaemia})+\beta_3(\mathrm{ANC\ visits})\\
+OR&=e^\beta,\qquad
+95\%\ \mathrm{CI}_{OR}=e^{\beta\pm1.96\,SE(\beta)}
+\end{aligned}\]</div>
 <div class="table-wrap"><table><tr><th>Predictor</th><th>β</th><th>Adjusted OR</th><th>95% CI for OR</th><th>p</th></tr><tr><td>Age (per year)</td><td>−0.00244</td><td>0.998</td><td>0.946–1.051</td><td>0.9274</td></tr><tr><td>Anaemia (Yes vs No)</td><td>0.78867</td><td>2.200</td><td>1.183–4.093</td><td>0.01273</td></tr><tr><td>ANC visits (per visit)</td><td>−0.18324</td><td>0.833</td><td>0.700–0.990</td><td>0.03855</td></tr></table></div>
-<p>Anaemia is associated with 2.20 times the adjusted odds of preterm birth compared with no anaemia, holding age and ANC visits constant. Each additional ANC visit is associated with odds multiplied by 0.833 (about 16.7% lower adjusted odds), holding the other variables constant. Age is not statistically significant in this model. Odds ratios are not risk ratios.</p>
+<p>Anaemia is associated with 2.20 times the adjusted odds of preterm birth compared with no anaemia, holding age and ANC visits constant. Each additional ANC visit is associated with odds multiplied by 0.833 (about 16.7% lower adjusted odds), holding the other variables constant. Age is not statistically significant in this model. \(OR\) values are not risk ratios.</p>
 <h3>Predicted probabilities for age 25 and 4 ANC visits</h3>
-<div class="formula">No anaemia: predicted probability = 0.1072 = 10.72%<br>Anaemia: predicted probability = 0.2090 = 20.90%</div>
+<div class="formula math-display">\[P(Y=1\mid\mathrm{no\ anaemia})=0.1072=10.72\%,\quad
+P(Y=1\mid\mathrm{anaemia})=0.2090=20.90\%\]</div>
 <p>These are model-based predictions for the stated profiles, not guarantees or directly observed individual risks. The model's pseudo-R² is 0.038, so predictive/explanatory performance is limited.</p>
 <p class="note">Logistic regression coefficients are estimated by maximum likelihood (iterative numerical optimisation). The exponentiation from β to OR is shown, but the fitted β values themselves are not obtained by a simple one-line hand calculation.</p>
 </section>
@@ -173,26 +252,47 @@
 <h2>Q10. Postpartum readmission-free survival analysis</h2>
 <p><strong>Dataset:</strong> <code>postpartum_survival.csv</code> (500 women). <code>time_days</code> is follow-up time; <code>readmitted</code> is the event indicator (1 = readmission, 0 = right-censored); covariates are anaemia, delivery mode and age. The survival function is the probability of remaining readmission-free beyond time t.</p>
 <h3>Q10(a) Describe the survival data</h3>
-<div class="formula">Participants = 500; readmission events = 209; censored observations = 291<br>Censoring proportion = 291/500 = 0.582 = 58.2%<br>Median observed follow-up time = 119 days</div>
+<div class="formula math-display">\[\begin{aligned}
+N&=500,\quad D=209,\quad C=291\\
+\text{Censoring proportion}&=\frac{291}{500}=0.582=58.2\%\\
+\text{Median observed follow-up}&=119\ \text{days}
+\end{aligned}\]</div>
 <p>Censored participants contribute information up to their last observed follow-up time. They must not be counted as readmissions or assumed to remain readmission-free indefinitely. Median observed follow-up is not median readmission-free survival.</p>
 <h3>Q10(b) Kaplan–Meier estimate</h3>
 <p>At each distinct event time tⱼ, the Kaplan–Meier estimator multiplies the conditional probability of surviving that event time:</p>
-<div class="formula">Ŝ(t) = ∏(1 − dⱼ/nⱼ), for tⱼ ≤ t<br>dⱼ = readmissions at tⱼ; nⱼ = number at risk immediately before tⱼ.</div>
+<div class="formula math-display">\[\begin{aligned}
+\widehat{S}(t)&=\prod_{t_j\le t}\left(1-\frac{d_j}{n_j}\right)\\
+d_j&=\text{events at }t_j,\qquad
+n_j=\text{number at risk immediately before }t_j
+\end{aligned}\]</div>
 <div class="table-wrap"><table><tr><th>Quantity</th><th>Estimate</th><th>95% CI</th></tr><tr><td>Readmission-free survival at day 90, Ŝ(90)</td><td>0.7637 (76.37%)</td><td>0.7225–0.7996</td></tr><tr><td>Readmission-free survival at day 180, Ŝ(180)</td><td>0.5894 (58.94%)</td><td>0.5377–0.6374</td></tr><tr><td>Median readmission-free survival</td><td>233 days</td><td>202–260 days</td></tr></table></div>
 <p>The reported numbers at risk at days 0, 90, 180, 270 and 365 were 500, 313, 152, 55 and 0. The zero at day 365 reflects the end of observed follow-up; it does not mean the survival probability was zero. Do not extrapolate the Kaplan–Meier curve beyond observed follow-up. The median is the first time the estimated survival curve reaches or falls below 0.50.</p>
 <h3>Q10(c) Compare Kaplan–Meier curves by anaemia</h3>
 <div class="table-wrap"><table><tr><th>Group</th><th>Median readmission-free survival</th></tr><tr><td>Anaemia</td><td>169 days</td></tr><tr><td>No anaemia</td><td>311 days</td></tr></table></div>
-<div class="formula">Log-rank test: χ²(1) = 22.5672; p = 0.00000203 (≈ 2.03 × 10⁻⁶)</div>
+<div class="formula math-display">\[\chi^2_{(1)}=22.5672,\quad p=2.03\times10^{-6}\]</div>
 <p>The curves differ statistically in this simulated cohort. The anaemia group has a shorter estimated median readmission-free time. The log-rank test compares survival experience over follow-up; it is unadjusted and does not establish that anaemia caused readmission.</p>
 <h3>Q10(d) Exponential event-rate estimate</h3>
-<div class="formula">Total observed person-time = 68,841 person-days; events = 209<br>λ̂ = events/person-time = 209/68,841 = 0.003036 per person-day<br>= 3.036 readmissions per 1,000 person-days<br>Exact Poisson 95% CI = 2.638 to 3.477 per 1,000 person-days<br>Exponential model: Ŝ(t) = exp(−λ̂t)<br>Ŝ(90) = 0.7609; Ŝ(180) = 0.5790</div>
+<div class="formula math-display">\[\begin{aligned}
+\widehat{\lambda}&=\frac{\text{number of events}}{\text{total person-time}}
+=\frac{209}{68\,841}=0.003036\ \text{person-day}^{-1}\\
+&=3.036\ \text{events per }1\,000\ \text{person-days}\\
+95\%\ \mathrm{CI}&=(2.638,\ 3.477)\ \text{per }1\,000\ \text{person-days}\\
+\widehat{S}_{\mathrm{exp}}(t)&=e^{-\widehat{\lambda}t}\\
+\widehat{S}_{\mathrm{exp}}(90)&=0.7609,\quad
+\widehat{S}_{\mathrm{exp}}(180)=0.5790
+\end{aligned}\]</div>
 <p>The exponential model assumes a constant hazard over time. Its estimates are close to Kaplan–Meier values at days 90 and 180 (0.7637 and 0.5894), but agreement at selected times does not prove the constant-hazard assumption. Compare the full exponential curve with the Kaplan–Meier curve.</p>
 <h3>Q10(e) Cox proportional-hazards regression</h3>
-<p>Model: <code>h(t|X) = h₀(t) exp(β₁ anaemia + β₂ caesarean + β₃ age)</code>. Reference groups are <strong>No anaemia</strong> and <strong>Vaginal delivery</strong>. Hazard ratios are exp(β) and describe relative instantaneous readmission rates among women still readmission-free, conditional on included covariates.</p>
+<p>Cox model: \(h(t\mid\mathbf{X})=h_0(t)\exp\{\beta_1X_1+\beta_2X_2+\beta_3X_3\}\), where the covariates are anaemia, caesarean delivery and age. Reference groups are <strong>No anaemia</strong> and <strong>Vaginal delivery</strong>. Hazard ratios are \(HR=e^{\beta}\) and describe relative instantaneous readmission rates among women still readmission-free, conditional on included covariates.</p>
 <div class="table-wrap"><table><tr><th>Predictor</th><th>Adjusted HR</th><th>95% CI</th><th>p</th><th>Interpretation</th></tr><tr><td>Anaemia (vs no anaemia)</td><td>1.894</td><td>1.443–2.486</td><td>0.00000416</td><td>Higher adjusted readmission hazard in the anaemia group.</td></tr><tr><td>Caesarean (vs vaginal)</td><td>1.572</td><td>1.176–2.101</td><td>0.00225</td><td>Higher adjusted readmission hazard for caesarean delivery.</td></tr><tr><td>Age (per year)</td><td>1.020</td><td>0.998–1.042</td><td>0.08157</td><td>Insufficient evidence at 5% for an age association.</td></tr></table></div>
 <p>Holding the other model variables constant, the estimated hazard is about 1.89 times as high for anaemia versus no anaemia and 1.57 times as high for caesarean versus vaginal delivery. Age is not statistically significant at 5%. A hazard ratio is not a risk ratio or absolute probability; these observational associations are not causal effects.</p>
 <h3>Q10(f) Check the proportional-hazards assumption</h3>
-<div class="formula">Global scaled Schoenfeld-residual test: χ²(3) = 3.7853; p = 0.2856<br>Predictor-level residual-time tests: anaemia p = 0.4074; caesarean p = 0.1202; age p = 0.5756<br>Additional rank-based residual-time sensitivity flagged anaemia (Holm-adjusted p = 0.0000117) and caesarean (Holm-adjusted p = 9.41 × 10⁻⁹); age was not flagged.</div>
+<div class="formula math-display">\[\begin{aligned}
+\chi^2_{\mathrm{global}}(3)&=3.7853,\quad p=0.2856\\
+p_{\mathrm{anaemia}}&=0.4074,\quad p_{\mathrm{caesarean}}=0.1202,\quad p_{\mathrm{age}}=0.5756\\
+p_{\mathrm{anaemia,\ rank,\ Holm}}&=1.17\times10^{-5}\\
+p_{\mathrm{caesarean,\ rank,\ Holm}}&=9.41\times10^{-9}
+\end{aligned}\]</div>
 <p>The global test does not provide evidence against proportional hazards at 5%, and predictor-level scaled-residual tests are also non-significant. However, the additional rank-based sensitivity checks flag possible time trends for anaemia and caesarean. The diagnostics are not fully concordant. Do not claim the assumption is definitively satisfied: inspect scaled Schoenfeld residual plots against time, consider time-varying effects or stratification where scientifically justified, and report the diagnostic disagreement transparently.</p>
 </section>
 
