@@ -1086,24 +1086,32 @@ function loadAncManualContent(){
  mount.textContent="Loading ANC manual worked solutions…";
  const url="/resources/stat8100_anc_manual_worked_solutions.html?embed=1&ts="+Date.now();
  fetch(url,{cache:"no-store",credentials:"same-origin"})
-  .then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();})
+  .then(response=>{if(!response.ok)throw new Error("HTML HTTP "+response.status);return response.text();})
   .then(source=>{
    const parsed=new DOMParser().parseFromString(source,"text/html");
-   const style=parsed.querySelector("head style");
-   const css=(style?.textContent||"").replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\bbody\b/g,":host");
-   parsed.body.querySelectorAll("script").forEach(node=>node.remove());
-   const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
-   const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v1")||"dark";}catch(e){return "dark";}})();
-   mount.setAttribute("data-theme",theme);
-   root.innerHTML="";
-   const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
-   root.append(sheet);
-   const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
-   root.append(content);
-   mount.removeAttribute("aria-busy");
+   const stylesheet=parsed.querySelector('link[rel="stylesheet"]');
+   if(!stylesheet)throw new Error("ANC manual stylesheet reference is missing");
+   const cssUrl=new URL(stylesheet.getAttribute("href"),url);
+   cssUrl.searchParams.set("ts",String(Date.now()));
+   return fetch(cssUrl.toString(),{cache:"no-store",credentials:"same-origin"})
+    .then(response=>{if(!response.ok)throw new Error("CSS HTTP "+response.status);return response.text();})
+    .then(css=>{
+     css=css.replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\bbody\b/g,":host");
+     parsed.body.querySelectorAll("script").forEach(node=>node.remove());
+     const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
+     const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v1")||"dark";}catch(e){return "dark";}})();
+     mount.setAttribute("data-theme",theme);
+     root.innerHTML="";
+     const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
+     root.append(sheet);
+     const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
+     root.append(content);
+     mount.removeAttribute("aria-busy");
+    });
   })
   .catch(error=>{
-   mount.textContent="The ANC manual could not be loaded. Please check your connection and try again.";
+   const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
+   root.textContent="The ANC manual could not be loaded. Please check your connection and try again.";
    mount.removeAttribute("aria-busy");
    console.error("ANC manual resource load failed:",error);
   });
