@@ -123,7 +123,14 @@ body[data-companion-theme="dark"] .theme-switch button.active{background:#eaf1f9
 footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);font-size:.86rem}
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.two-col{grid-template-columns:1fr}header.top{padding:20px}.code-actions{justify-content:flex-start}}
 </style>
-</head>
+<style>
+.iqr-walkthrough{margin:16px 0;padding:14px 16px;border:1px solid #d8e1ec;border-radius:9px;line-height:1.7}
+.iqr-walkthrough h5{margin:0 0 10px;color:#0b4f8a;font-size:1rem}
+.calculation-steps{padding-left:1.5rem;margin:10px 0}
+.calculation-steps li{margin:0 0 10px;line-height:1.7;padding-left:4px}
+.iqr-walkthrough p{margin:9px 0;line-height:1.7}
+@media(max-width:650px){.iqr-walkthrough{padding:11px;margin:12px 0}.calculation-steps li{margin-bottom:9px}}
+</style></head>
 <body data-companion-theme="dark">
 <header class="top">
   <h1>STAT 8100 Biostatistics &amp; Epidemiology Practical Companion</h1>
@@ -2297,6 +2304,19 @@ record(&quot;Q1b&quot;, {
         <section class="card-section">
           <h4>Learning guide — the ten questions answered</h4>
           <ol class="learning"><li>What is being asked? Produce a transparent descriptive summary for five continuous variables.</li><li>Statistical concept: Mean and SD describe centre and spread; median and IQR are robust; missingness changes the effective sample size.</li><li>Do you need to write code? Yes — one reusable summary loop.</li><li>What to do in Jupyter: Run Q2(b) and note which variables have fewer non-missing observations.</li><li>Code to use: Use the verified Q2(b) code cell.</li><li>Output to inspect: A table with n non-missing, n missing, mean, SD, median and IQR.</li><li>Important values or observations: bmi has 10 missing; hb has 18 missing; age, gest_age and birthweight have 400 observations.</li><li>How to interpret it: Do not pretend every summary used the same 400 women.</li><li>What to report: Report each variable&#x27;s n alongside its summary statistics.</li><li>Common mistakes to avoid: Dropping missing values silently or reporting one common sample size for all variables.</li></ol>
+<div class="iqr-walkthrough">
+<h5>Worked calculation: understanding IQR step by step</h5>
+<p>IQR is the width of the middle 50% of the observed values. First sort the non-missing values; then identify Q1 (25th percentile) and Q3 (75th percentile); finally subtract: <strong>IQR = Q3 − Q1</strong>.</p>
+<ol class="calculation-steps">
+<li>Sort values from smallest to largest. For BMI, use 390 observations, not 400, because 10 are missing.</li>
+<li>Find Q1, the 25th percentile (the lower quartile).</li>
+<li>Find Q3, the 75th percentile (the upper quartile).</li>
+<li>Subtract Q1 from Q3. Keep the variable's units.</li>
+</ol>
+<p><strong>Simple hand example:</strong> for 2, 4, 5, 7, 8, 9, 10, 12, the lower half is 2, 4, 5, 7, giving Q1 = (4+5)/2 = 4.5. The upper half is 8, 9, 10, 12, giving Q3 = (9+10)/2 = 9.5. Thus IQR = 9.5−4.5 = 5 units. This is an illustrative example, not ANC participant data.</p>
+<p><strong>ANC results:</strong> age IQR = 8.00 years; BMI = 5.65 kg/m² (n=390); haemoglobin = 1.975 g/dL (n=382); gestational age = 1.90 weeks; birthweight = 561.75 g. These are the widths of the respective middle 50% ranges. The notebook uses pandas' 25th and 75th percentiles with linear interpolation.</p>
+<p class="note"><strong>Common errors:</strong> IQR is Q3 minus Q1, not Q3 divided by Q1, not Q3 minus the median, and not the full range (maximum minus minimum). Quartile conventions can differ between textbooks and software.</p>
+</div>
         </section>
         
         <section class="card-section">
