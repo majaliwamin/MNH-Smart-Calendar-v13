@@ -1102,10 +1102,26 @@ function loadAncManualContent(){
      const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v1")||"dark";}catch(e){return "dark";}})();
      mount.setAttribute("data-theme",theme);
      root.innerHTML="";
+     const katexCss=document.createElement("link");
+     katexCss.rel="stylesheet";
+     katexCss.href="/vendor/katex/katex.min.css";
+     root.append(katexCss);
      const sheet=document.createElement("style");sheet.textContent=":host{display:block;min-width:0}"+css;
      root.append(sheet);
      const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
      root.append(content);
+     if(typeof window.renderMathInElement==="function"){
+      window.renderMathInElement(content,{
+       delimiters:[
+        {left:"\\[",right:"\\]",display:true},
+        {left:"\\(",right:"\\)",display:false}
+       ],
+       throwOnError:false,
+       strict:"warn"
+      });
+     }else{
+      console.error("KaTeX auto-render is unavailable; manual equations remain in source notation.");
+     }
      mount.removeAttribute("aria-busy");
     });
   })
