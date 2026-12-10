@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAT 8100 — ANC Cohort Manual Worked Solutions</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14263b;--muted:#586b80;--line:#d8e1ec;--blue:#0b4f8a;--pale:#eaf3fc;--green:#eaf7ef;--amber:#fff6df}
+body[data-theme=dark]{--bg:#0b1220;--card:#111e30;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--blue:#9ed0ff;--pale:#152a42;--green:#153526;--amber:#3b2f13}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI",Arial,sans-serif}
+header{padding:25px clamp(16px,4vw,48px);background:linear-gradient(130deg,#082f6b,#0d5b9f);color:#fff}
+header h1{margin:0 0 5px;font-size:1.65rem}header p{margin:4px 0;color:#e7f0fb}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a,.action{display:inline-block;padding:7px 11px;border-radius:8px;background:#fff;color:#082f6b;text-decoration:none;font-weight:650;font-size:.88rem}
+main{max-width:1100px;margin:auto;padding:20px}
+section,.intro{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:0 0 16px;scroll-margin-top:12px}
+h2{margin:0 0 10px;color:var(--blue);font-size:1.25rem}h3{margin:18px 0 6px;color:var(--blue);font-size:1rem}
+p{margin:7px 0}.formula{padding:10px 13px;background:var(--pale);border-left:4px solid var(--blue);border-radius:7px;overflow-wrap:anywhere}
+.result{padding:10px 13px;background:var(--green);border-left:4px solid #26965a;border-radius:7px;margin:10px 0}
+.note{padding:10px 13px;background:var(--amber);border-left:4px solid #c28a19;border-radius:7px;margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:9px 0;font-size:.9rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}th{background:var(--pale);color:var(--blue)}
+.small{color:var(--muted);font-size:.88rem}.steps{padding-left:22px}.steps li{margin:5px 0}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
+@media(max-width:650px){main{padding:12px}section,.intro{padding:14px}table{font-size:.8rem}th,td{padding:6px}}
+@media print{body{background:#fff;color:#111}header{background:#fff;color:#111;border-bottom:2px solid #123}header p{color:#333}nav{display:none}section,.intro{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>STAT 8100 — ANC Cohort Manual Worked Solutions</h1>
+<p>Step-by-step statistical reasoning and arithmetic for the ANC dataset (400 women).</p>
+<p><strong>Scope:</strong> Q1, Q2, Q3, Q4, Q6, Q7, Q8 and Q9. Q5 and Q10 use separate datasets and are intentionally excluded.</p>
+<nav><a href="./stat8100_practical_companion.html">← Practical Companion</a><a href="#Q1">Q1</a><a href="#Q2">Q2</a><a href="#Q3">Q3</a><a href="#Q4">Q4</a><a href="#Q6">Q6</a><a href="#Q7">Q7</a><a href="#Q8">Q8</a><a href="#Q9">Q9</a><a href="#audit">Notes</a></nav>
+</header>
+<main>
+<div class="intro">
+<h2>How to use these worked solutions</h2>
+<p>Each worked answer shows the statistical question, the relevant formula, substitution using the cohort's reported values, and an interpretation. These are teaching-data estimates, not population truths or causal effects.</p>
+<p><strong>Rounding:</strong> intermediate calculations retain extra digits; final estimates are generally shown to 2–3 decimal places. For confidence intervals, the stated method matters (for example, Wilson versus Wald).</p>
+<p class="note"><strong>Manual versus software:</strong> formulas and substitutions are shown explicitly. Regression coefficients and some test statistics are obtained by numerical model fitting; they do not have simple closed-form hand solutions. The workbook explains the estimating equations and interprets the fitted numerical results rather than pretending they can be reproduced by elementary arithmetic alone.</p>
+</div>
+
+<section id="Q1">
+<h2>Q1. Marginal and conditional probabilities; independence</h2>
+<h3>Q1(a) Marginal probabilities</h3>
+<p>There are 400 women. The dataset contains 47 preterm births and 43 low-birth-weight (LBW) births.</p>
+<div class="formula">P(preterm) = number preterm / total = 47 / 400 = 0.1175 = 11.75%<br>P(LBW) = number LBW / total = 43 / 400 = 0.1075 = 10.75%</div>
+<p><strong>Interpretation:</strong> in this cohort, 11.75% of births were preterm and 10.75% were classified as LBW.</p>
+<h3>Q1(b) Conditional probabilities</h3>
+<table><tr><th>Gestational group</th><th>LBW</th><th>Not LBW</th><th>Total</th></tr><tr><td>Preterm</td><td>14</td><td>33</td><td>47</td></tr><tr><td>Term</td><td>29</td><td>324</td><td>353</td></tr><tr><td>Total</td><td>43</td><td>357</td><td>400</td></tr></table>
+<div class="formula">P(LBW | preterm) = 14/47 = 0.297872 = 29.79%<br>P(LBW | term) = 29/353 = 0.082153 = 8.22%<br>Risk difference = 0.297872 − 0.082153 = 0.215719 = 21.57 percentage points<br>Risk ratio = 0.297872 / 0.082153 = 3.626</div>
+<p>Odds ratio = (14 × 324) / (33 × 29) = 4536/957 = <strong>4.740</strong>.</p>
+<p>The observed joint probability is P(LBW and preterm) = 14/400 = 0.035. If independent, the product of marginal probabilities would be 0.1175 × 0.1075 = 0.012631. These are not equal.</p>
+<div class="result"><strong>Conclusion:</strong> LBW was more common among preterm births in this cohort. The observed LBW risk was about 3.63 times the term-birth risk. This is an association, not proof that preterm birth caused LBW.</div>
+<h3>Optional Pearson chi-square check</h3>
+<p>Under independence, expected count = (row total × column total)/grand total. The expected cells are 5.0525, 41.9475, 37.9475 and 315.0525. Using χ² = Σ(O−E)²/E gives χ² = 20.12, df = 1; this exceeds the 5% critical value 3.841 (p &lt; 0.001). This supports evidence of association.</p>
+</section>
+
+<section id="Q2">
+<h2>Q2. Measurement scales, descriptive statistics and correlation</h2>
+<h3>Q2(a) Measurement scales</h3>
+<table><tr><th>Variable</th><th>Scale</th><th>Reason</th></tr><tr><td>Facility type</td><td>Nominal</td><td>Categories with no natural ranking.</td></tr><tr><td>Education</td><td>Ordinal</td><td>Ordered levels (None, Primary, Secondary+).</td></tr><tr><td>ANC visits</td><td>Ratio/count</td><td>Count with a meaningful zero.</td></tr><tr><td>BMI</td><td>Ratio/continuous</td><td>Numeric measure with meaningful zero.</td></tr><tr><td>Birthweight</td><td>Ratio/continuous</td><td>Grams; meaningful zero and ratios.</td></tr></table>
+<h3>Q2(b) Descriptive summary</h3>
+<table><tr><th>Variable</th><th>n</th><th>Missing</th><th>Mean</th><th>SD</th><th>Median</th><th>IQR</th></tr>
+<tr><td>Age (years)</td><td>400</td><td>0</td><td>26.01</td><td>5.88</td><td>26.00</td><td>8.00</td></tr>
+<tr><td>BMI</td><td>390</td><td>10</td><td>22.73</td><td>3.86</td><td>22.40</td><td>5.65</td></tr>
+<tr><td>Haemoglobin (g/dL)</td><td>382</td><td>18</td><td>11.49</td><td>1.42</td><td>11.50</td><td>1.975</td></tr>
+<tr><td>Gestational age (weeks)</td><td>400</td><td>0</td><td>38.56</td><td>2.46</td><td>39.20</td><td>1.90</td></tr>
+<tr><td>Birthweight (g)</td><td>400</td><td>0</td><td>3046.89</td><td>442.44</td><td>3040.50</td><td>561.75</td></tr></table>
+<p><strong>How to calculate:</strong> mean = Σx/n; sample SD = √[Σ(x−x̄)²/(n−1)]; median is the 50th percentile; IQR = Q3−Q1. Missing values are excluded variable-by-variable, so n differs. The reported quartiles use the notebook's quantile convention.</p>
+<h3>Q2(c) Distribution shape</h3>
+<p>Birthweight skewness = −0.308 (slightly left-skewed); gestational-age skewness = −1.939 (markedly left-skewed). The gestational-age distribution has a longer lower tail. For a negatively skewed distribution, lower-tail observations pull the mean below the median in a pronounced case; inspect the histogram/boxplot before choosing a summary.</p>
+<h3>Q2(d) Correlation of gestational age and birthweight</h3>
+<div class="formula">Pearson r = 0.3647; 95% CI = 0.2765 to 0.4468; p = 4.98 × 10⁻¹⁴<br>Spearman ρ = 0.3310; p = 1.10 × 10⁻¹¹; n = 400</div>
+<p>Pearson measures linear association using the original values; Spearman measures monotonic association using ranks. Both show a statistically significant, modest positive association: longer gestation tends to accompany higher birthweight. Correlation does not establish causation.</p>
+</section>
+
+<section id="Q3">
+<h2>Q3. Confidence intervals and facility-specific estimates</h2>
+<h3>Q3(a) 95% CI for mean birthweight</h3>
+<p>Given n=400, x̄=3046.8925 g, s=442.4371 g, df=399 and t*=1.965927.</p>
+<div class="formula">SE = s/√n = 442.4371/√400 = 442.4371/20 = 22.1219 g<br>Margin = t* × SE = 1.965927 × 22.1219 = 43.48996 g<br>95% CI = x̄ ± margin = 3046.8925 ± 43.48996<br>= (3003.40 g, 3090.38 g)</div>
+<div class="result">Interpretation: using this method, the interval of plausible values for the population mean birthweight is approximately 3003–3090 g.</div>
+<h3>Q3(b) 95% CI for anaemia prevalence (Wilson)</h3>
+<p>There are 139 anaemia cases among 382 non-missing observations; 18 of the 400 records have missing anaemia status.</p>
+<div class="formula">p̂ = x/n = 139/382 = 0.363874 = 36.39%<br>Wilson interval = 0.317205 to 0.413254 = 31.72% to 41.33%</div>
+<p>For reference, a Wald interval uses p̂ ± 1.96√[p̂(1−p̂)/n]; Wilson is preferred here and is the interval reported above. Always name the method.</p>
+<h3>Q3(c) Interpretation</h3>
+<p>A 95% confidence procedure has 95% long-run coverage under its assumptions. It is not correct to say there is a 95% probability that this already-computed fixed interval contains the fixed population parameter.</p>
+<h3>Q3(d) Birthweight by facility</h3>
+<table><tr><th>Facility</th><th>n</th><th>Mean (g)</th><th>95% CI (g)</th></tr>
+<tr><td>Urban</td><td>154</td><td>3110.44</td><td>3038.47–3182.41</td></tr><tr><td>Peri-urban</td><td>133</td><td>2989.60</td><td>2915.44–3063.77</td></tr><tr><td>Rural</td><td>113</td><td>3027.72</td><td>2946.90–3108.53</td></tr></table>
+<p>Each interval is calculated as group mean ± t* × (group SD/√group n). The urban sample mean is highest, but interval overlap is not itself a formal test of equality.</p>
+</section>
+
+<section id="Q4">
+<h2>Q4. IPTp3 status and birthweight</h2>
+<p>Independent groups: IPTp3 Yes (n=243, mean=3125.79 g, SD=420.65) and No (n=157, mean=2924.78 g, SD=448.86).</p>
+<h3>Welch independent-samples t-test</h3>
+<div class="formula">Difference (Yes − No) = 3125.786 − 2924.783 = 201.003 g<br>SE(diff) = √(s₁²/n₁ + s₀²/n₀) ≈ 44.849 g<br>t = difference/SE = 201.003/44.849 = 4.482; df ≈ 317.39<br>95% CI = 112.76 to 289.24 g; p = 0.0000104</div>
+<p>Levene p=0.813 gives no evidence against equal variances, but Welch's test remains a sound default. Shapiro tests: No group p=0.0136 and Yes group p=0.5553; the No group shows a normality departure, so compare the sensitivity result too.</p>
+<h3>Wilcoxon/Mann–Whitney sensitivity</h3>
+<div class="formula">U = 23734.5; p = 0.0000369; rank-biserial correlation = 0.244</div>
+<div class="result">Conclusion: the sample shows higher mean birthweight in the IPTp3 Yes group by about 201 g, with strong statistical evidence in both Welch and rank-based comparisons. This observational comparison cannot establish a causal treatment effect; confounding and treatment-selection differences may remain.</div>
+</section>
+
+<section id="Q6">
+<h2>Q6. Haemoglobin by facility type</h2>
+<table><tr><th>Facility</th><th>n</th><th>Mean Hb (g/dL)</th><th>SD</th></tr><tr><td>Urban</td><td>145</td><td>11.913</td><td>1.499</td></tr><tr><td>Peri-urban</td><td>128</td><td>11.275</td><td>1.325</td></tr><tr><td>Rural</td><td>109</td><td>11.168</td><td>1.267</td></tr></table>
+<h3>One-way ANOVA</h3>
+<p>H₀: all three population means are equal. H₁: at least one mean differs.</p>
+<div class="formula">Grand mean = Σ(nᵢx̄ᵢ)/N = 11.48665 g/dL<br>SS between = Σnᵢ(x̄ᵢ−grand mean)² = 43.1792<br>SS within = Σ(nᵢ−1)sᵢ² = 719.9827<br>MS between = 43.1792/2 = 21.5896<br>MS within = 719.9827/379 = 1.89969<br>F = 21.5896/1.89969 = 11.3648; df=(2,379); p=0.0000161</div>
+<p>Levene p=0.0433 indicates unequal variances at the 5% level. The classical ANOVA result is therefore accompanied by a variance-robust sensitivity analysis.</p>
+<h3>Pairwise comparisons and sensitivity</h3>
+<p>Games–Howell (appropriate with unequal variances): Urban − Peri-urban = 0.638 g/dL (95% CI 0.235 to 1.041), adjusted p=0.000672; Urban − Rural = 0.745 (95% CI 0.335 to 1.155), adjusted p=0.000077; Peri-urban − Rural = 0.107 (95% CI −0.291 to 0.505), adjusted p=0.801.</p>
+<div class="formula">Kruskal–Wallis H = 18.543, df=2, p=0.0000941</div>
+<div class="result">Conclusion: haemoglobin differs by facility type overall. Urban mean Hb is higher than both peri-urban and rural means; peri-urban and rural do not differ significantly in the Games–Howell comparisons. The rank-based sensitivity analysis agrees that group distributions differ.</div>
+</section>
+
+<section id="Q7">
+<h2>Q7. Categorical association and proportions</h2>
+<h3>Education and anaemia: contingency table</h3>
+<table><tr><th>Education</th><th>No anaemia</th><th>Anaemia</th><th>Total</th></tr><tr><td>None</td><td>29</td><td>24</td><td>53</td></tr><tr><td>Primary</td><td>134</td><td>67</td><td>201</td></tr><tr><td>Secondary+</td><td>80</td><td>48</td><td>128</td></tr><tr><td>Total</td><td>243</td><td>139</td><td>382</td></tr></table>
+<p>Expected count formula: Eᵢⱼ = (row total × column total)/382. Expected counts are 33.715/19.285 (None), 127.861/73.139 (Primary), and 81.424/46.576 (Secondary+). The smallest expected count is 19.285, so the usual expected-count condition is satisfied.</p>
+<div class="formula">χ² = Σ(O−E)²/E = 2.6903; df=(3−1)(2−1)=2; p=0.2605</div>
+<div class="result">Fail to reject independence at α=0.05. This sample does not provide sufficient evidence of an association between education category and anaemia status.</div>
+<h3>One-sample anaemia prevalence test against 30%</h3>
+<div class="formula">H₀: p=0.30; H₁: p≠0.30<br>p̂ = 139/382 = 0.3639 (36.39%)<br>Exact two-sided binomial p = 0.007323<br>95% Wilson CI = 31.72% to 41.33%</div>
+<p>Since p&lt;0.05 and the interval excludes 30%, reject H₀. The observed prevalence is statistically higher than 30% in this simulated cohort.</p>
+<h3>Preterm birth by anaemia status: two independent proportions</h3>
+<table><tr><th>Group</th><th>Preterm</th><th>Total</th><th>Proportion</th></tr><tr><td>Anaemia</td><td>25</td><td>139</td><td>0.1799 (17.99%)</td></tr><tr><td>No anaemia</td><td>22</td><td>243</td><td>0.0905 (9.05%)</td></tr></table>
+<div class="formula">Difference = 25/139 − 22/243 = 0.08932 = 8.93 percentage points<br>Two-proportion z = 2.557; p = 0.01056<br>95% CI for difference = 0.01970 to 0.16748 (1.97 to 16.75 percentage points)<br>Fisher exact sensitivity p = 0.01459</div>
+<div class="result">Preterm birth was more frequent among women with anaemia in this cohort. The association is statistically significant; it does not demonstrate that anaemia caused preterm birth.</div>
+<p class="note">Question-label alignment: the current companion's Q7 subpart labels and stored output keys are not perfectly aligned for the one-proportion and two-proportion tests. This workbook identifies each analysis by its actual statistical task to avoid attributing an output to the wrong subquestion.</p>
+</section>
+
+<section id="Q8">
+<h2>Q8. Linear regression</h2>
+<h3>Q8(a) Simple linear regression</h3>
+<p>Model: birthweight = β₀ + β₁(gestational age) + error.</p>
+<div class="formula">Estimated equation: birthweight = 515.691 + 65.644 × gestational age (weeks)<br>Slope SE = 8.401; 95% CI = 49.129 to 82.159; p = 4.98 × 10⁻¹⁴<br>R² = 0.1330; n = 400</div>
+<p>For each additional gestational week, mean birthweight is estimated to be 65.6 g higher on average. The model explains about 13.3% of sample variation in birthweight. The intercept is the predicted value at zero weeks and is not clinically meaningful within this dataset.</p>
+<h3>Q8(b) Multiple linear regression</h3>
+<p>Model: birthweight = β₀ + β₁(gestational age) + β₂(BMI) + β₃(IPTp3 Yes) + β₄(ANC visits) + error. Ten records with missing BMI are excluded; n=390. IPTp3 No is the reference category.</p>
+<table><tr><th>Term</th><th>Coefficient (g)</th><th>95% CI</th><th>p</th></tr><tr><td>IPTp3 Yes vs No</td><td>177.158</td><td>94.455 to 259.861</td><td>0.0000316</td></tr><tr><td>Gestational age (per week)</td><td>57.398</td><td>40.767 to 74.029</td><td>&lt;0.001</td></tr><tr><td>BMI (per unit)</td><td>12.158</td><td>1.764 to 22.552</td><td>0.02199</td></tr><tr><td>ANC visits (per visit)</td><td>23.615</td><td>2.464 to 44.766</td><td>0.02875</td></tr></table>
+<p>R²=0.1828; adjusted R²=0.1743. Holding the other listed predictors constant, IPTp3 Yes is associated with an estimated 177 g higher birthweight than No. These are adjusted associations, not causal effects.</p>
+<h3>Q8(c) Diagnostics</h3>
+<p>Durbin–Watson = 1.987, which is close to 2 and does not suggest strong first-order residual autocorrelation. Cook's distance flags several potentially influential observations (largest values approximately 0.049, 0.045 and 0.043); inspect them rather than automatically deleting them. Also inspect residual-versus-fitted and Q–Q plots for linearity, constant variance and residual shape.</p>
+<h3>Q8(d) Add facility type</h3>
+<div class="formula">Nested model comparison: F(2, …) = 1.8449; p = 0.15945<br>Adjusted R²: base = 0.17432; extended = 0.17792<br>AIC: base = 5786.76; extended = 5787.02</div>
+<p>Adding facility type does not significantly improve model fit at 5%; AIC is marginally higher for the extended model. Retain the simpler model unless there is a strong subject-matter reason to include facility type.</p>
+<h3>Q8(e) Prediction</h3>
+<p>For BMI=22, ANC visits=5, IPTp3=Yes and gestational age=39 weeks:</p>
+<table><tr><th>Model</th><th>Predicted mean (g)</th><th>95% CI for mean (g)</th><th>95% prediction interval (g)</th></tr><tr><td>Without facility</td><td>3130.85</td><td>3078.57–3183.13</td><td>2340.97–3920.73</td></tr><tr><td>With facility=Urban</td><td>3175.03</td><td>3102.69–3247.38</td><td>2385.27–3964.79</td></tr></table>
+<p>The confidence interval estimates the mean birthweight for people with the specified profile. The prediction interval is wider because it also includes individual-level residual variation. Facility must be specified for the extended model.</p>
+</section>
+
+<section id="Q9">
+<h2>Q9. Logistic regression for preterm birth</h2>
+<p>Outcome: preterm birth (1/0). Predictors: age, anaemia and ANC visits. There are 382 complete observations for anaemia.</p>
+<h3>Model and odds ratios</h3>
+<div class="formula">logit[P(preterm=1)] = β₀ + β₁(age) + β₂(anaemia) + β₃(ANC visits)<br>Odds ratio = exp(β); 95% OR CI = exp[β ± 1.96×SE(β)]</div>
+<table><tr><th>Predictor</th><th>β</th><th>Adjusted OR</th><th>95% CI for OR</th><th>p</th></tr><tr><td>Age (per year)</td><td>−0.00244</td><td>0.998</td><td>0.946–1.051</td><td>0.9274</td></tr><tr><td>Anaemia (Yes vs No)</td><td>0.78867</td><td>2.200</td><td>1.183–4.093</td><td>0.01273</td></tr><tr><td>ANC visits (per visit)</td><td>−0.18324</td><td>0.833</td><td>0.700–0.990</td><td>0.03855</td></tr></table>
+<p>Anaemia is associated with 2.20 times the adjusted odds of preterm birth compared with no anaemia, holding age and ANC visits constant. Each additional ANC visit is associated with odds multiplied by 0.833 (about 16.7% lower adjusted odds), holding the other variables constant. Age is not statistically significant in this model. Odds ratios are not risk ratios.</p>
+<h3>Predicted probabilities for age 25 and 4 ANC visits</h3>
+<div class="formula">No anaemia: predicted probability = 0.1072 = 10.72%<br>Anaemia: predicted probability = 0.2090 = 20.90%</div>
+<p>These are model-based predictions for the stated profiles, not guarantees or directly observed individual risks. The model's pseudo-R² is 0.038, so predictive/explanatory performance is limited.</p>
+<p class="note">Logistic regression coefficients are estimated by maximum likelihood (iterative numerical optimisation). The exponentiation from β to OR is shown, but the fitted β values themselves are not obtained by a simple one-line hand calculation.</p>
+</section>
+
+<section id="audit">
+<h2>Verification and interpretation notes</h2>
+<ul class="steps">
+<li>All numerical values above are transcribed from the repository's executed STAT 8100 results record for the ANC cohort and rounded for teaching.</li>
+<li>Q1 odds ratio is 4.74 (not 4.76). The exact cross-product calculation is 4536/957.</li>
+<li>Q3 anaemia interval is the Wilson interval 31.72%–41.33%; do not mix it with a Wald interval.</li>
+<li>Q6 Levene's test is significant, so Games–Howell is the preferred pairwise method over equal-variance Tukey comparisons. The Kruskal–Wallis sensitivity result supports the overall difference.</li>
+<li>Q7 output keys in the original results record do not align perfectly with all current card labels; analyses are named here by their actual task and counts.</li>
+<li>These data are simulated teaching data. Statistical significance does not imply clinical importance or causation.</li>
+</ul>
+<p class="small">Companion resource only. The existing practical questions, notebook, code cells and results file remain separate and unchanged.</p>
+</section>
+</main>
+<footer>STAT 8100 • ANC cohort manual worked solutions • Part of the MNH Calendar learning resources</footer>
+<script>
+(function(){let t='dark';try{t=localStorage.getItem('mnh-stat8100-theme-v1')||'dark'}catch(e){}document.body.dataset.theme=t;})();
+</script>
+</body></html>
