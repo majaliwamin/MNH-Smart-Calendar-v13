@@ -1090,7 +1090,7 @@ function loadAncManualContent(){
   .then(source=>{
    const parsed=new DOMParser().parseFromString(source,"text/html");
    const style=parsed.querySelector("head style");
-   const css=(style?.textContent||"").replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\\bbody\\b/g,":host");
+   const css=(style?.textContent||"").replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\bbody\b/g,":host");
    parsed.body.querySelectorAll("script").forEach(node=>node.remove());
    const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
    const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v1")||"dark";}catch(e){return "dark";}})();
