@@ -28,7 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 </header>
 <div class="layout">
 <aside><h2>Lesson index</h2><nav>
-<a href="#overview">01 · Concept and variables</a><a href="#simple">02 · Simple linear regression</a><a href="#simple-calc">03 · Calculate B₁ and B₀</a><a href="#prediction">04 · Prediction</a><a href="#multiple">05 · Multiple regression</a><a href="#matrix">06 · Matrix calculation</a><a href="#interpret">07 · Interpret coefficients</a><a href="#assumptions">08 · Assumptions and diagnostics</a><a href="#python">09 · Python/JupyterLab</a><a href="#practice">10 · Practice questions</a>
+<a href="#overview">01 · Concept and variables</a><a href="#simple">02 · Simple linear regression</a><a href="#simple-calc">03 · Calculate \(B_1\) and \(B_0\)</a><a href="#prediction">04 · Prediction</a><a href="#multiple">05 · Multiple regression</a><a href="#matrix">06 · Matrix calculation</a><a href="#interpret">07 · Interpret coefficients</a><a href="#assumptions">08 · Assumptions and diagnostics</a><a href="#python">09 · Python/JupyterLab</a><a href="#practice">10 · Practice questions</a>
 </nav></aside>
 <main>
 <section class="panel" id="overview">
@@ -40,9 +40,9 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or X₁, X₂, …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>B₀</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>B₁, B₂, …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>Ŷ</td><td>Predicted value of the outcome</td></tr><tr><td>e = Y − Ŷ</td><td>Residual: observed minus predicted outcome</td></tr>
+<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or \(X_1\), \(X_2\), …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>e = Y − \(\hat{Y}\)</td><td>Residual: observed minus predicted outcome</td></tr>
 </tbody></table>
-<p class="muted">Notation note: this lab follows the requested B₀, B₁, B₂ notation consistently. Some textbooks use b₀ and b₁ for sample estimates and β₀ and β₁ for population parameters.</p>
+<p class="muted">Notation note: this lab follows the requested \(B_0\), \(B_1\), \(B_2\) notation consistently. Some textbooks use b₀ and b₁ for sample estimates and β₀ and β₁ for population parameters.</p>
 </section>
 
 <section class="panel" id="simple">
@@ -65,31 +65,31 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 
 <section class="panel" id="simple-calc">
 <h2>03 · Calculate the simple regression coefficients by hand</h2>
-<p>We use the model <strong>Y = B₀ + B₁X</strong>. The task is to estimate the slope B₁ and intercept B₀ from the five observations.</p>
+<p>We use the model <strong>Y = \(B_0\) + \(B_1\)X</strong>. The task is to estimate the slope \(B_1\) and intercept \(B_0\) from the five observations.</p>
 <details open><summary>Step 1 — Build a calculation table</summary><div>
-<p>For each mother, calculate X² by multiplying X by itself, and XY by multiplying X by Y. Then add each column.</p>
-<div class="table-scroll"><table><thead><tr><th>X</th><th>Y</th><th>X²</th><th>XY</th></tr></thead><tbody>
+<p>For each mother, calculate \(X^2\) by multiplying X by itself, and XY by multiplying X by Y. Then add each column.</p>
+<div class="table-scroll"><table><thead><tr><th>X</th><th>Y</th><th>\(X^2\)</th><th>XY</th></tr></thead><tbody>
 <tr><td>8</td><td>2.2</td><td>64</td><td>17.6</td></tr><tr><td>9</td><td>2.5</td><td>81</td><td>22.5</td></tr><tr><td>10</td><td>2.8</td><td>100</td><td>28.0</td></tr><tr><td>11</td><td>3.0</td><td>121</td><td>33.0</td></tr><tr><td>12</td><td>3.5</td><td>144</td><td>42.0</td></tr>
-<tr><th>ΣX = 50</th><th>ΣY = 14.0</th><th>ΣX² = 510</th><th>ΣXY = 143.1</th></tr>
+<tr><th>\(\sum X\) = 50</th><th>\(\sum Y\) = 14.0</th><th>\(\sum X^2\) = 510</th><th>\(\sum XY\) = 143.1</th></tr>
 </tbody></table></div>
 <p>There are five observations, so n = 5.</p>
 </div></details>
-<details><summary>Step 2 — Calculate the slope B₁</summary><div>
+<details><summary>Step 2 — Calculate the slope \(B_1\)</summary><div>
 <p>The slope tells us how much the predicted outcome changes, on average, when X increases by one unit.</p>
 <div class="math">\[B_1=\frac{n\sum XY-(\sum X)(\sum Y)}{n\sum X^2-(\sum X)^2}\]</div>
 <p>Substitute the totals from the table:</p>
 <div class="math">\[B_1=\frac{5(143.1)-(50)(14)}{5(510)-(50)^2}\]</div>
 <p>Multiply first, then subtract:</p>
-<div class="math">\[B_1=\frac{715.5-700}{2550-2500}=\frac{15.5}{50}\]</div>
-<div class="good"><strong>Therefore, B₁ = 0.31.</strong> Each additional 1 g/dL of maternal Hb is associated with an estimated 0.31 kg higher birth weight on average in this small teaching sample.</div>
+<div class="math">\[B_1=\frac{715.5-700}{2550-2500}=\frac{15.5}{50}=0.31\]</div>
+<div class="good"><strong>Therefore, \(B_1\) = 0.31.</strong> Each additional 1 g/dL of maternal Hb is associated with an estimated 0.31 kg higher birth weight on average in this small teaching sample.</div>
 <p>Units matter: the slope is kg per (g/dL), because Y is measured in kg and X in g/dL.</p>
 </div></details>
-<details><summary>Step 3 — Calculate the intercept B₀</summary><div>
+<details><summary>Step 3 — Calculate the intercept \(B_0\)</summary><div>
 <p>The intercept is calculated after finding the slope. First calculate the sample means:</p>
 <div class="math">\[\bar X=\frac{\sum X}{n}=\frac{50}{5}=10\qquad \bar Y=\frac{\sum Y}{n}=\frac{14}{5}=2.8\]</div>
 <p>Use the intercept formula:</p><div class="math">\[B_0=\bar Y-B_1\bar X\]</div>
 <p>Substitute the means and the slope:</p><div class="math">\[B_0=2.8-(0.31\times10)=2.8-3.1=-0.3\]</div>
-<div class="good"><strong>Therefore, B₀ = −0.3.</strong></div>
+<div class="good"><strong>Therefore, \(B_0\) = −0.3.</strong></div>
 <p>The intercept is the model's predicted birth weight when Hb is zero. Since Hb = 0 g/dL is outside the observed and clinically meaningful range here, the intercept is mainly a mathematical part of the fitted line; it should not be given a practical clinical interpretation.</p>
 </div></details>
 <details><summary>Step 4 — Write and explain the fitted equation</summary><div>
@@ -111,13 +111,13 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <h2>05 · Multiple linear regression: several predictors</h2>
 <p>Birth weight may be associated with more than maternal Hb. We may also want to account for gestational age at delivery and maternal BMI.</p>
 <p>Our outcome remains birth weight (Y), while the predictors are:</p>
-<ul><li>X₁ = maternal Hb (g/dL)</li><li>X₂ = gestational age at delivery (weeks)</li><li>X₃ = maternal BMI (kg/m²)</li></ul>
+<ul><li>\(X_1\) = maternal Hb (g/dL)</li><li>\(X_2\) = gestational age at delivery (weeks)</li><li>\(X_3\) = maternal BMI (kg/m²)</li></ul>
 <div class="math">\[\boxed{Y=B_0+B_1X_1+B_2X_2+B_3X_3}\]</div>
-<p>Here, B₁ is the Hb coefficient, B₂ is the gestational-age coefficient and B₃ is the BMI coefficient. Each coefficient describes the association with birth weight while the other predictors in the model are held constant.</p>
+<p>Here, \(B_1\) is the Hb coefficient, \(B_2\) is the gestational-age coefficient and \(B_3\) is the BMI coefficient. Each coefficient describes the association with birth weight while the other predictors in the model are held constant.</p>
 <h3>Why we expand the teaching dataset</h3>
 <p>The original five-row example has a limitation: Hb rises by exactly one unit each row, gestational age rises by exactly one week, and BMI rises by exactly two units. These predictors are perfectly correlated. Their separate effects cannot be uniquely estimated in a multiple regression model. This is called <strong>perfect multicollinearity</strong>.</p>
 <p>To demonstrate multiple regression correctly, use this expanded illustrative dataset with independent variation among the predictors:</p>
-<div class="table-scroll"><table><thead><tr><th>Mother</th><th>Hb X₁</th><th>Gestational age X₂</th><th>BMI X₃</th><th>Birth weight Y (kg)</th></tr></thead><tbody>
+<div class="table-scroll"><table><thead><tr><th>Mother</th><th>Hb \(X_1\)</th><th>Gestational age \(X_2\)</th><th>BMI \(X_3\)</th><th>Birth weight Y (kg)</th></tr></thead><tbody>
 <tr><td>1</td><td>8</td><td>37</td><td>20</td><td>1.86</td></tr><tr><td>2</td><td>9</td><td>38</td><td>22</td><td>2.05</td></tr><tr><td>3</td><td>10</td><td>39</td><td>24</td><td>2.24</td></tr><tr><td>4</td><td>11</td><td>40</td><td>26</td><td>2.43</td></tr><tr><td>5</td><td>12</td><td>41</td><td>28</td><td>2.62</td></tr><tr><td>6</td><td>9</td><td>39</td><td>26</td><td>2.21</td></tr><tr><td>7</td><td>11</td><td>37</td><td>22</td><td>2.15</td></tr><tr><td>8</td><td>10</td><td>41</td><td>24</td><td>2.36</td></tr>
 </tbody></table></div>
 <p class="muted">These are constructed teaching values generated from a known linear equation so that learners can see how the regression method recovers coefficients. They are not clinical observations and should not be used to infer real maternal or neonatal effects.</p>
@@ -133,13 +133,13 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <h3>Matrix formula</h3>
 <div class="math">\[\boxed{\boldsymbol B=(X'X)^{-1}X'Y}\]</div>
 <p>In this expression:</p>
-<ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>X′:</strong> the transpose of X (rows and columns are interchanged).</li><li><strong>Y:</strong> the column of observed birth weights.</li><li><strong>(X′X)⁻¹:</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>B:</strong> the coefficient vector containing B₀, B₁, B₂ and B₃.</li></ul>
+<ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>X′:</strong> the transpose of X (rows and columns are interchanged).</li><li><strong>Y:</strong> the column of observed birth weights.</li><li><strong>(X′X)⁻¹:</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>B:</strong> the coefficient vector containing \(B_0\), \(B_1\), \(B_2\) and \(B_3\).</li></ul>
 <p>The calculation proceeds by building X and Y, multiplying X′ by X, inverting that product, multiplying X′ by Y, and then multiplying the two results. Statistical software performs these matrix operations accurately.</p>
 <div class="callout"><strong>Important condition:</strong> the predictors must not be perfectly collinear. If one predictor is an exact linear combination of other predictors, X′X is singular and the individual coefficients cannot be uniquely estimated. High, but not perfect, multicollinearity can also make estimates unstable and confidence intervals wide.</div>
 <h3>Coefficients recovered from the constructed teaching data</h3>
 <p>The eight-row dataset above was constructed from the following equation, so the least-squares calculation recovers these coefficients:</p>
 <div class="math">\[\boxed{\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3}\]</div>
-<table><thead><tr><th>Coefficient</th><th>Estimate</th><th>Predictor</th></tr></thead><tbody><tr><td>B₀</td><td>−1.500</td><td>Intercept</td></tr><tr><td>B₁</td><td>0.080</td><td>Hb</td></tr><tr><td>B₂</td><td>0.060</td><td>Gestational age</td></tr><tr><td>B₃</td><td>0.025</td><td>BMI</td></tr></tbody></table>
+<table><thead><tr><th>Coefficient</th><th>Estimate</th><th>Predictor</th></tr></thead><tbody><tr><td>\(B_0\)</td><td>−1.500</td><td>Intercept</td></tr><tr><td>\(B_1\)</td><td>0.080</td><td>Hb</td></tr><tr><td>\(B_2\)</td><td>0.060</td><td>Gestational age</td></tr><tr><td>\(B_3\)</td><td>0.025</td><td>BMI</td></tr></tbody></table>
 <p>Because the teaching outcomes were generated exactly from this equation, the example has no residual noise. Real-world data will not normally fit a line or plane perfectly; estimates will vary and uncertainty must be reported.</p>
 </section>
 
@@ -148,9 +148,9 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <p>Use the illustrative fitted equation:</p>
 <div class="math">\[\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3\]</div>
 <table><thead><tr><th>Term</th><th>Interpretation</th></tr></thead><tbody>
-<tr><td>B₁ = 0.08</td><td>For each 1 g/dL higher Hb, predicted birth weight is 0.08 kg higher, <strong>holding gestational age and BMI constant</strong>.</td></tr>
-<tr><td>B₂ = 0.06</td><td>For each additional gestational week, predicted birth weight is 0.06 kg higher, <strong>holding Hb and BMI constant</strong>.</td></tr>
-<tr><td>B₃ = 0.025</td><td>For each 1-unit higher BMI, predicted birth weight is 0.025 kg higher, <strong>holding Hb and gestational age constant</strong>.</td></tr>
+<tr><td>\(B_1\) = 0.08</td><td>For each 1 g/dL higher Hb, predicted birth weight is 0.08 kg higher, <strong>holding gestational age and BMI constant</strong>.</td></tr>
+<tr><td>\(B_2\) = 0.06</td><td>For each additional gestational week, predicted birth weight is 0.06 kg higher, <strong>holding Hb and BMI constant</strong>.</td></tr>
+<tr><td>\(B_3\) = 0.025</td><td>For each 1-unit higher BMI, predicted birth weight is 0.025 kg higher, <strong>holding Hb and gestational age constant</strong>.</td></tr>
 </tbody></table>
 <p>The phrase <strong>holding the other predictors constant</strong> is essential. It means the coefficient describes the modelled relationship for one predictor after accounting for the other predictors included in the model.</p>
 <h3>Worked prediction</h3>
@@ -158,7 +158,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <div class="math">\[\hat Y=-1.5+0.08(11)+0.06(39)+0.025(25)\]</div>
 <div class="math">\[=-1.5+0.88+2.34+0.625=2.345\text{ kg}\]</div>
 <div class="good"><strong>Predicted birth weight = 2.345 kg.</strong> This is the prediction from the illustrative model only.</div>
-<div class="controls"><label>Hb X₁ (g/dL)<input id="multi-hb" type="number" step="0.1" value="11"></label><label>Gestational age X₂ (weeks)<input id="multi-ga" type="number" step="0.1" value="39"></label><label>BMI X₃<input id="multi-bmi" type="number" step="0.1" value="25"></label><button class="btn" id="multi-predict" type="button">Calculate prediction</button></div>
+<div class="controls"><label>Hb \(X_1\) (g/dL)<input id="multi-hb" type="number" step="0.1" value="11"></label><label>Gestational age \(X_2\) (weeks)<input id="multi-ga" type="number" step="0.1" value="39"></label><label>BMI \(X_3\)<input id="multi-bmi" type="number" step="0.1" value="25"></label><button class="btn" id="multi-predict" type="button">Calculate prediction</button></div>
 <div class="output" id="multi-output" aria-live="polite">Predicted birth weight = 2.345 kg.</div>
 </section>
 
@@ -214,7 +214,7 @@ print(multiple_model.summary())
 print(multiple_model.params)</code></pre></div>
 <h3>How to read the software output</h3>
 <table><thead><tr><th>Output</th><th>What it tells you</th></tr></thead><tbody>
-<tr><td>coef</td><td>Estimated B₀ and predictor coefficients.</td></tr><tr><td>std err</td><td>Standard error: estimated uncertainty in a coefficient.</td></tr><tr><td>t and P&gt;|t|</td><td>Test statistic and p-value for each coefficient under its null hypothesis.</td></tr><tr><td>[0.025, 0.975]</td><td>Lower and upper limits of the 95% confidence interval.</td></tr><tr><td>R-squared</td><td>Proportion of observed outcome variation accounted for by the fitted model in the sample.</td></tr><tr><td>Adj. R-squared</td><td>R-squared adjusted for the number of predictors and sample size.</td></tr><tr><td>F-statistic</td><td>Test of the model's overall explanatory contribution against the specified null model.</td></tr></tbody></table>
+<tr><td>coef</td><td>Estimated \(B_0\) and predictor coefficients.</td></tr><tr><td>std err</td><td>Standard error: estimated uncertainty in a coefficient.</td></tr><tr><td>t and P&gt;|t|</td><td>Test statistic and p-value for each coefficient under its null hypothesis.</td></tr><tr><td>[0.025, 0.975]</td><td>Lower and upper limits of the 95% confidence interval.</td></tr><tr><td>R-squared</td><td>Proportion of observed outcome variation accounted for by the fitted model in the sample.</td></tr><tr><td>Adj. R-squared</td><td>R-squared adjusted for the number of predictors and sample size.</td></tr><tr><td>F-statistic</td><td>Test of the model's overall explanatory contribution against the specified null model.</td></tr></tbody></table>
 <p class="muted">The constructed eight-row multiple-regression data are intentionally exact and very small; their inferential statistics are not meaningful evidence about real populations. Use an adequately sized, appropriately designed dataset for research inference.</p>
 </section>
 
@@ -222,9 +222,9 @@ print(multiple_model.params)</code></pre></div>
 <h2>10 · Practice questions</h2>
 <p>Try each question before revealing the explanation.</p>
 <div class="quiz"><strong>Question 1.</strong> A researcher uses maternal BMI to predict birth weight. Which variable belongs on the Y-axis?<div><label><input type="radio" name="q1" value="a"> Maternal BMI</label><label><input type="radio" name="q1" value="b"> Birth weight</label><button class="btn secondary" data-check="q1" data-answer="b" data-explain="Birth weight is the dependent outcome (Y), so it belongs on the vertical axis. BMI is the predictor (X).">Check answer</button><div class="feedback" id="q1-feedback" aria-live="polite"></div></div></div>
-<div class="quiz"><strong>Question 2.</strong> In the equation Ŷ = −0.3 + 0.31X, what does B₁ = 0.31 mean?<div><label><input type="radio" name="q2" value="a"> Predicted birth weight increases by 0.31 kg for each 1 g/dL increase in Hb</label><label><input type="radio" name="q2" value="b"> Hb increases by 0.31 g/dL for each kg increase in birth weight</label><button class="btn secondary" data-check="q2" data-answer="a" data-explain="B₁ is the slope: the expected change in Y for a one-unit increase in X.">Check answer</button><div class="feedback" id="q2-feedback" aria-live="polite"></div></div></div>
+<div class="quiz"><strong>Question 2.</strong> In the equation \(\hat{Y}\) = −0.3 + 0.31X, what does \(B_1\) = 0.31 mean?<div><label><input type="radio" name="q2" value="a"> Predicted birth weight increases by 0.31 kg for each 1 g/dL increase in Hb</label><label><input type="radio" name="q2" value="b"> Hb increases by 0.31 g/dL for each kg increase in birth weight</label><button class="btn secondary" data-check="q2" data-answer="a" data-explain="\(B_1\) is the slope: the expected change in Y for a one-unit increase in X.">Check answer</button><div class="feedback" id="q2-feedback" aria-live="polite"></div></div></div>
 <div class="quiz"><strong>Question 3.</strong> Why can the original five-row dataset not estimate separate Hb, gestational-age and BMI coefficients?<div><label><input type="radio" name="q3" value="a"> The outcome is continuous</label><label><input type="radio" name="q3" value="b"> The predictors are perfectly correlated</label><button class="btn secondary" data-check="q3" data-answer="b" data-explain="Perfect multicollinearity means the predictors do not contain independent information, so their separate coefficients cannot be uniquely identified.">Check answer</button><div class="feedback" id="q3-feedback" aria-live="polite"></div></div></div>
-<div class="quiz"><strong>Question 4.</strong> In multiple regression, how should B₁ for Hb be interpreted?<div><label><input type="radio" name="q4" value="a"> Without considering any other predictors</label><label><input type="radio" name="q4" value="b"> Holding the other included predictors constant</label><button class="btn secondary" data-check="q4" data-answer="b" data-explain="A multiple-regression coefficient is an adjusted association: it describes the change in predicted Y for a one-unit change in that predictor while the other model predictors are held constant.">Check answer</button><div class="feedback" id="q4-feedback" aria-live="polite"></div></div></div>
+<div class="quiz"><strong>Question 4.</strong> In multiple regression, how should \(B_1\) for Hb be interpreted?<div><label><input type="radio" name="q4" value="a"> Without considering any other predictors</label><label><input type="radio" name="q4" value="b"> Holding the other included predictors constant</label><button class="btn secondary" data-check="q4" data-answer="b" data-explain="A multiple-regression coefficient is an adjusted association: it describes the change in predicted Y for a one-unit change in that predictor while the other model predictors are held constant.">Check answer</button><div class="feedback" id="q4-feedback" aria-live="polite"></div></div></div>
 </section>
 </main>
 </div>
@@ -234,7 +234,8 @@ print(multiple_model.params)</code></pre></div>
 <script>
 (function(){
 "use strict";
-const body=document.body,themeButton=document.getElementById("theme-toggle");\ndocument.getElementById("back-to-resources").addEventListener("click",()=>{if(window.history.length>1)window.history.back();else window.location.href="/";});
+const body=document.body,themeButton=document.getElementById("theme-toggle");
+document.getElementById("back-to-resources").addEventListener("click",()=>{if(window.history.length>1)window.history.back();else window.location.href="/";});
 let theme="light";try{theme=localStorage.getItem("mnh-linear-regression-theme")||"light";}catch(e){}
 function applyTheme(){body.dataset.theme=theme==="dark"?"dark":"light";themeButton.textContent=theme==="dark"?"Light theme":"Dark theme";try{localStorage.setItem("mnh-linear-regression-theme",theme);}catch(e){}}
 themeButton.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";applyTheme();});applyTheme();
@@ -242,20 +243,20 @@ const fmt=(n,d=3)=>Number(n).toFixed(d);
 document.getElementById("simple-predict").addEventListener("click",()=>{
  const x=Number(document.getElementById("simple-x").value),out=document.getElementById("simple-output");
  if(!Number.isFinite(x)){out.textContent="Enter a valid Hb value.";return;}
- out.textContent="Ŷ = −0.3 + 0.31 × "+x+" = "+fmt(-0.3+0.31*x,3)+" kg.";
+ out.textContent="\(\hat{Y}\) = −0.3 + 0.31 × "+x+" = "+fmt(-0.3+0.31*x,3)+" kg.";renderMath();
 });
 document.getElementById("multi-predict").addEventListener("click",()=>{
  const hb=Number(document.getElementById("multi-hb").value),ga=Number(document.getElementById("multi-ga").value),bmi=Number(document.getElementById("multi-bmi").value),out=document.getElementById("multi-output");
  if(![hb,ga,bmi].every(Number.isFinite)){out.textContent="Enter valid values for all three predictors.";return;}
  const y=-1.5+0.08*hb+0.06*ga+0.025*bmi;
- out.textContent="Ŷ = −1.5 + 0.08("+hb+") + 0.06("+ga+") + 0.025("+bmi+") = "+fmt(y,3)+" kg.";
+ out.textContent="\(\hat{Y}\) = −1.5 + 0.08("+hb+") + 0.06("+ga+") + 0.025("+bmi+") = "+fmt(y,3)+" kg.";renderMath();
 });
 document.querySelectorAll("[data-check]").forEach(button=>button.addEventListener("click",()=>{
  const name=button.dataset.check,chosen=document.querySelector('input[name="'+name+'"]:checked'),feedback=document.getElementById(name+"-feedback");
  if(!chosen){feedback.textContent="Choose an answer first.";return;}
- feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;
+ feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;renderMath();
 }));
-function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false});}}
+function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\(",right:"\)",display:false}],throwOnError:false});}}
 window.addEventListener("load",renderMath);
 })();
 </script>
