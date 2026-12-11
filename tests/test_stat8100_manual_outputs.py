@@ -52,7 +52,10 @@ def test_manual_solution_pages_load_the_output_drawer_assets():
 def test_output_drawer_uses_safe_text_rendering_and_half_screen_layout():
     script = (FRONT / "stat8100_anc_manual_outputs.js").read_text(encoding="utf-8")
     style = (FRONT / "stat8100_anc_manual_outputs.css").read_text(encoding="utf-8")
-    assert 'node.textContent = text' in script
+    assert 'textContent' in script and 'appendRenderedTable' in script
+    assert 'JSON.stringify(results' not in script
+    assert 'anc-output-table' in style
+    assert 'anc-output-paragraph' in style
     assert 'insertAdjacentHTML' not in script
     assert 'innerHTML' not in script
     assert 'resource-code/authorize' in script
