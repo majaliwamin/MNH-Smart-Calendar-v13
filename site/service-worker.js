@@ -2,7 +2,7 @@
 
 // Bump BUILD whenever the front end changes. It must match BUILD_ID in backend/app/config.py
 // and window.MNH_BUILD in index.html. Old caches are deleted on activation.
-const BUILD = "2026.12.07-pwa-auto-activation-v2";
+const BUILD = "2026.12.11-regression-lab-v1";
 const CACHE_NAME = "mnh-calendar-shell-" + BUILD + "-stat8100-visual-output-v1";
 // KaTeX splits symbols across many font faces. Caching only the fonts used by
 // the first online render leaves Greek, operator, size and script glyphs blank
@@ -46,6 +46,7 @@ const APP_FILES = [
   "./resources/js/hypothesis-learning-centre.js",
   "./resources/js/code-edit.js", "./resources/js/code-edit-config.js", "./resources/js/brm-reader.js",
   "./resources/chi-square-test-lab.html",
+  "./resources/linear-regression-lab.html",
   "./resources/data/statistical-tables.json",
   "./resources/crara-classroom/index.html",
   "./resources/crara-classroom/crara-classroom.js",
