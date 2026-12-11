@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 import tempfile
 from pathlib import Path
 
@@ -17,6 +18,7 @@ RESOURCE_DIR = ROOT / "frontend" / "resources"
 NOTEBOOK_PATH = RESOURCE_DIR / "stat8100_biostatistics_epidemiology_practical.ipynb"
 HTML_PATH = RESOURCE_DIR / "stat8100_practical_companion.html"
 RESULTS_PATH = RESOURCE_DIR / "stat8100_practical_results.json"
+OUTPUTS_PATH = RESOURCE_DIR / "stat8100_anc_manual_outputs.json"
 
 def _atomic_write_text(path: Path, text: str) -> None:
     """Write a generated text artifact without exposing a partially written file."""
@@ -368,21 +370,149 @@ def _code_block(key, requires_setup=True, code_id=None, source=None):
     )
 
 
+def _visual_value(value):
+    if value is None:
+        return "—"
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    if isinstance(value, float):
+        if value and abs(value) < 0.001:
+            return f"{value:.3g}"
+        return f"{value:,.4f}".rstrip("0").rstrip(".")
+    if isinstance(value, (int, str)):
+        return str(value)
+    if isinstance(value, (list, tuple)):
+        return " – ".join(_visual_value(item) for item in value)
+    if isinstance(value, dict):
+        return "; ".join(
+            f"{key}: {_visual_value(item)}"
+            for key, item in list(value.items())[:8]
+        )
+    return str(value)
+
+
+def _visual_table(headers, rows):
+    head = "".join("<th>" + html.escape(str(key)) + "</th>" for key in headers)
+    body_rows = []
+    for row in rows:
+        cells = "".join(
+            "<td>" + html.escape(_visual_value(row.get(key))) + "</td>"
+            for key in headers
+        )
+        body_rows.append("<tr>" + cells + "</tr>")
+    return (
+        '<div class="verified-output-table-wrap"><table class="verified-output-table">'
+        "<thead><tr>" + head + "</tr></thead><tbody>"
+        + "".join(body_rows) + "</tbody></table></div>"
+    )
+
+
+def _visual_metrics(items):
+    cards = []
+    for label, value in items:
+        cards.append(
+            '<div class="verified-output-metric"><span>'
+            + html.escape(str(label)) + "</span><strong>"
+            + html.escape(_visual_value(value)) + "</strong></div>"
+        )
+    return '<div class="verified-output-metrics">' + "".join(cards) + "</div>"
+
+
+def _visual_result_html(value, label=""):
+    if isinstance(value, list):
+        if value and all(isinstance(item, dict) for item in value):
+            headers = list(dict.fromkeys(
+                key for item in value for key in item.keys()
+                if not isinstance(item.get(key), (dict, list, tuple))
+            ))
+            if headers:
+                return _visual_table(headers, value)
+            return "".join(_visual_result_html(item) for item in value)
+        if value:
+            return _visual_metrics([(label or "Result", value)])
+        return ""
+
+    if isinstance(value, dict):
+        if value and all(isinstance(item, dict) for item in value.values()):
+            columns = list(dict.fromkeys(
+                key for item in value.values() for key in item.keys()
+            ))
+            rows = []
+            for row_label, cells in value.items():
+                row = {"Group": row_label}
+                row.update(cells)
+                rows.append(row)
+            return _visual_table(["Group"] + columns, rows)
+
+        scalar_items = [
+            (key.replace("_", " ").strip().title(), item)
+            for key, item in value.items()
+            if not isinstance(item, (dict, list, tuple))
+        ]
+        nested_items = [
+            (key.replace("_", " ").strip().title(), item)
+            for key, item in value.items()
+            if isinstance(item, (dict, list, tuple))
+        ]
+        parts = []
+        if scalar_items:
+            parts.append(_visual_metrics(scalar_items))
+        for heading, item in nested_items:
+            parts.append(
+                '<section class="verified-output-subsection"><h5>'
+                + html.escape(heading) + "</h5>"
+                + _visual_result_html(item, heading) + "</section>"
+            )
+        return "".join(parts)
+
+    return _visual_metrics([(label or "Result", value)])
+
+
+FIGURE_OUTPUTS = {
+    "Q2c": ("Q2", 0), "Q2d": ("Q2", 1), "Q3d": ("Q3", 0),
+    "Q4": ("Q4", 0), "Q5": ("Q5", 0), "Q6": ("Q6", 0),
+    "Q7a": ("Q7", 0), "Q8a": ("Q8", 0), "Q8c": ("Q8", 1),
+    "Q9": ("Q9", 0), "Q10b": ("Q10", 0), "Q10c": ("Q10", 1),
+    "Q10d": ("Q10", 2), "Q10f": ("Q10", 3),
+}
+
+
 def _verified_output(qid, results):
     value = results.get(qid)
     if value is None:
         return ""
-    text = _strict_json(value, indent=2, sort_keys=True)
     output_id = "verified-output-" + html.escape(qid, quote=True)
+    visual = _visual_result_html(value)
+    figure = ""
+    figure_ref = FIGURE_OUTPUTS.get(qid)
+    if figure_ref and OUTPUTS_PATH.is_file():
+        try:
+            bundle = _strict_load(OUTPUTS_PATH)
+            question, index = figure_ref
+            images = [
+                item for item in bundle.get("questions", {}).get(question, [])
+                if item.get("kind") == "image"
+            ]
+            if index < len(images):
+                item = images[index]
+                data = str(item.get("data") or "")
+                if data.startswith("data:image/png;base64,"):
+                    caption = html.escape(str(item.get("title") or "Executed notebook figure"))
+                    figure = (
+                        '<figure class="verified-output-figure"><img loading="lazy" src="'
+                        + html.escape(data, quote=True) + '" alt="' + caption
+                        + '"><figcaption>' + caption + "</figcaption></figure>"
+                    )
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            figure = ""
     return (
         '<div class="verified-output-wrap">'
         '<button class="notebook-output-toggle" type="button" '
         'aria-expanded="false" aria-controls="' + output_id + '">'
-        '▶ Show code output</button>'
-        '<pre id="' + output_id + '" class="verified-output" hidden>'
-        + html.escape(text) + '</pre></div>'
+        '▶ View results &amp; figures</button>'
+        '<div id="' + output_id + '" class="verified-output" hidden>'
+        + visual + figure + "</div></div>"
     )
-
 
 def _guide_html(qid, results):
     guide = GUIDES[qid]
@@ -453,7 +583,7 @@ def _guide_html(qid, results):
     verified_output = _verified_output(qid, results)
     verified_output_section = (
         '<section class="card-section">'
-        '<h4>Verified code output from the executed notebook</h4>'
+        '<h4>Verified results and visualisations from the executed notebook</h4>'
         + verified_output + '</section>'
         if verified_output else ""
     )
@@ -1003,7 +1133,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     if(!output)return;
     const open=output.hidden;
     output.hidden=!open;
-    button.textContent=open?'▼ Hide code output':'▶ Show code output';
+    button.textContent=open?'▼ Hide results':'▶ View results & figures';
     button.setAttribute('aria-expanded',String(open));
   }}));
   document.querySelectorAll('.mark-complete').forEach(btn=>btn.addEventListener('click',()=>{{
@@ -1030,5 +1160,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 
 
 if __name__ == "__main__":
-    print("Notebook:", build_notebook())
-    print("HTML:", build_html())
+    if "--html-only" in sys.argv:
+        print("HTML:", build_html())
+    else:
+        print("Notebook:", build_notebook())
+        print("HTML:", build_html())
