@@ -37,6 +37,8 @@ jobs:
           cp frontend/resources/stat8100_biostatistics_epidemiology_practical.ipynb site/resources/
           cp frontend/resources/stat8100_practical_companion.html site/resources/
           cp frontend/resources/stat8100_practical_results.json site/resources/
+          cp frontend/css/app.css site/css/app.css
+          sed -i "s|url('/fonts/|url('../fonts/|g" site/css/app.css
       - name: Commit regenerated STAT 8100 resources
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
