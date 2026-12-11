@@ -52,8 +52,10 @@ jobs:
           fi
       - name: Run STAT 8100 regression tests
         run: python -m pytest -q tests/test_stat8100_practical.py tests/test_stat8100_manual_outputs.py tests/test_multi_csv_loader.py backend/tests/test_resource_output.py
-      - name: Check Class Rep JavaScript syntax
-        run: node --check frontend/js/class-rep.js
+      - name: Check Class Rep and STAT 8100 JavaScript syntax
+        run: |
+          node --check frontend/js/class-rep.js
+          node --check frontend/resources/stat8100_anc_manual_outputs.js
       - name: Test Class Rep Assistant modules
         run: python -m pytest -q backend/tests/test_class_rep_assistant.py tests/test_class_rep_ui.py
       - name: Run full regression suite
