@@ -15,7 +15,7 @@ details{border:1px solid var(--line);border-radius:9px;margin:9px 0;background:v
 table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:center}th{background:var(--subtle);color:var(--navy)}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:10px 0}.table-scroll table{border:0;min-width:440px}
 .math{overflow-x:auto;padding:5px 0;margin:8px 0}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.step{background:var(--subtle);border:1px solid var(--line);border-radius:9px;padding:11px}.step strong{display:block;color:var(--navy);margin-bottom:4px}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.controls label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:var(--muted)}input,textarea,select{max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.controls input{width:120px}.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--navy);color:white;font-weight:750;cursor:pointer}.btn.secondary{background:var(--subtle);border:1px solid var(--line);color:var(--ink)}.output{background:var(--subtle);border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:10px;min-height:45px}.code{background:var(--code);color:var(--code-ink);border:1px solid var(--code);border-radius:10px;overflow:hidden;margin:10px 0}.codehead{background:#132947;color:#dbeafe;padding:7px 11px;font-size:.8rem}.code pre{padding:13px;overflow:auto;margin:0;font:13px/1.55 Consolas,monospace;white-space:pre}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--subtle)}.card h3{margin:0 0 5px}.quiz{border:1px solid var(--line);border-radius:10px;padding:13px;margin:12px 0;background:var(--subtle)}.quiz label{display:block;padding:7px;margin:5px 0;background:var(--card);border:1px solid var(--line);border-radius:7px;cursor:pointer}.feedback{margin-top:8px;font-weight:650}.plot{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:9px}.footer{max-width:1500px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:.83rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--subtle)}.card h3{margin:0 0 5px}.quiz{border:1px solid var(--line);border-radius:10px;padding:13px;margin:12px 0;background:var(--subtle)}.quiz label{display:block;padding:7px;margin:5px 0;background:var(--card);border:1px solid var(--line);border-radius:7px;cursor:pointer}.feedback{margin-top:8px;font-weight:650}.plot{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:9px}\n.interactive-regression{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--subtle)}.interactive-regression h3{margin:0 0 6px}.interactive-regression .plot{touch-action:none;cursor:crosshair}.interactive-regression .data-point{cursor:grab;touch-action:none}.interactive-regression .data-point:active{cursor:grabbing}.regression-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:10px}.regression-readout>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}.regression-readout strong{display:block;color:var(--navy);font-size:.78rem}.regression-readout span{font-weight:750;font-variant-numeric:tabular-nums}.interactive-regression .hint{font-size:.88rem;color:var(--muted)}\n.footer{max-width:1500px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:.83rem}
 @media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}aside nav{columns:2}}@media(max-width:560px){aside nav{columns:1}.panel{padding:13px}th,td{padding:6px;font-size:.8rem}}
 @media(forced-colors:active){.btn{border:1px solid ButtonText}}
 </style>
@@ -61,6 +61,29 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <g font-size="12"><circle cx="420" cy="40" r="5" fill="#0b65a5"/><text x="432" y="44" fill="var(--ink)">Observed values</text><path d="M420 60h22" stroke="#d97706" stroke-width="3"/><text x="448" y="64" fill="var(--ink)">Fitted line</text></g>
 </svg>
 <p class="muted">The blue dots are the observed values. The orange line is the fitted regression line. The vertical distance from each dot to the line is its residual.</p>
+<div class="interactive-regression" id="regression-explorer">
+ <h3>Interactive graph — explore the regression line</h3>
+ <p>Drag any blue observed point. The least-squares line, slope and intercept will recalculate immediately. This helps you see how the data determine the fitted line.</p>
+ <svg id="regression-interactive-plot" class="plot" viewBox="0 0 640 350" role="img" aria-label="Interactive scatterplot. Drag observed points to update the least-squares regression line.">
+  <defs><pattern id="interactive-grid" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M80 0H0V40" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs>
+  <rect x="80" y="25" width="480" height="265" fill="url(#interactive-grid)"/>
+  <path d="M80 25V290H560" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <g fill="var(--muted)" font-size="12"><text x="70" y="294" text-anchor="end">1.8</text><text x="70" y="234" text-anchor="end">2.3</text><text x="70" y="174" text-anchor="end">2.8</text><text x="70" y="114" text-anchor="end">3.3</text><text x="70" y="54" text-anchor="end">3.8</text><text x="80" y="310" text-anchor="middle">7</text><text x="160" y="310" text-anchor="middle">8</text><text x="240" y="310" text-anchor="middle">9</text><text x="320" y="310" text-anchor="middle">10</text><text x="400" y="310" text-anchor="middle">11</text><text x="480" y="310" text-anchor="middle">12</text><text x="560" y="310" text-anchor="middle">13</text><text x="320" y="340" text-anchor="middle">Maternal haemoglobin (g/dL) — X</text><text transform="translate(18 160) rotate(-90)" text-anchor="middle">Birth weight (kg) — Y</text></g>
+  <line id="interactive-fit-line" x1="80" y1="250" x2="560" y2="70" stroke="#d97706" stroke-width="3"/>
+  <g id="interactive-residuals"></g><g id="interactive-points"></g>
+  <g font-size="12"><circle cx="420" cy="40" r="5" fill="#0b65a5"/><text x="432" y="44" fill="var(--ink)">Observed data</text><path d="M420 60h22" stroke="#d97706" stroke-width="3"/><text x="448" y="64" fill="var(--ink)">Least-squares line</text></g>
+ </svg>
+ <div class="controls"><button class="btn secondary" id="regression-reset" type="button">Reset example data</button><label for="line-x">Choose an X coordinate on the fitted line<input id="line-x" type="number" min="7" max="13" step="0.1" value="10"></label></div>
+ <div class="regression-readout" aria-live="polite">
+  <div><strong>Fitted equation</strong><span id="line-equation">Calculating…</span></div>
+  <div><strong>Slope (B₁)</strong><span id="line-slope">—</span></div>
+  <div><strong>Intercept (B₀)</strong><span id="line-intercept">—</span></div>
+  <div><strong>Predicted coordinate</strong><span id="line-coordinate">—</span></div>
+  <div><strong>Intercept from your chosen coordinate</strong><span id="line-intercept-check">—</span></div>
+ </div>
+ <p class="hint" id="line-explanation">The fitted line passes through the means (X̄, Ȳ). The chosen coordinate is calculated on the fitted line, so B₀ = ŷ − B₁x gives the same intercept.</p>
+ <div class="callout"><strong>Important distinction:</strong> an observed data point usually does not lie exactly on the fitted line. To use B₀ = y − B₁x, use a predicted coordinate (x, ŷ) on the line—not an arbitrary observed (x, y) pair.</div>
+</div>
 </section>
 
 <section class="panel" id="simple-calc">
@@ -256,6 +279,46 @@ document.querySelectorAll("[data-check]").forEach(button=>button.addEventListene
  if(!chosen){feedback.textContent="Choose an answer first.";return;}
  feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;renderMath();
 }));
+
+const explorer=document.getElementById("regression-explorer");
+if(explorer){
+ const svg=document.getElementById("regression-interactive-plot"),pointsLayer=document.getElementById("interactive-points"),residualLayer=document.getElementById("interactive-residuals"),fitLine=document.getElementById("interactive-fit-line");
+ const initial=[{x:8,y:2.2},{x:9,y:2.5},{x:10,y:2.8},{x:11,y:3.0},{x:12,y:3.5}],data=initial.map(p=>({...p}));
+ const sx=x=>80+(x-7)*80,sy=y=>290-(y-1.8)*120,fromX=x=>7+(x-80)/80,fromY=y=>1.8+(290-y)/120;
+ let active=null;
+ function fit(){
+  const n=data.length,mx=data.reduce((a,p)=>a+p.x,0)/n,my=data.reduce((a,p)=>a+p.y,0)/n;
+  const ssx=data.reduce((a,p)=>a+(p.x-mx)**2,0),sxy=data.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0);
+  const b1=ssySafe(sxy,ssx),b0=my-b1*mx;
+  return {b0,b1,mx,my,predict:x=>b0+b1*x};
+ }
+ function ssySafe(a,b){return b===0?0:a/b;}
+ function renderExplorer(){
+  const m=fit(),x1=7,x2=13,y1=m.predict(x1),y2=m.predict(x2);
+  fitLine.setAttribute("x1",sx(x1));fitLine.setAttribute("y1",sy(y1));fitLine.setAttribute("x2",sx(x2));fitLine.setAttribute("y2",sy(y2));
+  pointsLayer.replaceChildren();residualLayer.replaceChildren();
+  data.forEach((p,i)=>{
+   const pred=m.predict(p.x),res=document.createElementNS("http://www.w3.org/2000/svg","line");
+   res.setAttribute("x1",sx(p.x));res.setAttribute("y1",sy(p.y));res.setAttribute("x2",sx(p.x));res.setAttribute("y2",sy(pred));res.setAttribute("stroke","#8b5cf6");res.setAttribute("stroke-dasharray","4 3");res.setAttribute("stroke-width","1.5");residualLayer.appendChild(res);
+   const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",sx(p.x));c.setAttribute("cy",sy(p.y));c.setAttribute("r","7");c.setAttribute("fill","#0b65a5");c.setAttribute("stroke","white");c.setAttribute("stroke-width","2");c.setAttribute("class","data-point");c.setAttribute("tabindex","0");c.setAttribute("role","slider");c.setAttribute("aria-label","Observed point "+(i+1)+", X "+p.x.toFixed(2)+", Y "+p.y.toFixed(2)+". Drag to move.");
+   c.dataset.index=i;pointsLayer.appendChild(c);
+  });
+  const xInput=document.getElementById("line-x"),x=Math.max(7,Math.min(13,Number(xInput.value)||10)),yh=m.predict(x);
+  document.getElementById("line-equation").textContent="ŷ = "+fmt(m.b0,3)+" + "+fmt(m.b1,3)+"X";
+  document.getElementById("line-slope").textContent=fmt(m.b1,4);
+  document.getElementById("line-intercept").textContent=fmt(m.b0,4);
+  document.getElementById("line-coordinate").textContent="("+fmt(x,2)+", "+fmt(yh,3)+")";
+  document.getElementById("line-intercept-check").textContent=fmt(yh-m.b1*x,4);
+  document.getElementById("line-explanation").textContent="The fitted line passes through (X̄ = "+fmt(m.mx,2)+", Ȳ = "+fmt(m.my,3)+"). At your chosen X = "+fmt(x,2)+", the predicted value is ŷ = "+fmt(yh,3)+". Therefore B₀ = ŷ − B₁x = "+fmt(yh,3)+" − ("+fmt(m.b1,4)+" × "+fmt(x,2)+") = "+fmt(m.b0,4)+".";
+ }
+ function pointerPosition(event){const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+ svg.addEventListener("pointerdown",event=>{const c=event.target.closest(".data-point");if(!c)return;active=Number(c.dataset.index);svg.setPointerCapture(event.pointerId);});
+ svg.addEventListener("pointermove",event=>{if(active===null)return;const p=pointerPosition(event);data[active].x=Math.max(7.15,Math.min(12.85,fromX(p.x)));data[active].y=Math.max(1.85,Math.min(3.95,fromY(p.y)));renderExplorer();});
+ svg.addEventListener("pointerup",()=>{active=null;});svg.addEventListener("pointercancel",()=>{active=null;});
+ document.getElementById("regression-reset").addEventListener("click",()=>{data.splice(0,data.length,...initial.map(p=>({...p})));renderExplorer();});
+ document.getElementById("line-x").addEventListener("input",renderExplorer);
+ renderExplorer();
+}
 function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\(",right:"\)",display:false}],throwOnError:false});}}
 window.addEventListener("load",renderMath);
 })();
