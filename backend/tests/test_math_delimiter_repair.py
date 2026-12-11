@@ -37,3 +37,20 @@ def test_fenced_code_is_left_untouched():
 
 def test_empty_reply_is_unchanged():
     assert repair_math_delimiters("") == ""
+
+
+def test_aligned_equation_row_breaks_are_preserved():
+    text = r"\[\begin{aligned} a&=b \\ c&=d \end{aligned}\]"
+    repaired = repair_math_delimiters(text)
+    assert r"\begin{aligned}" in repaired
+    assert r"b \\ c" in repaired
+    assert r"\end{aligned}" in repaired
+
+
+def test_overescaped_commands_inside_aligned_math_are_repaired():
+    text = r"\\[\\begin{aligned} \\chi^2&=\\sum \\frac{(O-E)^2}{E} \\ p&<0.05 \\end{aligned}\\]"
+    repaired = repair_math_delimiters(text)
+    assert r"\chi^2" in repaired
+    assert r"\sum" in repaired
+    assert r"\frac" in repaired
+    assert r"\\ p" in repaired
