@@ -47,10 +47,36 @@ OR&=\frac{14\times324}{33\times29}=4.740
 <p><strong>Independence</strong> means that knowing whether a birth was preterm gives us no information about whether the baby had low birthweight (LBW). In other words, the probability of LBW would be the same among preterm births as it is among all births. The two events would not change one another's probability.</p>
 <p>Let A = a preterm birth and B = a low-birthweight baby. The symbol ∩ means that both events occur, while the vertical bar | means “given that” or “among”. Independence can be expressed in either of two equivalent ways:</p>
 <div class="formula math-display">\[\boxed{P(B\mid A)=P(B)\quad\text{or, equivalently,}\quad P(A\cap B)=P(A)P(B)}\]</div>
-<p><strong>Step 1 — Calculate the marginal probabilities.</strong> Across all 400 births, P(A) = 47/400 = 0.1175 (11.75%) and P(B) = 43/400 = 0.1075 (10.75%).</p>
-<p><strong>Step 2 — Work out what we would expect if the events were independent.</strong> Multiply the two marginal probabilities: P(A) × P(B) = 0.1175 × 0.1075 = 0.012631, or 1.263%. In 400 births, this corresponds to approximately 400 × 0.012631 = 5.05 births with both outcomes.</p>
-<p><strong>Step 3 — Compare with what actually happened.</strong> The table shows 14 births that were both preterm and LBW. Therefore, the observed joint probability is P(A ∩ B) = 14/400 = 0.035 (3.50%). This is substantially higher than the 1.263% expected under independence. The observed number (14) is also higher than the approximately 5 births expected if the events were independent.</p>
-<p><strong>Step 4 — Check using conditional probability.</strong> Among preterm births, 14/47 = 29.79% had LBW. If LBW and preterm status were independent, this percentage should equal the overall LBW probability, 43/400 = 10.75%. It does not. Among term births, 29/353 = 8.22% had LBW. The conditional proportions therefore differ by gestational group.</p>
+<h4>Mathematical check of independence</h4>
+<p><strong>Step 1 — Calculate the marginal probabilities.</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+P(A)&=\frac{47}{400}=0.1175=11.75\%\\
+P(B)&=\frac{43}{400}=0.1075=10.75\%
+\end{aligned}\]</div>
+<p><strong>Step 2 — Calculate the expected joint probability under independence.</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+P(A\cap B)_{\mathrm{expected}}&=P(A)\times P(B)\\
+&=0.1175\times0.1075\\
+&=0.01263125=1.2631\%\\[3pt]
+E&=N\times P(A\cap B)_{\mathrm{expected}}\\
+&=400\times0.01263125\\
+&=5.0525\approx5.05\text{ births}
+\end{aligned}\]</div>
+<p><strong>Step 3 — Calculate the observed joint probability and compare.</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+P(A\cap B)_{\mathrm{observed}}&=\frac{14}{400}=0.035=3.50\%\\
+\text{Observed count}&=14\\
+\text{Expected count}&=5.0525\\
+14&>5.0525
+\end{aligned}\]</div>
+<p>The observed joint probability (3.50%) is greater than the 1.2631% expected if the events were independent.</p>
+<p><strong>Step 4 — Verify using conditional probability.</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+P(B\mid A)&=\frac{14}{47}=0.297872=29.79\%\\
+P(B)&=\frac{43}{400}=0.1075=10.75\%\\
+P(B\mid A^c)&=\frac{29}{353}=0.082153=8.22\%
+\end{aligned}\]</div>
+<p>Independence requires \(P(B\mid A)=P(B)\). Here, \(29.79\%\ne10.75\%\), and the conditional LBW proportions also differ between preterm and term births.</p>
 <div class="result"><strong>Conclusion:</strong> The independence condition is not satisfied in this cohort. Preterm birth and LBW are associated in these data: LBW was observed more often among preterm births (29.79%) than among all births (10.75%) or term births (8.22%). This comparison describes an association in the dataset; it is not, by itself, a formal significance test or proof that preterm birth caused LBW. Other maternal, pregnancy and clinical factors may contribute.</div>
 <p class="note"><strong>Key distinction:</strong> independence is a probability relationship, not simply a statement that two variables are different. A formal chi-square test can assess evidence against independence; the probability calculations above explain the concept and the observed pattern.</p>
 <div class="result"><strong>Conclusion:</strong> LBW was more common among preterm births in this cohort. The observed LBW risk was about 3.63 times the term-birth risk. This is an association, not proof that preterm birth caused LBW.</div>
@@ -80,7 +106,15 @@ OR&=\frac{14\times324}{33\times29}=4.740
 <li><strong>Subtract Q1 from Q3.</strong> The difference is the IQR, expressed in the original variable's units.</li>
 </ol>
 <div class="formula math-display">\[\boxed{IQR=Q_3-Q_1}\]</div>
-<p><strong>Small hand-worked example (eight ordered values, for learning the method):</strong> 2, 4, 5, 7, 8, 9, 10, 12. Split the values into two equal halves. The lower half is 2, 4, 5, 7, so Q1 = (4 + 5)/2 = 4.5. The upper half is 8, 9, 10, 12, so Q3 = (9 + 10)/2 = 9.5. Therefore IQR = 9.5 − 4.5 = <strong>5 units</strong>. This small example illustrates the idea; it is not a subset of the ANC dataset.</p>
+<p><strong>Small hand-worked example (eight ordered values; illustrative only):</strong> \(2,4,5,7,8,9,10,12\). Divide the ordered values into two equal halves.</p>
+<div class="formula math-display">\[\begin{aligned}
+Q_1&=\frac{4+5}{2}=4.5\\
+Q_3&=\frac{9+10}{2}=9.5\\
+IQR&=Q_3-Q_1\\
+&=9.5-4.5\\
+&=\boxed{5\text{ units}}
+\end{aligned}\]</div>
+<p>This small example illustrates the method; it is not a subset of the ANC dataset.</p>
 <p><strong>Apply the result to the ANC summary:</strong> age has IQR = 8.00 years, meaning the middle half of the 400 recorded ages spans 8 years. BMI has IQR = 5.65 kg/m² (390 observed values); haemoglobin has IQR = 1.975 g/dL (382 observed values); gestational age has IQR = 1.90 weeks; and birthweight has IQR = 561.75 g. The notebook uses pandas' 25th and 75th percentiles with linear interpolation, so its quartiles can be decimal values even when the raw measurements are whole numbers.</p>
 <p class="note"><strong>Important:</strong> different textbooks and software can use different quartile conventions, especially with small samples. Use the convention stated by the analysis software when reproducing these results. Do not calculate IQR as Q3 divided by Q1, and do not subtract the median from Q3.</p>
 </div>
@@ -119,7 +153,12 @@ M&=t_{0.975,399}\,SE=1.965927(22.1219)=43.48996\ \mathrm{g}\\
 <h3>Q3(d) Birthweight by facility</h3>
 <div class="table-wrap"><table><tr><th>Facility</th><th>n</th><th>Mean (g)</th><th>95% CI (g)</th></tr>
 <tr><td>Urban</td><td>154</td><td>3110.44</td><td>3038.47–3182.41</td></tr><tr><td>Peri-urban</td><td>133</td><td>2989.60</td><td>2915.44–3063.77</td></tr><tr><td>Rural</td><td>113</td><td>3027.72</td><td>2946.90–3108.53</td></tr></table></div>
-<p>Each interval is calculated as group mean ± t* × (group SD/√group n). The urban sample mean is highest, but interval overlap is not itself a formal test of equality.</p>
+<p><strong>Calculation for each facility-specific 95% confidence interval:</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+SE_i&=\frac{s_i}{\sqrt{n_i}}\\
+95\%\ CI_i&=\bar{x}_i\pm t_{0.975,\,n_i-1}\left(\frac{s_i}{\sqrt{n_i}}\right)
+\end{aligned}\]</div>
+<p>The urban sample mean is highest, but overlap between confidence intervals is not itself a formal test of equality.</p>
 </section>
 
 <section id="Q4">
@@ -192,7 +231,14 @@ df&=(2,379),\quad p=0.0000161
 <h2>Q7. Categorical association and proportions</h2>
 <h3>Education and anaemia: contingency table</h3>
 <div class="table-wrap"><table><tr><th>Education</th><th>No anaemia</th><th>Anaemia</th><th>Total</th></tr><tr><td>None</td><td>29</td><td>24</td><td>53</td></tr><tr><td>Primary</td><td>134</td><td>67</td><td>201</td></tr><tr><td>Secondary+</td><td>80</td><td>48</td><td>128</td></tr><tr><td>Total</td><td>243</td><td>139</td><td>382</td></tr></table></div>
-<p>Expected count formula: \(E_{ij}=\frac{(\text{row total})_i(\text{column total})_j}{382}\). Expected counts are 33.715/19.285 (None), 127.861/73.139 (Primary), and 81.424/46.576 (Secondary+). The smallest expected count is 19.285, so the usual expected-count condition is satisfied.</p>
+<p><strong>Step 1 — Calculate the expected count in each cell.</strong></p>
+<div class="formula math-display">\[E_{ij}=\frac{(\text{row total})_i(\text{column total})_j}{N}\qquad N=382\]</div>
+<div class="formula math-display">\[\begin{aligned}
+E_{\text{None, anaemia}}&=33.715,&E_{\text{None, no anaemia}}&=19.285\\
+E_{\text{Primary, anaemia}}&=127.861,&E_{\text{Primary, no anaemia}}&=73.139\\
+E_{\text{Secondary+, anaemia}}&=81.424,&E_{\text{Secondary+, no anaemia}}&=46.576
+\end{aligned}\]</div>
+<p>The smallest expected count is \(19.285\), which satisfies the usual expected-count condition for the Pearson chi-square approximation.</p>
 <div class="formula math-display">\[\begin{aligned}
 E_{ij}&=\frac{(\text{row total})_i(\text{column total})_j}{N}\\
 \chi^2&=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}=2.6903\\
@@ -244,7 +290,13 @@ F(2,383)&=1.8449,\quad p=0.15945\\
 R^2_{\mathrm{adj,\ base}}&=0.17432,\quad R^2_{\mathrm{adj,\ extended}}=0.17792\\
 AIC_{\mathrm{base}}&=5786.76,\quad AIC_{\mathrm{extended}}=5787.02
 \end{aligned}\]</div>
-<p>The numerator df is 2 because a three-level facility variable contributes two indicator terms. The denominator df is 383 from the extended model (390 complete cases minus 7 estimated parameters, including the intercept). Since p=0.15945 exceeds α=0.05, there is insufficient evidence that adding facility type improves fit. AIC is also marginally higher for the extended model. Retain the simpler model unless there is a prespecified subject-matter reason to include facility type.</p>
+<p>The facility term contributes two numerator degrees of freedom because it has three categories. The extended model uses seven estimated parameters, including the intercept.</p>
+<div class="formula math-display">\[\begin{aligned}
+df_{\mathrm{numerator}}&=3-1=2\\
+df_{\mathrm{denominator}}&=n-k=390-7=383\\
+p&=0.15945>0.05=\alpha
+\end{aligned}\]</div>
+<p>There is insufficient evidence that adding facility type improves model fit. AIC is also marginally higher for the extended model. Retain the simpler model unless there is a prespecified subject-matter reason to include facility type.</p>
 <h3>Q8(e) Prediction</h3>
 <p>For BMI=22, ANC visits=5, IPTp3=Yes and gestational age=39 weeks:</p>
 <div class="table-wrap"><table><tr><th>Model</th><th>Predicted mean (g)</th><th>95% CI for mean (g)</th><th>95% prediction interval (g)</th></tr><tr><td>Without facility</td><td>3130.85</td><td>3078.57–3183.13</td><td>2340.97–3920.73</td></tr><tr><td>With facility=Urban</td><td>3175.03</td><td>3102.69–3247.38</td><td>2385.27–3964.79</td></tr></table></div>
