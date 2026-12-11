@@ -2,8 +2,8 @@
 
 // Bump BUILD whenever the front end changes. It must match BUILD_ID in backend/app/config.py
 // and window.MNH_BUILD in index.html. Old caches are deleted on activation.
-const BUILD = "2026.12.11-regression-lab-v1";
-const CACHE_NAME = "mnh-calendar-shell-" + BUILD + "-stat8100-visual-output-v1";
+const BUILD = "2026.12.07-pwa-auto-activation-v2";
+const CACHE_NAME = "mnh-calendar-shell-" + BUILD + "-regression-lab-v1";
 // KaTeX splits symbols across many font faces. Caching only the fonts used by
 // the first online render leaves Greek, operator, size and script glyphs blank
 // on an offline phone, so every bundled font is installed with the shell.
