@@ -9,7 +9,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_RESOURCE = ROOT / "frontend" / "resources" / "chi-square-test-lab.html"
 SITE_RESOURCE = ROOT / "site" / "resources" / "chi-square-test-lab.html"
-STATIC_BUILD = "2026.12.07-pwa-auto-activation-v2"
+def _static_build():
+    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'window\.MNH_PREVIOUS_BUILD="([^"]+)"', index)
+    assert match, "static asset build marker missing from frontend index"
+    return match.group(1)
+
+
+STATIC_BUILD = _static_build()
 KATEX_BUILD = "2026.11.26-exams-deeplink-v3"
 
 MATH_FUNCTIONS = (

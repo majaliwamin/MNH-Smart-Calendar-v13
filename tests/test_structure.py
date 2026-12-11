@@ -625,7 +625,8 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     main = (ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
     resource_dir = ROOT / "frontend" / "resources"
 
-    assert 'data-src="/resources/python-command-library.html?runner=off&full=1&v=2026.12.07-pwa-auto-activation-v2"' in html
+    static_build = re.search(r'window\.MNH_PREVIOUS_BUILD="([^"]+)"', html).group(1)
+    assert f'data-src="/resources/python-command-library.html?runner=off&full=1&v={static_build}"' in html
     assert 'id="view-python-library"' in html
     assert 'id="python-library-back"' in html
     # All four reference views are launched from Resources only; they have no
@@ -1075,7 +1076,8 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     assert 'id="view-statistical-glossary"' in index
     assert 'id="statistical-glossary-back"' in index
     assert 'data-view="statistical-glossary"' not in index
-    assert f'data-src="/resources/python-statistical-tests-glossary.html?v={build}&amp;glossary-labels=1&amp;resource-tabs=1"' in index
+    static_build = re.search(r'window\.MNH_PREVIOUS_BUILD="([^"]+)"', index).group(1)
+    assert f'data-src="/resources/python-statistical-tests-glossary.html?v={static_build}&amp;glossary-labels=1&amp;resource-tabs=1"' in index
     assert '"statistical-glossary"' in app
     assert 'glossary.hidden=name!=="statistical-glossary"' in app
     assert 'getElementById("open-statistical-glossary")?.addEventListener("click",()=>showView("statistical-glossary"))' in app
