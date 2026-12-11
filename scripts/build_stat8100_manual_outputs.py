@@ -73,7 +73,7 @@ def build():
         "schema_version": 1,
         "source": "executed_jupyter_notebook",
         "source_notebook": NOTEBOOK.relative_to(ROOT).as_posix(),
-        "source_notebook_blob_sha": hashlib.sha1(b"blob " + str(len(notebook_bytes)).encode("ascii") + b"\\0" + notebook_bytes).hexdigest(),
+        "source_notebook_blob_sha": hashlib.sha1(b"blob " + str(len(notebook_bytes)).encode("ascii") + b"\0" + notebook_bytes).hexdigest(),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "questions": questions,
     }
