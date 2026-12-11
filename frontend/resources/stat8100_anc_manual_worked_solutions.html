@@ -12,7 +12,7 @@
 <p>Step-by-step statistical reasoning and arithmetic for the ANC dataset (400 women).</p>
 <p><strong>Scope:</strong> All ten practical questions. Q1–Q4 and Q6–Q9 use anc_cohort.csv; Q5 uses bp_paired.csv; Q10 uses postpartum_survival.csv.</p>
 <nav><a href="./stat8100_practical_companion.html">← Practical Companion</a><a href="#Q1">Q1</a><a href="#Q2">Q2</a><a href="#Q3">Q3</a><a href="#Q4">Q4</a><a href="#Q5">Q5</a><a href="#Q6">Q6</a><a href="#Q7">Q7</a><a href="#Q8">Q8</a><a href="#Q9">Q9</a><a href="#Q10">Q10</a><a href="#audit">Notes</a></nav>
-<div class="theme-controls"><button type="button" id="anc-theme-toggle" class="action" aria-label="Switch to white theme">☀ White theme</button></div>
+<div class="theme-controls"><button type="button" id="anc-theme-toggle" class="action" aria-label="Switch to light theme" title="Switch to light theme">☀</button></div>
 </header>
 <main>
 <div class="intro">
@@ -341,13 +341,14 @@ p_{\mathrm{caesarean,\ rank,\ Holm}}&=9.41\times10^{-9}
   const button=document.getElementById('anc-theme-toggle');
   if(!root||!button)return;
   let theme='dark';
-  try{theme=localStorage.getItem('mnh-stat8100-manual-theme-v2')||'dark'}catch(e){}
+  try{theme=localStorage.getItem('mnh-stat8100-theme-v1')==='light'?'light':'dark'}catch(e){}
   function apply(next){
     theme=next==='light'?'light':'dark';
     root.dataset.theme=theme;
-    button.textContent=theme==='dark'?'☀ White theme':'☾ Dark theme';
-    button.setAttribute('aria-label',theme==='dark'?'Switch to white theme':'Switch to dark theme');
-    try{localStorage.setItem('mnh-stat8100-manual-theme-v2',theme)}catch(e){}
+    button.textContent=theme==='dark'?'☀':'☾';
+    button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');
+    button.title=theme==='dark'?'Switch to light theme':'Switch to dark theme';
+    try{localStorage.setItem('mnh-stat8100-theme-v1',theme)}catch(e){}
   }
   apply(theme);
   button.addEventListener('click',()=>apply(theme==='dark'?'light':'dark'));
