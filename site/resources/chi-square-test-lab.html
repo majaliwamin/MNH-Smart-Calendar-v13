@@ -174,9 +174,10 @@ footer{max-width:1480px;margin:0 auto;padding:0 22px 36px;color:var(--muted);fon
 <section class="panel" id="formula">
  <h2>04 · The formula and expected counts</h2>
  <p>The Pearson chi-square statistic for an \(r\times c\) contingency table is:</p><div class="math-display">\[\chi^2=\sum_{i=1}^{r}\sum_{j=1}^{c}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}\]</div><p>For the test of independence or homogeneity, the degrees of freedom are:</p><div class="math-display">\[df=(r-1)(c-1)\]</div>
- <p><strong>O</strong> is the observed cell count; <strong>E</strong> is the expected cell count under H₀. Each cell contributes a non-negative amount. The statistic is the sum of those contributions, so a larger χ² means the whole table is farther from the null expectation.</p>
- <p>For an independence or homogeneity table, each expected count is:</p>
- <p>\(\displaystyle E=\frac{\text{row total}\times\text{column total}}{\text{grand total}}\)</p>
+ <p>\(O_{ij}\) is the observed count and \(E_{ij}\) is the expected count in cell \((i,j)\) under \(H_0\). Each cell contributes a non-negative amount. The statistic is the sum of those contributions, so a larger χ² means the whole table is farther from the null expectation.</p>
+ <p>For an independence or homogeneity table, the expected count in row \(i\) and column \(j\) is:</p>
+ <div class="math-display">\[E_{ij}=\frac{R_iC_j}{N}\]</div>
+ <p>Here, \(R_i\) is the total for row \(i\), \(C_j\) is the total for column \(j\), and \(N\) is the grand total.</p>
  <p>For a goodness-of-fit test, \(E_i=Np_i\), where \(p_i\) is the proposed proportion for category \(i\), and (when no parameters are estimated from the data) \(df=k-1\) for \(k\) categories. Expected proportions and expected frequencies are <strong>not</strong> the same thing: proportions are the model; frequencies are the counts implied by that model for the observed sample size.</p>
 </section>
 
