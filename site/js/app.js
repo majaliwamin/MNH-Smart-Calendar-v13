@@ -20,7 +20,7 @@ const key="phd_mnh_weekly_calendar_v3";
 const legacyKey="phd_mnh_weekly_calendar_v2";
 let currentRole="public";
 let moduleUnsubscribe=null;
-let state={theme:"white",cells:{}};
+let state={theme:"dark",cells:{}};
 let recurringRecords=[];
 let editingUnlocked=true;
 let analyticsUnlocked=true;
@@ -362,7 +362,7 @@ function load(){
    });
   }
  }catch(e){statusEl.textContent="Saved browser data could not be read. Existing browser data has not been overwritten.";statusEl.className="status error";}
- try{const tp=localStorage.getItem(themeKey);state.theme=tp||"white";}catch(e){state.theme="white";}
+ try{const tp=localStorage.getItem(themeKey);state.theme=tp||"dark";}catch(e){state.theme="dark";}
  state.theme=normaliseTheme(state.theme);
  document.body.dataset.theme=state.theme;
  document.getElementById("theme").value=state.theme;
@@ -374,7 +374,7 @@ function saveState(){
 }
 // Five themes; older saved values remain supported.
 const THEMES=["dark","white","violet","green","silver","red"];
-function normaliseTheme(t){if(THEMES.includes(t))return t;return t==="light"?"white":"white";}
+function normaliseTheme(t){if(THEMES.includes(t))return t;return t==="light"?"white":"dark";}
 const themeSelect=document.getElementById("theme");
 const themePicker=document.getElementById("theme-picker");
 const themePickerButton=document.getElementById("theme-picker-btn");
@@ -612,7 +612,7 @@ async function downloadPdf(){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideDialog("module-dialog");hideDialog("details-dialog");}});
 // ---- Shared cloud storage (published link) with local copy as fallback ----
-const themeKey="phd_mnh_theme_v2";
+const themeKey="phd_mnh_theme_v3";
 const syncEl=document.getElementById("sync");
 let cloud=null,syncing=false;
 function setSync(t){if(syncEl)syncEl.textContent=t;}
@@ -1149,7 +1149,7 @@ function loadAncManualContent(){
      css=css.replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\bbody\b/g,":host");
      parsed.body.querySelectorAll("script").forEach(node=>node.remove());
      const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
-     const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v1")||"dark";}catch(e){return "dark";}})();
+     const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v2")||"light";}catch(e){return "dark";}})();
      mount.setAttribute("data-theme",theme);
      root.innerHTML="";
      const katexCss=document.createElement("link");
@@ -1166,8 +1166,22 @@ function loadAncManualContent(){
      content.innerHTML=parsed.body.innerHTML;
      root.append(content);
      const manual=content.querySelector("#anc-manual-root");
-     const themeKey="mnh-stat8100-theme-v1";
-     const readTheme=()=>{try{return localStorage.getItem(themeKey)==="light"?"light":"dark";}catch(e){return "dark";}};
+      // Add executed notebook results to each matching question in the ANC manual.
+      const resultsUrl=new URL("resources/stat8100_practical_results.json",appBase);
+      fetch(resultsUrl.toString(),{cache:"no-store",credentials:"same-origin"}).then(r=>{if(!r.ok)throw new Error("Notebook results HTTP "+r.status);return r.json();}).then(results=>{
+       for(let q=1;q<=10;q++){
+        const section=content.querySelector("#Q"+q);if(!section)continue;
+        const keys=Object.keys(results).filter(k=>new RegExp("^Q"+q+"[a-z]?$","i").test(k)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+        if(!keys.length)continue;
+        const wrap=document.createElement("div");wrap.className="manual-notebook-output";
+        const button=document.createElement("button");button.type="button";button.className="manual-output-toggle";button.textContent="▶ Show executed code output";button.setAttribute("aria-expanded","false");
+        const pre=document.createElement("pre");pre.hidden=true;pre.className="manual-output";pre.textContent=keys.map(k=>k+"\n"+JSON.stringify(results[k],null,2)).join("\n\n");
+        button.addEventListener("click",()=>{pre.hidden=!pre.hidden;button.textContent=pre.hidden?"▶ Show executed code output":"▼ Hide executed code output";button.setAttribute("aria-expanded",String(!pre.hidden));});
+        wrap.append(button,pre);section.append(wrap);
+       }
+      }).catch(error=>console.warn("Executed notebook outputs could not be loaded:",error));
+     const themeKey="mnh-stat8100-theme-v2";
+     const readTheme=()=>{try{return localStorage.getItem(themeKey)==="dark"?"dark":"light";}catch(e){return "dark";}};
      const applyManualTheme=next=>{
       const theme=next==="light"?"light":"dark";
       mount.setAttribute("data-theme",theme);
@@ -2473,7 +2487,7 @@ function renderExportPage(){const root=workspace(...WORKSPACE_META.export);const
  fontSizeControl.addEventListener("input",()=>{fontSizeValue.textContent=fontSizeControl.value+"%";});
  fontSizeWrap.append(fontSizeLabel,fontSizeControl,fontSizeValue);card.appendChild(fontSizeWrap);
  window.downloadTimetableExcel=async()=>{say("Preparing the editable Excel timetable…");try{const response=await fetch("/api/export/timetable.xlsx?modules="+selectedParam()+selectedWeekParam(),{cache:"no-store"});if(!response.ok){const hint=response.status===404?" The server answering on this address does not have the Excel export — an older copy of the application may still be running on this port.":response.status===503?" Install the backend requirements (openpyxl) and restart.":"";throw new Error("Excel export failed (HTTP "+response.status+")."+hint);}const blob=await response.blob();const head=new Uint8Array(await blob.slice(0,2).arrayBuffer());if(head[0]!==0x50||head[1]!==0x4B)throw new Error("The server did not return a valid .xlsx workbook.");const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MNH-Smart-Calendar-Editable-Timetable.xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("Editable Excel timetable downloaded — includes your selected modules.","ok");}catch(error){say(error&&error.message?error.message:"Excel export could not be created.","error");}};
- window.downloadTimetablePDF=async()=>{say("Preparing the PDF timetable…");try{const response=await fetch("/api/export/timetable.pdf?modules="+selectedParam()+selectedWeekParam()+"&theme="+encodeURIComponent(state.theme||"white")+"&font_scale="+encodeURIComponent((Number(fontSizeControl.value)/100).toFixed(2)),{cache:"no-store"});if(!response.ok){let detail="";try{const problem=await response.json();detail=problem.detail?" "+problem.detail:"";}catch(_error){}const hint=response.status===503?" Install the backend requirements (reportlab) and restart.":"";throw new Error("PDF export failed (HTTP "+response.status+")."+detail+hint);}const blob=await response.blob();const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());if(String.fromCharCode(...signature)!=="%PDF-"){const detail=(await blob.text()).slice(0,240);throw new Error("The server did not return a valid PDF document."+ (detail?" Server response: "+detail:""));}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MNH-Smart-Calendar-Timetable.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("PDF timetable downloaded successfully.","ok");}catch(error){say(error&&error.message?error.message:"PDF export could not be created.","error");}};
+ window.downloadTimetablePDF=async()=>{say("Preparing the PDF timetable…");try{const response=await fetch("/api/export/timetable.pdf?modules="+selectedParam()+selectedWeekParam()+"&theme="+encodeURIComponent(state.theme||"dark")+"&font_scale="+encodeURIComponent((Number(fontSizeControl.value)/100).toFixed(2)),{cache:"no-store"});if(!response.ok){let detail="";try{const problem=await response.json();detail=problem.detail?" "+problem.detail:"";}catch(_error){}const hint=response.status===503?" Install the backend requirements (reportlab) and restart.":"";throw new Error("PDF export failed (HTTP "+response.status+")."+detail+hint);}const blob=await response.blob();const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());if(String.fromCharCode(...signature)!=="%PDF-"){const detail=(await blob.text()).slice(0,240);throw new Error("The server did not return a valid PDF document."+ (detail?" Server response: "+detail:""));}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MNH-Smart-Calendar-Timetable.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("PDF timetable downloaded successfully.","ok");}catch(error){say(error&&error.message?error.message:"PDF export could not be created.","error");}};
  [["Download editable Excel timetable (.xlsx)",()=>window.downloadTimetableExcel()],["Download PDF timetable (.pdf)",()=>window.downloadTimetablePDF()],["Print the timetable (browser print)",()=>document.getElementById("print").click()],["Export timetable CSV",()=>window.exportTimetableCSV()],["Download high-resolution timetable photo — PNG",()=>downloadTimetableImage("image/png")],["Download high-resolution timetable photo — JPEG",()=>downloadTimetableImage("image/jpeg")],["Download high-resolution timetable photo — WebP",()=>downloadTimetableImage("image/webp")]].forEach(([label,action])=>{const b=el("button",null,label);b.type="button";b.addEventListener("click",action);card.appendChild(b);});root.appendChild(card);}
 async function downloadTimetableImage(mime){
  const status=document.getElementById("status"),weekly=document.getElementById("view-weekly"),wasHidden=weekly.hidden;
@@ -3433,7 +3447,7 @@ load();initCloud();initAlarms();initHeader();
   const weekStart=WK.isoMonday(weekOffset);
   const params=new URLSearchParams({week_start:weekStart});
   if(modules.length)params.set("modules",modules.join(","));
-  if(extension==="pdf")params.set("theme",state.theme||"white");
+  if(extension==="pdf")params.set("theme",state.theme||"dark");
   const response=await fetch(path+"?"+params.toString(),{cache:"no-store"});
   if(!response.ok){let detail="";try{const problem=await response.json();detail=problem.detail?" "+problem.detail:"";}catch(_error){}throw new Error(extension.toUpperCase()+" export failed (HTTP "+response.status+")."+detail);}
   const blob=await response.blob();
