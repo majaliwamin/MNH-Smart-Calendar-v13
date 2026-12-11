@@ -35,8 +35,8 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <h2>01 · Concept and variables</h2>
 <p><strong>Linear regression</strong> estimates the relationship between a continuous outcome and one or more predictor variables. It can describe an association and generate a predicted outcome. Regression alone does not establish that a predictor causes the outcome.</p>
 <div class="grid2">
-<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[\hat{Y}=B_0+B_1X\]</div></div>
-<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[\hat{Y}=B_0+B_1X_1+B_2X_2+\cdots+B_kX_k\]</div></div>
+<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y_i=\beta_0+\beta_1X_i+\varepsilon_i\]\[\hat{Y}_i=B_0+B_1X_i\]</div></div>
+<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y_i=\beta_0+\sum_{j=1}^{k}\beta_jX_{ij}+\varepsilon_i\]\[\hat{Y}_i=B_0+\sum_{j=1}^{k}B_jX_{ij}\]</div></div>
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
