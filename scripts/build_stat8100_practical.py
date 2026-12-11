@@ -41,6 +41,8 @@ def _typeset_statistical_notation(value: str) -> str:
     replacements = [
         ("P(preterm)", r"\(P(\text{preterm})\)"),
         ("P(low birth weight)", r"\(P(\text{low birth weight})\)"),
+        ("mu_Yes = mu_No", r"\(\mu_{\mathrm{Yes}}=\mu_{\mathrm{No}}\)"),
+        ("mu_Yes != mu_No", r"\(\mu_{\mathrm{Yes}}\ne\mu_{\mathrm{No}}\)"),
         ("mu_Yes", r"\(\mu_{\mathrm{Yes}}\)"),
         ("mu_No", r"\(\mu_{\mathrm{No}}\)"),
         ("SE = SD/sqrt(n)", r"\(SE=s/\sqrt{n}\)"),
@@ -50,6 +52,7 @@ def _typeset_statistical_notation(value: str) -> str:
     ]
     for old, new in replacements:
         value = value.replace(old, new)
+    value = re.sub(r"\bR-squared\s*=\s*([0-9.]+)", lambda match: r"\(R^2=" + match.group(1) + r"\)", value)
     value = re.sub(r"\bH0\b", lambda _: r"\(H_0\)", value)
     value = re.sub(r"\bH1\b", lambda _: r"\(H_1\)", value)
     value = re.sub(r"\balpha\s*=\s*([0-9.]+)",
