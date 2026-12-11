@@ -984,8 +984,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     await copyText(code.textContent,btn,label);
   }}));
     const themeKey='mnh-stat8100-theme-v1';
-  let theme='dark';
-  try{{theme=localStorage.getItem(themeKey)||'dark'}}catch(e){{}}
+  let theme='light';
+  try{{theme=localStorage.getItem(themeKey)||'light'}}catch(e){{}}
   function paintTheme(){{
     document.body.dataset.companionTheme=theme;
     document.querySelectorAll('[data-companion-theme-btn]').forEach(b=>{{
