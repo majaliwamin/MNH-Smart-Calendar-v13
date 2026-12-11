@@ -482,6 +482,10 @@ def test_html_code_is_copyable_but_manual_tasks_have_no_code_cell():
     assert "setupCode=" not in companion
     assert "btn.closest('.code-wrap').querySelector('pre code')" in companion
     assert "class=\"verified-output\"" in q1a
+    assert "View results &amp; figures" in q1a
+    assert "<table class=\"verified-output-table\"" in q1a
+    assert "Show code output" not in q1a
+    assert "data:image/png;base64," in companion
     assert "<h4>Interpretation guidance</h4>" in q1a
     assert "<h4>Reporting guidance</h4>" in q1a
 
