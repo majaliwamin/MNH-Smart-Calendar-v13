@@ -30,6 +30,7 @@ def test_output_bundle_is_derived_from_the_current_executed_notebook():
                 base64.b64decode(item["data"].split(",", 1)[1], validate=True)
             else:
                 assert isinstance(item.get("text"), str) and item["text"]
+                assert not item["text"].startswith("MNH_VERIFIED_RESULTS_JSON:")
 
 
 def test_frontend_and_github_pages_output_bundles_match():
@@ -54,8 +55,15 @@ def test_output_drawer_uses_safe_text_rendering_and_half_screen_layout():
     style = (FRONT / "stat8100_anc_manual_outputs.css").read_text(encoding="utf-8")
     assert 'textContent' in script and 'appendRenderedTable' in script
     assert 'JSON.stringify(results' not in script
+    assert 'appendQuestionSpecificVisual' in script
+    assert 'contentEditable = "false"' in script
+    assert 'MNH_VERIFIED_RESULTS_JSON:' in script
     assert 'anc-output-table' in style
+    assert 'anc-output-chart' in style
     assert 'anc-output-paragraph' in style
+    outputs = json.loads(OUTPUTS.read_text(encoding="utf-8"))["questions"]
+    assert any(item["kind"] == "image" for question in QUESTIONS[1:] for item in outputs[question])
+    assert any("preterm" in item.get("text", "").lower() and "low birthweight" in item.get("text", "").lower() for item in outputs["Q1"])
     assert 'insertAdjacentHTML' not in script
     assert 'innerHTML' not in script
     assert 'resource-code/authorize' in script
