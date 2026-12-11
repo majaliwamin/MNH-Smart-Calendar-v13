@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAT 8100 — ANC Cohort Manual Worked Solutions</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css?v=2026.12.11-math-audit">
 <link rel="stylesheet" href="./stat8100_anc_manual_worked_solutions.css">
 <link rel="stylesheet" href="./stat8100_anc_manual_outputs.css">
 </head>
@@ -20,7 +21,7 @@
 <h2>How to use these worked solutions</h2>
 <ol class="steps"><li>Identify the outcome, comparison and study design.</li><li>State the null and alternative hypotheses before interpreting the p-value.</li><li>Choose the method and assess its assumptions; consult sensitivity analyses where needed.</li><li>Substitute the observed values into the formula and retain the units.</li><li>Report the estimate, confidence interval and p-value; distinguish statistical evidence from clinical importance and causation.</li></ol>
 <p>Each worked answer presents the statistical question, relevant hypotheses, formula, numerical substitution and interpretation. These are simulated teaching-data estimates, not population truths or causal effects.</p>
-<p class="note"><strong>Notation:</strong> n = analysed sample size; x̄ = sample mean; s = sample SD; SE = standard error; df = degrees of freedom; α = significance level (usually 0.05); CI = confidence interval; O and E = observed and expected counts. Subscripts identify groups or event times. Tests are two-sided unless stated otherwise.</p>
+<p class="note"><strong>Notation:</strong> \(n\) = analysed sample size; \(\bar{x}\) = sample mean; \(s\) = sample standard deviation; \(SE\) = standard error; \(df\) = degrees of freedom; \(\alpha\) = significance level (usually 0.05); \(CI\) = confidence interval; \(O_{ij}\) and \(E_{ij}\) = observed and expected counts in cell \((i,j)\). Subscripts identify groups, observations or event times. Tests are two-sided unless stated otherwise.</p>
 <p><strong>Rounding:</strong> intermediate calculations retain extra digits; final estimates are generally shown to 2–3 decimal places. For confidence intervals, the stated method matters (for example, Wilson versus Wald).</p>
 <p class="note"><strong>Manual versus software:</strong> formulas and substitutions are shown explicitly. Regression coefficients and some test statistics are obtained by numerical model fitting; they do not have simple closed-form hand solutions. The workbook explains the estimating equations and interprets the fitted numerical results rather than pretending they can be reproduced by elementary arithmetic alone.</p>
 </div>
@@ -87,7 +88,7 @@ P(B\mid A^c)&=\frac{29}{353}=0.082153=8.22\%
 <p class="note"><strong>Key distinction:</strong> independence is a probability relationship, not simply a statement that two variables are different. A formal chi-square test can assess evidence against independence; the probability calculations above explain the concept and the observed pattern.</p>
 <div class="result"><strong>Conclusion:</strong> LBW was more common among preterm births in this cohort. The observed LBW risk was about 3.63 times the term-birth risk. This is an association, not proof that preterm birth caused LBW.</div>
 <h3>Optional Pearson chi-square check</h3>
-<p>Under independence, expected count = (row total × column total)/grand total. The expected cells are 5.0525, 41.9475, 37.9475 and 315.0525. Using χ² = Σ(O−E)²/E gives χ² = 20.12, df = 1; this exceeds the 5% critical value 3.841 (p &lt; 0.001). This supports evidence of association.</p>
+<p>Under independence, each expected cell count is calculated from its row and column totals:</p><div class="formula math-display">\[E_{ij}=\frac{(\text{row total})_i(\text{column total})_j}{N}\]</div><p>The four expected counts are 5.0525, 41.9475, 37.9475 and 315.0525. The Pearson chi-square statistic is:</p><div class="formula math-display">\[\chi^2=\sum_{i=1}^{r}\sum_{j=1}^{c}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}=20.12,\qquad df=(r-1)(c-1)=1\]</div><p>At the 5% significance level, the critical value is 3.841 and \(p<0.001\). The result supports evidence of association.</p>
 </section>
 
 <section id="Q2">
@@ -107,7 +108,7 @@ P(B\mid A^c)&=\frac{29}{353}=0.082153=8.22\%
 &&\text{(sample mean)}\\
 s&=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}
 &&\text{(sample standard deviation)}\\
-\text{Median}&=P_{50}\\
+Q_2&=P_{50}\qquad\text{(median)}\\
 IQR&=Q_3-Q_1
 \end{aligned}\]</div>
 <p>Missing values are excluded variable-by-variable, so the analysed sample size \(n\) differs by variable. The reported quartiles use the notebook's stated quantile convention.</p>
@@ -147,7 +148,7 @@ p&=4.98\times10^{-14},\quad n=400\\
 <section id="Q3">
 <h2>Q3. Confidence intervals and facility-specific estimates</h2>
 <h3>Q3(a) 95% CI for mean birthweight</h3>
-<p>Given n=400, x̄=3046.8925 g, s=442.4371 g, df=399 and t*=1.965927.</p>
+<p>Given \(n=400\), \(\bar{x}=3046.8925\) g, \(s=442.4371\) g, \(df=399\) and \(t^*=1.965927\).</p>
 <div class="formula math-display">\[\begin{aligned}
 SE(\bar{x})&=\frac{s}{\sqrt{n}}=\frac{442.4371}{\sqrt{400}}=22.1219\ \mathrm{g}\\
 M&=t_{0.975,399}\,SE=1.965927(22.1219)=43.48996\ \mathrm{g}\\
@@ -189,7 +190,7 @@ t&=\frac{\Delta}{SE(\Delta)}=\frac{201.003}{44.849}=4.482\\
 df&\approx317.39,\quad 95\%\ \mathrm{CI}=(112.76,\ 289.24)\ \mathrm{g}\\
 p&=0.0000104
 \end{aligned}\]</div>
-<p>Levene p=0.813 gives no evidence against equal variances, but Welch's test remains a sound default. Shapiro tests: No group p=0.0136 and Yes group p=0.5553; the No group shows a normality departure, so compare the sensitivity result too.</p>
+<p>Levene's test gives \(p=0.813\), providing no evidence against equal variances. Welch's test remains a sound default. Shapiro–Wilk results are \(p=0.0136\) for the No group and \(p=0.5553\) for the Yes group; the No group shows a departure from normality, so compare the sensitivity result too.</p>
 <h3>Wilcoxon/Mann–Whitney sensitivity</h3>
 <div class="formula math-display">\[U=23734.5,\quad p=0.0000369,\quad r_{\mathrm{rb}}=0.244\]</div>
 <div class="result">Conclusion: the sample shows higher mean birthweight in the IPTp3 Yes group by about 201 g, with strong statistical evidence in both Welch and rank-based comparisons. This observational comparison cannot establish a causal treatment effect; confounding and treatment-selection differences may remain.</div>
@@ -202,7 +203,7 @@ p&=0.0000104
 <p>Each woman contributes two measurements. The observations are related within woman; the independent unit is the woman/pair, not each of the 120 readings. A paired analysis preserves the ID linkage and evaluates within-woman change. An independent two-sample test would incorrectly treat the two columns as unrelated groups.</p>
 <h3>Q5(b) Describe and assess the paired differences</h3>
 <div class="table-wrap"><table><tr><th>Measure</th><th>n</th><th>Mean (mmHg)</th><th>SD (mmHg)</th></tr><tr><td>Booking SBP</td><td>60</td><td>112.200</td><td>10.358</td></tr><tr><td>36-week SBP</td><td>60</td><td>115.867</td><td>12.630</td></tr><tr><td>Difference (36 weeks − booking)</td><td>60</td><td>3.667</td><td>8.947</td></tr></table></div>
-<p>Shapiro–Wilk on the <em>differences</em>: W = 0.9766, p = 0.3026. At 5%, there is no evidence against normality of the differences. This does not prove normality; also inspect the histogram, Q–Q plot and outliers. Normality of the two original SBP columns is not the paired t-test assumption.</p>
+<p>Shapiro–Wilk test on the <em>differences</em>: \(W=0.9766\), \(p=0.3026\). At the 5% level, there is no evidence against normality of the differences. This does not prove normality; also inspect the histogram, Q–Q plot and outliers. Normality of the two original SBP columns is not the paired t-test assumption.</p>
 <h3>Q5(c) Paired t-test and 95% confidence interval</h3>
 <p>Let μ<sub>d</sub> be the population mean within-woman change.</p>
 <div class="formula math-display">\[\begin{aligned}
@@ -214,7 +215,7 @@ t&=\frac{\bar{d}}{SE(\bar{d})}=\frac{3.6667}{1.155}\approx3.1743,\quad df=59\\
 &=(1.3553,\ 5.9780)\ \mathrm{mmHg}\\
 p&=0.002387
 \end{aligned}\]</div>
-<p><strong>Conclusion:</strong> reject H₀ at α = 0.05. Mean systolic blood pressure at 36 weeks was estimated to be 3.67 mmHg higher than at booking; the 95% CI (1.36 to 5.98 mmHg) excludes zero. This within-cohort difference does not identify its cause or establish a clinical diagnosis.</p>
+<p><strong>Conclusion:</strong> reject \(H_0\) at \(\alpha=0.05\). Mean systolic blood pressure at 36 weeks was estimated to be 3.67 mmHg higher than at booking; the 95% CI (1.36 to 5.98 mmHg) excludes zero. This within-cohort difference does not identify its cause or establish a clinical diagnosis.</p>
 <h3>Q5(d) Why the independent two-sample test is inappropriate</h3>
 <div class="formula math-display">\[\begin{aligned}
 t_{\mathrm{Welch,\ independent}}&=1.7389,\quad p=0.08477\\
@@ -227,7 +228,7 @@ t_{\mathrm{paired}}(59)&=3.1743,\quad p=0.002387
 <h2>Q6. Haemoglobin by facility type</h2>
 <div class="table-wrap"><table><tr><th>Facility</th><th>n</th><th>Mean Hb (g/dL)</th><th>SD</th></tr><tr><td>Urban</td><td>145</td><td>11.913</td><td>1.499</td></tr><tr><td>Peri-urban</td><td>128</td><td>11.275</td><td>1.325</td></tr><tr><td>Rural</td><td>109</td><td>11.168</td><td>1.267</td></tr></table></div>
 <h3>One-way ANOVA</h3>
-<p>H₀: all three population means are equal. H₁: at least one mean differs.</p>
+<p>\(H_0:\mu_1=\mu_2=\mu_3\). \(H_1:\) at least one population mean differs.</p>
 <div class="formula math-display">\[\begin{aligned}
 \bar{x}_{\mathrm{grand}}&=\frac{\sum_i n_i\bar{x}_i}{N}=11.48665\ \mathrm{g/dL}\\
 SS_{\mathrm{between}}&=\sum_i n_i(\bar{x}_i-\bar{x}_{\mathrm{grand}})^2=43.1792\\
@@ -237,7 +238,7 @@ MS_{\mathrm{within}}&=\frac{719.9827}{379}=1.89969\\
 F&=\frac{MS_{\mathrm{between}}}{MS_{\mathrm{within}}}=11.3648\\
 df&=(2,379),\quad p=0.0000161
 \end{aligned}\]</div>
-<p>Levene p=0.0433 indicates unequal variances at the 5% level. The classical ANOVA result is therefore accompanied by a variance-robust sensitivity analysis.</p>
+<p>Levene's test gives \(p=0.0433\), indicating unequal variances at the 5% level. The classical ANOVA result is therefore accompanied by a variance-robust sensitivity analysis.</p>
 <h3>Pairwise comparisons and sensitivity</h3>
 <p>Games–Howell (appropriate with unequal variances): Urban − Peri-urban = 0.638 g/dL (95% CI 0.235 to 1.041), adjusted p=0.000672; Urban − Rural = 0.745 (95% CI 0.335 to 1.155), adjusted p=0.000077; Peri-urban − Rural = 0.107 (95% CI −0.291 to 0.505), adjusted p=0.801.</p>
 <div class="formula math-display">\[H=18.543,\quad df=2,\quad p=0.0000941\]</div>
@@ -269,7 +270,7 @@ H_0&:p=0.30,\qquad H_1:p\ne0.30\\
 p_{\mathrm{exact,\ two-sided}}&=0.007323\\
 95\%\ \mathrm{Wilson\ CI}&=(31.72\%,\ 41.33\%)
 \end{aligned}\]</div>
-<p>Since p&lt;0.05 and the interval excludes 30%, reject H₀. The observed prevalence is statistically higher than 30% in this simulated cohort.</p>
+<p>Since \(p<0.05\) and the interval excludes 30%, reject \(H_0\). The observed prevalence is statistically higher than 30% in this simulated cohort.</p>
 <h3>Preterm birth by anaemia status: two independent proportions</h3>
 <div class="table-wrap"><table><tr><th>Group</th><th>Preterm</th><th>Total</th><th>Proportion</th></tr><tr><td>Anaemia</td><td>25</td><td>139</td><td>0.1799 (17.99%)</td></tr><tr><td>No anaemia</td><td>22</td><td>243</td><td>0.0905 (9.05%)</td></tr></table></div>
 <div class="formula math-display">\[\begin{aligned}
@@ -298,7 +299,7 @@ R^2&=0.1330,\quad n=400,\quad p=4.98\times10^{-14}
 <h3>Q8(b) Multiple linear regression</h3>
 <p>Model: \(Y_i=\beta_0+\beta_1X_{1i}+\beta_2X_{2i}+\beta_3X_{3i}+\beta_4X_{4i}+\varepsilon_i\), where the predictors are gestational age, BMI, IPTp3 status and ANC visits. Ten records with missing BMI are excluded; n=390. IPTp3 No is the reference category.</p>
 <div class="table-wrap"><table><tr><th>Term</th><th>Coefficient (g)</th><th>95% CI</th><th>p</th></tr><tr><td>IPTp3 Yes vs No</td><td>177.158</td><td>94.455 to 259.861</td><td>0.0000316</td></tr><tr><td>Gestational age (per week)</td><td>57.398</td><td>40.767 to 74.029</td><td>&lt;0.001</td></tr><tr><td>BMI (per unit)</td><td>12.158</td><td>1.764 to 22.552</td><td>0.02199</td></tr><tr><td>ANC visits (per visit)</td><td>23.615</td><td>2.464 to 44.766</td><td>0.02875</td></tr></table></div>
-<p>R²=0.1828; adjusted R²=0.1743. Holding the other listed predictors constant, IPTp3 Yes is associated with an estimated 177 g higher birthweight than No. These are adjusted associations, not causal effects.</p>
+<p>\(R^2=0.1828\); adjusted \(R^2=0.1743\). Holding the other listed predictors constant, IPTp3 Yes is associated with an estimated 177 g higher birthweight than No. These are adjusted associations, not causal effects.</p>
 <h3>Q8(c) Diagnostics</h3>
 <p>Durbin–Watson = 1.987, which is close to 2 and does not suggest strong first-order residual autocorrelation. Cook's distance flags several potentially influential observations (largest values approximately 0.049, 0.045 and 0.043); inspect them rather than automatically deleting them. Also inspect residual-versus-fitted and Q–Q plots for linearity, constant variance and residual shape.</p>
 <h3>Q8(d) Add facility type</h3>
@@ -426,4 +427,7 @@ p_{\mathrm{caesarean,\ rank,\ Holm}}&=9.41\times10^{-9}
 </div>
 <script src="./js/code-edit-config.js"></script>
 <script src="./stat8100_anc_manual_outputs.js" defer></script>
+<script src="../vendor/katex/katex.min.js?v=2026.12.11-math-audit" defer></script>
+<script src="../vendor/katex/auto-render.min.js?v=2026.12.11-math-audit" defer></script>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});}});</script>
 </body></html>
