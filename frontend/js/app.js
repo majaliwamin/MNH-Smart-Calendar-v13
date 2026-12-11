@@ -1177,6 +1177,11 @@ function loadAncManualContent(){
       event.preventDefault();
       target.scrollIntoView({behavior:"smooth",block:"start"});
      });
+     // Some notebook-authored formulas contain an extra escape layer.
+     // Collapse doubled command/delimiter escapes, but preserve \\ row breaks.
+     content.querySelectorAll(".math-display").forEach(node=>{
+      node.textContent=node.textContent.replace(/\\\\(?=[A-Za-z{}\[\]])/g,"\\");
+     });
      ensureAncManualKatex().then(()=>{
       if(!window.katex||typeof window.katex.render!=="function")throw new Error("KaTeX did not initialise");
       if(typeof window.renderMathInElement==="function"){
