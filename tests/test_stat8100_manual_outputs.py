@@ -1,0 +1,60 @@
+import base64
+import hashlib
+import json
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FRONT = ROOT / "frontend/resources"
+SITE = ROOT / "site/resources"
+NOTEBOOK = FRONT / "stat8100_biostatistics_epidemiology_practical.ipynb"
+OUTPUTS = FRONT / "stat8100_anc_manual_outputs.json"
+QUESTIONS = [f"Q{i}" for i in range(1, 11)]
+
+
+def test_output_bundle_is_derived_from_the_current_executed_notebook():
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    outputs = json.loads(OUTPUTS.read_text(encoding="utf-8"))
+    assert outputs["source"] == "executed_jupyter_notebook"
+    assert outputs["source_notebook_blob_sha"] == hashlib.sha1(b"blob " + str(NOTEBOOK.stat().st_size).encode("ascii") + b"\0" + NOTEBOOK.read_bytes()).hexdigest()
+    assert set(outputs["questions"]) == set(QUESTIONS)
+    for question in QUESTIONS:
+        items = outputs["questions"][question]
+        assert items
+        assert all(item["kind"] in {"text", "image"} for item in items)
+        assert all("html" not in item for item in items)
+        for item in items:
+            if item["kind"] == "image":
+                assert item["data"].startswith("data:image/png;base64,")
+                base64.b64decode(item["data"].split(",", 1)[1], validate=True)
+            else:
+                assert isinstance(item.get("text"), str) and item["text"]
+
+
+def test_frontend_and_github_pages_output_bundles_match():
+    assert OUTPUTS.read_bytes() == (SITE / OUTPUTS.name).read_bytes()
+
+
+def test_manual_solution_pages_load_the_output_drawer_assets():
+    for path in (
+        FRONT / "stat8100_anc_manual_worked_solutions.html",
+        SITE / "stat8100_anc_manual_worked_solutions.html",
+    ):
+        page = path.read_text(encoding="utf-8")
+        assert 'stat8100_anc_manual_outputs.css' in page
+        assert 'stat8100_anc_manual_outputs.js' in page
+        assert 'code-edit-config.js' in page
+        for number in range(1, 11):
+            assert re.search(rf'<section id="Q{number}">', page)
+
+
+def test_output_drawer_uses_safe_text_rendering_and_half_screen_layout():
+    script = (FRONT / "stat8100_anc_manual_outputs.js").read_text(encoding="utf-8")
+    style = (FRONT / "stat8100_anc_manual_outputs.css").read_text(encoding="utf-8")
+    assert 'node.textContent = text' in script
+    assert 'insertAdjacentHTML' not in script
+    assert 'innerHTML' not in script
+    assert 'resource-code/authorize' in script
+    assert 'resource-output/' in script
+    assert 'width:min(50vw,760px)' in style
