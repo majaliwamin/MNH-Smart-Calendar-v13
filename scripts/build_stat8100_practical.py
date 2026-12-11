@@ -760,8 +760,8 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 <header class="top">
   <h1>STAT 8100 Biostatistics &amp; Epidemiology Practical Companion</h1>
   <div class="theme-switch" aria-label="Companion theme">
-    <button type="button" data-companion-theme-btn="light">White</button>
-    <button type="button" data-companion-theme-btn="dark" class="active">Dark</button>
+    <button type="button" data-companion-theme-btn="light" class="active">White</button>
+    <button type="button" data-companion-theme-btn="dark">Dark</button>
   </div>
   <div class="header-actions">
     <a href="./stat8100_biostatistics_epidemiology_practical.ipynb" download>Download the notebook</a>
