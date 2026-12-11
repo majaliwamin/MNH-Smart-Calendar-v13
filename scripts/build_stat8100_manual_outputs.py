@@ -29,6 +29,8 @@ def _is_machine_dump(value: str) -> bool:
         return True
     if re.match(r"^(?:Traceback \(most recent call last\)|(?:NameError|TypeError|ValueError|KeyError|SyntaxError):)", value):
         return True
+    if value.startswith(("{", "[")) and re.search(r"""["'][A-Za-z_][\w ]*["']\s*:""", value):
+        return True
     try:
         parsed = ast.literal_eval(value)
     except (ValueError, SyntaxError):
