@@ -25,13 +25,26 @@ def _text(value):
 
 def _is_machine_dump(value: str) -> bool:
     value = value.strip()
-    if not value or value.lower().startswith("progress:"):
+    if not value or value.lower().startswith(("progress:", "mnh_verified_results_json:")):
+        return True
+    if re.match(r"^(?:Traceback \\(most recent call last\\)|(?:NameError|TypeError|ValueError|KeyError|SyntaxError):)", value):
         return True
     try:
         parsed = ast.literal_eval(value)
     except (ValueError, SyntaxError):
-        return False
-    return isinstance(parsed, (dict, list, tuple, set))
+        parsed = None
+    else:
+        if isinstance(parsed, (dict, list, tuple, set)):
+            return True
+    lines = [line.strip() for line in value.splitlines() if line.strip()]
+    code_pattern = re.compile(
+        r"^(?:import\\s+\\w|from\\s+[\\w.]+\\s+import\\b|def\\s+\\w+\\s*\\(|"
+        r"class\\s+\\w+|for\\s+.+\\s+in\\s+|while\\s+.+:|if\\s+.+:|elif\\s+.+:|"
+        r"else:|return\\b|print\\s*\\(|(?:plt|sns|pd|np)\\.[A-Za-z_]\\w*\\s*\\()",
+        re.IGNORECASE,
+    )
+    code_lines = sum(bool(code_pattern.match(line)) for line in lines)
+    return bool(code_lines and code_lines >= max(1, (len(lines) + 1) // 2))
 
 
 def build():
