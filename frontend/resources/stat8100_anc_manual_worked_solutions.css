@@ -49,7 +49,7 @@ p{margin:10px 0;line-height:1.72}
 .formula .katex-display{margin:1em 0;text-align:left;line-height:1.8}
 .formula .katex{line-height:1.7}
 .result,.note{margin:14px 0;padding:12px 15px;line-height:1.7}
-.iqr-walkthrough{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:9px;background:var(--card);line-height:1.7}
+.manual-notebook-output{margin:16px 0;padding:12px;background:var(--pale);border:1px solid var(--line);border-radius:9px}.manual-output-toggle{padding:7px 11px;border:1px solid var(--blue);border-radius:7px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}.manual-output[hidden]{display:none!important}.manual-output{margin-top:10px;padding:12px;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0f172a;color:#e2e8f0;border-radius:8px;font:12px/1.5 Consolas,monospace}.iqr-walkthrough{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:9px;background:var(--card);line-height:1.7}
 .iqr-walkthrough h4,.iqr-walkthrough h5{margin:0 0 12px;color:var(--blue);font-size:1rem;line-height:1.4}
 .calculation-steps{padding-left:1.5rem;margin:12px 0}
 .calculation-steps li{padding-left:4px;margin:0 0 12px;line-height:1.72}
@@ -63,7 +63,7 @@ p{margin:10px 0;line-height:1.72}
 }
 
 /* Manual-local theme switch: works both as a standalone page and in the app's Shadow DOM mount. */
-#anc-manual-root{--bg:#0b1220;--card:#111e30;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--blue:#9ed0ff;--pale:#152a42;--green:#153526;--amber:#3b2f13;background:var(--bg);color:var(--ink);min-height:100vh}
+#anc-manual-root{--bg:#f4f7fb;--card:#fff;--ink:#14263b;--muted:#586b80;--line:#d8e1ec;--blue:#0b4f8a;--pale:#eaf3fc;--green:#eaf7ef;--amber:#fff6df;background:var(--bg);color:var(--ink);min-height:100vh}
 #anc-manual-root[data-theme="light"]{--bg:#f4f7fb;--card:#fff;--ink:#14263b;--muted:#586b80;--line:#d8e1ec;--blue:#0b4f8a;--pale:#eaf3fc;--green:#eaf7ef;--amber:#fff6df}
 #anc-manual-root[data-theme="dark"]{--bg:#0b1220;--card:#111e30;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--blue:#9ed0ff;--pale:#152a42;--green:#153526;--amber:#3b2f13}
 #anc-manual-root header{position:relative}
