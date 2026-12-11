@@ -20,7 +20,7 @@ const key="phd_mnh_weekly_calendar_v3";
 const legacyKey="phd_mnh_weekly_calendar_v2";
 let currentRole="public";
 let moduleUnsubscribe=null;
-let state={theme:"dark",cells:{}};
+let state={theme:"white",cells:{}};
 let recurringRecords=[];
 let editingUnlocked=true;
 let analyticsUnlocked=true;
@@ -374,7 +374,7 @@ function saveState(){
 }
 // Five themes; older saved values remain supported.
 const THEMES=["dark","white","violet","green","silver","red"];
-function normaliseTheme(t){if(THEMES.includes(t))return t;return t==="light"?"white":"dark";}
+function normaliseTheme(t){if(THEMES.includes(t))return t;return t==="light"?"white":"white";}
 const themeSelect=document.getElementById("theme");
 const themePicker=document.getElementById("theme-picker");
 const themePickerButton=document.getElementById("theme-picker-btn");
@@ -612,7 +612,7 @@ async function downloadPdf(){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideDialog("module-dialog");hideDialog("details-dialog");}});
 // ---- Shared cloud storage (published link) with local copy as fallback ----
-const themeKey="phd_mnh_theme";
+const themeKey="phd_mnh_theme_v2";
 const syncEl=document.getElementById("sync");
 let cloud=null,syncing=false;
 function setSync(t){if(syncEl)syncEl.textContent=t;}
@@ -2473,7 +2473,7 @@ function renderExportPage(){const root=workspace(...WORKSPACE_META.export);const
  fontSizeControl.addEventListener("input",()=>{fontSizeValue.textContent=fontSizeControl.value+"%";});
  fontSizeWrap.append(fontSizeLabel,fontSizeControl,fontSizeValue);card.appendChild(fontSizeWrap);
  window.downloadTimetableExcel=async()=>{say("Preparing the editable Excel timetable…");try{const response=await fetch("/api/export/timetable.xlsx?modules="+selectedParam()+selectedWeekParam(),{cache:"no-store"});if(!response.ok){const hint=response.status===404?" The server answering on this address does not have the Excel export — an older copy of the application may still be running on this port.":response.status===503?" Install the backend requirements (openpyxl) and restart.":"";throw new Error("Excel export failed (HTTP "+response.status+")."+hint);}const blob=await response.blob();const head=new Uint8Array(await blob.slice(0,2).arrayBuffer());if(head[0]!==0x50||head[1]!==0x4B)throw new Error("The server did not return a valid .xlsx workbook.");const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MNH-Smart-Calendar-Editable-Timetable.xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("Editable Excel timetable downloaded — includes your selected modules.","ok");}catch(error){say(error&&error.message?error.message:"Excel export could not be created.","error");}};
- window.downloadTimetablePDF=async()=>{say("Preparing the PDF timetable…");try{const response=await fetch("/api/export/timetable.pdf?modules="+selectedParam()+selectedWeekParam()+"&theme="+encodeURIComponent(state.theme||"dark")+"&font_scale="+encodeURIComponent((Number(fontSizeControl.value)/100).toFixed(2)),{cache:"no-store"});if(!response.ok){let detail="";try{const problem=await response.json();detail=problem.detail?" "+problem.detail:"";}catch(_error){}const hint=response.status===503?" Install the backend requirements (reportlab) and restart.":"";throw new Error("PDF export failed (HTTP "+response.status+")."+detail+hint);}const blob=await response.blob();const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());if(String.fromCharCode(...signature)!=="%PDF-"){const detail=(await blob.text()).slice(0,240);throw new Error("The server did not return a valid PDF document."+ (detail?" Server response: "+detail:""));}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MNH-Smart-Calendar-Timetable.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("PDF timetable downloaded successfully.","ok");}catch(error){say(error&&error.message?error.message:"PDF export could not be created.","error");}};
+ window.downloadTimetablePDF=async()=>{say("Preparing the PDF timetable…");try{const response=await fetch("/api/export/timetable.pdf?modules="+selectedParam()+selectedWeekParam()+"&theme="+encodeURIComponent(state.theme||"white")+"&font_scale="+encodeURIComponent((Number(fontSizeControl.value)/100).toFixed(2)),{cache:"no-store"});if(!response.ok){let detail="";try{const problem=await response.json();detail=problem.detail?" "+problem.detail:"";}catch(_error){}const hint=response.status===503?" Install the backend requirements (reportlab) and restart.":"";throw new Error("PDF export failed (HTTP "+response.status+")."+detail+hint);}const blob=await response.blob();const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());if(String.fromCharCode(...signature)!=="%PDF-"){const detail=(await blob.text()).slice(0,240);throw new Error("The server did not return a valid PDF document."+ (detail?" Server response: "+detail:""));}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MNH-Smart-Calendar-Timetable.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("PDF timetable downloaded successfully.","ok");}catch(error){say(error&&error.message?error.message:"PDF export could not be created.","error");}};
  [["Download editable Excel timetable (.xlsx)",()=>window.downloadTimetableExcel()],["Download PDF timetable (.pdf)",()=>window.downloadTimetablePDF()],["Print the timetable (browser print)",()=>document.getElementById("print").click()],["Export timetable CSV",()=>window.exportTimetableCSV()],["Download high-resolution timetable photo — PNG",()=>downloadTimetableImage("image/png")],["Download high-resolution timetable photo — JPEG",()=>downloadTimetableImage("image/jpeg")],["Download high-resolution timetable photo — WebP",()=>downloadTimetableImage("image/webp")]].forEach(([label,action])=>{const b=el("button",null,label);b.type="button";b.addEventListener("click",action);card.appendChild(b);});root.appendChild(card);}
 async function downloadTimetableImage(mime){
  const status=document.getElementById("status"),weekly=document.getElementById("view-weekly"),wasHidden=weekly.hidden;
@@ -3433,7 +3433,7 @@ load();initCloud();initAlarms();initHeader();
   const weekStart=WK.isoMonday(weekOffset);
   const params=new URLSearchParams({week_start:weekStart});
   if(modules.length)params.set("modules",modules.join(","));
-  if(extension==="pdf")params.set("theme",state.theme||"dark");
+  if(extension==="pdf")params.set("theme",state.theme||"white");
   const response=await fetch(path+"?"+params.toString(),{cache:"no-store"});
   if(!response.ok){let detail="";try{const problem=await response.json();detail=problem.detail?" "+problem.detail:"";}catch(_error){}throw new Error(extension.toUpperCase()+" export failed (HTTP "+response.status+")."+detail);}
   const blob=await response.blob();
