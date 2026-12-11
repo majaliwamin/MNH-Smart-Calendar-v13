@@ -243,13 +243,13 @@ const fmt=(n,d=3)=>Number(n).toFixed(d);
 document.getElementById("simple-predict").addEventListener("click",()=>{
  const x=Number(document.getElementById("simple-x").value),out=document.getElementById("simple-output");
  if(!Number.isFinite(x)){out.textContent="Enter a valid Hb value.";return;}
- out.textContent="\(\hat{Y}\) = −0.3 + 0.31 × "+x+" = "+fmt(-0.3+0.31*x,3)+" kg.";
+ out.textContent="\(\hat{Y}\) = −0.3 + 0.31 × "+x+" = "+fmt(-0.3+0.31*x,3)+" kg.";renderMath();
 });
 document.getElementById("multi-predict").addEventListener("click",()=>{
  const hb=Number(document.getElementById("multi-hb").value),ga=Number(document.getElementById("multi-ga").value),bmi=Number(document.getElementById("multi-bmi").value),out=document.getElementById("multi-output");
  if(![hb,ga,bmi].every(Number.isFinite)){out.textContent="Enter valid values for all three predictors.";return;}
  const y=-1.5+0.08*hb+0.06*ga+0.025*bmi;
- out.textContent="\(\hat{Y}\) = −1.5 + 0.08("+hb+") + 0.06("+ga+") + 0.025("+bmi+") = "+fmt(y,3)+" kg.";
+ out.textContent="\(\hat{Y}\) = −1.5 + 0.08("+hb+") + 0.06("+ga+") + 0.025("+bmi+") = "+fmt(y,3)+" kg.";renderMath();
 });
 document.querySelectorAll("[data-check]").forEach(button=>button.addEventListener("click",()=>{
  const name=button.dataset.check,chosen=document.querySelector('input[name="'+name+'"]:checked'),feedback=document.getElementById(name+"-feedback");
