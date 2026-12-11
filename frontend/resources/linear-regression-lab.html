@@ -40,7 +40,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or \(X_1\), \(X_2\), …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>e = Y − \(\\hat{Y}\)</td><td>Residual: observed minus predicted outcome</td></tr>
+<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or \(X_1\), \(X_2\), …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>e = Y − \(\hat{Y}\)</td><td>Residual: observed minus predicted outcome</td></tr>
 </tbody></table>
 <p class="muted">Notation note: this lab follows the requested \(B_0\), \(B_1\), \(B_2\) notation consistently. Some textbooks use b₀ and b₁ for sample estimates and β₀ and β₁ for population parameters.</p>
 </section>
@@ -222,7 +222,7 @@ print(multiple_model.params)</code></pre></div>
 <h2>10 · Practice questions</h2>
 <p>Try each question before revealing the explanation.</p>
 <div class="quiz"><strong>Question 1.</strong> A researcher uses maternal BMI to predict birth weight. Which variable belongs on the Y-axis?<div><label><input type="radio" name="q1" value="a"> Maternal BMI</label><label><input type="radio" name="q1" value="b"> Birth weight</label><button class="btn secondary" data-check="q1" data-answer="b" data-explain="Birth weight is the dependent outcome (Y), so it belongs on the vertical axis. BMI is the predictor (X).">Check answer</button><div class="feedback" id="q1-feedback" aria-live="polite"></div></div></div>
-<div class="quiz"><strong>Question 2.</strong> In the equation \(\\hat{Y}\) = −0.3 + 0.31X, what does \(B_1\) = 0.31 mean?<div><label><input type="radio" name="q2" value="a"> Predicted birth weight increases by 0.31 kg for each 1 g/dL increase in Hb</label><label><input type="radio" name="q2" value="b"> Hb increases by 0.31 g/dL for each kg increase in birth weight</label><button class="btn secondary" data-check="q2" data-answer="a" data-explain="\(B_1\) is the slope: the expected change in Y for a one-unit increase in X.">Check answer</button><div class="feedback" id="q2-feedback" aria-live="polite"></div></div></div>
+<div class="quiz"><strong>Question 2.</strong> In the equation \(\hat{Y}\) = −0.3 + 0.31X, what does \(B_1\) = 0.31 mean?<div><label><input type="radio" name="q2" value="a"> Predicted birth weight increases by 0.31 kg for each 1 g/dL increase in Hb</label><label><input type="radio" name="q2" value="b"> Hb increases by 0.31 g/dL for each kg increase in birth weight</label><button class="btn secondary" data-check="q2" data-answer="a" data-explain="\(B_1\) is the slope: the expected change in Y for a one-unit increase in X.">Check answer</button><div class="feedback" id="q2-feedback" aria-live="polite"></div></div></div>
 <div class="quiz"><strong>Question 3.</strong> Why can the original five-row dataset not estimate separate Hb, gestational-age and BMI coefficients?<div><label><input type="radio" name="q3" value="a"> The outcome is continuous</label><label><input type="radio" name="q3" value="b"> The predictors are perfectly correlated</label><button class="btn secondary" data-check="q3" data-answer="b" data-explain="Perfect multicollinearity means the predictors do not contain independent information, so their separate coefficients cannot be uniquely identified.">Check answer</button><div class="feedback" id="q3-feedback" aria-live="polite"></div></div></div>
 <div class="quiz"><strong>Question 4.</strong> In multiple regression, how should \(B_1\) for Hb be interpreted?<div><label><input type="radio" name="q4" value="a"> Without considering any other predictors</label><label><input type="radio" name="q4" value="b"> Holding the other included predictors constant</label><button class="btn secondary" data-check="q4" data-answer="b" data-explain="A multiple-regression coefficient is an adjusted association: it describes the change in predicted Y for a one-unit change in that predictor while the other model predictors are held constant.">Check answer</button><div class="feedback" id="q4-feedback" aria-live="polite"></div></div></div>
 </section>
@@ -243,18 +243,18 @@ const fmt=(n,d=3)=>Number(n).toFixed(d);
 document.getElementById("simple-predict").addEventListener("click",()=>{
  const x=Number(document.getElementById("simple-x").value),out=document.getElementById("simple-output");
  if(!Number.isFinite(x)){out.textContent="Enter a valid Hb value.";return;}
- out.textContent="\(\\hat{Y}\) = −0.3 + 0.31 × "+x+" = "+fmt(-0.3+0.31*x,3)+" kg.";
+ out.textContent="\(\hat{Y}\) = −0.3 + 0.31 × "+x+" = "+fmt(-0.3+0.31*x,3)+" kg.";
 });
 document.getElementById("multi-predict").addEventListener("click",()=>{
  const hb=Number(document.getElementById("multi-hb").value),ga=Number(document.getElementById("multi-ga").value),bmi=Number(document.getElementById("multi-bmi").value),out=document.getElementById("multi-output");
  if(![hb,ga,bmi].every(Number.isFinite)){out.textContent="Enter valid values for all three predictors.";return;}
  const y=-1.5+0.08*hb+0.06*ga+0.025*bmi;
- out.textContent="\(\\hat{Y}\) = −1.5 + 0.08("+hb+") + 0.06("+ga+") + 0.025("+bmi+") = "+fmt(y,3)+" kg.";
+ out.textContent="\(\hat{Y}\) = −1.5 + 0.08("+hb+") + 0.06("+ga+") + 0.025("+bmi+") = "+fmt(y,3)+" kg.";
 });
 document.querySelectorAll("[data-check]").forEach(button=>button.addEventListener("click",()=>{
  const name=button.dataset.check,chosen=document.querySelector('input[name="'+name+'"]:checked'),feedback=document.getElementById(name+"-feedback");
  if(!chosen){feedback.textContent="Choose an answer first.";return;}
- feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;
+ feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;renderMath();
 }));
 function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\(",right:"\)",display:false}],throwOnError:false});}}
 window.addEventListener("load",renderMath);
