@@ -30,7 +30,7 @@ def build():
     for cell in notebook.get("cells", []):
         source = _text(cell.get("source"))
         if cell.get("cell_type") == "markdown":
-            match = re.search(r"^##\\s+Q(10|[1-9])\\b", source, re.MULTILINE)
+            match = re.search(r"^##\s+Q(10|[1-9])\b", source, re.MULTILINE)
             if match:
                 current = "Q" + match.group(1)
                 questions.setdefault(current, [])
@@ -77,7 +77,7 @@ def build():
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "questions": questions,
     }
-    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\\n"
+    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
     FRONTEND_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     SITE_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     FRONTEND_OUTPUT.write_text(encoded, encoding="utf-8")
