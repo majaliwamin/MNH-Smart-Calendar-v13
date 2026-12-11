@@ -1145,20 +1145,17 @@ function loadAncManualContent(){
      const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
      root.append(content);
      const manual=content.querySelector("#anc-manual-root");
-      // Add executed notebook results to each matching question in the ANC manual.
-      const resultsUrl=new URL("resources/stat8100_practical_results.json",appBase);
-      fetch(resultsUrl.toString(),{cache:"no-store",credentials:"same-origin"}).then(r=>{if(!r.ok)throw new Error("Notebook results HTTP "+r.status);return r.json();}).then(results=>{
-       for(let q=1;q<=10;q++){
-        const section=content.querySelector("#Q"+q);if(!section)continue;
-        const keys=Object.keys(results).filter(k=>new RegExp("^Q"+q+"[a-z]?$","i").test(k)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-        if(!keys.length)continue;
-        const wrap=document.createElement("div");wrap.className="manual-notebook-output";
-        const button=document.createElement("button");button.type="button";button.className="manual-output-toggle";button.textContent="▶ Show executed code output";button.setAttribute("aria-expanded","false");
-        const pre=document.createElement("pre");pre.hidden=true;pre.className="manual-output";pre.textContent=keys.map(k=>k+"\n"+JSON.stringify(results[k],null,2)).join("\n\n");
-        button.addEventListener("click",()=>{pre.hidden=!pre.hidden;button.textContent=pre.hidden?"▶ Show executed code output":"▼ Hide executed code output";button.setAttribute("aria-expanded",String(!pre.hidden));});
-        wrap.append(button,pre);section.append(wrap);
-       }
-      }).catch(error=>console.warn("Executed notebook outputs could not be loaded:",error));
+      // Load visual JupyterLab results into the manual's Shadow DOM.
+      const outputCssUrl=new URL("resources/stat8100_anc_manual_outputs.css",appBase);
+      fetch(outputCssUrl.toString(),{cache:"no-store",credentials:"same-origin"})
+       .then(r=>{if(!r.ok)throw new Error("Output CSS HTTP "+r.status);return r.text();})
+       .then(outputCss=>{
+        const outputStyle=document.createElement("style");outputStyle.textContent=outputCss;root.append(outputStyle);
+        const configScript=document.createElement("script");configScript.src=new URL("resources/js/code-edit-config.js",appBase).href;configScript.async=false;
+        const outputScript=document.createElement("script");outputScript.src=new URL("resources/stat8100_anc_manual_outputs.js",appBase).href;outputScript.async=false;
+        root.append(configScript,outputScript);
+       })
+       .catch(error=>console.warn("STAT 8100 visual outputs could not be loaded:",error));
      const themeKey="mnh-stat8100-theme-v2";
      const readTheme=()=>{try{return localStorage.getItem(themeKey)==="dark"?"dark":"light";}catch(e){return "dark";}};
      const applyManualTheme=next=>{
