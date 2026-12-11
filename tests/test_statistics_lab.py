@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
+BUILD = "2026.12.07-pwa-auto-activation-v2"
 
 
 def test_generated_tables_use_validated_distribution_values():
@@ -160,7 +160,8 @@ def test_lab_is_integrated_into_existing_app_shell():
     assert 'id="open-hypothesis-lab"' in index
     assert 'id="view-hypothesis-lab"' in index
     assert 'id="hypothesis-lab-back"' in index
-    assert 'data-src="/resources/hypothesis-testing-lab.html?v=2026.12.07-q10e-neonatal-cox-guide-v1"' in index
+    import re
+    assert re.search(r'data-src="/resources/hypothesis-testing-lab\.html\?v=[^"]+"', index)
     assert 'loading="lazy"' in index
 
     assert '"hypothesis-lab"' in app

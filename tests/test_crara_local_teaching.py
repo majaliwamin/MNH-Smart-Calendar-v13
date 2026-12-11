@@ -25,7 +25,7 @@ def test_generated_local_knowledge_is_source_backed():
 
     payload = local_knowledge.knowledge()
     assert payload["schema_version"] == 1
-    assert payload["build"] == "2026.12.07-q10e-neonatal-cox-guide-v1"
+    assert payload["build"] == "2026.12.07-pwa-auto-activation-v2"
     assert payload["generated_by"] == "scripts/build_statistical_glossary.py"
     assert len(payload["glossary"]) == 46
     assert len(payload["library_sections"]) >= 40

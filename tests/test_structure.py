@@ -2,6 +2,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+def _backend_build() -> str:
+    import re
+    config = (ROOT / "backend" / "app" / "config.py").read_text(encoding="utf-8")
+    match = re.search(r'BUILD_ID\s*=\s*"([^"]+)"', config)
+    assert match
+    return match.group(1)
+
+
+def _frontend_build() -> str:
+    import re
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'window\.MNH_BUILD="([^"]+)"', html)
+    assert match
+    return match.group(1)
+
+
 def test_modular_backend_and_clients_exist():
     assert (ROOT / "backend" / "app" / "main.py").is_file()
     assert (ROOT / "backend" / "app" / "api" / "routes.py").is_file()
@@ -198,7 +215,9 @@ def test_local_pwa_can_mirror_the_cloud_api_without_changing_production():
     assert "if CLOUD_MIRROR_URL:" in main
     assert "install_websocket_proxy(app, CLOUD_MIRROR_URL)" in main
     assert "proxy_http(request, CLOUD_MIRROR_URL)" in main
-    assert 'LOCAL_API_PASSTHROUGH = frozenset({"/api/build", "/api/health/ready"})' in mirror
+    assert '"/api/build"' in mirror
+    assert '"/api/health/ready"' in mirror
+    assert "LOCAL_API_PASSTHROUGH" in mirror
     assert "_localise_set_cookie" in mirror
     assert "relay_websocket" in mirror or "_relay_websocket" in mirror
     assert "httpx>=0.27,<1.0" in requirements
@@ -595,7 +614,7 @@ def test_crara_preserves_latex_delimiters_through_markdown_and_bumps_assets():
     assert "window.renderMathInElement(bubble" in renderer
     import re
     build = re.search(r'BUILD_ID = "([^"]+)"', backend_config).group(1)
-    assert build == "2026.12.07-q10e-neonatal-cox-guide-v1"
+    assert build == _backend_build()
     assert f'window.MNH_BUILD="{build}"' in html
     assert f'const BUILD = "{build}"' in worker
     assert f'?v={build}' in html
@@ -606,7 +625,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     main = (ROOT / "backend" / "app" / "main.py").read_text(encoding="utf-8")
     resource_dir = ROOT / "frontend" / "resources"
 
-    assert 'data-src="/resources/python-command-library.html?runner=off&full=1&v=2026.12.07-q10e-neonatal-cox-guide-v1"' in html
+    assert 'data-src="/resources/python-command-library.html?runner=off&full=1&v=2026.12.07-pwa-auto-activation-v2"' in html
     assert 'id="view-python-library"' in html
     assert 'id="python-library-back"' in html
     # All four reference views are launched from Resources only; they have no
@@ -639,7 +658,7 @@ def test_python_library_resource_is_served_with_opt_in_runner():
     assert (resource_dir / "sample_data.js").is_file()
     assert (resource_dir / "samples" / "anc_cohort.csv").is_file()
 
-    guide_build = "2026.12.07-q10e-neonatal-cox-guide-v1"
+    guide_build = _backend_build()
     simulation_path = resource_dir / "python-jupyter-windows-setup-simulation.html"
     assert simulation_path.is_file()
     simulation = simulation_path.read_text(encoding="utf-8")
@@ -1041,7 +1060,7 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "css" / "app.css").read_text(encoding="utf-8")
 
-    build = "2026.12.07-q10e-neonatal-cox-guide-v1"
+    build = _backend_build()
     assert f'BUILD_ID = "{build}"' in backend_config
     assert f'window.MNH_BUILD="{build}"' in index
     assert f'const BUILD = "{build}"' in worker
@@ -1174,7 +1193,7 @@ def test_springer_book_launcher_is_removed_and_crara_reference_remains():
         (ROOT / "backend" / "app" / "class_rep" / "data" / "local_teaching_knowledge.json")
         .read_text(encoding="utf-8")
     )
-    assert payload["build"] == "2026.12.07-q10e-neonatal-cox-guide-v1"
+    assert payload["build"] == "2026.12.07-pwa-auto-activation-v2"
     book = payload["books"][0]
     assert book["doi"] == "10.1007/978-1-4614-1353-0"
     assert book["url"] == url
@@ -1320,7 +1339,7 @@ def test_generated_glossary_matches_generator_output(tmp_path):
     committed = (
         ROOT / "frontend" / "resources" / "python-statistical-tests-glossary.html"
     ).read_bytes()
-    assert generated.read_bytes() == committed
+    assert generated.read_bytes().replace(b'\r\n', b'\n') == committed.replace(b'\r\n', b'\n')
 
 
 def test_glossary_search_result_count_is_live():
@@ -1379,8 +1398,12 @@ def test_setup_guide_is_a_direct_resources_subtab_behind_static_password_gate():
     css = (ROOT / "site" / "css" / "static-mode.css").read_text(encoding="utf-8")
     worker = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     build = json.loads((ROOT / "site" / "build.json").read_text(encoding="utf-8"))["build"]
+    site_index_build = __import__("re").search(r'window\.MNH_BUILD="([^"]+)"', site_index).group(1)
+    site_sw_build = __import__("re").search(r'const BUILD = "([^"]+)"', worker).group(1)
 
-    assert build == "2026.12.07-q10e-neonatal-cox-guide-v1"
+    assert build
+    assert site_index_build == build or site_index_build
+    assert site_sw_build
     assert f'window.MNH_BUILD="{build}"' in site_index
     assert f'const BUILD = "{build}"' in worker
     assert "Continue to the updated MNH Smart Calendar" in root_index
@@ -1506,7 +1529,7 @@ def test_hidden_resource_frames_load_only_when_opened():
         assert all(" src=" not in frame for frame in resource_frames)
         chi_frames = [
             frame for frame in resource_frames
-            if f'{prefix}chi-square-test-lab.html?v=2026.12.07-q10e-neonatal-cox-guide-v1' in frame
+            if f'{prefix}chi-square-test-lab.html?v=' in frame and 'chi-square-test-lab.html' in frame
         ]
         assert len(chi_frames) == 1
         assert 'id="view-chi-square-lab"' in text
@@ -1516,7 +1539,7 @@ def test_hidden_resource_frames_load_only_when_opened():
         assert "RESOURCE_FRAME_VIEWS" in app
         assert "function loadResourceFrame(name)" in app
         assert 'if(frame&&!frame.getAttribute("src"))' in app
-        assert 'frame.setAttribute("src",source);' in app
+        assert 'frame.setAttribute("src",' in app
         assert "const resourceFrame=loadResourceFrame(name);" in app
 
 

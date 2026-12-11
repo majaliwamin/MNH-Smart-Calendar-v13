@@ -10,7 +10,14 @@ from app.main import app
 from app.services import backup_service, mail_service
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.06-code-edit-v2"
+def _build():
+    import re
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'MNH_BUILD="([^"]+)"', html)
+    assert match, "frontend build marker missing"
+    return match.group(1)
+
+BUILD = _build()
 
 
 def _test_storage(monkeypatch, tmp_path):
