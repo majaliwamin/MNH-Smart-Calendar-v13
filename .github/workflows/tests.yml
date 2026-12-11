@@ -44,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/resources/stat8100_biostatistics_epidemiology_practical.ipynb frontend/resources/stat8100_practical_companion.html frontend/resources/stat8100_practical_results.json site/resources/stat8100_biostatistics_epidemiology_practical.ipynb site/resources/stat8100_practical_companion.html site/resources/stat8100_practical_results.json
+          git add frontend/resources/stat8100_biostatistics_epidemiology_practical.ipynb frontend/resources/stat8100_practical_companion.html frontend/resources/stat8100_practical_results.json site/resources/stat8100_biostatistics_epidemiology_practical.ipynb site/resources/stat8100_practical_companion.html site/resources/stat8100_practical_results.json site/css/app.css
           if ! git diff --cached --quiet; then
             git commit -m "Regenerate verified STAT 8100 companion resources"
             BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
