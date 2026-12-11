@@ -555,10 +555,10 @@ def test_companion_light_and_high_contrast_rendering_is_explicit():
     assert 'CanvasText' in companion
     assert 'data-companion-theme-btn="light"' in companion
     assert 'data-companion-theme-btn="dark"' in companion
-    assert '<body data-companion-theme="dark">' in companion
-    assert "let theme='dark';" in companion
-    assert "localStorage.getItem(themeKey)||'dark'" in companion
-    assert '<button type="button" data-companion-theme-btn="dark" class="active">Dark</button>' in companion
+    assert '<body data-companion-theme="light">' in companion
+    assert "let theme='light';" in companion
+    assert "localStorage.getItem(themeKey)||'light'" in companion
+    assert '<button type="button" data-companion-theme-btn="light" class="active">Light</button>' in companion
 
 
 def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
