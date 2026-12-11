@@ -378,7 +378,7 @@ def _verified_output(qid, results):
         '<div class="verified-output-wrap">'
         '<button class="notebook-output-toggle" type="button" '
         'aria-expanded="false" aria-controls="' + output_id + '">'
-        '▶ Show notebook output</button>'
+        '▶ Show code output</button>'
         '<pre id="' + output_id + '" class="verified-output" hidden>'
         + html.escape(text) + '</pre></div>'
     )
@@ -453,7 +453,7 @@ def _guide_html(qid, results):
     verified_output = _verified_output(qid, results)
     verified_output_section = (
         '<section class="card-section">'
-        '<h4>Verified output from the executed notebook</h4>'
+        '<h4>Verified code output from the executed notebook</h4>'
         + verified_output + '</section>'
         if verified_output else ""
     )
@@ -1003,7 +1003,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     if(!output)return;
     const open=output.hidden;
     output.hidden=!open;
-    button.textContent=open?'▼ Hide notebook output':'▶ Show notebook output';
+    button.textContent=open?'▼ Hide code output':'▶ Show code output';
     button.setAttribute('aria-expanded',String(open));
   }}));
   document.querySelectorAll('.mark-complete').forEach(btn=>btn.addEventListener('click',()=>{{
