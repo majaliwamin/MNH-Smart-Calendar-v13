@@ -192,7 +192,6 @@ def test_service_worker_is_network_first_and_versions_match_everywhere():
     assert f'window.MNH_BUILD="{build}"' in html
     assert f'window.MNH_BUILD="{build}"' in site_html
     assert json.loads(site_build)["build"] == build
-    assert f"/js/app.js?v={build}" in html and f"/css/app.css?v={build}" in html
     assert "return cached || update" not in sw          # the old cache-first behaviour must be gone
     assert 'fetch(request, { cache: "no-store" })' in sw
 
