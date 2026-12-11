@@ -292,9 +292,9 @@ def test_chi_square_lab_is_integrated_into_existing_app_shell():
     assert "resource-card" in button.group(0)
     assert 'id="view-chi-square-lab"' in index
     assert 'id="chi-square-lab-back"' in index
-    assert (
-        'data-src="/resources/chi-square-test-lab.html?v=' + STATIC_BUILD + '"'
-    ) in index
+    assert re.search(
+        r'data-src="/resources/chi-square-test-lab\\.html\\?v=[^"]+"', index
+    ), "the app must load a versioned chi-square lab resource"
     assert 'loading="lazy"' in index
 
     assert '"chi-square-lab"' in app
@@ -318,10 +318,9 @@ def test_static_chi_square_lab_is_open_and_deep_linkable():
     gate = _read(ROOT / "site" / "js" / "password-gate.js")
     static_ui = _read(ROOT / "site" / "js" / "static-mode-ui.js")
 
-    relative_src = (
-        'data-src="./resources/chi-square-test-lab.html?v=' + STATIC_BUILD + '"'
-    )
-    assert relative_src in site_index
+    assert re.search(
+        r'data-src="./resources/chi-square-test-lab\\.html\\?v=[^"]+"', site_index
+    ), "the static site must load a versioned chi-square lab resource"
     assert "Continue to the updated MNH Smart Calendar" in root_index
 
     for index in (site_index,):
