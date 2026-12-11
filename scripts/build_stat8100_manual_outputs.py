@@ -39,7 +39,40 @@ def build():
             continue
         execution_count = cell.get("execution_count")
         for output in cell.get("outputs", []):
-            if output.get("output_type") not in {"display_data", "execute_result"}:
+            output_type = output.get("output_type")
+            if output_type == "stream":
+                text = _text(output.get("text")).strip()
+                if text:
+                    name = output.get("name") or "stdout"
+                    label = "JupyterLab stderr output" if name == "stderr" else "JupyterLab output"
+                    signature = hashlib.sha256((name + "\n" + text).encode("utf-8")).hexdigest()
+                    if not any(item.get("_signature") == signature for item in questions[current]):
+                        questions[current].append({
+                            "kind": "text",
+                            "title": label,
+                            "text": text,
+                            "execution_count": execution_count,
+                            "_signature": signature,
+                        })
+                continue
+            if output_type == "error":
+                parts = [str(output.get("ename") or "").strip(), str(output.get("evalue") or "").strip()]
+                tb = output.get("traceback")
+                if isinstance(tb, list) and tb:
+                    parts.append("\n".join(str(x) for x in tb))
+                text = "\n".join([part for part in parts if part]).strip()
+                if text:
+                    signature = hashlib.sha256(("error\n" + text).encode("utf-8")).hexdigest()
+                    if not any(item.get("_signature") == signature for item in questions[current]):
+                        questions[current].append({
+                            "kind": "text",
+                            "title": "JupyterLab error output",
+                            "text": text,
+                            "execution_count": execution_count,
+                            "_signature": signature,
+                        })
+                continue
+            if output_type not in {"display_data", "execute_result"}:
                 continue
             data = output.get("data") or {}
             plain = _text(data.get("text/plain")).strip()

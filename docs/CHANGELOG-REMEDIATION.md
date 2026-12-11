@@ -98,7 +98,7 @@ The existing analytics implementation and dashboard calculations were retained. 
 ## v46 (26 Nov 2026) — browser glitch cleanup
 
 - The EXAMS client no longer requests the private question bank for guests. Previously the request returned 403 and logged a console error on every load even though the question-bank card is hidden; the request is now gated on `exams.question.manage`.
-- Repaired double-encoded text in the app shell and CRARA classroom title (`â€”`, `â€“`, `â€¦`, `â€™`), so the page title, labels and option text render as proper em dashes, en dashes, ellipses and apostrophes.
+- Repaired double-encoded text in the app shell and CRARA classroom title (`—`, `–`, `…`, `’`), so the page title, labels and option text render as proper em dashes, en dashes, ellipses and apostrophes.
 - Build metadata moved to `2026.11.26-exams-deeplink-v3`; generated glossary and local-knowledge artifacts were regenerated.
 
 ## v47 (26 Nov 2026) — direct EXAMS link

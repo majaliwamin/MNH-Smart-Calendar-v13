@@ -442,13 +442,13 @@ def analytics(year: int | None = None):
             sessions.append({"code": code, "day": day, "minutes": end - start, "status": status, "mode": mode})
 
     def code_key(value):
-        text = str(value or "").replace("\ufffd", "–").replace("â€“", "–").replace("â€”", "—")
+        text = str(value or "").replace("\ufffd", "–").replace("–", "–").replace("—", "—")
         text = re.sub(r"\s*[-\u2013\u2014]\s*", "-", text)
         return re.sub(r"\s+", " ", text).strip().casefold()
 
     module_records = {}
     for code, data in modules.items():
-        display = str(code).replace("\ufffd", "–").replace("â€“", "–").replace("â€”", "—")
+        display = str(code).replace("\ufffd", "–").replace("–", "–").replace("—", "—")
         module_records.setdefault(code_key(code), {"code": display, "data": data})
 
     def module_for(code):

@@ -179,7 +179,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Windows Python + JupyterLab setup<small>No installation assumed Â· Beginner-friendly Â· Free software only</small></div>
+  <div class="brand">Windows Python + JupyterLab setup<small>No installation assumed · Beginner-friendly · Free software only</small></div>
   <a class="start-link" href="#phase-1">Start at Phase 1</a>
 </header>
 
@@ -236,7 +236,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
     </div>
 
     <a class="download-btn" id="mnh-download-python-manager" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">&#8595;</span></a>
-    <ol class="roadmap" aria-label="Tutorial phases â€” tap any phase to jump to it">
+    <ol class="roadmap" aria-label="Tutorial phases — tap any phase to jump to it">
       <li><a href="#phase-1"><b>01</b> Download Python Manager</a></li>
       <li><a href="#phase-2"><b>02</b> Install Python Manager</a></li>
       <li><a href="#phase-3"><b>03</b> Install &amp; verify Python</a></li>
@@ -267,7 +267,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
 
   <section class="phase" id="phase-1">
     <div class="phase-head"><span class="phase-no">1</span><div><h2>Download Python Manager</h2><p class="phase-lead">Start here. You do not need Python or JupyterLab yet.</p></div></div>
-    <a class="download-btn" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">â†“</span></a>
+    <a class="download-btn" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">↓</span></a>
     <ol class="steps">
       <li>Click the <strong>DOWNLOAD PYTHON MANAGER (WINDOWS)</strong> button above.</li>
       <li>Wait for the download to complete. The package is about 100&nbsp;MB, so it may take a minute.</li>
@@ -275,24 +275,24 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
       <li>Confirm the downloaded file is named <span class="file">python-manager-26.4.msix</span>.</li>
     </ol>
     <div class="illus" aria-label="Illustration of a Windows browser downloading python-manager-26.4.msix">
-      <div class="illus-title">Illustration â€” browser download in Windows</div>
+      <div class="illus-title">Illustration — browser download in Windows</div>
       <div class="fake-browser">
         <div class="fake-bar"><span class="dots"><i></i><i></i><i></i></span><span class="fake-url">www.python.org/ftp/python/pymanager/python-manager-26.4.msix</span></div>
         <div class="fake-browser-body">
           <div class="fake-page"><b>Python install manager</b><span>Official Python.org Windows package. Your browser downloads the MSIX file.</span></div>
-          <div class="fake-download"><b>python-manager-26.4.msix</b><div class="fake-bar-line"><i></i></div><small>Download complete Â· Open file</small></div>
+          <div class="fake-download"><b>python-manager-26.4.msix</b><div class="fake-bar-line"><i></i></div><small>Download complete · Open file</small></div>
         </div>
       </div>
     </div>
     <div class="note"><strong>Why this file?</strong> Python Manager is the tool that installs and manages Python versions on Windows. It is not the same as a full Python runtime; you will install the runtime in Phase 3.</div>
-    <details class="fix"><summary>If the download does not appear</summary><div class="fix-body"><ul><li>Open your browserâ€™s Downloads list (<span class="kbd">Ctrl</span>&nbsp;+&nbsp;<span class="kbd">J</span> in most browsers).</li><li>Check that the file name is exactly <span class="file">python-manager-26.4.msix</span>. Some browsers add <span class="file">(1)</span> when a file is downloaded twice.</li><li>If your browser blocks the file, choose <strong>Keep</strong> only if the address is <strong>python.org</strong>.</li></ul></div></details>
+    <details class="fix"><summary>If the download does not appear</summary><div class="fix-body"><ul><li>Open your browser's Downloads list (<span class="kbd">Ctrl</span>&nbsp;+&nbsp;<span class="kbd">J</span> in most browsers).</li><li>Check that the file name is exactly <span class="file">python-manager-26.4.msix</span>. Some browsers add <span class="file">(1)</span> when a file is downloaded twice.</li><li>If your browser blocks the file, choose <strong>Keep</strong> only if the address is <strong>python.org</strong>.</li></ul></div></details>
   </section>
 
   <section class="phase" id="phase-2">
     <div class="phase-head"><span class="phase-no">2</span><div><h2>Install Python Manager</h2><p class="phase-lead">Locate the downloaded file and install it. Method A is the easiest option for beginners.</p></div></div>
     <div class="two-col">
       <div class="method primary">
-        <span class="pill">Method A Â· Recommended</span>
+        <span class="pill">Method A · Recommended</span>
         <h3>Graphical installation</h3>
         <ol class="steps">
           <li>Open <strong>Downloads</strong> in File Explorer (<span class="kbd">Win</span>&nbsp;+&nbsp;<span class="kbd">E</span>, then choose Downloads).</li>
@@ -303,15 +303,15 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
         </ol>
       </div>
       <div class="method">
-        <span class="pill secondary">Method B Â· Optional</span>
+        <span class="pill secondary">Method B · Optional</span>
         <h3>PowerShell installation</h3>
         <p>Use this only if you prefer a command. It assumes the installer is in your Downloads folder.</p>
         <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-install-manager">Copy</button></div><pre><code id="cmd-install-manager">Add-AppxPackage "$HOME\Downloads\python-manager-26.4.msix"</code></pre></div>
       </div>
     </div>
     <div class="illus" aria-label="Illustration of Downloads folder containing python-manager-26.4.msix">
-      <div class="illus-title">Illustration â€” find the installer in Downloads</div>
-      <div class="fake-folder"><span class="folder-icon" aria-hidden="true">ðŸ“</span><span class="file-icon">python-manager-26.4.msix</span><span class="arrow" aria-hidden="true">â†—</span><span>Double-click, then choose <strong>Install</strong></span></div>
+      <div class="illus-title">Illustration — find the installer in Downloads</div>
+      <div class="fake-folder"><span class="folder-icon" aria-hidden="true">📁</span><span class="file-icon">python-manager-26.4.msix</span><span class="arrow" aria-hidden="true">↗</span><span>Double-click, then choose <strong>Install</strong></span></div>
     </div>
     <details class="fix"><summary>If the installer will not open</summary><div class="fix-body"><ul><li>Confirm Windows App Installer is available. On Windows 11, MSIX packages normally open with App Installer.</li><li>Move the file from a cloud-synced folder to your local Downloads folder and try again.</li><li>If you used Method B, check the exact spelling of <span class="file">python-manager-26.4.msix</span>.</li></ul></div></details>
   </section>
@@ -327,7 +327,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
     <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-py-version">Copy</button></div><pre><code id="cmd-py-version">py --version</code></pre></div>
     <div class="note"><strong>What the output means.</strong> You should see something like <span class="file">Python 3.14.0</span>. The exact number may be different. It simply tells you which Python version the <span class="kbd">py</span> launcher found. If you see a version number, Python is ready.</div>
     <div class="warn"><strong>If Python is not installed:</strong> return to Python Manager, install a Python runtime, then run <span class="kbd">py --version</span> again. Do not continue until this command prints a version.</div>
-    <details class="fix"><summary>Troubleshooting <span class="kbd">py --version</span></summary><div class="fix-body"><ul><li><strong>Opening the Microsoft Store:</strong> open Settings â†’ Apps â†’ Advanced app settings â†’ App execution aliases, and turn off theStore aliases for Python, then try again.</li><li><strong>â€œpy is not recognisedâ€:</strong> close and reopen PowerShell, confirm Python Manager installed a runtime, and check that a Python runtime is selected in the manager.</li><li><strong>Old launcher conflict:</strong> if the manager reports a conflicting launcher, follow its guidance rather than guessing a path. You do not need to search installation folders manually.</li></ul></div></details>
+    <details class="fix"><summary>Troubleshooting <span class="kbd">py --version</span></summary><div class="fix-body"><ul><li><strong>Opening the Microsoft Store:</strong> open Settings → Apps → Advanced app settings → App execution aliases, and turn off theStore aliases for Python, then try again.</li><li><strong>“py is not recognised”:</strong> close and reopen PowerShell, confirm Python Manager installed a runtime, and check that a Python runtime is selected in the manager.</li><li><strong>Old launcher conflict:</strong> if the manager reports a conflicting launcher, follow its guidance rather than guessing a path. You do not need to search installation folders manually.</li></ul></div></details>
   </section>
 
   <section class="phase" id="phase-4">
@@ -340,7 +340,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
       <li>Wait for the installation to complete. Text will scroll while packages are downloaded and installed.</li>
     </ol>
     <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-install-jupyterlab">Copy</button></div><pre><code id="cmd-install-jupyterlab">py -m pip install jupyterlab</code></pre></div>
-    <div class="note"><strong>In simple language:</strong> <span class="kbd">py</span> chooses the Python you verified, <span class="kbd">-m pip</span> runs Pythonâ€™s package installer, and <strong>jupyterlab</strong> is the notebook application plus the packages it needs.</div>
+    <div class="note"><strong>In simple language:</strong> <span class="kbd">py</span> chooses the Python you verified, <span class="kbd">-m pip</span> runs Python's package installer, and <strong>jupyterlab</strong> is the notebook application plus the packages it needs.</div>
     <details class="fix"><summary>If installation fails</summary><div class="fix-body"><ul><li>Read the last error message in PowerShell before repeating the command. It usually names the real problem.</li><li>Confirm <span class="kbd">py --version</span> still works.</li><li>If you see a permission message, install into your user environment or ask your device administrator. Do not disable security settings.</li><li>If your network blocks package downloads, check the proxy or network settings, then repeat <span class="kbd">py -m pip install jupyterlab</span>.</li><li>When the error mentions pip itself, try <span class="kbd">py -m pip install --upgrade pip</span> and then repeat the JupyterLab command.</li></ul></div></details>
   </section>
 
@@ -365,7 +365,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
       <li>Return to the Windows Desktop.</li>
       <li>Locate the newly created <strong>JupyterLab</strong> shortcut.</li>
     </ol>
-    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell Â· single copy-and-paste command</span><button class="copy" type="button" data-copy="cmd-shortcut">Copy</button></div><pre><code id="cmd-shortcut">$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut("$env:USERPROFILE\Desktop\JupyterLab.lnk"); $s.TargetPath = (Get-Command py).Source; $s.Arguments = '-m jupyter lab'; $s.WorkingDirectory = "$env:USERPROFILE\Desktop"; $s.Save()</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · single copy-and-paste command</span><button class="copy" type="button" data-copy="cmd-shortcut">Copy</button></div><pre><code id="cmd-shortcut">$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut("$env:USERPROFILE\Desktop\JupyterLab.lnk"); $s.TargetPath = (Get-Command py).Source; $s.Arguments = '-m jupyter lab'; $s.WorkingDirectory = "$env:USERPROFILE\Desktop"; $s.Save()</code></pre></div>
     <div class="note">
       <strong>What the command does:</strong>
       <ul>
@@ -378,11 +378,11 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
       </ul>
     </div>
     <div class="illus" aria-label="Illustration of a JupyterLab shortcut on the Windows Desktop">
-      <div class="illus-title">Illustration â€” JupyterLab Desktop shortcut</div>
+      <div class="illus-title">Illustration — JupyterLab Desktop shortcut</div>
       <div class="fake-desktop"><div class="shortcut"><span class="shortcut-icon" aria-hidden="true">J</span><span>JupyterLab</span></div></div>
     </div>
     <div class="warn"><strong>If your Desktop is redirected to OneDrive:</strong> the command above uses <span class="file">$env:USERPROFILE\Desktop</span>. If the shortcut does not appear where you expect, use this alternative that asks Windows for the real Desktop location:</div>
-    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell Â· OneDrive-aware alternative</span><button class="copy" type="button" data-copy="cmd-shortcut-onedrive">Copy</button></div><pre><code id="cmd-shortcut-onedrive">$desktop = [Environment]::GetFolderPath('Desktop'); $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut("$desktop\JupyterLab.lnk"); $s.TargetPath = (Get-Command py).Source; $s.Arguments = '-m jupyter lab'; $s.WorkingDirectory = $desktop; $s.Save()</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · OneDrive-aware alternative</span><button class="copy" type="button" data-copy="cmd-shortcut-onedrive">Copy</button></div><pre><code id="cmd-shortcut-onedrive">$desktop = [Environment]::GetFolderPath('Desktop'); $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut("$desktop\JupyterLab.lnk"); $s.TargetPath = (Get-Command py).Source; $s.Arguments = '-m jupyter lab'; $s.WorkingDirectory = $desktop; $s.Save()</code></pre></div>
     <details class="fix"><summary>If the shortcut is missing</summary><div class="fix-body"><ul><li>Look on the Desktop and in the OneDrive Desktop folder if you use OneDrive folder backup.</li><li>Run <span class="kbd">Get-Command py</span> in PowerShell. If it prints nothing, return to Phase 3.</li><li>Check Windows Defender or antivirus notifications; allow the shortcut if it was quarantined.</li><li>Run the OneDrive-aware alternative above.</li><li>Refresh the Desktop with <span class="kbd">F5</span>.</li></ul></div></details>
   </section>
 
@@ -396,7 +396,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
       <li>Keep the PowerShell window running while JupyterLab is active. Closing it stops the JupyterLab server.</li>
     </ol>
     <div class="note"><strong>Alternative launch command.</strong> Only use this if the shortcut is unavailable: <span class="kbd">py -m jupyter lab</span>. The Desktop shortcut remains the primary method.</div>
-    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell Â· alternative only</span><button class="copy" type="button" data-copy="cmd-launch-jupyterlab">Copy</button></div><pre><code id="cmd-launch-jupyterlab">py -m jupyter lab</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · alternative only</span><button class="copy" type="button" data-copy="cmd-launch-jupyterlab">Copy</button></div><pre><code id="cmd-launch-jupyterlab">py -m jupyter lab</code></pre></div>
     <details class="fix"><summary>If the browser does not open</summary><div class="fix-body"><ul><li>Look in the PowerShell window for a link beginning with <span class="file">http://localhost:8888/lab</span> and copy it into your browser.</li><li>Jupyter may choose another port if 8888 is busy. Always use the link printed in the PowerShell window.</li><li>Keep PowerShell open while you work; the browser tab relies on that running process.</li></ul></div></details>
   </section>
 
@@ -404,24 +404,24 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
     <div class="phase-head"><span class="phase-no">8</span><div><h2>Create a new Python notebook</h2><p class="phase-lead">A notebook lets you run small pieces of Python code one at a time.</p></div></div>
     <ol class="steps">
       <li>Open JupyterLab from the Desktop shortcut.</li>
-      <li>Locate the <strong>Launcher</strong>. If it is not visible, choose <strong>File â†’ New Launcher</strong>.</li>
+      <li>Locate the <strong>Launcher</strong>. If it is not visible, choose <strong>File → New Launcher</strong>.</li>
       <li>Under <strong>Notebook</strong>, click <strong>Python 3</strong> or <strong>Python 3 (ipykernel)</strong>.</li>
       <li>Wait for the notebook to open.</li>
       <li>Rename the notebook to <span class="file">Biostatistics_Practical.ipynb</span>.</li>
     </ol>
-    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code Â· test cell</span><button class="copy" type="button" data-copy="cmd-test-cell">Copy</button></div><pre><code id="cmd-test-cell">print("JupyterLab is working!")</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · test cell</span><button class="copy" type="button" data-copy="cmd-test-cell">Copy</button></div><pre><code id="cmd-test-cell">print("JupyterLab is working!")</code></pre></div>
     <p>Press <span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">Enter</span> to run the cell. You should see <span class="file">JupyterLab is working!</span> underneath it.</p>
     <div class="illus" aria-label="Illustration of a notebook running the test cell">
-      <div class="illus-title">Illustration â€” working notebook cell</div>
+      <div class="illus-title">Illustration — working notebook cell</div>
       <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [1]:</span><code>print("JupyterLab is working!")</code></div><div class="nb-out">JupyterLab is working!</div></div>
     </div>
     <div class="note"><strong>Extra package for CSV files:</strong> the next phase uses <strong>pandas</strong>. If it is not installed yet, run this once in PowerShell and then restart the notebook kernel: <span class="kbd">py -m pip install pandas</span>.</div>
-    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell Â· only if pandas is missing</span><button class="copy" type="button" data-copy="cmd-install-pandas">Copy</button></div><pre><code id="cmd-install-pandas">py -m pip install pandas</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · only if pandas is missing</span><button class="copy" type="button" data-copy="cmd-install-pandas">Copy</button></div><pre><code id="cmd-install-pandas">py -m pip install pandas</code></pre></div>
   </section>
 
   <section class="phase" id="phase-9">
     <div class="phase-head"><span class="phase-no">9</span><div><h2>Read a CSV file using the graphical file selector</h2><p class="phase-lead">You can browse to several CSV files at once with a Windows dialog. You do not need to know or type the file paths.</p></div></div>
-    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code Â· complete cell</span><button class="copy" type="button" data-copy="cmd-csv-selector">Copy</button></div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range. Each selected file is shown by its green clickable name and loaded into <code>dataframes</code>.</p><p>Loaded 2 CSV file(s). df is bp_paired.csv; use dataframes[name] for every selected table.</p><code id="cmd-csv-selector">import os
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · complete cell</span><button class="copy" type="button" data-copy="cmd-csv-selector">Copy</button></div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range. Each selected file is shown by its green clickable name and loaded into <code>dataframes</code>.</p><p>Loaded 2 CSV file(s). df is bp_paired.csv; use dataframes[name] for every selected table.</p><code id="cmd-csv-selector">import os
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
@@ -465,7 +465,7 @@ else:
     df = None
     print("No file selected.")</code></pre></div>
     <div class="illus" aria-label="Expected notebook output showing each selected CSV file name in green">
-      <div class="illus-title">Expected output â€” green, clickable file names and first rows for every selected file</div>
+      <div class="illus-title">Expected output — green, clickable file names and first rows for every selected file</div>
       <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>display(HTML("File selected in this cell: &lt;a ...&gt;bp_paired.csv&lt;/a&gt;"))</code></div><div class="nb-out">File selected in this cell: <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a></div><div class="nb-out">[first five rows of bp_paired.csv appear here]</div></div>
     </div>
     <ol class="steps">
@@ -494,7 +494,7 @@ else:
       </ul>
     </div>
     <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog">
-      <div class="illus-title">Illustration â€” Windows file selector</div>
+      <div class="illus-title">Illustration — Windows file selector</div>
       <div class="fake-dialog"><div class="fake-bar"><strong>Select a CSV file</strong><span class="fake-url">Look in: My Documents</span></div><div class="dialog-body"><aside>Desktop<br>Downloads<br>Documents<br>This PC</aside><main><div class="file-row">bp_paired.csv</div></main></div><div class="dialog-buttons"><span>Open</span><span>Cancel</span></div></div>
     </div>
     <details class="fix"><summary>If the selector fails or still appears behind JupyterLab</summary><div class="fix-body"><ul><li>Rerun the complete updated cell; older copies did not force the dialog to the front.</li><li>Click once inside the notebook cell before running it so Windows gives focus to JupyterLab.</li><li>If the dialog still opens behind, press <span class="kbd">Alt</span>+<span class="kbd">Tab</span> or click <strong>Select a CSV file</strong> on the Windows taskbar; do not minimize JupyterLab.</li><li>If you see <span class="file">SyntaxError: invalid syntax</span>, check the first line is <span class="file">import pandas as pd</span>, not <span class="file">mport pandas as pd</span>.</li><li>If the green file-name link does not open, the file is still selected and displayed; save the notebook in the same folder as the CSV file for the link to work.</li><li>If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing a CSV file.</li><li>If you see <span class="file">ModuleNotFoundError: pandas</span>, run <span class="kbd">py -m pip install pandas</span>, then restart the kernel and run the cell again.</li><li>If <span class="file">tkinter</span> is missing, reinstall Python from Python Manager with the standard optional components, then restart JupyterLab.</li><li>For a very large CSV file, the first read may take a few seconds. Wait for the output before running the next cell.</li></ul></div></details>
@@ -521,7 +521,7 @@ else:
 
     <h3>Examine the data structure</h3>
     <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-info">Copy</button></div><pre><code id="cmd-info">df.info()</code></pre></div>
-    <p>This shows each columnâ€™s data type and how many non-missing values it has. In epidemiology data, it can reveal that a date column was read as text or that birthweight was read as a number.</p>
+    <p>This shows each column's data type and how many non-missing values it has. In epidemiology data, it can reveal that a date column was read as text or that birthweight was read as a number.</p>
 
     <h3>Count missing values</h3>
     <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-isnull">Copy</button></div><pre><code id="cmd-isnull">df.isnull().sum()</code></pre></div>
@@ -532,7 +532,7 @@ else:
     <p>This summarises numeric columns with count, mean, standard deviation, minimum, quartiles and maximum. In a clinical dataset it can show average maternal age, the range of haemoglobin values, or the spread of neonatal birthweight.</p>
 
     <h3>Reusable copy and export helper for any output</h3>
-    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell Â· define once</span><button class="copy" type="button" data-copy="cmd-output-helper">Copy</button></div><pre><code id="cmd-output-helper">from IPython.display import HTML, display
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell · define once</span><button class="copy" type="button" data-copy="cmd-output-helper">Copy</button></div><pre><code id="cmd-output-helper">from IPython.display import HTML, display
 import base64
 import io
 import json
@@ -645,7 +645,7 @@ def show_output(obj, name="result"):
 </code></pre></div>
     <p>JupyterLab does not run a separate Javascript display output. This helper puts its script inside the HTML output, so the buttons work in a cell you run yourself. Run this cell once near the top of your notebook. After that, use <span class="file">show_output(anything, "name")</span> instead of <span class="file">display(anything)</span>. It adds the same two icons to tables, figures and text: clipboard to copy, down-arrow to export. Tables export as CSV, figures as PNG, and other text as TXT. If a figure copy is not allowed by your browser, use the export icon to save the PNG.</p>
     <div class="illus" aria-label="Illustration of reusable copy and export icons on a table and a graph">
-      <div class="illus-title">Illustration â€” same icons on any generated output</div>
+      <div class="illus-title">Illustration — same icons on any generated output</div>
       <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div>
         <div class="nb-cell"><span>In [ ]:</span><code>show_output(df.head(), "first_five")</code></div>
         <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
@@ -668,7 +668,7 @@ show_output(summary, "summary_table")</code></pre></div>
     <p>Run the helper cell once first. Then run this cell after <span class="file">df</span> exists. Variables appear as rows, statistics as columns, with the table rules used in scientific papers. The helper places the clipboard and export icons at the top right; the down-arrow exports <span class="file">summary_table.csv</span>.</p>
     <p>JupyterLab runs embedded scripts in HTML output from cells you run yourself. If you open a notebook downloaded from someone else, trust the notebook or re-run the helper cell and this cell before using the icons.</p>
     <div class="illus" aria-label="Illustration of publication-style summary table with copy and export icons">
-      <div class="illus-title">Illustration â€” publication-style table with copy and export icons</div>
+      <div class="illus-title">Illustration — publication-style table with copy and export icons</div>
       <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>show_output(summary, "summary_table")</code></div>
         <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
         <table class="pub-table"><thead><tr><th>variable</th><th>n_non_missing</th><th>n_missing</th><th>mean</th><th>sd</th><th>median</th><th>IQR</th></tr></thead><tbody><tr><td>age</td><td>400</td><td>0</td><td>26.010</td><td>5.878</td><td>26.000</td><td>8.000</td></tr><tr><td>bmi</td><td>390</td><td>10</td><td>22.733</td><td>3.858</td><td>22.400</td><td>5.650</td></tr><tr><td>hb</td><td>382</td><td>18</td><td>11.487</td><td>1.415</td><td>11.500</td><td>1.975</td></tr><tr><td>gest_age</td><td>400</td><td>0</td><td>38.560</td><td>2.458</td><td>39.200</td><td>1.900</td></tr><tr><td>birthweight</td><td>400</td><td>0</td><td>3046.892</td><td>442.437</td><td>3040.500</td><td>561.750</td></tr></tbody></table>
@@ -676,7 +676,7 @@ show_output(summary, "summary_table")</code></pre></div>
     </div>
 
     <div class="illus" aria-label="Illustration of a displayed DataFrame with five rows">
-      <div class="illus-title">Illustration â€” first rows displayed in JupyterLab</div>
+      <div class="illus-title">Illustration — first rows displayed in JupyterLab</div>
       <table class="df-preview"><tr><th></th><th>facility</th><th>age</th><th>gestational_age_weeks</th><th>birthweight_g</th></tr><tr><td>0</td><td>Central</td><td>27</td><td>39</td><td>3100</td></tr><tr><td>1</td><td>Rural A</td><td>31</td><td>38</td><td>2850</td></tr><tr><td>2</td><td>Central</td><td>24</td><td>40</td><td>3300</td></tr><tr><td>3</td><td>Rural B</td><td>29</td><td>37</td><td>2700</td></tr><tr><td>4</td><td>Central</td><td>35</td><td>39</td><td>3050</td></tr></table>
     </div>
     <details class="fix"><summary>If a command does not work</summary><div class="fix-body"><ul><li>Run the CSV selection cell again first. The name <span class="file">df</span> only exists after that cell has run successfully.</li><li>Make sure you are using a notebook code cell, not a PowerShell prompt.</li><li>If a column name is misspelled, check the output of <span class="file">df.columns</span>.</li><li>If the copy or export icons do not work, run the helper cell again, then re-run the output cell in your own notebook; HTML output with embedded scripts from a notebook opened from another person must be trusted first.</li><li>Restart the kernel and run the cells from top to bottom if results look out of order.</li></ul></div></details>
@@ -685,24 +685,24 @@ show_output(summary, "summary_table")</code></pre></div>
   <section class="phase" id="phase-11">
     <div class="phase-head"><span class="phase-no">11</span><div><h2>Final checklist</h2><p class="phase-lead">You have completed the workflow when every item below is true.</p></div></div>
     <div class="final-check">
-      <div><b>âœ“</b> Python Manager installed</div>
-      <div><b>âœ“</b> <span class="kbd">py --version</span> prints a version</div>
-      <div><b>âœ“</b> <span class="kbd">py -m pip show jupyterlab</span> shows package details</div>
-      <div><b>âœ“</b> JupyterLab shortcut on the Desktop</div>
-      <div><b>âœ“</b> JupyterLab opens from the shortcut</div>
-      <div><b>âœ“</b> <span class="file">Biostatistics_Practical.ipynb</span> created</div>
-      <div><b>âœ“</b> Test cell printed its message</div>
-      <div><b>âœ“</b> CSV selected with the Windows dialog</div>
-      <div><b>âœ“</b> <span class="file">df</span> contains your dataset</div>
-      <div><b>âœ“</b> Inspection cells ran</div>
-      <div><b>âœ“</b> Reusable copy and export helper added for tables, figures and text</div>
+      <div><b>✓</b> Python Manager installed</div>
+      <div><b>✓</b> <span class="kbd">py --version</span> prints a version</div>
+      <div><b>✓</b> <span class="kbd">py -m pip show jupyterlab</span> shows package details</div>
+      <div><b>✓</b> JupyterLab shortcut on the Desktop</div>
+      <div><b>✓</b> JupyterLab opens from the shortcut</div>
+      <div><b>✓</b> <span class="file">Biostatistics_Practical.ipynb</span> created</div>
+      <div><b>✓</b> Test cell printed its message</div>
+      <div><b>✓</b> CSV selected with the Windows dialog</div>
+      <div><b>✓</b> <span class="file">df</span> contains your dataset</div>
+      <div><b>✓</b> Inspection cells ran</div>
+      <div><b>✓</b> Reusable copy and export helper added for tables, figures and text</div>
     </div>
     <div class="note"><strong>Remember:</strong> all tools here are free. You never had to buy software, search installation folders manually, or type a CSV file path.</div>
   </section>
 
   <footer>
-    Official references: <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">Python on Windows</a> Â·
-    <a href="https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html" target="_blank" rel="noopener">JupyterLab installation</a> Â·
+    Official references: <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">Python on Windows</a> ·
+    <a href="https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html" target="_blank" rel="noopener">JupyterLab installation</a> ·
     <a href="https://pandas.pydata.org/docs/getting_started/index.html" target="_blank" rel="noopener">pandas getting started</a>.
     This tutorial is a static teaching guide; commands run on your own Windows computer.
   </footer>
@@ -725,7 +725,7 @@ show_output(summary, "summary_table")</code></pre></div>
         if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text)}
         else{fallbackCopy(text)}
       }catch(e){fallbackCopy(text)}
-      var old=btn.textContent;btn.textContent='Copied âœ“';btn.classList.add('done');
+      var old=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('done');
       setTimeout(function(){btn.textContent=old;btn.classList.remove('done')},1400);
     });
   });
