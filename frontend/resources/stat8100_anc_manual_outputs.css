@@ -1,0 +1,35 @@
+.anc-output-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:12px;padding:5px 11px;border:0;border-radius:999px;background:linear-gradient(135deg,#1769aa,#6d45b5);color:#fff;font:700 12px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 7px rgba(15,65,120,.22)}
+.anc-output-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.anc-output-button:focus-visible,.anc-output-panel button:focus-visible,.anc-output-panel input:focus-visible,.anc-output-panel textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.anc-output-overlay{position:fixed;inset:0;z-index:99990;display:flex;justify-content:flex-end;background:rgba(3,10,22,.58);backdrop-filter:blur(2px)}
+.anc-output-overlay[hidden]{display:none}
+.anc-output-panel{width:min(50vw,760px);min-width:380px;height:100%;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#14263b);border-left:1px solid var(--line,#d8e1ec);box-shadow:-18px 0 48px rgba(0,0,0,.25);overflow:hidden}
+.anc-output-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;background:linear-gradient(125deg,#082f6b,#0d5b9f);color:#fff}
+.anc-output-heading h2{margin:0;color:#fff;font-size:1.2rem}
+.anc-output-subtitle{margin:4px 0 0;color:#dceafa;font-size:.82rem}
+.anc-output-close{flex:0 0 36px;width:36px;height:36px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.anc-output-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line,#d8e1ec);background:var(--pale,#eaf3fc)}
+.anc-output-toolbar button,.anc-output-add button,.anc-output-remove{border:0;border-radius:7px;padding:8px 11px;font:650 12px/1.25 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.anc-output-unlock{background:#6d45b5;color:#fff}
+.anc-output-status{font-size:12px;color:var(--muted,#586b80)}
+.anc-output-status[data-state=error]{color:#b42318}
+.anc-output-content{flex:1;min-height:0;overflow:auto;padding:16px;background:var(--bg,#f4f7fb)}
+.anc-output-item{margin:0 0 13px;padding:13px;border:1px solid var(--line,#d8e1ec);border-radius:10px;background:var(--card,#fff);box-shadow:0 2px 8px rgba(15,35,60,.06)}
+.anc-output-item-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
+.anc-output-item-head strong{font-size:.9rem;color:var(--blue,#0b4f8a)}
+.anc-output-cell{flex:0 0 auto;color:var(--muted,#586b80);font-size:11px}
+.anc-output-text{margin:0;max-height:480px;overflow:auto;padding:12px;border-radius:7px;background:#0d1726;color:#e6edf7;font:12px/1.55 Consolas,"Cascadia Code",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.anc-output-image{display:block;width:auto;max-width:100%;height:auto;margin:4px auto;border-radius:5px}
+.anc-output-empty{padding:20px;border:1px dashed var(--line,#d8e1ec);border-radius:9px;text-align:center;color:var(--muted,#586b80)}
+.anc-output-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding:12px;border:1px dashed var(--line,#d8e1ec);border-radius:9px;background:var(--card,#fff)}
+.anc-output-add-text{background:#1769aa;color:#fff}
+.anc-output-save{background:#167447;color:#fff}
+.anc-output-lock{background:#46566a;color:#fff}
+.anc-output-add-image{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:7px;background:#7c4d9e;color:#fff;font-size:12px;font-weight:650;cursor:pointer}
+.anc-output-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.anc-output-edit-title{display:block;width:100%;margin:4px 0 8px;padding:8px;border:1px solid var(--line,#d8e1ec);border-radius:6px;background:var(--bg,#f4f7fb);color:var(--ink,#14263b);font:600 13px "Segoe UI",Arial,sans-serif}
+.anc-output-edit-text{display:block;width:100%;min-height:110px;resize:vertical;padding:10px;border:1px solid var(--line,#d8e1ec);border-radius:7px;background:#0d1726;color:#e6edf7;font:12px/1.55 Consolas,"Cascadia Code",monospace}
+.anc-output-remove{margin-top:8px;background:#a52b37;color:#fff}
+.anc-output-open,.anc-output-open body{overflow:hidden}
+@media(max-width:650px){.anc-output-panel{width:100vw;min-width:0}.anc-output-header{padding:14px}.anc-output-content{padding:10px}.anc-output-toolbar{padding:9px 10px}.anc-output-item{padding:10px}.anc-output-button{margin-left:7px;padding:5px 9px}}
+@media(prefers-reduced-motion:reduce){.anc-output-button{transition:none;transform:none}}
