@@ -3284,3 +3284,38 @@ body.resources-view .res-link,body.resources-view .res-del,body.resources-view .
 body.resources-view .resources-upload-form{background:#f8fbff;border-color:#d5e0ed}
 body.resources-view .resources-upload-form h3{color:#17385e}
 body.resources-view .resource-card-actions .primary,body.resources-view .resources-upload-form .primary{background:#315f9b;border-color:#315f9b;color:#fff}
+
+
+/* White-theme contrast corrections: keep labels and icons legible on light surfaces. */
+body[data-theme="white"] .hd-tab{color:#172b45!important}
+body[data-theme="white"] .hd-tab .ic{color:#17427a!important}
+body[data-theme="white"] .hd-tab.active{color:#fff!important}
+body[data-theme="white"] .hd-tab.active .ic{color:#fff!important}
+body[data-theme="white"] .hd-tab:hover{background:#e8eef6!important;border-color:#b5c4d6}
+body[data-theme="white"] .hd-tab.active:hover{background:#17427a!important}
+body[data-theme="white"] .hd-today .t1{color:#172b45!important}
+body[data-theme="white"] .hd-today .t2{color:#17427a!important}
+body[data-theme="white"] .hd-theme-btn{color:#17427a!important}
+body[data-theme="white"] .hd-bell{color:#17427a!important}
+body[data-theme="white"] .hd-user{color:#172b45!important}
+body[data-theme="white"] .hd-user .menu-icon{color:#17427a!important;background:#edf2f8!important;border-color:#9eafc3!important}
+body[data-theme="white"] .ic{color:#17427a}
+body[data-theme="white"] .site-header .ic-gold{color:#17427a!important}
+body[data-theme="white"] .site-header svg[stroke="currentColor"],
+body[data-theme="white"] .site-header svg [stroke="currentColor"]{stroke:currentColor}
+body[data-theme="white"] .note,
+body[data-theme="white"] .status,
+body[data-theme="white"] .footer,
+body[data-theme="white"] .muted,
+body[data-theme="white"] .lead{color:#34445a!important}
+body[data-theme="white"] .theme-picker .theme-choice{color:#172b45!important}
+body[data-theme="white"] .theme-picker .theme-choice[aria-pressed="true"]{background:#e5edf7!important;color:#123d70!important}
+body[data-theme="white"] .theme-picker .theme-swatch{border:1px solid #64748b}
+body[data-theme="white"] .resource-card svg,
+body[data-theme="white"] .resource-item svg,
+body[data-theme="white"] .resource-group svg,
+body[data-theme="white"] .resource-section svg,
+body[data-theme="white"] .resource-category svg{color:#17427a!important;stroke:#17427a!important}
+body[data-theme="white"] button:focus-visible,
+body[data-theme="white"] a:focus-visible,
+body[data-theme="white"] [role="button"]:focus-visible{outline:3px solid #17427a!important;outline-offset:2px}
