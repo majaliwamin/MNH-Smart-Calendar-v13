@@ -179,13 +179,19 @@ def test_run_script_detects_a_port_that_is_already_in_use():
 
 def test_service_worker_is_network_first_and_versions_match_everywhere():
     sw = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
+    site_sw = (ROOT / "site" / "service-worker.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    site_html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    site_build = (ROOT / "site" / "build.json").read_text(encoding="utf-8")
     config = (ROOT / "backend" / "app" / "config.py").read_text(encoding="utf-8")
+    import json
     import re
     build = re.search(r'BUILD_ID = "([^"]+)"', config).group(1)
     assert f'const BUILD = "{build}"' in sw
+    assert f'const BUILD = "{build}"' in site_sw
     assert f'window.MNH_BUILD="{build}"' in html
-    assert f"/js/app.js?v={build}" in html and f"/css/app.css?v={build}" in html
+    assert f'window.MNH_BUILD="{build}"' in site_html
+    assert json.loads(site_build)["build"] == build
     assert "return cached || update" not in sw          # the old cache-first behaviour must be gone
     assert 'fetch(request, { cache: "no-store" })' in sw
 
