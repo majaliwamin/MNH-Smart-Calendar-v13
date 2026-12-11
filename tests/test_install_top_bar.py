@@ -30,7 +30,7 @@ def test_static_install_popup_is_not_suppressed_by_read_only_mode():
     import re
 
     html = _read("site", "index.html")
-    match = re.search(r'window\\.MNH_PREVIOUS_BUILD="([^"]+)"', html)
+    match = re.search(r'window\.MNH_PREVIOUS_BUILD="([^"]+)"', html)
     assert match, "static asset build marker missing from site index"
     static_build = match.group(1)
     assert "if (window.MNH_STATIC_MODE) { return; }" not in html
