@@ -42,9 +42,37 @@ _MATH_OPEN = ("\\(", "\\[")
 _MATH_CLOSE = ("\\)", "\\]")
 
 
+def _collapse_escaped_latex_backslashes(text: str) -> str:
+    """Collapse over-escaped LaTeX commands without destroying aligned row breaks."""
+    out: list[str] = []
+    in_math = False
+    index = 0
+    while index < len(text):
+        if text[index] != "\\":
+            out.append(text[index])
+            index += 1
+            continue
+        end = index
+        while end < len(text) and text[end] == "\\":
+            end += 1
+        run = end - index
+        following = text[end] if end < len(text) else ""
+        if following in ("[", "("):
+            out.append("\\")
+            in_math = True
+        elif following in ("]", ")"):
+            out.append("\\")
+            in_math = False
+        elif in_math and run == 2 and (following.isspace() or text.startswith("end{", end)):
+            out.append("\\\\")
+        else:
+            out.append("\\")
+        index = end
+    return "".join(out)
+
 def _repair_math_prose(text: str) -> str:
     """Normalise the malformed LaTex delimiters that models commonly emit."""
-    out = re.sub(r"\\{2,}", lambda _: "\\", text)
+    out = _collapse_escaped_latex_backslashes(text)
     out = re.sub(r"\$\$([\s\S]+?)\$\$", lambda m: r"\[" + m.group(1).strip() + r"\]", out)
     out = re.sub(
         r"(^|[^\\])\$([^$\n]+)\$",
@@ -79,7 +107,7 @@ def _repair_math_prose(text: str) -> str:
                 break
             out = out[:at] + out[at + 2:]
             closed -= 1
-    return re.sub(r"\\{2,}", lambda _: "\\", out.replace(r"\|", "|"))
+    return out.replace(r"\|", "|")
 
 
 def repair_math_delimiters(text: str) -> str:
