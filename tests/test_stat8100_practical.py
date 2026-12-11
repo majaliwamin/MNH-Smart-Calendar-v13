@@ -136,8 +136,8 @@ def test_q6_teaches_both_decision_routes_and_must_example():
     companion = COMPANION.read_text(encoding="utf-8")
     notebook_text = "\n".join(_source(cell) for cell in _notebook()["cells"])
     # Subparts Q6b/Q6e carry the conceptual decision-route/multiplicity teaching.
-    for phrase in ("critical-region route", "p-value route", "do not reject H0",
-                   "MUST program example", "H1: at least one program mean differs"):
+    for phrase in ("critical-region route", "p-value route", r"do not reject \(H_0\)",
+                   "MUST program example", r"\(H_1\): at least one program mean differs"):
         assert phrase.lower() in companion.lower()
     # The notebook groups executed analysis by question; the HTML companion
     # carries the finer subquestion-level teaching cards.
@@ -584,7 +584,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     assert 'id="open-stat8100-practical"' in index
     assert 'id="stat8100-practical-back"' in index
     assert 'data-view="stat8100-practical"' not in index
-    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.07-stat8100-validated-v2"' in index
+    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.11-math-audit-v1"' in index
     assert 'title="STAT 8100 Biostatistics and Epidemiology Practical Companion"' in index
 
     assert '"stat8100-practical"' in app

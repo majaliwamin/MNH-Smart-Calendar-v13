@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STAT 8100 · Linear Regression Lab</title>
-<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.12.11-math-audit-v2">
 <style>
 :root{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--subtle:#f1f5f9;--code:#0b1b2e;--code-ink:#e6edf7;--gold:#d8a12a;--good:#e7f4ea;--good-ink:#246b45;--bad:#f8d7da;--focus:#f6c453}
 body[data-theme="dark"]{color-scheme:dark;--navy:#8ec5ff;--blue:#9ed0ff;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--bg:#0b1220;--card:#111e30;--subtle:#17263a;--code:#070f1c;--code-ink:#eaf1f9;--gold:#f2c14e;--good:#173b2a;--good-ink:#8ce6b0;--bad:#4a2028;--focus:#f2c14e}
@@ -35,14 +35,14 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <h2>01 · Concept and variables</h2>
 <p><strong>Linear regression</strong> estimates the relationship between a continuous outcome and one or more predictor variables. It can describe an association and generate a predicted outcome. Regression alone does not establish that a predictor causes the outcome.</p>
 <div class="grid2">
-<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y=B_0+B_1X\]</div></div>
-<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y=B_0+B_1X_1+B_2X_2+\cdots+B_kX_k\]</div></div>
+<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y_i=\beta_0+\beta_1X_i+\varepsilon_i\]\[\hat{Y}_i=B_0+B_1X_i\]</div></div>
+<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y_i=\beta_0+\sum_{j=1}^{k}\beta_jX_{ij}+\varepsilon_i\]\[\hat{Y}_i=B_0+\sum_{j=1}^{k}B_jX_{ij}\]</div></div>
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or \(X_1\), \(X_2\), …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>e = Y − \(\hat{Y}\)</td><td>Residual: observed minus predicted outcome</td></tr>
+<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>\(X\) (one predictor) or \(X_1, X_2, \ldots, X_p\) (multiple predictors)</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>\(e_i=Y_i-\hat{Y}_i\)</td><td>Residual: observed minus predicted outcome</td></tr>
 </tbody></table>
-<p class="muted">Notation note: this lab follows the requested \(B_0\), \(B_1\), \(B_2\) notation consistently. Some textbooks use b₀ and b₁ for sample estimates and β₀ and β₁ for population parameters.</p>
+<p class="muted">Notation note: \(B_0,B_1,\ldots,B_k\) denote the estimated intercept and slope coefficients in this lab. In population-model notation, \(\beta_0,\beta_1,\ldots,\beta_k\) denote the corresponding population parameters; the estimates may be written \(\hat{\beta}_j\) (or \(B_j\)).</p>
 </section>
 
 <section class="panel" id="simple">
@@ -65,7 +65,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 
 <section class="panel" id="simple-calc">
 <h2>03 · Calculate the simple regression coefficients by hand</h2>
-<p>We use the model <strong>Y = \(B_0\) + \(B_1\)X</strong>. The task is to estimate the slope \(B_1\) and intercept \(B_0\) from the five observations.</p>
+<p>We use the fitted model <strong>\(\hat{Y}=B_0+B_1X\)</strong>. The task is to estimate the slope \(B_1\) and intercept \(B_0\) from the five observations.</p>
 <details open><summary>Step 1 — Build a calculation table</summary><div>
 <p>For each mother, calculate \(X^2\) by multiplying X by itself, and XY by multiplying X by Y. Then add each column.</p>
 <div class="table-scroll"><table><thead><tr><th>X</th><th>Y</th><th>\(X^2\)</th><th>XY</th></tr></thead><tbody>
@@ -112,7 +112,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <p>Birth weight may be associated with more than maternal Hb. We may also want to account for gestational age at delivery and maternal BMI.</p>
 <p>Our outcome remains birth weight (Y), while the predictors are:</p>
 <ul><li>\(X_1\) = maternal Hb (g/dL)</li><li>\(X_2\) = gestational age at delivery (weeks)</li><li>\(X_3\) = maternal BMI (kg/m²)</li></ul>
-<div class="math">\[\boxed{Y=B_0+B_1X_1+B_2X_2+B_3X_3}\]</div>
+<div class="math">\[\boxed{\hat{Y}=B_0+B_1X_1+B_2X_2+B_3X_3}\]</div>
 <p>Here, \(B_1\) is the Hb coefficient, \(B_2\) is the gestational-age coefficient and \(B_3\) is the BMI coefficient. Each coefficient describes the association with birth weight while the other predictors in the model are held constant.</p>
 <h3>Why we expand the teaching dataset</h3>
 <p>The original five-row example has a limitation: Hb rises by exactly one unit each row, gestational age rises by exactly one week, and BMI rises by exactly two units. These predictors are perfectly correlated. Their separate effects cannot be uniquely estimated in a multiple regression model. This is called <strong>perfect multicollinearity</strong>.</p>
@@ -131,11 +131,11 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <div class="math">\[SSE=\sum_{i=1}^{n}(Y_i-\hat Y_i)^2\]</div>
 <p>A residual is the observed outcome minus the model's predicted outcome. Squaring prevents positive and negative residuals from cancelling and gives larger errors more weight.</p>
 <h3>Matrix formula</h3>
-<div class="math">\[\boxed{\boldsymbol B=(X'X)^{-1}X'Y}\]</div>
+<div class="math">\[\boxed{\hat{\boldsymbol B}=(X^{\mathsf T}X)^{-1}X^{\mathsf T}\boldsymbol Y}\]</div>
 <p>In this expression:</p>
-<ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>X′:</strong> the transpose of X (rows and columns are interchanged).</li><li><strong>Y:</strong> the column of observed birth weights.</li><li><strong>(X′X)⁻¹:</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>B:</strong> the coefficient vector containing \(B_0\), \(B_1\), \(B_2\) and \(B_3\).</li></ul>
-<p>The calculation proceeds by building X and Y, multiplying X′ by X, inverting that product, multiplying X′ by Y, and then multiplying the two results. Statistical software performs these matrix operations accurately.</p>
-<div class="callout"><strong>Important condition:</strong> the predictors must not be perfectly collinear. If one predictor is an exact linear combination of other predictors, X′X is singular and the individual coefficients cannot be uniquely estimated. High, but not perfect, multicollinearity can also make estimates unstable and confidence intervals wide.</div>
+<ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>\(X^{\mathsf T}\):</strong> the transpose of the design matrix \(X\) (rows and columns are interchanged).</li><li><strong>\(\boldsymbol Y\):</strong> the column vector of observed birth weights.</li><li><strong>\((X^{\mathsf T}X)^{-1}\):</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>\(\hat{\boldsymbol B}\):</strong> the estimated coefficient vector containing \(B_0\), \(B_1\), \(B_2\) and \(B_3\).</li></ul>
+<p>The calculation proceeds by building X and Y, multiplying \(X^{\mathsf T}\) by \(X\), inverting that product, multiplying \(X^{\mathsf T}\) by \(\boldsymbol Y\), and then multiplying the two results. Statistical software performs these matrix operations accurately.</p>
+<div class="callout"><strong>Important condition:</strong> the predictors must not be perfectly collinear. If one predictor is an exact linear combination of other predictors, \(X^{\mathsf T}X\) is singular and the individual coefficients cannot be uniquely estimated. High, but not perfect, multicollinearity can also make estimates unstable and confidence intervals wide.</div>
 <h3>Coefficients recovered from the constructed teaching data</h3>
 <p>The eight-row dataset above was constructed from the following equation, so the least-squares calculation recovers these coefficients:</p>
 <div class="math">\[\boxed{\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3}\]</div>
@@ -229,8 +229,8 @@ print(multiple_model.params)</code></pre></div>
 </main>
 </div>
 <footer class="footer"><p>All datasets and coefficients in this lab are simulated teaching examples. They are not patient records and must not be used for clinical decisions. Always check the study design, data quality, model assumptions and uncertainty before drawing research conclusions.</p><p>STAT 8100 · Linear Regression Lab</p></footer>
-<script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
-<script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="/vendor/katex/katex.min.js?v=2026.12.11-math-audit-v2" defer></script>
+<script src="/vendor/katex/auto-render.min.js?v=2026.12.11-math-audit-v2" defer></script>
 <script>
 (function(){
 "use strict";
@@ -256,7 +256,7 @@ document.querySelectorAll("[data-check]").forEach(button=>button.addEventListene
  if(!chosen){feedback.textContent="Choose an answer first.";return;}
  feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;renderMath();
 }));
-function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\(",right:"\)",display:false}],throwOnError:false});}}
+function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false});}}
 window.addEventListener("load",renderMath);
 })();
 </script>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -34,6 +35,38 @@ def _atomic_write_text(path: Path, text: str) -> None:
 BUILD_LABEL = "STAT 8100 · Lectures 1–6 · simulated teaching datasets"
 EXTENSION_GUARD_QUERY = "2026.11.30-multi-csv-loader-v1"
 CODE_EDIT_QUERY = "2026.12.07-code-theme-icons-v2"
+def _typeset_statistical_notation(value: str) -> str:
+    """Use conventional mathematical notation in guide prose and generated Markdown/HTML."""
+    value = str(value)
+    replacements = [
+        ("P(preterm)", r"\(P(\text{preterm})\)"),
+        ("P(low birth weight)", r"\(P(\text{low birth weight})\)"),
+        ("mu_Yes = mu_No", r"\(\mu_{\mathrm{Yes}}=\mu_{\mathrm{No}}\)"),
+        ("mu_Yes != mu_No", r"\(\mu_{\mathrm{Yes}}\ne\mu_{\mathrm{No}}\)"),
+        ("mu_Yes", r"\(\mu_{\mathrm{Yes}}\)"),
+        ("mu_No", r"\(\mu_{\mathrm{No}}\)"),
+        ("SE = SD/sqrt(n)", r"\(SE=s/\sqrt{n}\)"),
+        ("SD/sqrt(n)", r"\(s/\sqrt{n}\)"),
+        ("1/sqrt(n)", r"\(1/\sqrt{n}\)"),
+        ("R-squared", r"\(R^2\)"),
+    ]
+    for old, new in replacements:
+        value = value.replace(old, new)
+    value = re.sub(r"\bR-squared\s*=\s*([0-9.]+)", lambda match: r"\(R^2=" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bH0\b", lambda _: r"\(H_0\)", value)
+    value = re.sub(r"\bH1\b", lambda _: r"\(H_1\)", value)
+    value = re.sub(r"\balpha\s*=\s*([0-9.]+)",
+                   lambda match: r"\(\alpha=" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bp\s*!=\s*([0-9.]+)",
+                   lambda match: r"\(p\ne" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bp\s*=\s*([0-9.]+)",
+                   lambda match: r"\(p=" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bp\s*<=\s*alpha\b", lambda _: r"\(p\le\alpha\)", value)
+    value = re.sub(r"\bp\s*<\s*0\.05\b", lambda _: r"\(p<0.05\)", value)
+    value = re.sub(r"\bx/n\b", lambda _: r"\(x/n\)", value)
+    return value
+
+
 DATA_HASHES = {
     "anc_cohort.csv": "EE9D58D5E484D62244B62E17910AEDE241B074B4E7F70D22C783F50DD6E9E1DA",
     "bp_paired.csv": "677B7643994C0C57CE9FA2C052EEB22086D5B20537E5D8FE1290A98B3AFEF786",
@@ -100,13 +133,13 @@ def navigation_rows(question_id):
         code_text = "See code cell " + ", ".join(code_cell) if code_cell else "Not required — conceptual/interpretation task."
         rows.append([
             qid,
-            guide["requirement"],
+            _typeset_statistical_notation(guide["requirement"]),
             guide["classification"],
-            guide["jupyter_action"],
+            _typeset_statistical_notation(guide["jupyter_action"]),
             code_text,
-            guide["output_to_inspect"],
-            guide["interpretation"],
-            guide["reporting"],
+            _typeset_statistical_notation(guide["output_to_inspect"]),
+            _typeset_statistical_notation(guide["interpretation"]),
+            _typeset_statistical_notation(guide["reporting"]),
         ])
     return rows
 
@@ -148,22 +181,22 @@ def guide_markdown(qid, results):
     guide = GUIDES[qid]
     report = work_report(qid, results)
     lines = [f"#### {qid} — {guide['title']}", ""]
-    lines.append(f"**Practical requirement.** {guide['requirement']}")
+    lines.append(f"**Practical requirement.** {_typeset_statistical_notation(guide['requirement'])}")
     lines.append(f"**Task classification.** {guide['classification']}")
     lines.append(f"**Code required.** {'Yes' if guide['code_required'] else 'No'}")
     lines.append("")
     lines.append("**Learning guide**")
     lines.append("")
     for point in guide["learning"]:
-        lines.append(f"- {point}")
+        lines.append(f"- {_typeset_statistical_notation(point)}")
     lines.append("")
-    lines.append(f"**Output to inspect.** {guide['output_to_inspect']}")
+    lines.append(f"**Output to inspect.** {_typeset_statistical_notation(guide['output_to_inspect'])}")
     lines.append("")
-    lines.append(f"**Interpretation guidance.** {guide['interpretation']}")
+    lines.append(f"**Interpretation guidance.** {_typeset_statistical_notation(guide['interpretation'])}")
     lines.append("")
-    lines.append(f"**Reporting guidance.** {guide['reporting']}")
+    lines.append(f"**Reporting guidance.** {_typeset_statistical_notation(guide['reporting'])}")
     lines.append("")
-    lines.append(f"**Worked report from the executed notebook.** {report['text']}")
+    lines.append(f"**Worked report from the executed notebook.** {_typeset_statistical_notation(report['text'])}")
     lines.append("")
     lines.append(f"*Verified source:* {report['source']}. *Teaching note:* {report['teach']}")
     lines.append("")
@@ -183,7 +216,7 @@ def guide_markdown(qid, results):
         lines.extend(["", Q5A_SPECIAL_GUIDE_HTML, ""])
     elif qid == "Q10e":
         lines.extend(["", Q10E_SPECIAL_GUIDE_HTML, ""])
-    lines.append(f"**Common mistakes.** {guide['common_mistakes']}")
+    lines.append(f"**Common mistakes.** {_typeset_statistical_notation(guide['common_mistakes'])}")
     lines.append("")
     return "\n".join(lines)
 
@@ -290,11 +323,11 @@ def build_notebook():
             "",
             "**Reusable pattern**",
             "",
-            f"> {example['pattern']}",
+            f"> {_typeset_statistical_notation(example['pattern'])}",
             "",
             f"**Worked example from {example['qid']}**",
             "",
-            f"> {example['text']}",
+            f"> {_typeset_statistical_notation(example['text'])}",
             "",
             f"*Verified source:* {example['source']}. *Teaching note:* {example['teach']}",
             "",
@@ -517,7 +550,7 @@ def _verified_output(qid, results):
 def _guide_html(qid, results):
     guide = GUIDES[qid]
     report = work_report(qid, results)
-    learned = "".join(f"<li>{html.escape(point)}</li>" for point in guide["learning"])
+    learned = "".join(f"<li>{html.escape(_typeset_statistical_notation(point))}</li>" for point in guide["learning"])
     special_guide_html = ""
     special_guides = {
         "Q5a": {
@@ -604,8 +637,8 @@ def _guide_html(qid, results):
       <div class="card-body">
         <section class="card-section">
           <h4>Practical requirement</h4>
-          <p>{html.escape(guide['requirement'])}</p>
-          <p class="muted"><strong>Jupyter action:</strong> {html.escape(guide['jupyter_action'])}</p>
+          <p>{html.escape(_typeset_statistical_notation(guide['requirement']))}</p>
+          <p class="muted"><strong>Jupyter action:</strong> {html.escape(_typeset_statistical_notation(guide['jupyter_action']))}</p>
           <p class="muted"><strong>Code required:</strong> {'Yes' if guide['code_required'] else 'No'}</p>
         </section>
         <section class="card-section">
@@ -621,23 +654,23 @@ def _guide_html(qid, results):
         <section class="card-section two-col">
           <div>
             <h4>Interpretation guidance</h4>
-            <p>{html.escape(guide['interpretation'])}</p>
+            <p>{html.escape(_typeset_statistical_notation(guide['interpretation']))}</p>
           </div>
           <div>
             <h4>Reporting guidance</h4>
-            <p>{html.escape(guide['reporting'])}</p>
+            <p>{html.escape(_typeset_statistical_notation(guide['reporting']))}</p>
           </div>
         </section>
         <section class="card-section worked-report">
           <h4>Worked report — verified from the executed notebook</h4>
-          <p>{html.escape(report['text'])}</p>
+          <p>{html.escape(_typeset_statistical_notation(report['text']))}</p>
           <p class="muted"><strong>Verified source:</strong> {html.escape(report['source'])}</p>
           <p class="muted"><strong>Teaching note:</strong> {html.escape(report['teach'])}</p>
           
         </section>
         <section class="card-section">
           <h4>Common mistakes</h4>
-          <p class="warning">{html.escape(guide['common_mistakes'])}</p>
+          <p class="warning">{html.escape(_typeset_statistical_notation(guide['common_mistakes']))}</p>
         </section>
         <div class="card-actions">
           <a class="jump" href="#section-{html.escape(parent_question(qid))}">Notebook section {html.escape(parent_question(qid))}</a>
@@ -737,9 +770,9 @@ def build_html(results=None):
 
     templates = "".join(
         f'<details class="template-example"><summary>{html.escape(example["title"])}</summary>'
-        f'<h5>Reusable pattern</h5><pre>{html.escape(example["pattern"])}</pre>'
+        f'<h5>Reusable pattern</h5><pre>{html.escape(_typeset_statistical_notation(example["pattern"]))}</pre>'
         f'<h5>Worked example from <a href="#{html.escape(example["qid"])}">{html.escape(example["qid"])}</a></h5>'
-        f'<p class="worked-report">{html.escape(example["text"])}</p>'
+        f'<p class="worked-report">{html.escape(_typeset_statistical_notation(example["text"]))}</p>'
         f'<p class="muted"><strong>Verified source:</strong> {html.escape(example["source"])} · '
         f'<strong>Teaching note:</strong> {html.escape(example["teach"])}</p>'
         f'</details>'
@@ -767,6 +800,9 @@ def build_html(results=None):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="../js/extension-guard.js?v={EXTENSION_GUARD_QUERY}"></script>
 <title>STAT 8100 Practical Companion</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css?v=2026.12.11-math-audit">
+<script src="../vendor/katex/katex.min.js?v=2026.12.11-math-audit" defer></script>
+<script src="../vendor/katex/auto-render.min.js?v=2026.12.11-math-audit" defer></script>
 <style>
 :root{{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--gold:#d8a12a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--summary:#fbfdff;--subtle:#f1f5f9;--code:#0f172a;--code-head:#1e293b;--code-ink:#e2e8f0;--on-navy:#fff;--warning-bg:#fff8e8;--worked-bg:#f8fbff;--worked-line:#c8dcf2;--hover-bg:#eaf2fb;--progress-bg:#dbe4ef;--tag-code-bg:#e4f0ff;--tag-code-ink:#0b4f8a;--tag-concept-bg:#f3e9ff;--tag-concept-ink:#6b21a8;--tag-calc-bg:#e8f7ee;--tag-calc-ink:#166534;--tag-report-bg:#fff4d8;--tag-report-ink:#8a5a00}}
 body[data-companion-theme="dark"]{{color-scheme:dark;--navy:#8ec5ff;--blue:#9ed0ff;--gold:#f2c14e;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--bg:#0b1220;--card:#111e30;--summary:#15243a;--subtle:#17263a;--code:#020617;--code-head:#0f172a;--code-ink:#e2e8f0;--on-navy:#0b1220;--warning-bg:#3b2f13;--worked-bg:#132842;--worked-line:#31547b;--hover-bg:#1d3554;--progress-bg:#23344a;--tag-code-bg:#15365a;--tag-code-ink:#bfdbfe;--tag-concept-bg:#352057;--tag-concept-ink:#e9d5ff;--tag-calc-bg:#16452c;--tag-calc-ink:#bbf7d0;--tag-report-bg:#4a3410;--tag-report-ink:#fde68a}}
@@ -1148,6 +1184,7 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
 <script src="./js/code-edit-config.js?v={CODE_EDIT_QUERY}"></script>
 <script src="./js/brm-reader.js?v=2026.12.07-brm-voices-v2"></script>
 <script src="./js/code-edit.js?v={CODE_EDIT_QUERY}"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){{if(window.renderMathInElement){{window.renderMathInElement(document.body,{{delimiters:[{{left:"\\[",right:"\\]",display:true}},{{left:"\\(",right:"\\)",display:false}}],throwOnError:false}});}}}});</script>
 </body>
 </html>
 """
