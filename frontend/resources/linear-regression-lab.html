@@ -35,8 +35,8 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <h2>01 · Concept and variables</h2>
 <p><strong>Linear regression</strong> estimates the relationship between a continuous outcome and one or more predictor variables. It can describe an association and generate a predicted outcome. Regression alone does not establish that a predictor causes the outcome.</p>
 <div class="grid2">
-<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\\[Y=B_0+B_1X\\]</div></div>
-<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\\[Y=B_0+B_1X_1+B_2X_2+\\cdots+B_kX_k\\]</div></div>
+<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y=B_0+B_1X\]</div></div>
+<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y=B_0+B_1X_1+B_2X_2+\cdots+B_kX_k\]</div></div>
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
@@ -76,24 +76,24 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 </div></details>
 <details><summary>Step 2 — Calculate the slope B₁</summary><div>
 <p>The slope tells us how much the predicted outcome changes, on average, when X increases by one unit.</p>
-<div class="math">\\[B_1=\\frac{n\\sum XY-(\\sum X)(\\sum Y)}{n\\sum X^2-(\\sum X)^2}\\]</div>
+<div class="math">\[B_1=\frac{n\sum XY-(\sum X)(\sum Y)}{n\sum X^2-(\sum X)^2}\]</div>
 <p>Substitute the totals from the table:</p>
-<div class="math">\\[B_1=\\frac{5(143.1)-(50)(14)}{5(510)-(50)^2}\\]</div>
+<div class="math">\[B_1=\frac{5(143.1)-(50)(14)}{5(510)-(50)^2}\]</div>
 <p>Multiply first, then subtract:</p>
-<div class="math">\\[B_1=\\frac{715.5-700}{2550-2500}=\\frac{15.5}{50}\\]</div>
+<div class="math">\[B_1=\frac{715.5-700}{2550-2500}=\frac{15.5}{50}\]</div>
 <div class="good"><strong>Therefore, B₁ = 0.31.</strong> Each additional 1 g/dL of maternal Hb is associated with an estimated 0.31 kg higher birth weight on average in this small teaching sample.</div>
 <p>Units matter: the slope is kg per (g/dL), because Y is measured in kg and X in g/dL.</p>
 </div></details>
 <details><summary>Step 3 — Calculate the intercept B₀</summary><div>
 <p>The intercept is calculated after finding the slope. First calculate the sample means:</p>
-<div class="math">\\[\\bar X=\\frac{\\sum X}{n}=\\frac{50}{5}=10\\qquad \\bar Y=\\frac{\\sum Y}{n}=\\frac{14}{5}=2.8\\]</div>
-<p>Use the intercept formula:</p><div class="math">\\[B_0=\\bar Y-B_1\\bar X\\]</div>
-<p>Substitute the means and the slope:</p><div class="math">\\[B_0=2.8-(0.31\\times10)=2.8-3.1=-0.3\\]</div>
+<div class="math">\[\bar X=\frac{\sum X}{n}=\frac{50}{5}=10\qquad \bar Y=\frac{\sum Y}{n}=\frac{14}{5}=2.8\]</div>
+<p>Use the intercept formula:</p><div class="math">\[B_0=\bar Y-B_1\bar X\]</div>
+<p>Substitute the means and the slope:</p><div class="math">\[B_0=2.8-(0.31\times10)=2.8-3.1=-0.3\]</div>
 <div class="good"><strong>Therefore, B₀ = −0.3.</strong></div>
 <p>The intercept is the model's predicted birth weight when Hb is zero. Since Hb = 0 g/dL is outside the observed and clinically meaningful range here, the intercept is mainly a mathematical part of the fitted line; it should not be given a practical clinical interpretation.</p>
 </div></details>
 <details><summary>Step 4 — Write and explain the fitted equation</summary><div>
-<div class="math">\\[\\boxed{\\hat Y=-0.3+0.31X}\\]</div>
+<div class="math">\[\boxed{\hat Y=-0.3+0.31X}\]</div>
 <p>For a given Hb value, multiply Hb by 0.31 and subtract 0.3 to obtain the predicted birth weight in kg. The hat over Y indicates a predicted value, rather than an observed birth weight.</p>
 </div></details>
 </section>
@@ -101,7 +101,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <section class="panel" id="prediction">
 <h2>04 · Use the simple regression equation to predict an outcome</h2>
 <p>Suppose a pregnant woman has Hb = 11 g/dL. What birth weight does the fitted equation predict?</p>
-<div class="math">\\[\\hat Y=-0.3+0.31(11)=-0.3+3.41=3.11\\text{ kg}\\]</div>
+<div class="math">\[\hat Y=-0.3+0.31(11)=-0.3+3.41=3.11\text{ kg}\]</div>
 <div class="good"><strong>Predicted birth weight = 3.11 kg.</strong> This is a model prediction, not a guarantee of an individual baby's birth weight.</div>
 <div class="controls"><label for="simple-x">Enter maternal Hb (g/dL)<input id="simple-x" type="number" step="0.1" value="11"></label><button class="btn" id="simple-predict" type="button">Calculate prediction</button></div>
 <div class="output" id="simple-output" aria-live="polite">For Hb = 11 g/dL, predicted birth weight = 3.11 kg.</div>
@@ -112,7 +112,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <p>Birth weight may be associated with more than maternal Hb. We may also want to account for gestational age at delivery and maternal BMI.</p>
 <p>Our outcome remains birth weight (Y), while the predictors are:</p>
 <ul><li>X₁ = maternal Hb (g/dL)</li><li>X₂ = gestational age at delivery (weeks)</li><li>X₃ = maternal BMI (kg/m²)</li></ul>
-<div class="math">\\[\\boxed{Y=B_0+B_1X_1+B_2X_2+B_3X_3}\\]</div>
+<div class="math">\[\boxed{Y=B_0+B_1X_1+B_2X_2+B_3X_3}\]</div>
 <p>Here, B₁ is the Hb coefficient, B₂ is the gestational-age coefficient and B₃ is the BMI coefficient. Each coefficient describes the association with birth weight while the other predictors in the model are held constant.</p>
 <h3>Why we expand the teaching dataset</h3>
 <p>The original five-row example has a limitation: Hb rises by exactly one unit each row, gestational age rises by exactly one week, and BMI rises by exactly two units. These predictors are perfectly correlated. Their separate effects cannot be uniquely estimated in a multiple regression model. This is called <strong>perfect multicollinearity</strong>.</p>
@@ -128,17 +128,17 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <p>In multiple regression, all coefficients are estimated <strong>simultaneously</strong>. We do not calculate each slope independently using the simple-regression formula, because the predictors may overlap in the information they provide.</p>
 <h3>The least-squares principle</h3>
 <p>The method chooses coefficients that make the sum of squared residuals as small as possible:</p>
-<div class="math">\\[SSE=\\sum_{i=1}^{n}(Y_i-\\hat Y_i)^2\\]</div>
+<div class="math">\[SSE=\sum_{i=1}^{n}(Y_i-\hat Y_i)^2\]</div>
 <p>A residual is the observed outcome minus the model's predicted outcome. Squaring prevents positive and negative residuals from cancelling and gives larger errors more weight.</p>
 <h3>Matrix formula</h3>
-<div class="math">\\[\\boxed{\\boldsymbol B=(X'X)^{-1}X'Y}\\]</div>
+<div class="math">\[\boxed{\boldsymbol B=(X'X)^{-1}X'Y}\]</div>
 <p>In this expression:</p>
 <ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>X′:</strong> the transpose of X (rows and columns are interchanged).</li><li><strong>Y:</strong> the column of observed birth weights.</li><li><strong>(X′X)⁻¹:</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>B:</strong> the coefficient vector containing B₀, B₁, B₂ and B₃.</li></ul>
 <p>The calculation proceeds by building X and Y, multiplying X′ by X, inverting that product, multiplying X′ by Y, and then multiplying the two results. Statistical software performs these matrix operations accurately.</p>
 <div class="callout"><strong>Important condition:</strong> the predictors must not be perfectly collinear. If one predictor is an exact linear combination of other predictors, X′X is singular and the individual coefficients cannot be uniquely estimated. High, but not perfect, multicollinearity can also make estimates unstable and confidence intervals wide.</div>
 <h3>Coefficients recovered from the constructed teaching data</h3>
 <p>The eight-row dataset above was constructed from the following equation, so the least-squares calculation recovers these coefficients:</p>
-<div class="math">\\[\\boxed{\\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3}\\]</div>
+<div class="math">\[\boxed{\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3}\]</div>
 <table><thead><tr><th>Coefficient</th><th>Estimate</th><th>Predictor</th></tr></thead><tbody><tr><td>B₀</td><td>−1.500</td><td>Intercept</td></tr><tr><td>B₁</td><td>0.080</td><td>Hb</td></tr><tr><td>B₂</td><td>0.060</td><td>Gestational age</td></tr><tr><td>B₃</td><td>0.025</td><td>BMI</td></tr></tbody></table>
 <p>Because the teaching outcomes were generated exactly from this equation, the example has no residual noise. Real-world data will not normally fit a line or plane perfectly; estimates will vary and uncertainty must be reported.</p>
 </section>
@@ -146,7 +146,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <section class="panel" id="interpret">
 <h2>07 · Interpret multiple regression coefficients and make a prediction</h2>
 <p>Use the illustrative fitted equation:</p>
-<div class="math">\\[\\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3\\]</div>
+<div class="math">\[\hat Y=-1.5+0.08X_1+0.06X_2+0.025X_3\]</div>
 <table><thead><tr><th>Term</th><th>Interpretation</th></tr></thead><tbody>
 <tr><td>B₁ = 0.08</td><td>For each 1 g/dL higher Hb, predicted birth weight is 0.08 kg higher, <strong>holding gestational age and BMI constant</strong>.</td></tr>
 <tr><td>B₂ = 0.06</td><td>For each additional gestational week, predicted birth weight is 0.06 kg higher, <strong>holding Hb and BMI constant</strong>.</td></tr>
@@ -155,8 +155,8 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <p>The phrase <strong>holding the other predictors constant</strong> is essential. It means the coefficient describes the modelled relationship for one predictor after accounting for the other predictors included in the model.</p>
 <h3>Worked prediction</h3>
 <p>For a mother with Hb = 11 g/dL, gestational age = 39 weeks and BMI = 25:</p>
-<div class="math">\\[\\hat Y=-1.5+0.08(11)+0.06(39)+0.025(25)\\]</div>
-<div class="math">\\[=-1.5+0.88+2.34+0.625=2.345\\text{ kg}\\]</div>
+<div class="math">\[\hat Y=-1.5+0.08(11)+0.06(39)+0.025(25)\]</div>
+<div class="math">\[=-1.5+0.88+2.34+0.625=2.345\text{ kg}\]</div>
 <div class="good"><strong>Predicted birth weight = 2.345 kg.</strong> This is the prediction from the illustrative model only.</div>
 <div class="controls"><label>Hb X₁ (g/dL)<input id="multi-hb" type="number" step="0.1" value="11"></label><label>Gestational age X₂ (weeks)<input id="multi-ga" type="number" step="0.1" value="39"></label><label>BMI X₃<input id="multi-bmi" type="number" step="0.1" value="25"></label><button class="btn" id="multi-predict" type="button">Calculate prediction</button></div>
 <div class="output" id="multi-output" aria-live="polite">Predicted birth weight = 2.345 kg.</div>
