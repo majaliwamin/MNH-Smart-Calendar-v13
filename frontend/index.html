@@ -169,7 +169,7 @@
       var savedState = JSON.parse(localStorage.getItem("phd_mnh_weekly_calendar_v3") || "null");
       savedTheme = savedState && savedState.theme;
     }
-    if (["dark", "white", "violet", "green", "silver"].indexOf(savedTheme) !== -1) {
+    if (["dark", "white", "violet", "green", "silver", "red"].indexOf(savedTheme) !== -1) {
       document.body.dataset.theme = savedTheme;
     }
   } catch (error) { /* use the default theme if browser storage is unavailable */ }
@@ -203,7 +203,7 @@
    </div>
    <div class="hd-theme" id="hd-theme">
     <button type="button" class="hd-theme-btn" id="theme-picker-btn" aria-label="Choose colour theme" title="Choose colour theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-picker">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.8 8.8 0 0 1 8.6 3.8 9.2 9.2 0 1 0 20.2 15.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18h1.35a1.8 1.8 0 0 0 1.35-2.99 1.8 1.8 0 0 1 1.35-2.99H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="10" r="1" fill="currentColor"/><circle cx="10.5" cy="6.8" r="1" fill="currentColor"/><circle cx="15" cy="7.2" r="1" fill="currentColor"/><circle cx="17.3" cy="10.5" r="1" fill="currentColor"/></svg>
     </button>
     <div class="theme-picker" id="theme-picker" hidden>
      <label>Choose appearance</label>
