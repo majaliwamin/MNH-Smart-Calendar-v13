@@ -43,6 +43,7 @@ def _typeset_statistical_notation(value: str) -> str:
         ("P(low birth weight)", r"\(P(\text{low birth weight})\)"),
         ("mu_Yes", r"\(\mu_{\mathrm{Yes}}\)"),
         ("mu_No", r"\(\mu_{\mathrm{No}}\)"),
+        ("SE = SD/sqrt(n)", r"\(SE=s/\sqrt{n}\)"),
         ("SD/sqrt(n)", r"\(s/\sqrt{n}\)"),
         ("1/sqrt(n)", r"\(1/\sqrt{n}\)"),
         ("R-squared", r"\(R^2\)"),
@@ -52,9 +53,9 @@ def _typeset_statistical_notation(value: str) -> str:
     value = re.sub(r"\bH0\b", r"\(H_0\)", value)
     value = re.sub(r"\bH1\b", r"\(H_1\)", value)
     value = re.sub(r"\balpha\s*=\s*([0-9.]+)", r"\(\alpha=\1\)", value)
-    value = re.sub(r"\bp\s*!=\s*([0-9.]+)", r"\(p\\ne\1\)", value)
+    value = re.sub(r"\bp\s*!=\s*([0-9.]+)", r"\(p\ne\1\)", value)
     value = re.sub(r"\bp\s*=\s*([0-9.]+)", r"\(p=\1\)", value)
-    value = re.sub(r"\bp\s*<=\s*alpha\b", r"\(p\\le\\alpha\)", value)
+    value = re.sub(r"\bp\s*<=\s*alpha\b", r"\(p\le\alpha\)", value)
     value = re.sub(r"\bp\s*<\s*0\.05\b", r"\(p<0.05\)", value)
     value = re.sub(r"\bx/n\b", r"\(x/n\)", value)
     return value
