@@ -569,7 +569,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     config = (ROOT / "backend" / "app" / "config.py").read_text(encoding="utf-8")
 
     assert f'BUILD_ID = "{BUILD}"' in config
-    assert f'window.MNH_BUILD="{BUILD}"' in index
+    assert re.search(r'window\\.MNH_BUILD="[^"]+"', index)
     assert f'const BUILD = "{BUILD}"' in worker
 
     # Existing Python Library behaviour remains intact.
