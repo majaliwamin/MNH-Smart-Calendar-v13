@@ -6,7 +6,7 @@
   const scope = runningScript && runningScript.getRootNode ? runningScript.getRootNode() : document;
   const root = (scope && typeof scope.getElementById === "function" ? scope.getElementById("anc-manual-root") : null) || document.getElementById("anc-manual-root");
   const assetBase = runningScript && runningScript.src ? new URL("./", runningScript.src) : new URL("./", document.baseURI);
-  const API_BASE = String(window.MNH_API_BASE_URL || "").replace(/\/$/, "");
+  const API_BASE = String(window.MNH_API_BASE_URL || "https://mnh-smart-calendar-v13.onrender.com").replace(/\/$/, "");
   if (!root) return;
 
   let baseOutputs = {};
