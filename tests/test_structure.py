@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -1087,7 +1088,6 @@ def test_statistical_tests_glossary_is_additive_and_reproducible():
     assert "body.python-library-view #view-statistical-glossary:not([hidden])" in css
 
     import html
-    import re
 
     glossary = glossary_path.read_text(encoding="utf-8")
     plain = html.unescape(glossary)
