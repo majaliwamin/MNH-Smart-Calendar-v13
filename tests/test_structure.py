@@ -1506,7 +1506,7 @@ def test_hidden_resource_frames_load_only_when_opened():
         assert all(" src=" not in frame for frame in resource_frames)
         chi_frames = [
             frame for frame in resource_frames
-            if f'{prefix}chi-square-test-lab.html?v=2026.12.07-q10e-neonatal-cox-guide-v1' in frame
+            if f'{prefix}chi-square-test-lab.html?v=2026.12.11-math-audit-v1' in frame
         ]
         assert len(chi_frames) == 1
         assert 'id="view-chi-square-lab"' in text
