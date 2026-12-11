@@ -164,6 +164,13 @@
 <script>
 (function () {
   try {
+    // One-time appearance migration: restore Dark as the default after the
+    // contrast update, while preserving any theme the user chooses afterward.
+    var defaultMigration = "mnh_dark_default_migration_20261211";
+    if (localStorage.getItem(defaultMigration) !== "1") {
+      localStorage.setItem("phd_mnh_theme_v3", "dark");
+      localStorage.setItem(defaultMigration, "1");
+    }
     var savedTheme = localStorage.getItem("phd_mnh_theme_v3") || "dark";
     if (["dark", "white", "violet", "green", "silver"].indexOf(savedTheme) !== -1) {
       document.body.dataset.theme = savedTheme;
