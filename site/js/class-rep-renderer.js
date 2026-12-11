@@ -62,13 +62,41 @@
     return matches ? matches.length : 0;
   }
 
+  // Collapse model-added escaping, but preserve TeX's double-backslash
+  // row separator inside aligned/gathered display equations.
+  function collapseEscapedLatexBackslashes(value) {
+    var out = "", inMath = false, index = 0, source = String(value);
+    while (index < source.length) {
+      if (source[index] !== "\\") {
+        out += source[index++];
+        continue;
+      }
+      var end = index;
+      while (end < source.length && source[end] === "\\") end += 1;
+      var run = end - index, following = source[end] || "";
+      if (following === "[" || following === "(") {
+        out += "\\";
+        inMath = true;
+      } else if (following === "]" || following === ")") {
+        out += "\\";
+        inMath = false;
+      } else if (inMath && run === 2 && (/\s/.test(following) || source.slice(end, end + 4) === "end{")) {
+        out += "\\\\";
+      } else {
+        out += "\\";
+      }
+      index = end;
+    }
+    return out;
+  }
+
   // Repair the malformed delimiters language models commonly emit: doubled
   // backslashes, dollar delimiters, bare bracket equations, stray '$' inside a
   // formula and inline delimiters nested inside display math. Fenced code is
   // never touched.
   function repairProse(text) {
     var out = String(text);
-    out = out.replace(/\\{2,}/g, "\\");
+    out = collapseEscapedLatexBackslashes(out);
     out = out.replace(/\$\$([\s\S]+?)\$\$/g, function (_, equation) {
       return "\\[" + equation.trim() + "\\]";
     });
@@ -106,7 +134,7 @@
     });
     // Escape pipes only where they are literal content, so Markdown tables are
     // not broken by the repair pass.
-    return out.replace(/\\\|/g, "|").replace(/\\{2,}/g, "\\");
+    return out.replace(/\\\|/g, "|");
   }
 
   // Existing math, dollars and inline code are already safe. Only prose is
