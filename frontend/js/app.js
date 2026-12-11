@@ -362,7 +362,7 @@ function load(){
    });
   }
  }catch(e){statusEl.textContent="Saved browser data could not be read. Existing browser data has not been overwritten.";statusEl.className="status error";}
- try{const tp=localStorage.getItem(themeKey);if(tp)state.theme=tp;}catch(e){}
+ try{const tp=localStorage.getItem(themeKey);state.theme=tp||"white";}catch(e){state.theme="white";}
  state.theme=normaliseTheme(state.theme);
  document.body.dataset.theme=state.theme;
  document.getElementById("theme").value=state.theme;
