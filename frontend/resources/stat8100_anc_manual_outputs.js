@@ -200,7 +200,7 @@
     if (!raw || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return raw;
     const number = Number(raw), key = String(header || "").toLowerCase();
     if (/(?:p[_ -]?(?:value|adj)|^p$)/i.test(key) && number < 0.001 && number >= 0) return "<0.001";
-    if (/(?:proportion|prevalence|probability|survival|^p\\s*\\()/i.test(key) && Math.abs(number) <= 1) return (number * 100).toFixed(1) + "%";
+    if (/(?:proportion|prevalence|probability|survival|^p\s*\()/i.test(key) && Math.abs(number) <= 1) return (number * 100).toFixed(1) + "%";
     return new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(number);
   }
   function appendRenderedTable(parent, data) {
