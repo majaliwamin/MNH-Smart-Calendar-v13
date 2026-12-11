@@ -17,7 +17,7 @@ def test_output_bundle_is_derived_from_the_current_executed_notebook():
     notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
     outputs = json.loads(OUTPUTS.read_text(encoding="utf-8"))
     assert outputs["source"] == "executed_jupyter_notebook"
-    assert outputs["source_notebook_blob_sha"] == "f9fdfb226e66f58de464a03a966c17f14c6b6e41"
+    assert outputs["source_notebook_blob_sha"] == hashlib.sha1(b"blob " + str(NOTEBOOK.stat().st_size).encode("ascii") + b"\\0" + NOTEBOOK.read_bytes()).hexdigest()
     assert set(outputs["questions"]) == set(QUESTIONS)
     for question in QUESTIONS:
         items = outputs["questions"][question]
