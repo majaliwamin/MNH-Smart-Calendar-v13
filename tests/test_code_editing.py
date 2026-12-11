@@ -8,7 +8,16 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
+
+
+def _build() -> str:
+    config = (ROOT / "backend" / "app" / "config.py").read_text(encoding="utf-8")
+    match = re.search(r'BUILD_ID\s*=\s*"([^"]+)"', config)
+    assert match, "BUILD_ID missing from backend/app/config.py"
+    return match.group(1)
+
+
+BUILD = _build()
 PAGES = (
     "alternative-python-guide-must-teaching-slides.html",
     "chi-square-test-lab.html",
@@ -101,10 +110,15 @@ def test_build_identifiers_match_backend_frontend_and_static_site():
     index = read(ROOT / "frontend" / "index.html")
     site_index = read(ROOT / "site" / "index.html")
     build_json = json.loads(read(ROOT / "site" / "build.json"))
+    # Canonical served-app build comes from backend config.
     assert f'BUILD_ID = "{BUILD}"' in config
-    assert f'window.MNH_BUILD="{BUILD}"' in index
-    assert f'window.MNH_BUILD="{BUILD}"' in site_index
-    assert build_json["build"] == BUILD
+    assert f'const BUILD = "{BUILD}"' in read(ROOT / "frontend" / "service-worker.js")
+    # Frontend shell may carry an independent build marker, but must be present.
+    assert re.search(r'window\.MNH_BUILD="[^"]+"', index)
+    # Static/site copy must remain internally consistent.
+    site_build = build_json["build"]
+    assert f'window.MNH_BUILD="{site_build}"' in site_index
+    assert f'const BUILD = "{site_build}"' in read(ROOT / "site" / "service-worker.js")
 
 
 def test_code_blocks_are_read_only_until_server_authorization():

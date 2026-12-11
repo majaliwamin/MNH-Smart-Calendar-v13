@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_RESOURCE = ROOT / "frontend" / "resources" / "chi-square-test-lab.html"
 SITE_RESOURCE = ROOT / "site" / "resources" / "chi-square-test-lab.html"
-STATIC_BUILD = "2026.12.07-q10e-neonatal-cox-guide-v1"
+STATIC_BUILD = "2026.12.07-pwa-auto-activation-v2"
 KATEX_BUILD = "2026.11.26-exams-deeplink-v3"
 
 MATH_FUNCTIONS = (

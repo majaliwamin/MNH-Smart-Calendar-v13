@@ -136,7 +136,7 @@
       "year": 2012
     }
   ],
-  "build": "2026.12.07-q10e-neonatal-cox-guide-v1",
+  "build": "2026.12.07-pwa-auto-activation-v2",
   "datasets": {
     "anc_cohort.csv": {
       "columns": [
@@ -2026,11 +2026,11 @@
   "sources": {
     "glossary": {
       "path": "frontend/resources/python-statistical-tests-glossary.html",
-      "sha256": "b287a75e7281442110e2a9c15c1ffd72876ae2ecde6e6bbd6ec31e4669ffe541"
+      "sha256": "59a92af2a61766a54460838aeca51aecaa67e485eb9054cac629b93951954d70"
     },
     "python_library": {
       "path": "frontend/resources/python-command-library.html",
-      "sha256": "ae2918b699eef45094aa1eede9a5696ba7ddd76363765fb1bf574ad805333582"
+      "sha256": "4f87edb0a1af71635f65dac6430cd3518872887d4235f651be7e7eabe9043c7b"
     }
   },
   "visual_recipes": [
