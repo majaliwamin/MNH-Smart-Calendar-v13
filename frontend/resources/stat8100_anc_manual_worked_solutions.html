@@ -42,7 +42,12 @@ RD&=0.297872-0.082153=0.215719\\
 RR&=\frac{0.297872}{0.082153}=3.626\\
 OR&=\frac{14\times324}{33\times29}=4.740
 \end{aligned}\]</div>
-<p>Odds ratio = (14 × 324) / (33 × 29) = 4536/957 = <strong>4.740</strong>.</p>
+<p><strong>Odds ratio calculation:</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+OR&=\frac{14\times324}{33\times29}\\
+&=\frac{4536}{957}\\
+&=\boxed{4.740}
+\end{aligned}\]</div>
 <h3>What does independence mean?</h3>
 <p><strong>Independence</strong> means that knowing whether a birth was preterm gives us no information about whether the baby had low birthweight (LBW). In other words, the probability of LBW would be the same among preterm births as it is among all births. The two events would not change one another's probability.</p>
 <p>Let A = a preterm birth and B = a low-birthweight baby. The symbol ∩ means that both events occur, while the vertical bar | means “given that” or “among”. Independence can be expressed in either of two equivalent ways:</p>
@@ -95,7 +100,16 @@ P(B\mid A^c)&=\frac{29}{353}=0.082153=8.22\%
 <tr><td>Haemoglobin (g/dL)</td><td>382</td><td>18</td><td>11.49</td><td>1.42</td><td>11.50</td><td>1.975</td></tr>
 <tr><td>Gestational age (weeks)</td><td>400</td><td>0</td><td>38.56</td><td>2.46</td><td>39.20</td><td>1.90</td></tr>
 <tr><td>Birthweight (g)</td><td>400</td><td>0</td><td>3046.89</td><td>442.44</td><td>3040.50</td><td>561.75</td></tr></table></div>
-<p><strong>How to calculate:</strong> Mean: \(\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i\); sample standard deviation: \(s=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}\); median is the 50th percentile; \(IQR=Q_3-Q_1\). Missing values are excluded variable-by-variable, so n differs. The reported quartiles use the notebook's quantile convention.</p>
+<p><strong>Mathematical definitions:</strong></p>
+<div class="formula math-display">\[\begin{aligned}
+\bar{x}&=\frac{1}{n}\sum_{i=1}^{n}x_i
+&&\text{(sample mean)}\\
+s&=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}
+&&\text{(sample standard deviation)}\\
+\text{Median}&=P_{50}\\
+IQR&=Q_3-Q_1
+\end{aligned}\]</div>
+<p>Missing values are excluded variable-by-variable, so the analysed sample size \(n\) differs by variable. The reported quartiles use the notebook's stated quantile convention.</p>
 <div class="iqr-walkthrough">
 <h4>Worked explanation: how the interquartile range (IQR) is calculated</h4>
 <p><strong>What IQR tells us:</strong> the IQR measures the spread of the middle 50% of observations. It is the distance from the first quartile (Q1, the 25th percentile) to the third quartile (Q3, the 75th percentile). It is a measure of spread, not another name for the median.</p>
@@ -147,7 +161,9 @@ M&=t_{0.975,399}\,SE=1.965927(22.1219)=43.48996\ \mathrm{g}\\
 95\%\ \mathrm{Wilson\ CI}&=(0.317205,\ 0.413254)\\
 &=(31.72\%,\ 41.33\%)
 \end{aligned}\]</div>
-<p>For reference, a Wald interval uses \(\hat{p}\pm1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\); Wilson is preferred here and is the interval reported above. Always name the method.</p>
+<p><strong>Wald interval (shown for comparison):</strong></p>
+<div class="formula math-display">\[95\%\ CI_{\mathrm{Wald}}=\hat{p}\pm1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\]</div>
+<p>The Wilson method is preferred here and is the interval reported above. Always name the interval method.</p>
 <h3>Q3(c) Interpretation</h3>
 <p>A 95% confidence procedure has 95% long-run coverage under its assumptions. It is not correct to say there is a 95% probability that this already-computed fixed interval contains the fixed population parameter.</p>
 <h3>Q3(d) Birthweight by facility</h3>
