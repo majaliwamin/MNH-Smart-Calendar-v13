@@ -18,7 +18,16 @@
 .anc-output-item-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
 .anc-output-item-head strong{font-size:.9rem;color:var(--blue,#0b4f8a)}
 .anc-output-cell{flex:0 0 auto;color:var(--muted,#586b80);font-size:11px}
-.anc-output-text{margin:0;max-height:480px;overflow:auto;padding:12px;border-radius:7px;background:#0d1726;color:#e6edf7;font:12px/1.55 Consolas,"Cascadia Code",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.anc-output-table-wrap{width:100%;overflow:auto;margin:8px 0 12px;border:1px solid var(--line,#d8e1ec);border-radius:8px;background:var(--card,#fff)}
+.anc-output-table{width:100%;border-collapse:collapse;font:13px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink,#14263b)}
+.anc-output-table th{position:sticky;top:0;background:#e8f1fb;color:#123f70;text-align:left;font-weight:750}
+.anc-output-table th,.anc-output-table td{padding:9px 11px;border-bottom:1px solid var(--line,#d8e1ec);vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.anc-output-table tbody tr:nth-child(even){background:#f5f8fc}
+.anc-output-paragraph{margin:6px 0;color:var(--ink,#14263b);font:14px/1.55 "Segoe UI",Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.anc-output-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:8px 0 12px}
+.anc-output-metric{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid var(--line,#d8e1ec);border-radius:8px;background:var(--card,#fff)}
+.anc-output-metric-label{font-size:11px;color:var(--muted,#586b80)}
+.anc-output-metric-value{font-size:15px;color:var(--blue,#0b4f8a);overflow-wrap:anywhere}
 .anc-output-image{display:block;width:auto;max-width:100%;height:auto;margin:4px auto;border-radius:5px}
 .anc-output-empty{padding:20px;border:1px dashed var(--line,#d8e1ec);border-radius:9px;text-align:center;color:var(--muted,#586b80)}
 .anc-output-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding:12px;border:1px dashed var(--line,#d8e1ec);border-radius:9px;background:var(--card,#fff)}
@@ -28,7 +37,7 @@
 .anc-output-add-image{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:7px;background:#7c4d9e;color:#fff;font-size:12px;font-weight:650;cursor:pointer}
 .anc-output-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .anc-output-edit-title{display:block;width:100%;margin:4px 0 8px;padding:8px;border:1px solid var(--line,#d8e1ec);border-radius:6px;background:var(--bg,#f4f7fb);color:var(--ink,#14263b);font:600 13px "Segoe UI",Arial,sans-serif}
-.anc-output-edit-text{display:block;width:100%;min-height:110px;resize:vertical;padding:10px;border:1px solid var(--line,#d8e1ec);border-radius:7px;background:#0d1726;color:#e6edf7;font:12px/1.55 Consolas,"Cascadia Code",monospace}
+.anc-output-edit-text{display:block;width:100%;min-height:110px;resize:vertical;padding:10px;border:1px solid var(--line,#d8e1ec);border-radius:7px;background:#0d1726;color:#e6edf7;font:13px/1.5 "Segoe UI",Arial,sans-serif}
 .anc-output-remove{margin-top:8px;background:#a52b37;color:#fff}
 .anc-output-open,.anc-output-open body{overflow:hidden}
 @media(max-width:650px){.anc-output-panel{width:100vw;min-width:0}.anc-output-header{padding:14px}.anc-output-content{padding:10px}.anc-output-toolbar{padding:9px 10px}.anc-output-item{padding:10px}.anc-output-button{margin-left:7px;padding:5px 9px}}
