@@ -123,6 +123,41 @@ body[data-companion-theme="dark"] .theme-switch button.active{background:#eaf1f9
 footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);font-size:.86rem}
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.two-col{grid-template-columns:1fr}header.top{padding:20px}.code-actions{justify-content:flex-start}}
 </style>
+<style>
+/* Calculation teaching layout: separate each step and give equations room to breathe. */
+.calculation-guide{margin-top:18px!important;padding:16px!important;background:var(--summary);border:1px solid var(--worked-line);border-radius:12px}
+.calculation-guide>h4{font-size:1rem!important;letter-spacing:.04em!important;margin-bottom:12px!important}
+.calculation-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.calculation-step{min-width:0;padding:14px 15px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px #0000000a}
+.calculation-step h5{margin:0 0 9px;color:var(--navy);font-size:.92rem;line-height:1.4}
+.calculation-step p{margin:9px 0;line-height:1.7}
+.equation-panel{display:flex;flex-direction:column;gap:9px;margin:12px 0;padding:13px 15px;background:var(--subtle);border:1px solid var(--line);border-radius:9px}
+.equation-line{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line);line-height:1.55}
+.equation-line:last-child{border-bottom:0}
+.equation-line span{color:var(--muted);font-size:.88rem}
+.equation-line strong{font-size:1rem;font-variant-numeric:tabular-nums}
+.equation-main{align-items:center;text-align:center;padding:18px}
+.equation-main strong{font-size:1.35rem;letter-spacing:.01em}
+.equation-main span{font-size:.86rem;color:var(--muted)}
+.calculation-takeaway{margin-top:14px;padding:13px 15px;background:var(--tag-calc-bg);color:var(--ink);border-left:4px solid var(--blue);border-radius:8px;line-height:1.7}
+.calculation-guide .table-wrap{margin:12px 0}
+.calculation-guide table{min-width:0;width:100%}
+.calculation-guide th,.calculation-guide td{padding:9px 11px}
+@media(max-width:760px){
+ .calculation-guide{padding:11px!important}
+ .calculation-steps{grid-template-columns:minmax(0,1fr);gap:11px}
+ .calculation-step{padding:12px}
+ .equation-panel{padding:11px}
+ .equation-line{align-items:flex-start;flex-direction:column;gap:3px}
+ .equation-main strong{font-size:1.18rem}
+ .calculation-guide th,.calculation-guide td{padding:7px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .calculation-step{transition:border-color .15s ease,box-shadow .15s ease}
+ .calculation-step:hover{border-color:var(--blue);box-shadow:0 3px 12px #00000010}
+}
+</style>
+
 </head>
 <body data-companion-theme="light">
 <header class="top">
@@ -2299,6 +2334,61 @@ record(&quot;Q1b&quot;, {
           <ol class="learning"><li>What is being asked? Produce a transparent descriptive summary for five continuous variables.</li><li>Statistical concept: Mean and SD describe centre and spread; median and IQR are robust; missingness changes the effective sample size.</li><li>Do you need to write code? Yes — one reusable summary loop.</li><li>What to do in Jupyter: Run Q2(b) and note which variables have fewer non-missing observations.</li><li>Code to use: Use the verified Q2(b) code cell.</li><li>Output to inspect: A table with n non-missing, n missing, mean, SD, median and IQR.</li><li>Important values or observations: bmi has 10 missing; hb has 18 missing; age, gest_age and birthweight have 400 observations.</li><li>How to interpret it: Do not pretend every summary used the same 400 women.</li><li>What to report: Report each variable&#x27;s n alongside its summary statistics.</li><li>Common mistakes to avoid: Dropping missing values silently or reporting one common sample size for all variables.</li></ol>
         </section>
         
+
+        <section class="card-section calculation-guide" aria-labelledby="q2b-iqr-guide">
+          <h4 id="q2b-iqr-guide">Worked calculation — understanding the interquartile range (IQR)</h4>
+          <p><strong>What does IQR measure?</strong> The interquartile range describes the spread of the middle 50% of observations. It is the distance from the first quartile to the third quartile. Unlike the full range, it is not strongly affected by a few unusually low or high values.</p>
+          <div class="calculation-steps">
+            <article class="calculation-step">
+              <h5>Step 1 — Arrange the non-missing observations</h5>
+              <p>Work with one variable at a time. Exclude missing values for that variable only, then order the remaining values from smallest to largest. For example, age has 400 observed values; BMI has 390 because 10 BMI values are missing; haemoglobin has 382 because 18 values are missing.</p>
+            </article>
+            <article class="calculation-step">
+              <h5>Step 2 — Find the two quartiles</h5>
+              <p><strong>Q<sub>1</sub></strong> is the 25th percentile: approximately one-quarter of the observations are at or below it. <strong>Q<sub>3</sub></strong> is the 75th percentile: approximately three-quarters are at or below it. The quartiles split the ordered data into four parts. Software may interpolate between adjacent observations, so a quartile does not always have to equal an observed data value.</p>
+              <div class="equation-panel">
+                <div class="equation-line"><span>First quartile</span><strong>Q<sub>1</sub> = 25th percentile</strong></div>
+                <div class="equation-line"><span>Third quartile</span><strong>Q<sub>3</sub> = 75th percentile</strong></div>
+              </div>
+            </article>
+            <article class="calculation-step">
+              <h5>Step 3 — Subtract Q<sub>1</sub> from Q<sub>3</sub></h5>
+              <p>The formula is:</p>
+              <div class="equation-panel equation-main">
+                <strong>IQR = Q<sub>3</sub> − Q<sub>1</sub></strong>
+                <span>Interquartile range = upper quartile − lower quartile</span>
+              </div>
+              <p><strong>Illustrative example only (not the ANC dataset's quartile endpoints):</strong> if Q<sub>1</sub> = 22 years and Q<sub>3</sub> = 30 years, then:</p>
+              <div class="equation-panel">
+                <div class="equation-line"><span>Substitute the values</span><strong>IQR = 30 − 22</strong></div>
+                <div class="equation-line"><span>Calculate</span><strong>IQR = 8 years</strong></div>
+              </div>
+              <p>This means the middle half of the illustrative age distribution covers an 8-year interval, from 22 to 30 years.</p>
+            </article>
+            <article class="calculation-step">
+              <h5>Step 4 — Read the actual Q2(b) results</h5>
+              <p>The verified ANC dataset summaries give the following IQRs. These are the dataset results; the illustrative quartile endpoints above are not being presented as observed ANC values.</p>
+              <div class="table-wrap"><table><thead><tr><th>Variable</th><th>Non-missing n</th><th>Observed IQR</th><th>Unit</th></tr></thead><tbody>
+                <tr><td>Age</td><td>400</td><td>8.00</td><td>years</td></tr>
+                <tr><td>BMI</td><td>390</td><td>5.65</td><td>kg/m²</td></tr>
+                <tr><td>Haemoglobin</td><td>382</td><td>1.975</td><td>g/dL</td></tr>
+                <tr><td>Gestational age</td><td>400</td><td>1.90</td><td>weeks</td></tr>
+                <tr><td>Birthweight</td><td>400</td><td>561.75</td><td>g</td></tr>
+              </tbody></table></div>
+              <p>For age, an IQR of 8 years means that the middle 50% of the 400 observed ages lie within an 8-year-wide interval. It does <strong>not</strong> mean that every woman is aged 8 years, nor does it give the minimum-to-maximum age range.</p>
+            </article>
+            <article class="calculation-step">
+              <h5>Step 5 — Distinguish IQR from the outlier rule</h5>
+              <p>IQR describes spread. In Q2(c), it is also used to construct screening limits for potential outliers:</p>
+              <div class="equation-panel">
+                <div class="equation-line"><span>Lower fence</span><strong>Q<sub>1</sub> − 1.5 × IQR</strong></div>
+                <div class="equation-line"><span>Upper fence</span><strong>Q<sub>3</sub> + 1.5 × IQR</strong></div>
+              </div>
+              <p>Values below the lower fence or above the upper fence are flagged as potential IQR outliers. A flag is a prompt to inspect the value and its context; it is <strong>not</strong> an instruction to delete the observation automatically.</p>
+            </article>
+          </div>
+          <div class="calculation-takeaway"><strong>Remember:</strong> calculate Q<sub>1</sub> and Q<sub>3</sub> for the same variable using its non-missing observations, then subtract Q<sub>1</sub> from Q<sub>3</sub>. Always report the IQR with its unit and the number of non-missing observations.</div>
+        </section>
         <section class="card-section">
           <h4>Code</h4>
           <p class="setup-note"><strong>Run setup first:</strong> the reusable setup cell registers datasets in <code>DATASETS</code> and creates <code>require_data()</code>, <code>record()</code> and the shared output helpers. Each question cell retrieves only its required dataset.</p><div class="code-wrap" data-cell="q2b" data-requires-setup="true"><div class="code-head"><span>Code cell <code>q2b</code> <span class="code-prereq">· requires Reusable setup</span></span><span class="code-actions"><button class="copy-code" type="button" data-copy-mode="cell">Copy cell</button></span></div><pre><code class="language-python"># Prerequisite: run the &quot;Reusable setup&quot; cell once in this kernel.

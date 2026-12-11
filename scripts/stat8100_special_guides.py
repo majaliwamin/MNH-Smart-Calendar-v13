@@ -361,3 +361,33 @@ for name, obs in outcomes.items():
 <p>Classify geophagy as never, occasional (less than weekly), and frequent (weekly or more). This gives a 3×2 table with df=2. A chi-square test for trend can assess whether anaemia prevalence changes systematically across ordered exposure categories.</p>
 <p><strong>Next analytical step:</strong> use individual-level practice data to run the unadjusted chi-square analysis, followed by adjusted logistic regression. The simulated summary tables alone are not sufficient for adjusted regression.</p>
 </section>'''
+
+
+
+Q2B_IQR_CALCULATION_GUIDE_HTML = r'''<section class="card-section calculation-guide" aria-labelledby="q2b-iqr-guide">
+<h4 id="q2b-iqr-guide">Worked calculation — understanding the interquartile range (IQR)</h4>
+<p><strong>What does IQR measure?</strong> The interquartile range describes the spread of the middle 50% of observations. It is the distance from the first quartile to the third quartile. Unlike the full range, it is not strongly affected by a few unusually low or high values.</p>
+<div class="calculation-steps">
+<article class="calculation-step"><h5>Step 1 — Arrange the non-missing observations</h5>
+<p>Work with one variable at a time. Exclude missing values for that variable only, then order the remaining values from smallest to largest. Age has 400 observed values; BMI has 390 because 10 BMI values are missing; haemoglobin has 382 because 18 values are missing.</p></article>
+<article class="calculation-step"><h5>Step 2 — Find the two quartiles</h5>
+<p><strong>Q<sub>1</sub></strong> is the 25th percentile: approximately one-quarter of observations are at or below it. <strong>Q<sub>3</sub></strong> is the 75th percentile: approximately three-quarters are at or below it. Software may interpolate between adjacent observations, so a quartile need not equal a value observed in the dataset.</p>
+<div class="equation-panel"><div class="equation-line"><span>First quartile</span><strong>Q<sub>1</sub> = 25th percentile</strong></div><div class="equation-line"><span>Third quartile</span><strong>Q<sub>3</sub> = 75th percentile</strong></div></div></article>
+<article class="calculation-step"><h5>Step 3 — Subtract Q<sub>1</sub> from Q<sub>3</sub></h5>
+<p>The formula is:</p><div class="equation-panel equation-main"><strong>IQR = Q<sub>3</sub> − Q<sub>1</sub></strong><span>Upper quartile minus lower quartile</span></div>
+<p><strong>Illustrative example only (not the ANC dataset's quartile endpoints):</strong> if Q<sub>1</sub> = 22 years and Q<sub>3</sub> = 30 years:</p>
+<div class="equation-panel"><div class="equation-line"><span>Substitute</span><strong>IQR = 30 − 22</strong></div><div class="equation-line"><span>Calculate</span><strong>IQR = 8 years</strong></div></div>
+<p>The middle half of this illustrative age distribution covers an 8-year interval, from 22 to 30 years.</p></article>
+<article class="calculation-step"><h5>Step 4 — Read the actual Q2(b) results</h5>
+<p>These are the verified IQRs calculated from the ANC teaching dataset. The example endpoints above are illustrative only.</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Non-missing n</th><th>Observed IQR</th><th>Unit</th></tr></thead><tbody>
+<tr><td>Age</td><td>400</td><td>8.00</td><td>years</td></tr><tr><td>BMI</td><td>390</td><td>5.65</td><td>kg/m²</td></tr><tr><td>Haemoglobin</td><td>382</td><td>1.975</td><td>g/dL</td></tr><tr><td>Gestational age</td><td>400</td><td>1.90</td><td>weeks</td></tr><tr><td>Birthweight</td><td>400</td><td>561.75</td><td>g</td></tr>
+</tbody></table></div>
+<p>For age, an IQR of 8 years means that the middle 50% of the 400 observed ages occupy an 8-year-wide interval. It is not the minimum-to-maximum age range.</p></article>
+<article class="calculation-step"><h5>Step 5 — Distinguish IQR from the outlier rule</h5>
+<p>IQR describes spread. It can also be used to construct screening limits for potential outliers:</p>
+<div class="equation-panel"><div class="equation-line"><span>Lower fence</span><strong>Q<sub>1</sub> − 1.5 × IQR</strong></div><div class="equation-line"><span>Upper fence</span><strong>Q<sub>3</sub> + 1.5 × IQR</strong></div></div>
+<p>Values outside these fences are flagged for inspection. A flag is not an instruction to delete the observation automatically.</p></article>
+</div>
+<div class="calculation-takeaway"><strong>Remember:</strong> calculate Q<sub>1</sub> and Q<sub>3</sub> for the same variable using its non-missing observations, then subtract Q<sub>1</sub> from Q<sub>3</sub>. Always report the IQR with its unit and non-missing sample size.</div>
+</section>'''
