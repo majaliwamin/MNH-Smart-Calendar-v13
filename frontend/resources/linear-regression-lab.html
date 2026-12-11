@@ -35,14 +35,14 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <h2>01 · Concept and variables</h2>
 <p><strong>Linear regression</strong> estimates the relationship between a continuous outcome and one or more predictor variables. It can describe an association and generate a predicted outcome. Regression alone does not establish that a predictor causes the outcome.</p>
 <div class="grid2">
-<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y=B_0+B_1X\]</div></div>
-<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[Y=B_0+B_1X_1+B_2X_2+\cdots+B_kX_k\]</div></div>
+<div class="card"><h3>Simple linear regression</h3><p>One predictor (X) is used to explain or predict one continuous outcome (Y).</p><div class="math">\[\hat{Y}=B_0+B_1X\]</div></div>
+<div class="card"><h3>Multiple linear regression</h3><p>Two or more predictors are used to explain or predict one continuous outcome (Y).</p><div class="math">\[\hat{Y}=B_0+B_1X_1+B_2X_2+\cdots+B_kX_k\]</div></div>
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or \(X_1\), \(X_2\), …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>e = Y − \(\hat{Y}\)</td><td>Residual: observed minus predicted outcome</td></tr>
 </tbody></table>
-<p class="muted">Notation note: this lab follows the requested \(B_0\), \(B_1\), \(B_2\) notation consistently. Some textbooks use b₀ and b₁ for sample estimates and β₀ and β₁ for population parameters.</p>
+<p class="muted">Notation note: \(B_0,B_1,\ldots,B_k\) denote the estimated intercept and slope coefficients in this lab. In population-model notation, \(\beta_0,\beta_1,\ldots,\beta_k\) denote the corresponding population parameters; the estimates may be written \(\hat{\beta}_j\) (or \(B_j\)).</p>
 </section>
 
 <section class="panel" id="simple">
@@ -112,7 +112,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <p>Birth weight may be associated with more than maternal Hb. We may also want to account for gestational age at delivery and maternal BMI.</p>
 <p>Our outcome remains birth weight (Y), while the predictors are:</p>
 <ul><li>\(X_1\) = maternal Hb (g/dL)</li><li>\(X_2\) = gestational age at delivery (weeks)</li><li>\(X_3\) = maternal BMI (kg/m²)</li></ul>
-<div class="math">\[\boxed{Y=B_0+B_1X_1+B_2X_2+B_3X_3}\]</div>
+<div class="math">\[\boxed{\hat{Y}=B_0+B_1X_1+B_2X_2+B_3X_3}\]</div>
 <p>Here, \(B_1\) is the Hb coefficient, \(B_2\) is the gestational-age coefficient and \(B_3\) is the BMI coefficient. Each coefficient describes the association with birth weight while the other predictors in the model are held constant.</p>
 <h3>Why we expand the teaching dataset</h3>
 <p>The original five-row example has a limitation: Hb rises by exactly one unit each row, gestational age rises by exactly one week, and BMI rises by exactly two units. These predictors are perfectly correlated. Their separate effects cannot be uniquely estimated in a multiple regression model. This is called <strong>perfect multicollinearity</strong>.</p>
@@ -131,10 +131,10 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 <div class="math">\[SSE=\sum_{i=1}^{n}(Y_i-\hat Y_i)^2\]</div>
 <p>A residual is the observed outcome minus the model's predicted outcome. Squaring prevents positive and negative residuals from cancelling and gives larger errors more weight.</p>
 <h3>Matrix formula</h3>
-<div class="math">\[\boxed{\boldsymbol B=(X'X)^{-1}X'Y}\]</div>
+<div class="math">\[\boxed{\hat{\boldsymbol B}=(X^{\mathsf T}X)^{-1}X^{\mathsf T}\boldsymbol Y}\]</div>
 <p>In this expression:</p>
-<ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>X′:</strong> the transpose of X (rows and columns are interchanged).</li><li><strong>Y:</strong> the column of observed birth weights.</li><li><strong>(X′X)⁻¹:</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>B:</strong> the coefficient vector containing \(B_0\), \(B_1\), \(B_2\) and \(B_3\).</li></ul>
-<p>The calculation proceeds by building X and Y, multiplying X′ by X, inverting that product, multiplying X′ by Y, and then multiplying the two results. Statistical software performs these matrix operations accurately.</p>
+<ul><li><strong>X:</strong> the design matrix. Its first column contains 1s for the intercept; the other columns contain Hb, gestational age and BMI.</li><li><strong>\(X^{\mathsf T}\):</strong> the transpose of the design matrix \(X\) (rows and columns are interchanged).</li><li><strong>Y:</strong> the column of observed birth weights.</li><li><strong>(X′X)⁻¹:</strong> the inverse of the cross-product matrix, when that inverse exists.</li><li><strong>\(\hat{\boldsymbol B}\):</strong> the estimated coefficient vector containing \(B_0\), \(B_1\), \(B_2\) and \(B_3\).</li></ul>
+<p>The calculation proceeds by building X and Y, multiplying \(X^{\mathsf T}\) by \(X\), inverting that product, multiplying \(X^{\mathsf T}\) by \(\boldsymbol Y\), and then multiplying the two results. Statistical software performs these matrix operations accurately.</p>
 <div class="callout"><strong>Important condition:</strong> the predictors must not be perfectly collinear. If one predictor is an exact linear combination of other predictors, X′X is singular and the individual coefficients cannot be uniquely estimated. High, but not perfect, multicollinearity can also make estimates unstable and confidence intervals wide.</div>
 <h3>Coefficients recovered from the constructed teaching data</h3>
 <p>The eight-row dataset above was constructed from the following equation, so the least-squares calculation recovers these coefficients:</p>
