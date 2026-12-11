@@ -9,7 +9,7 @@
 :root{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--subtle:#f1f5f9;--code:#0b1b2e;--code-ink:#e6edf7;--gold:#d8a12a;--good:#e7f4ea;--good-ink:#246b45;--bad:#f8d7da;--focus:#f6c453}
 body[data-theme="dark"]{color-scheme:dark;--navy:#8ec5ff;--blue:#9ed0ff;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--bg:#0b1220;--card:#111e30;--subtle:#17263a;--code:#070f1c;--code-ink:#eaf1f9;--gold:#f2c14e;--good:#173b2a;--good-ink:#8ce6b0;--bad:#4a2028;--focus:#f2c14e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}a{color:var(--blue)}
-header{background:linear-gradient(135deg,#082f6b,#0d5b9f);color:#fff;padding:22px clamp(16px,4vw,38px)}header h1{margin:5px 0;font-size:clamp(1.45rem,3vw,2rem)}header p{max-width:950px;margin:5px 0;color:#e7f0fb}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:999px;padding:3px 10px;font-size:.76rem;margin-right:6px}.theme{background:#ffffff22;color:#fff;border:1px solid #ffffff77;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
+header{background:linear-gradient(135deg,#082f6b,#0d5b9f);color:#fff;padding:22px clamp(16px,4vw,38px)}header h1{margin:5px 0;font-size:clamp(1.45rem,3vw,2rem)}header p{max-width:950px;margin:5px 0;color:#e7f0fb}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:999px;padding:3px 10px;font-size:.76rem;margin-right:6px}.theme,.back{background:#ffffff22;color:#fff;border:1px solid #ffffff77;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}.back{margin-right:7px}
 .layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;max-width:1500px;margin:auto;padding:18px}aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px}aside h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.07em;color:var(--navy);margin:0 0 8px}aside a{display:block;padding:6px 8px;border-radius:7px;text-decoration:none;color:var(--ink);font-size:.87rem}aside a:hover{background:var(--subtle)}main{min-width:0}.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:clamp(13px,2.5vw,21px);margin-bottom:17px;min-width:0}.panel h2{color:var(--navy);font-size:1.25rem;margin:0 0 10px}.panel h3{color:var(--navy);font-size:1.02rem;margin:19px 0 7px}.panel h4{color:var(--blue);margin:13px 0 5px}.muted{color:var(--muted)}.callout{border-left:4px solid var(--gold);background:var(--subtle);border-radius:7px;padding:10px 13px;margin:11px 0}.good{background:var(--good);color:var(--good-ink);border-left:4px solid var(--good-ink);padding:10px 13px;border-radius:7px;margin:10px 0}
 details{border:1px solid var(--line);border-radius:9px;margin:9px 0;background:var(--card)}details[open]{border-color:var(--blue)}summary{cursor:pointer;padding:10px 12px;font-weight:750;color:var(--navy)}details>div{padding:0 13px 13px}
 table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:center}th{background:var(--subtle);color:var(--navy)}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:10px 0}.table-scroll table{border:0;min-width:440px}
@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 </head>
 <body>
 <header>
- <div class="topline"><div><span class="tag">STAT 8100</span><span class="tag">Manual calculations first</span><span class="tag">Python after theory</span></div><button class="theme" id="theme-toggle" type="button">Dark theme</button></div>
+ <div class="topline"><div><span class="tag">STAT 8100</span><span class="tag">Manual calculations first</span><span class="tag">Python after theory</span></div><div><button class="back" id="back-to-resources" type="button">← Back to Resources</button><button class="theme" id="theme-toggle" type="button">Dark theme</button></div></div>
  <h1>Linear Regression Lab</h1>
  <p>Learn how to calculate, interpret and use simple and multiple linear regression. Work through the maternal haemoglobin and birth-weight examples before reproducing the analysis in Python.</p>
 </header>
@@ -234,7 +234,7 @@ print(multiple_model.params)</code></pre></div>
 <script>
 (function(){
 "use strict";
-const body=document.body,themeButton=document.getElementById("theme-toggle");
+const body=document.body,themeButton=document.getElementById("theme-toggle");\ndocument.getElementById("back-to-resources").addEventListener("click",()=>{if(window.history.length>1)window.history.back();else window.location.href="/";});
 let theme="light";try{theme=localStorage.getItem("mnh-linear-regression-theme")||"light";}catch(e){}
 function applyTheme(){body.dataset.theme=theme==="dark"?"dark":"light";themeButton.textContent=theme==="dark"?"Light theme":"Dark theme";try{localStorage.setItem("mnh-linear-regression-theme",theme);}catch(e){}}
 themeButton.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";applyTheme();});applyTheme();
