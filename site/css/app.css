@@ -3250,3 +3250,37 @@ body[data-theme="red"] :focus-visible{
 .anc-manual-mount{display:block;width:100%;max-width:100%;min-width:0;margin:0 auto;overflow-x:hidden}
 .anc-manual-mount[aria-busy="true"]{min-height:45vh}
 @media(max-width:650px){.anc-manual-view{padding:5px}.anc-manual-mount{width:100%;max-width:100%}}
+
+/* Resources area uses its own light academic palette, independent of the dark calendar dashboard. */
+body.resources-view{
+ --res-bg:#f4f7fb;--res-bg2:#edf3fa;--res-surface:#fff;--res-surface2:#f8fbff;
+ --res-card:#fff;--res-card-hover:#edf4fc;--res-accent:#315f9b;--res-accent2:#477db8;
+ --res-text:#14263b;--res-muted:#53677e;--res-border:#d5e0ed;--res-border-soft:#dce6f1;
+ background:#f4f7fb!important;color:#14263b!important;
+}
+body.resources-view main{background:#f4f7fb!important}
+body.resources-view .resources-hero{background:linear-gradient(120deg,#eaf2fb,#fff 68%,#e5eef9);border:1px solid #cbd9e9;border-bottom:2px solid #8ba9cc;box-shadow:0 8px 24px rgba(28,55,88,.08)}
+body.resources-view .resources-hero-title{color:#17385e}
+body.resources-view .resources-hero-subtitle{color:#53677e}
+body.resources-view .resources-hero-icon{color:#315f9b;background:#eaf2fb;border-color:#c7d8eb}
+body.resources-view .resources-section{background:#fff;border-color:#d5e0ed;box-shadow:0 4px 16px rgba(28,55,88,.06)}
+body.resources-view .resources-section-title{color:#17385e}
+body.resources-view .resources-collapse{background:#f2f6fb;color:#315f9b;border-color:#cbd9e9}
+body.resources-view .resources-sec-num{background:#315f9b;color:#fff;box-shadow:none}
+body.resources-view .resource-card{background:#f8fbff;border-color:#d5e0ed;color:#14263b;box-shadow:none}
+body.resources-view .resource-card:hover{background:#edf4fc;border-color:#9bb5d3;box-shadow:0 4px 12px rgba(28,55,88,.08)}
+body.resources-view .resource-card-title{color:#17385e}
+body.resources-view .resource-card-desc,body.resources-view .resource-subfile{color:#53677e}
+body.resources-view .resource-subfile{background:#f8fbff;border-color:#d5e0ed}
+body.resources-view .resource-subfile:hover{background:#edf4fc;color:#17385e;border-color:#9bb5d3}
+body.resources-view .resource-note-card{background:#fff;border-color:#d5e0ed}
+body.resources-view .resource-note-fileicon{background:#eaf2fb;color:#315f9b}
+body.resources-view .resources-count-badge{background:#eaf2fb;color:#315f9b;border-color:#cbd9e9}
+body.resources-view .resources-empty-title{color:#17385e}
+body.resources-view .resource-reader-panel{background:#fff;border-color:#d5e0ed}
+body.resources-view .resource-reader-head{background:#f2f6fb;border-bottom-color:#d5e0ed;color:#14263b}
+body.resources-view .resource-reader-download,body.resources-view .resource-reader-close{background:#edf4fc;border-color:#cbd9e9;color:#17385e}
+body.resources-view .res-link,body.resources-view .res-del,body.resources-view .resources-upload-form input,body.resources-view .resources-upload-form select{background:#fff;color:#14263b;border-color:#d5e0ed}
+body.resources-view .resources-upload-form{background:#f8fbff;border-color:#d5e0ed}
+body.resources-view .resources-upload-form h3{color:#17385e}
+body.resources-view .resource-card-actions .primary,body.resources-view .resources-upload-form .primary{background:#315f9b;border-color:#315f9b;color:#fff}
