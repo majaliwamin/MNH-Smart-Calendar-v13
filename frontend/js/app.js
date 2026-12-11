@@ -1144,8 +1144,31 @@ function loadAncManualContent(){
      root.append(sheet);
      const content=document.createElement("div");content.innerHTML=parsed.body.innerHTML;
      root.append(content);
-     // Explicit in-shadow navigation makes question links reliable on mobile.
+     const manual=content.querySelector("#anc-manual-root");
+     const themeKey="mnh-stat8100-theme-v1";
+     const readTheme=()=>{try{return localStorage.getItem(themeKey)==="light"?"light":"dark";}catch(e){return "dark";}};
+     const applyManualTheme=next=>{
+      const theme=next==="light"?"light":"dark";
+      mount.setAttribute("data-theme",theme);
+      if(manual)manual.setAttribute("data-theme",theme);
+      const button=content.querySelector("#anc-theme-toggle");
+      if(button){
+       button.textContent=theme==="dark"?"☀":"☾";
+       button.setAttribute("aria-label",theme==="dark"?"Switch to light theme":"Switch to dark theme");
+       button.title=theme==="dark"?"Switch to light theme":"Switch to dark theme";
+      }
+      try{localStorage.setItem(themeKey,theme);}catch(e){}
+     };
+     applyManualTheme(readTheme());
+     // Scripts in the source HTML are deliberately stripped before mounting in
+     // Shadow DOM. Handle the theme switch here so it remains interactive.
      content.addEventListener("click",event=>{
+      const toggle=event.target.closest("#anc-theme-toggle");
+      if(toggle){
+       event.preventDefault();
+       applyManualTheme(readTheme()==="dark"?"light":"dark");
+       return;
+      }
       const link=event.target.closest("a[href^='#']");
       if(!link)return;
       const targetId=decodeURIComponent(link.getAttribute("href").slice(1));
@@ -1155,14 +1178,28 @@ function loadAncManualContent(){
       target.scrollIntoView({behavior:"smooth",block:"start"});
      });
      ensureAncManualKatex().then(()=>{
-      if(typeof window.renderMathInElement!=="function")throw new Error("KaTeX auto-render did not initialise");
-      window.renderMathInElement(content,{
-       delimiters:[
-        {left:"\\[",right:"\\]",display:true},
-        {left:"\\(",right:"\\)",display:false}
-       ],
-       throwOnError:false,
-       strict:"warn"
+      if(!window.katex||typeof window.katex.render!=="function")throw new Error("KaTeX did not initialise");
+      if(typeof window.renderMathInElement==="function"){
+       window.renderMathInElement(content,{
+        delimiters:[
+         {left:"\\[",right:"\\]",display:true},
+         {left:"\\(",right:"\\)",display:false}
+        ],
+        throwOnError:false,
+        strict:"warn",
+        ignoredTags:["script","noscript","style","textarea","pre","code"]
+       });
+      }
+      // A deterministic fallback for display equations prevents literal
+      // delimiters and LaTeX commands being left visible if auto-render skips
+      // a block (for example after HTML entities have been decoded).
+      content.querySelectorAll(".math-display").forEach(node=>{
+       if(node.querySelector(".katex"))return;
+       let source=node.textContent.trim();
+       source=source.replace(/^\\\\\\[/,"").replace(/\\\\\\]$/,"").trim();
+       if(!source)return;
+       try{window.katex.render(source,node,{displayMode:true,throwOnError:false,strict:"warn"});}
+       catch(error){console.warn("A display equation could not be typeset:",error);}
       });
       mount.removeAttribute("aria-busy");
      }).catch(error=>{
