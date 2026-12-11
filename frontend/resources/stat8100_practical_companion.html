@@ -124,7 +124,7 @@ footer{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted);
 @media(max-width:960px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.two-col{grid-template-columns:1fr}header.top{padding:20px}.code-actions{justify-content:flex-start}}
 </style>
 </head>
-<body data-companion-theme="dark">
+<body data-companion-theme="light">
 <header class="top">
   <h1>STAT 8100 Biostatistics &amp; Epidemiology Practical Companion</h1>
   <div class="theme-switch" aria-label="Companion theme">
@@ -7487,8 +7487,8 @@ record(&quot;Q10f&quot;, {
     await copyText(code.textContent,btn,label);
   }));
     const themeKey='mnh-stat8100-theme-v1';
-  let theme='dark';
-  try{theme=localStorage.getItem(themeKey)||'dark'}catch(e){}
+  let theme='light';
+  try{theme=localStorage.getItem(themeKey)||'light'}catch(e){}
   function paintTheme(){
     document.body.dataset.companionTheme=theme;
     document.querySelectorAll('[data-companion-theme-btn]').forEach(b=>{
