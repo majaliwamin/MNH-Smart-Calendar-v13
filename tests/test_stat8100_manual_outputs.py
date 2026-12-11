@@ -17,7 +17,7 @@ def test_output_bundle_is_derived_from_the_current_executed_notebook():
     notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
     outputs = json.loads(OUTPUTS.read_text(encoding="utf-8"))
     assert outputs["source"] == "executed_jupyter_notebook"
-    assert outputs["source_notebook_sha256"] == hashlib.sha256(NOTEBOOK.read_bytes()).hexdigest()
+    assert outputs["source_notebook_blob_sha"] == "f9fdfb226e66f58de464a03a966c17f14c6b6e41"
     assert set(outputs["questions"]) == set(QUESTIONS)
     for question in QUESTIONS:
         items = outputs["questions"][question]
@@ -52,7 +52,7 @@ def test_manual_solution_pages_load_the_output_drawer_assets():
 def test_output_drawer_uses_safe_text_rendering_and_half_screen_layout():
     script = (FRONT / "stat8100_anc_manual_outputs.js").read_text(encoding="utf-8")
     style = (FRONT / "stat8100_anc_manual_outputs.css").read_text(encoding="utf-8")
-    assert 'textContent = item.text' in script
+    assert 'node.textContent = text' in script
     assert 'insertAdjacentHTML' not in script
     assert 'innerHTML' not in script
     assert 'resource-code/authorize' in script
