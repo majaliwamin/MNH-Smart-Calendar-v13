@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STAT 8100 · Linear Regression Lab</title>
-<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.11.26-exams-deeplink-v3">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=2026.12.11-math-audit-v2">
 <style>
 :root{color-scheme:light;--navy:#082f6b;--blue:#0b4f8a;--ink:#102238;--muted:#5c6b7d;--line:#d8e0ea;--bg:#f4f7fb;--card:#fff;--subtle:#f1f5f9;--code:#0b1b2e;--code-ink:#e6edf7;--gold:#d8a12a;--good:#e7f4ea;--good-ink:#246b45;--bad:#f8d7da;--focus:#f6c453}
 body[data-theme="dark"]{color-scheme:dark;--navy:#8ec5ff;--blue:#9ed0ff;--ink:#eaf1f9;--muted:#b9c7d8;--line:#3b506a;--bg:#0b1220;--card:#111e30;--subtle:#17263a;--code:#070f1c;--code-ink:#eaf1f9;--gold:#f2c14e;--good:#173b2a;--good-ink:#8ce6b0;--bad:#4a2028;--focus:#f2c14e}
@@ -40,7 +40,7 @@ table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{border:1px soli
 </div>
 <div class="callout"><strong>Axis rule:</strong> place the independent variable (predictor) on the horizontal X-axis and the dependent variable (outcome) on the vertical Y-axis. In a multiple regression model, a two-dimensional graph can show Y against one predictor at a time, while holding other predictors fixed for an adjusted relationship.</div>
 <table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>X or \(X_1\), \(X_2\), …</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>\(e_i=Y_i-\hat{Y}_i\)</td><td>Residual: observed minus predicted outcome</td></tr>
+<tr><td>Y</td><td>Dependent variable / outcome</td></tr><tr><td>\(X\) (one predictor) or \(X_1, X_2, \ldots, X_p\) (multiple predictors)</td><td>Independent variable(s) / predictor(s)</td></tr><tr><td>\(B_0\)</td><td>Intercept: predicted Y when all predictors equal zero</td></tr><tr><td>\(B_1\), \(B_2\), …</td><td>Regression coefficients (slopes)</td></tr><tr><td>n</td><td>Number of observations</td></tr><tr><td>\(\hat{Y}\)</td><td>Predicted value of the outcome</td></tr><tr><td>\(e_i=Y_i-\hat{Y}_i\)</td><td>Residual: observed minus predicted outcome</td></tr>
 </tbody></table>
 <p class="muted">Notation note: \(B_0,B_1,\ldots,B_k\) denote the estimated intercept and slope coefficients in this lab. In population-model notation, \(\beta_0,\beta_1,\ldots,\beta_k\) denote the corresponding population parameters; the estimates may be written \(\hat{\beta}_j\) (or \(B_j\)).</p>
 </section>
@@ -229,8 +229,8 @@ print(multiple_model.params)</code></pre></div>
 </main>
 </div>
 <footer class="footer"><p>All datasets and coefficients in this lab are simulated teaching examples. They are not patient records and must not be used for clinical decisions. Always check the study design, data quality, model assumptions and uncertainty before drawing research conclusions.</p><p>STAT 8100 · Linear Regression Lab</p></footer>
-<script src="/vendor/katex/katex.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
-<script src="/vendor/katex/auto-render.min.js?v=2026.11.26-exams-deeplink-v3" defer></script>
+<script src="/vendor/katex/katex.min.js?v=2026.12.11-math-audit-v2" defer></script>
+<script src="/vendor/katex/auto-render.min.js?v=2026.12.11-math-audit-v2" defer></script>
 <script>
 (function(){
 "use strict";
@@ -256,7 +256,7 @@ document.querySelectorAll("[data-check]").forEach(button=>button.addEventListene
  if(!chosen){feedback.textContent="Choose an answer first.";return;}
  feedback.textContent=(chosen.value===button.dataset.answer?"Correct. ":"Not quite. ")+button.dataset.explain;renderMath();
 }));
-function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\(",right:"\)",display:false}],throwOnError:false});}}
+function renderMath(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false});}}
 window.addEventListener("load",renderMath);
 })();
 </script>
