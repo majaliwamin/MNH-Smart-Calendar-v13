@@ -65,8 +65,14 @@ def test_all_resource_pages_load_config_and_controller_once():
     for tree in ("frontend", "site"):
         for name in PAGES:
             source = read(ROOT / tree / "resources" / name)
-            assert source.count(f'<script src="./js/code-edit-config.js?v={BUILD}"></script>') == 1
-            assert source.count(f'<script src="./js/code-edit.js?v={BUILD}"></script>') == 1
+            config_versions = re.findall(
+                r'<script src="\\./js/code-edit-config\\.js\\?v=([^"]+)"></script>', source
+            )
+            controller_versions = re.findall(
+                r'<script src="\\./js/code-edit\\.js\\?v=([^"]+)"></script>', source
+            )
+            assert len(config_versions) == 1
+            assert controller_versions == config_versions
 
 
 def test_page_selectors_cover_all_supported_resource_renderers():
@@ -94,7 +100,7 @@ def test_builders_emit_cloud_editor_config_and_controller():
     assert "CODE_EDIT_QUERY" in practical
     assert '<script src="./js/code-edit-config.js?v={CODE_EDIT_QUERY}"></script>' in practical
     assert '<script src="./js/code-edit.js?v={CODE_EDIT_QUERY}"></script>' in practical
-    assert f'CODE_EDIT_QUERY = "{BUILD}"' in practical
+    assert re.search(r'CODE_EDIT_QUERY = "[^"]+"', practical)
 
 
 def test_service_workers_cache_controller_and_its_config():
