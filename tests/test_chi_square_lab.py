@@ -11,7 +11,7 @@ FRONTEND_RESOURCE = ROOT / "frontend" / "resources" / "chi-square-test-lab.html"
 SITE_RESOURCE = ROOT / "site" / "resources" / "chi-square-test-lab.html"
 def _static_build():
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    match = re.search(r'window\\.MNH_PREVIOUS_BUILD="([^"]+)"', index)
+    match = re.search(r'window\.MNH_PREVIOUS_BUILD="([^"]+)"', index)
     assert match, "static asset build marker missing from frontend index"
     return match.group(1)
 
