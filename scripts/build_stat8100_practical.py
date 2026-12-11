@@ -373,7 +373,15 @@ def _verified_output(qid, results):
     if value is None:
         return ""
     text = _strict_json(value, indent=2, sort_keys=True)
-    return '<pre class="verified-output">' + html.escape(text) + '</pre>'
+    output_id = "verified-output-" + html.escape(qid, quote=True)
+    return (
+        '<div class="verified-output-wrap">'
+        '<button class="notebook-output-toggle" type="button" '
+        'aria-expanded="false" aria-controls="' + output_id + '">'
+        '▶ Show notebook output</button>'
+        '<pre id="' + output_id + '" class="verified-output" hidden>'
+        + html.escape(text) + '</pre></div>'
+    )
 
 
 def _guide_html(qid, results):
@@ -690,7 +698,7 @@ pre{{margin:0;overflow:auto;white-space:pre;tab-size:4;overscroll-behavior-x:con
 .code-wrap pre{{padding:13px;max-height:420px}}
 pre code{{display:block;min-width:max-content;padding-right:16px;font:13px/1.5 "Cascadia Code","Consolas","SFMono-Regular",monospace;color:var(--code-ink)}}
 .code-line::before{{content:attr(data-line);display:inline-block;width:2.4em;margin-right:1em;text-align:right;color:#64748b;user-select:none;-webkit-user-select:none;font-weight:400}}
-.verified-output{{background:var(--subtle);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px;max-height:340px;white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 "Cascadia Code",Consolas,monospace}}
+.verified-output-wrap{{margin-top:8px}}.notebook-output-toggle{{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer}}.notebook-output-toggle:hover{{border-color:var(--blue);filter:brightness(1.06)}}.notebook-output-toggle:focus-visible{{outline:3px solid var(--blue);outline-offset:2px}}.verified-output[hidden]{{display:none!important}}.verified-output{{background:var(--subtle);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px;max-height:340px;white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 "Cascadia Code",Consolas,monospace}}
 .no-code{{color:var(--muted);font-style:italic}}
 .card-actions{{display:flex;gap:12px;align-items:center;margin-top:12px}}
 .jump{{font-size:.85rem}}
@@ -990,6 +998,14 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     paintTheme();
   }}));
   paintTheme();
+  document.querySelectorAll('.notebook-output-toggle').forEach(button=>button.addEventListener('click',()=>{
+    const output=document.getElementById(button.getAttribute('aria-controls'));
+    if(!output)return;
+    const open=output.hidden;
+    output.hidden=!open;
+    button.textContent=open?'▼ Hide notebook output':'▶ Show notebook output';
+    button.setAttribute('aria-expanded',String(open));
+  }));
   document.querySelectorAll('.mark-complete').forEach(btn=>btn.addEventListener('click',()=>{{
     const id=btn.dataset.qid;
     if(done[id])delete done[id];else done[id]=true;
