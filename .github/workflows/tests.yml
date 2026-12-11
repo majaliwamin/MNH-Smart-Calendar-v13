@@ -34,6 +34,7 @@ jobs:
         run: |
           python scripts/execute_stat8100_practical.py
           python scripts/build_stat8100_manual_outputs.py
+          python scripts/build_stat8100_practical.py --html-only
           mkdir -p site/resources
           cp frontend/resources/stat8100_biostatistics_epidemiology_practical.ipynb site/resources/
           cp frontend/resources/stat8100_practical_companion.html site/resources/
