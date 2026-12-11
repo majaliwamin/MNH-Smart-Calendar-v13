@@ -584,7 +584,7 @@ def test_practical_view_is_additive_to_the_existing_full_screen_pattern():
     assert 'id="open-stat8100-practical"' in index
     assert 'id="stat8100-practical-back"' in index
     assert 'data-view="stat8100-practical"' not in index
-    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.07-stat8100-validated-v2"' in index
+    assert 'data-src="/resources/stat8100_practical_companion.html?v=2026.12.11-math-audit-v1"' in index
     assert 'title="STAT 8100 Biostatistics and Epidemiology Practical Companion"' in index
 
     assert '"stat8100-practical"' in app
