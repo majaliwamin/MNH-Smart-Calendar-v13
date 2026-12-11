@@ -66,10 +66,10 @@ def test_all_resource_pages_load_config_and_controller_once():
         for name in PAGES:
             source = read(ROOT / tree / "resources" / name)
             config_versions = re.findall(
-                r'<script src="\\./js/code-edit-config\\.js\\?v=([^"]+)"></script>', source
+                r'<script src="\./js/code-edit-config\.js\?v=([^"]+)"></script>', source
             )
             controller_versions = re.findall(
-                r'<script src="\\./js/code-edit\\.js\\?v=([^"]+)"></script>', source
+                r'<script src="\./js/code-edit\.js\?v=([^"]+)"></script>', source
             )
             assert len(config_versions) == 1
             assert controller_versions == config_versions
