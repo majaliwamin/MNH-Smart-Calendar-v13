@@ -69,3 +69,11 @@ def test_output_drawer_uses_safe_text_rendering_and_half_screen_layout():
     assert 'resource-code/authorize' in script
     assert 'resource-output/' in script
     assert 'width:min(50vw,760px)' in style
+
+def test_output_editor_uses_render_api_fallback_on_both_deployments():
+    front_script = (FRONT / "stat8100_anc_manual_outputs.js").read_text(encoding="utf-8")
+    site_script = (SITE / "stat8100_anc_manual_outputs.js").read_text(encoding="utf-8")
+    fallback = 'window.MNH_API_BASE_URL || "https://mnh-smart-calendar-v13.onrender.com"'
+    assert fallback in front_script
+    assert fallback in site_script
+    assert front_script == site_script
