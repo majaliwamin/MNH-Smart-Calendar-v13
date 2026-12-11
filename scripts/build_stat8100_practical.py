@@ -50,14 +50,17 @@ def _typeset_statistical_notation(value: str) -> str:
     ]
     for old, new in replacements:
         value = value.replace(old, new)
-    value = re.sub(r"\bH0\b", r"\(H_0\)", value)
-    value = re.sub(r"\bH1\b", r"\(H_1\)", value)
-    value = re.sub(r"\balpha\s*=\s*([0-9.]+)", r"\(\alpha=\1\)", value)
-    value = re.sub(r"\bp\s*!=\s*([0-9.]+)", r"\(p\ne\1\)", value)
-    value = re.sub(r"\bp\s*=\s*([0-9.]+)", r"\(p=\1\)", value)
-    value = re.sub(r"\bp\s*<=\s*alpha\b", r"\(p\le\alpha\)", value)
-    value = re.sub(r"\bp\s*<\s*0\.05\b", r"\(p<0.05\)", value)
-    value = re.sub(r"\bx/n\b", r"\(x/n\)", value)
+    value = re.sub(r"\bH0\b", lambda _: r"\(H_0\)", value)
+    value = re.sub(r"\bH1\b", lambda _: r"\(H_1\)", value)
+    value = re.sub(r"\balpha\s*=\s*([0-9.]+)",
+                   lambda match: r"\(\alpha=" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bp\s*!=\s*([0-9.]+)",
+                   lambda match: r"\(p\ne" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bp\s*=\s*([0-9.]+)",
+                   lambda match: r"\(p=" + match.group(1) + r"\)", value)
+    value = re.sub(r"\bp\s*<=\s*alpha\b", lambda _: r"\(p\le\alpha\)", value)
+    value = re.sub(r"\bp\s*<\s*0\.05\b", lambda _: r"\(p<0.05\)", value)
+    value = re.sub(r"\bx/n\b", lambda _: r"\(x/n\)", value)
     return value
 
 
