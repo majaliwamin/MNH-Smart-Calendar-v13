@@ -1196,7 +1196,7 @@ function loadAncManualContent(){
       content.querySelectorAll(".math-display").forEach(node=>{
        if(node.querySelector(".katex"))return;
        let source=node.textContent.trim();
-       source=source.replace(/^\\\\\\[/,"").replace(/\\\\\\]$/,"").trim();
+       if(source.startsWith("\\\\["))source=source.slice(2); if(source.endsWith("\\\\]"))source=source.slice(0,-2); source=source.trim();
        if(!source)return;
        try{window.katex.render(source,node,{displayMode:true,throwOnError:false,strict:"warn"});}
        catch(error){console.warn("A display equation could not be typeset:",error);}
