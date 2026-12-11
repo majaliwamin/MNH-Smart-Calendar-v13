@@ -160,15 +160,11 @@
 <script src="/vendor/katex/auto-render.min.js?v=2026.12.07-q10e-neonatal-cox-guide-v1" defer></script>
 <script src="/vendor/chart.umd.min.js?v=2026.12.07-q10e-neonatal-cox-guide-v1" defer></script>
 </head>
-<body data-theme="dark">
+<body data-theme="white">
 <script>
 (function () {
   try {
-    var savedTheme = localStorage.getItem("phd_mnh_theme");
-    if (!savedTheme) {
-      var savedState = JSON.parse(localStorage.getItem("phd_mnh_weekly_calendar_v3") || "null");
-      savedTheme = savedState && savedState.theme;
-    }
+    var savedTheme = localStorage.getItem("phd_mnh_theme_v2") || "white";
     if (["dark", "white", "violet", "green", "silver"].indexOf(savedTheme) !== -1) {
       document.body.dataset.theme = savedTheme;
     }
