@@ -621,7 +621,7 @@
   // active fetch-handling worker before it will fire beforeinstallprompt on
   // Android, so this must not wait for the load event or a page reload.
   if (!("serviceWorker" in navigator)) return;
-  const workerUrl = "/service-worker.js?v=2026.12.07-pwa-auto-activation-v2";
+  const workerUrl = "/service-worker.js?v=2026.12.10-anc-manual-native-v2";
   const registerOptions = { scope: "/", updateViaCache: "none" };
   let hadController = !!navigator.serviceWorker.controller;
   let reloadQueued = false;
