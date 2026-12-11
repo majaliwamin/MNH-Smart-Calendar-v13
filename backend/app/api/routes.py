@@ -1229,3 +1229,196 @@ def put_resource_code(page: str, block_id: str, payload: dict = Body(...)):
     except Exception as exc:
         logger.exception("Resource code save failed page=%s block=%s", page, block_id)
         raise HTTPException(503, "Shared resource code could not be saved. Your local recovery copy was retained.") from exc
+
+
+# Shared, password-protected output publishing for the STAT 8100 ANC manual.
+RESOURCE_OUTPUT_PAGE = "stat8100-anc-manual"
+RESOURCE_OUTPUT_QUESTION = re.compile(r"^Q(?:10|[1-9])$")
+RESOURCE_OUTPUT_MAX_BYTES = 8 * 1024 * 1024
+
+
+def _resource_output_table(connection):
+    connection.execute("""CREATE TABLE IF NOT EXISTS resource_output (
+        page TEXT NOT NULL,
+        question_id TEXT NOT NULL,
+        items_json TEXT NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 1,
+        updated_at BIGINT NOT NULL,
+        editor_identity TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (page, question_id)
+    )""")
+    connection.execute("""CREATE TABLE IF NOT EXISTS resource_output_revisions (
+        page TEXT NOT NULL,
+        question_id TEXT NOT NULL,
+        revision INTEGER NOT NULL,
+        items_json TEXT NOT NULL,
+        updated_at BIGINT NOT NULL,
+        editor_identity TEXT NOT NULL DEFAULT '',
+        action TEXT NOT NULL DEFAULT 'save',
+        PRIMARY KEY (page, question_id, revision)
+    )""")
+
+
+def _resource_output_identity(page, question_id=None):
+    if str(page or "").strip() != RESOURCE_OUTPUT_PAGE:
+        raise HTTPException(404, "Resource output page not found.")
+    question_id = str(question_id or "").strip()
+    if question_id and not RESOURCE_OUTPUT_QUESTION.fullmatch(question_id):
+        raise HTTPException(404, "Resource output question not found.")
+    return RESOURCE_OUTPUT_PAGE, question_id
+
+
+def _resource_output_items(value):
+    if not isinstance(value, list) or len(value) > 60:
+        raise HTTPException(422, "Items must be a list containing no more than 60 outputs.")
+    items = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise HTTPException(422, "Each output must be an object.")
+        kind = str(item.get("kind") or "").strip().lower()
+        title = str(item.get("title") or "JupyterLab output").strip()[:160]
+        execution_count = item.get("execution_count")
+        if execution_count is not None and (not isinstance(execution_count, int) or execution_count < 0):
+            raise HTTPException(422, "Invalid notebook execution count.")
+        if kind == "text":
+            text_value = item.get("text")
+            if not isinstance(text_value, str):
+                raise HTTPException(422, "Text outputs must contain text.")
+            cleaned = {"kind": "text", "title": title, "text": text_value,
+                       "execution_count": execution_count}
+        elif kind == "image":
+            data = item.get("data")
+            if not isinstance(data, str) or not re.fullmatch(
+                r"data:image/png;base64,[A-Za-z0-9+/]+={0,2}", data
+            ):
+                raise HTTPException(422, "Image outputs must be valid PNG data URLs.")
+            cleaned = {"kind": "image", "title": title, "data": data,
+                       "execution_count": execution_count}
+        else:
+            raise HTTPException(422, "Only plain-text and PNG outputs are supported.")
+        items.append(cleaned)
+    encoded = json.dumps(items, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    if len(encoded.encode("utf-8")) > RESOURCE_OUTPUT_MAX_BYTES:
+        raise HTTPException(413, "The output collection exceeds the 8 MB limit.")
+    return items, encoded
+
+
+@router.get("/resource-output/{page}")
+def get_resource_output_page(page: str):
+    page, _ = _resource_output_identity(page)
+    try:
+        with database() as connection:
+            _resource_output_table(connection)
+            rows = connection.execute(
+                "SELECT question_id,items_json,revision,updated_at,editor_identity "
+                "FROM resource_output WHERE page=? ORDER BY question_id", (page,)
+            ).fetchall()
+            outputs = {}
+            for row in rows:
+                try:
+                    items = json.loads(row["items_json"])
+                except (TypeError, json.JSONDecodeError):
+                    continue
+                if not isinstance(items, list):
+                    continue
+                outputs[row["question_id"]] = {
+                    "items": items,
+                    "revision": int(row["revision"]),
+                    "updated_at": int(row["updated_at"]),
+                    "editor_identity": row["editor_identity"] or "",
+                }
+            return {"page": page, "outputs": outputs}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Resource output page read failed")
+        raise HTTPException(503, "Shared STAT 8100 outputs are temporarily unavailable.") from exc
+
+
+@router.get("/resource-output/{page}/{question_id}/history")
+def get_resource_output_history(page: str, question_id: str):
+    page, question_id = _resource_output_identity(page, question_id)
+    try:
+        with database() as connection:
+            _resource_output_table(connection)
+            rows = connection.execute(
+                "SELECT revision,items_json,updated_at,editor_identity,action "
+                "FROM resource_output_revisions WHERE page=? AND question_id=? ORDER BY revision",
+                (page, question_id)
+            ).fetchall()
+            history = []
+            for row in rows:
+                try:
+                    items = json.loads(row["items_json"])
+                except (TypeError, json.JSONDecodeError):
+                    continue
+                history.append({
+                    "revision": int(row["revision"]), "items": items,
+                    "updated_at": int(row["updated_at"]),
+                    "editor_identity": row["editor_identity"] or "",
+                    "action": row["action"],
+                })
+            return {"page": page, "question_id": question_id, "history": history}
+    except Exception as exc:
+        logger.exception("Resource output history read failed question=%s", question_id)
+        raise HTTPException(503, "Output revision history is temporarily unavailable.") from exc
+
+
+@router.put("/resource-output/{page}/{question_id}")
+def put_resource_output(page: str, question_id: str, payload: dict = Body(...)):
+    page, question_id = _resource_output_identity(page, question_id)
+    _resource_code_password(payload.get("password"))
+    items, items_json = _resource_output_items(payload.get("items"))
+    try:
+        expected_revision = int(payload.get("revision", 0))
+    except (TypeError, ValueError):
+        raise HTTPException(422, "A valid output revision is required.")
+    if expected_revision < 0:
+        raise HTTPException(422, "Output revision cannot be negative.")
+    identity = str(payload.get("editor_identity") or "").strip()[:120]
+    now = int(time.time() * 1000)
+    action = "remove" if not items else "save"
+    try:
+        with database() as connection:
+            _resource_output_table(connection)
+            row = connection.execute(
+                "SELECT items_json,revision FROM resource_output "
+                "WHERE page=? AND question_id=?", (page, question_id)
+            ).fetchone()
+            if not row:
+                if expected_revision != 0:
+                    raise HTTPException(409, "The output changed. Reload before saving.")
+                inserted = connection.execute(
+                    "INSERT INTO resource_output(page,question_id,items_json,revision,updated_at,editor_identity) "
+                    "VALUES(?,?,?,1,?,?) ON CONFLICT(page,question_id) DO NOTHING",
+                    (page, question_id, items_json, now, identity)
+                )
+                if getattr(inserted, "rowcount", 0) != 1:
+                    raise HTTPException(409, "A newer output version was saved. Reload before saving.")
+                revision = 1
+            else:
+                latest_revision = int(row["revision"])
+                if expected_revision != latest_revision:
+                    raise HTTPException(409, "A newer output version was saved. Reload before saving.",
+                                        headers={"X-MNH-Current-Revision": str(latest_revision)})
+                revision = latest_revision + 1
+                updated = connection.execute(
+                    "UPDATE resource_output SET items_json=?,revision=?,updated_at=?,editor_identity=? "
+                    "WHERE page=? AND question_id=? AND revision=?",
+                    (items_json, revision, now, identity, page, question_id, latest_revision)
+                )
+                if getattr(updated, "rowcount", 0) != 1:
+                    raise HTTPException(409, "A newer output version was saved. Reload before saving.")
+            connection.execute(
+                "INSERT INTO resource_output_revisions(page,question_id,revision,items_json,updated_at,editor_identity,action) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (page, question_id, revision, items_json, now, identity, action)
+            )
+            return {"ok": True, "page": page, "question_id": question_id,
+                    "items": items, "revision": revision, "updated_at": now,
+                    "editor_identity": identity, "action": action}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Resource output save failed question=%s", question_id)
+        raise HTTPException(503, "STAT 8100 outputs could not be saved.") from exc
