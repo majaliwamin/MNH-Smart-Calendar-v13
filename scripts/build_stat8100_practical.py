@@ -998,14 +998,14 @@ footer{{max-width:1500px;margin:0 auto;padding:20px 22px 40px;color:var(--muted)
     paintTheme();
   }}));
   paintTheme();
-  document.querySelectorAll('.notebook-output-toggle').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.notebook-output-toggle').forEach(button=>button.addEventListener('click',()=>{{
     const output=document.getElementById(button.getAttribute('aria-controls'));
     if(!output)return;
     const open=output.hidden;
     output.hidden=!open;
     button.textContent=open?'▼ Hide notebook output':'▶ Show notebook output';
     button.setAttribute('aria-expanded',String(open));
-  }));
+  }}));
   document.querySelectorAll('.mark-complete').forEach(btn=>btn.addEventListener('click',()=>{{
     const id=btn.dataset.qid;
     if(done[id])delete done[id];else done[id]=true;
