@@ -411,7 +411,7 @@ p_{\mathrm{caesarean,\ rank,\ Holm}}&=9.41\times10^{-9}
   const button=document.getElementById('anc-theme-toggle');
   if(!root||!button)return;
   let theme='dark';
-  try{theme=localStorage.getItem('mnh-stat8100-theme-v1')==='light'?'light':'dark'}catch(e){}
+  try{theme=(localStorage.getItem('mnh-stat8100-theme-v2')||localStorage.getItem('mnh-stat8100-theme-v1'))==='light'?'light':'dark'}catch(e){}
   function apply(next){
     theme=next==='light'?'light':'dark';
     root.dataset.theme=theme;
