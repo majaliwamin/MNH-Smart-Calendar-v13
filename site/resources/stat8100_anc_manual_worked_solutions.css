@@ -377,3 +377,23 @@ html,body{margin:0!important;padding:0!important;width:100%;min-width:0;overflow
   #anc-manual-root > main > section li{max-width:100%!important;line-height:1.65}
   #anc-manual-root > footer{width:calc(100% - 28px)}
 }
+
+
+/* STAT 8100 readability increase: +1.5px over the previous base size. */
+#anc-manual-root{font-size:17.5px}
+#anc-manual-root .independence-extra-read{margin-top:22px;padding:20px 22px;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;background:var(--card)}
+#anc-manual-root .independence-extra-read h3{margin-top:0;font-size:1.12em}
+#anc-manual-root .independence-extra-read h4{margin:20px 0 8px;color:var(--blue);font-size:1em}
+#anc-manual-root .independence-extra-read .independence-table{table-layout:auto;min-width:560px}
+#anc-manual-root .independence-extra-read .independence-table th,
+#anc-manual-root .independence-extra-read .independence-table td{padding:10px 13px;text-align:center;white-space:normal}
+#anc-manual-root .independence-extra-read .independence-table th:first-child{text-align:left}
+#anc-manual-root .independence-extra-read .independence-table .total-row{font-weight:700;background:var(--pale)}
+#anc-manual-root .independence-extra-read .formula{font-size:1em}
+@media(max-width:760px){
+ #anc-manual-root{font-size:15.5px}
+ #anc-manual-root .independence-extra-read{padding:14px 12px}
+ #anc-manual-root .independence-extra-read .independence-table{min-width:520px}
+ #anc-manual-root .independence-extra-read .independence-table th,
+ #anc-manual-root .independence-extra-read .independence-table td{padding:8px 9px}
+}
