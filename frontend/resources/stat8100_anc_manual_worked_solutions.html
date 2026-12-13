@@ -113,16 +113,11 @@ IQR&=Q_3-Q_1
 \end{aligned}\]</div>
 <p>Missing values are excluded variable-by-variable, so the analysed sample size \(n\) differs by variable. The reported quartiles use the notebook's stated quantile convention.</p>
 <div class="iqr-walkthrough">
-<h4>Worked explanation: how the interquartile range (IQR) is calculated</h4>
-<p><strong>What IQR tells us:</strong> the IQR measures the spread of the middle 50% of observations. It is the distance from the first quartile (Q1, the 25th percentile) to the third quartile (Q3, the 75th percentile). It is a measure of spread, not another name for the median.</p>
-<ol class="calculation-steps">
-<li><strong>Arrange the observed values</strong> from the smallest to the largest. Exclude missing values for that variable only. For example, BMI has 390 observed values because 10 of the 400 records are missing BMI.</li>
-<li><strong>Locate the lower quartile (Q1).</strong> Q1 is the value at the 25th percentile: approximately one-quarter of the observations lie at or below it.</li>
-<li><strong>Locate the upper quartile (Q3).</strong> Q3 is the value at the 75th percentile: approximately three-quarters of the observations lie at or below it.</li>
-<li><strong>Subtract Q1 from Q3.</strong> The difference is the IQR, expressed in the original variable's units.</li>
-</ol>
+<h4>Worked calculation: Interquartile range (IQR)</h4>
+<div class="table-wrap"><table><tr><th>Given</th><td>Ordered observations; missing values excluded for the variable being analysed.</td></tr><tr><th>Required</th><td>Interquartile range (IQR).</td></tr><tr><th>Definition</th><td>\(Q_1=P_{25}\), \(Q_3=P_{75}\).</td></tr></table></div>
 <div class="formula math-display">\[\boxed{IQR=Q_3-Q_1}\]</div>
-<p><strong>Small hand-worked example (eight ordered values; illustrative only):</strong> \(2,4,5,7,8,9,10,12\). Divide the ordered values into two equal halves.</p>
+<h5>Worked numerical example (illustrative)</h5>
+<div class="formula math-display">\[x_{(1)},\ldots,x_{(8)}=2,4,5,7,8,9,10,12\]</div>
 <div class="formula math-display">\[\begin{aligned}
 Q_1&=\frac{4+5}{2}=4.5\\
 Q_3&=\frac{9+10}{2}=9.5\\
@@ -130,9 +125,16 @@ IQR&=Q_3-Q_1\\
 &=9.5-4.5\\
 &=\boxed{5\text{ units}}
 \end{aligned}\]</div>
-<p>This small example illustrates the method; it is not a subset of the ANC dataset.</p>
-<p><strong>Apply the result to the ANC summary:</strong> age has IQR = 8.00 years, meaning the middle half of the 400 recorded ages spans 8 years. BMI has IQR = 5.65 kg/m² (390 observed values); haemoglobin has IQR = 1.975 g/dL (382 observed values); gestational age has IQR = 1.90 weeks; and birthweight has IQR = 561.75 g. The notebook uses pandas' 25th and 75th percentiles with linear interpolation, so its quartiles can be decimal values even when the raw measurements are whole numbers.</p>
-<p class="note"><strong>Important:</strong> different textbooks and software can use different quartile conventions, especially with small samples. Use the convention stated by the analysis software when reproducing these results. Do not calculate IQR as Q3 divided by Q1, and do not subtract the median from Q3.</p>
+<h5>Application to the ANC dataset</h5>
+<div class="formula math-display">\[\begin{aligned}
+IQR_{\mathrm{age}}&=8.00\text{ years}\\
+IQR_{\mathrm{BMI}}&=5.65\text{ kg/m}^2\quad(n=390)\\
+IQR_{\mathrm{Hb}}&=1.975\text{ g/dL}\quad(n=382)\\
+IQR_{\mathrm{gestational\ age}}&=1.90\text{ weeks}\\
+IQR_{\mathrm{birthweight}}&=561.75\text{ g}
+\end{aligned}\]</div>
+<p><strong>Interpretation:</strong> the middle 50% of recorded maternal ages spans 8.00 years. The remaining IQR values are reported in each variable's original units.</p>
+<p class="note"><strong>Method:</strong> the ANC summaries use the 25th and 75th percentiles with pandas linear interpolation. Quartiles may therefore be decimal values. Apply the same quantile convention when reproducing the results.</p>
 </div>
 <h3>Q2(c) Distribution shape</h3>
 <p>Birthweight skewness = −0.308 (slightly left-skewed); gestational-age skewness = −1.939 (markedly left-skewed). The gestational-age distribution has a longer lower tail. For a negatively skewed distribution, lower-tail observations pull the mean below the median in a pronounced case; inspect the histogram/boxplot before choosing a summary.</p>
@@ -410,15 +412,15 @@ p_{\mathrm{caesarean,\ rank,\ Holm}}&=9.41\times10^{-9}
   const root=document.getElementById('anc-manual-root');
   const button=document.getElementById('anc-theme-toggle');
   if(!root||!button)return;
-  let theme='dark';
-  try{theme=(localStorage.getItem('mnh-stat8100-theme-v2')||localStorage.getItem('mnh-stat8100-theme-v1'))==='light'?'light':'dark'}catch(e){}
+  let theme='light';
+  try{theme=localStorage.getItem('mnh-stat8100-theme-v3')==='dark'?'dark':'light'}catch(e){}
   function apply(next){
-    theme=next==='light'?'light':'dark';
+    theme=next==='dark'?'dark':'light';
     root.dataset.theme=theme;
     button.textContent=theme==='dark'?'☀':'☾';
     button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');
     button.title=theme==='dark'?'Switch to light theme':'Switch to dark theme';
-    try{localStorage.setItem('mnh-stat8100-theme-v1',theme)}catch(e){}
+    try{localStorage.setItem('mnh-stat8100-theme-v3',theme)}catch(e){}
   }
   apply(theme);
   button.addEventListener('click',()=>apply(theme==='dark'?'light':'dark'));
