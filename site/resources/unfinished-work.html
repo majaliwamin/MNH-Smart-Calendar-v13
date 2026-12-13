@@ -63,6 +63,30 @@
 #anc-manual-root .question-prompt h3{margin:0 0 6px;font-size:1rem}
 #anc-manual-root .question-prompt p{margin:0;line-height:1.55}
 #anc-manual-root[data-theme="dark"] .question-prompt{background:rgba(148,163,184,.12)}
+
+/* Compact button and accessible full-screen ANOVA explainer */
+#anc-manual-root .anova-expand-row{margin:10px 0 14px}
+#anc-manual-root #anova-fullscreen-trigger{border:1px solid #26364a;border-radius:4px;background:#172b43;color:#fff;padding:7px 12px;font-size:.82rem;font-weight:650;cursor:pointer;box-shadow:0 1px 2px #0002}
+#anc-manual-root #anova-fullscreen-trigger:hover{background:#263f5e}
+.anova-fullscreen-panel{position:fixed;inset:0;z-index:100001;background:#f7f9fc;color:#172033;overflow:auto;padding:clamp(14px,3vw,32px);box-sizing:border-box;font-family:inherit}
+.anova-fullscreen-panel[hidden]{display:none}
+.anova-fullscreen-toolbar{max-width:1200px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #cbd5e1;padding-bottom:14px}
+.anova-fullscreen-toolbar h2{margin:3px 0 0;font-size:clamp(1.25rem,3vw,1.8rem)}
+.anova-kicker{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#52647a;font-weight:700}
+.anova-fullscreen-toolbar button{background:#172b43;color:#fff;border:0;border-radius:4px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.anova-fullscreen-content{max-width:1200px;margin:0 auto}
+.anova-fullscreen-content h3{margin:22px 0 9px}
+.anova-fullscreen-content .anova-intro{line-height:1.6;max-width:95ch}
+.anova-fullscreen-content .table-wrap{overflow-x:auto;margin:10px 0 18px}
+.anova-fullscreen-content table{width:100%;border-collapse:collapse;background:#fff}
+.anova-fullscreen-content th,.anova-fullscreen-content td{border:1px solid #d5dce5;padding:9px 11px;text-align:left;vertical-align:top}
+.anova-fullscreen-content th{background:#e9eef5;color:#172033}
+.anova-fullscreen-content .anova-calc-table td:nth-child(2){min-width:220px}
+.anova-fullscreen-content .anova-calc-table td:nth-child(3){min-width:330px}
+.anova-fullscreen-content .anova-conclusion{margin:18px 0 6px;padding:14px 16px;border-left:4px solid #526f94;background:#eaf0f7;line-height:1.6}
+@media(max-width:650px){.anova-fullscreen-toolbar{align-items:flex-start}.anova-fullscreen-toolbar button{font-size:.8rem;padding:7px 9px}.anova-fullscreen-content th,.anova-fullscreen-content td{padding:7px;font-size:.88rem}}
+@media(prefers-color-scheme:dark){.anova-fullscreen-panel{background:#111c2b;color:#e6edf6}.anova-fullscreen-toolbar{border-color:#34445a}.anova-kicker{color:#a8bad0}.anova-fullscreen-content table{background:#172538;color:#e6edf6}.anova-fullscreen-content th{background:#26384e;color:#f3f6fb}.anova-fullscreen-content th,.anova-fullscreen-content td{border-color:#40516a}.anova-fullscreen-content .anova-conclusion{background:#20334a;border-color:#8ba9cf}}
+
 </style>
 
 </head>
@@ -388,6 +412,29 @@ t_{\mathrm{paired}}(59)&=3.1743,\quad p=0.002387
 <h2>Q6. Haemoglobin by facility type</h2>
 <div class="question-prompt" aria-label="Original practical question Q6"><h3>Question</h3><p>Compare haemoglobin levels across facility types. Examine the distributions and ANOVA assumptions, perform suitable overall and pairwise comparisons, use a non-parametric sensitivity analysis where appropriate, and account for multiple comparisons.</p></div>
 <div class="table-wrap"><table><tr><th>Facility</th><th>n</th><th>Mean Hb (g/dL)</th><th>SD</th></tr><tr><td>Urban</td><td>145</td><td>11.913</td><td>1.499</td></tr><tr><td>Peri-urban</td><td>128</td><td>11.275</td><td>1.325</td></tr><tr><td>Rural</td><td>109</td><td>11.168</td><td>1.267</td></tr></table></div>
+<div class="anova-expand-row"><button type="button" id="anova-fullscreen-trigger" aria-haspopup="dialog" aria-controls="anova-fullscreen-panel">View full ANOVA calculation</button></div>
+<div id="anova-fullscreen-panel" class="anova-fullscreen-panel" role="dialog" aria-modal="true" aria-labelledby="anova-fullscreen-title" hidden>
+  <div class="anova-fullscreen-toolbar"><div><span class="anova-kicker">STAT 8100 · Q6</span><h2 id="anova-fullscreen-title">One-way ANOVA: illustrative calculations</h2></div><button type="button" id="anova-fullscreen-close" aria-label="Close full-screen illustration">Close ✕</button></div>
+  <div class="anova-fullscreen-content">
+    <p class="anova-intro">The sample summaries below are presented first. Each row then shows the formula and how the quantity is obtained. The displayed group means and standard deviations are rounded, so calculations from the displayed values are approximate; the reported software output uses the underlying unrounded data.</p>
+    <h3>1. Sample data</h3>
+    <div class="table-wrap"><table><thead><tr><th>Facility</th><th>Sample size (n)</th><th>Mean Hb (g/dL)</th><th>SD (g/dL)</th></tr></thead><tbody><tr><td>Urban</td><td>145</td><td>11.913</td><td>1.499</td></tr><tr><td>Peri-urban</td><td>128</td><td>11.275</td><td>1.325</td></tr><tr><td>Rural</td><td>109</td><td>11.168</td><td>1.267</td></tr><tr><th>Total</th><th>382</th><td colspan="2">3 facility groups</td></tr></tbody></table></div>
+    <h3>2. Formula-by-formula calculations</h3>
+    <div class="table-wrap"><table class="anova-calc-table"><thead><tr><th>Quantity</th><th>Formula</th><th>Illustrative substitution / result</th></tr></thead><tbody>
+      <tr><td>Grand mean</td><td>\(\bar{x}_{grand}=\frac{\sum n_i\bar{x}_i}{N}\)</td><td>\(\frac{145(11.913)+128(11.275)+109(11.168)}{382}\approx11.48664\)</td></tr>
+      <tr><td>Between-group sum of squares</td><td>\(SS_B=\sum n_i(\bar{x}_i-\bar{x}_{grand})^2\)</td><td>\(145(11.913-11.48664)^2+128(11.275-11.48664)^2+109(11.168-11.48664)^2\approx43.1588\)</td></tr>
+      <tr><td>Within-group sum of squares</td><td>\(SS_W=\sum(n_i-1)s_i^2\)</td><td>\(144(1.499^2)+127(1.325^2)+108(1.267^2)\approx719.9037\)</td></tr>
+      <tr><td>Mean square between</td><td>\(MS_B=\frac{SS_B}{k-1}\)</td><td>\(\frac{43.1588}{3-1}\approx21.5794\)</td></tr>
+      <tr><td>Mean square within</td><td>\(MS_W=\frac{SS_W}{N-k}\)</td><td>\(\frac{719.9037}{382-3}\approx1.89948\)</td></tr>
+      <tr><td>F statistic</td><td>\(F=\frac{MS_B}{MS_W}\)</td><td>\(\frac{21.5794}{1.89948}\approx11.3607\)</td></tr>
+      <tr><td>Degrees of freedom</td><td>\(df_1=k-1;\quad df_2=N-k\)</td><td>\(df_1=3-1=2;\quad df_2=382-3=379\)</td></tr>
+      <tr><td>p-value</td><td>\(p=P(F_{df_1,df_2}\ge F_{observed})\)</td><td>Upper-tail probability from the F distribution; the reported software value is \(p=0.0000161\).</td></tr>
+    </tbody></table></div>
+    <h3>3. Reported ANOVA output</h3>
+    <div class="table-wrap"><table><tbody><tr><th>Grand mean</th><td>11.48665 g/dL</td><th>SS between</th><td>43.1792</td></tr><tr><th>SS within</th><td>719.9827</td><th>MS between</th><td>21.5896</td></tr><tr><th>MS within</th><td>1.89969</td><th>F statistic</th><td>11.3648</td></tr><tr><th>Degrees of freedom</th><td>(2, 379)</td><th>p-value</th><td>0.0000161</td></tr></tbody></table></div>
+    <p class="anova-conclusion"><strong>Interpretation:</strong> Since p = 0.0000161 is below 0.05, reject the null hypothesis that all three facility population means are equal. There is evidence that mean haemoglobin differs across at least two facility types. Levene’s test (p = 0.0433) indicates unequal variances, so interpret the classical ANOVA alongside the Games–Howell and Kruskal–Wallis sensitivity analyses reported in Q6.</p>
+  </div>
+</div>
 <h3>One-way ANOVA</h3>
 <p>\(H_0:\mu_1=\mu_2=\mu_3\). \(H_1:\) at least one population mean differs.</p>
 <div class="formula math-display">\[\begin{aligned}
@@ -671,4 +718,18 @@ p_{\mathrm{caesarean,\ rank,\ Holm}}&=9.41\times10^{-9}
 <script src="../vendor/katex/katex.min.js?v=2026.12.11-math-audit" defer></script>
 <script src="../vendor/katex/auto-render.min.js?v=2026.12.11-math-audit" defer></script>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.renderMathInElement){window.renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});}});</script>
+<script>
+(function(){
+ const panel=document.getElementById('anova-fullscreen-panel');
+ const openButton=document.getElementById('anova-fullscreen-trigger');
+ const closeButton=document.getElementById('anova-fullscreen-close');
+ if(!panel||!openButton||!closeButton)return;
+ let previousFocus=null;
+ function openPanel(){previousFocus=document.activeElement;panel.hidden=false;document.body.style.overflow='hidden';closeButton.focus();}
+ function closePanel(){panel.hidden=true;document.body.style.overflow='';if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+ openButton.addEventListener('click',openPanel);
+ closeButton.addEventListener('click',closePanel);
+ document.addEventListener('keydown',function(event){if(!panel.hidden&&event.key==='Escape')closePanel();});
+})();
+</script>
 </body></html>
