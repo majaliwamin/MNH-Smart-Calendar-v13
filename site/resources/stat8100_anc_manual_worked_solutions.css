@@ -317,3 +317,63 @@ footer{
   #anc-manual-root footer,
   footer{width:calc(100% - 32px)}
 }
+
+
+/* Definitive prose measure and page gutters for the standalone iframe document. */
+html,body{margin:0!important;padding:0!important;width:100%;min-width:0;overflow-x:hidden}
+#anc-manual-root{display:block;width:100%;min-width:0;padding:0 0 24px}
+#anc-manual-root > main{
+  display:block!important;
+  width:calc(100% - 64px)!important;
+  max-width:1080px!important;
+  min-width:0!important;
+  margin:24px auto 32px!important;
+  padding:0!important;
+}
+#anc-manual-root > main > .intro,
+#anc-manual-root > main > section{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:0 0 24px;
+  padding:26px 34px;
+}
+#anc-manual-root > main > .intro p,
+#anc-manual-root > main > section p,
+#anc-manual-root > main > .intro li,
+#anc-manual-root > main > section li{
+  display:block;
+  width:100%;
+  max-width:76ch!important;
+  margin:12px 0;
+  line-height:1.75;
+  text-align:left;
+}
+#anc-manual-root > main > .intro .table-wrap,
+#anc-manual-root > main > section .table-wrap,
+#anc-manual-root > main > .intro .formula,
+#anc-manual-root > main > section .formula,
+#anc-manual-root > main > .intro .result,
+#anc-manual-root > main > section .result,
+#anc-manual-root > main > .intro .note,
+#anc-manual-root > main > section .note{
+  width:100%;
+  max-width:100%;
+  margin:16px 0 20px;
+}
+#anc-manual-root > footer{
+  width:calc(100% - 64px);
+  max-width:1080px;
+  margin:0 auto;
+}
+@media(max-width:760px){
+  #anc-manual-root > main{width:calc(100% - 28px)!important;margin:14px auto 22px!important}
+  #anc-manual-root > main > .intro,
+  #anc-manual-root > main > section{padding:17px 18px;margin-bottom:16px}
+  #anc-manual-root > main > .intro p,
+  #anc-manual-root > main > section p,
+  #anc-manual-root > main > .intro li,
+  #anc-manual-root > main > section li{max-width:100%!important;line-height:1.65}
+  #anc-manual-root > footer{width:calc(100% - 28px)}
+}
