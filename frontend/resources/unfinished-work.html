@@ -57,6 +57,12 @@
 #anc-manual-root .further-reading a{color:var(--link,#2457a7);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #anc-manual-root[data-theme="dark"] .further-reading{background:rgba(148,163,184,.12)}
 
+
+/* Show the full practical question immediately before its worked answer */
+#anc-manual-root .question-prompt{margin:14px 0 20px;padding:14px 17px;border:1px solid var(--border,#cbd5e1);border-left:5px solid var(--accent,#5277b8);border-radius:9px;background:var(--surface-soft,#f1f5f9)}
+#anc-manual-root .question-prompt h3{margin:0 0 6px;font-size:1rem}
+#anc-manual-root .question-prompt p{margin:0;line-height:1.55}
+#anc-manual-root[data-theme="dark"] .question-prompt{background:rgba(148,163,184,.12)}
 </style>
 
 </head>
@@ -121,6 +127,7 @@
 
 <section id="Q1">
 <h2>Q1. Marginal and conditional probabilities; independence</h2>
+<div class="question-prompt" aria-label="Original practical question Q1"><h3>Question</h3><p>Using the ANC cohort data, calculate the marginal probabilities of preterm birth and low birthweight, calculate the conditional probabilities of low birthweight among preterm and term births, and determine whether preterm birth and low birthweight are independent. Show the calculations and interpret the association.</p></div>
 <h3>Q1(a) Marginal probabilities</h3>
 <p>There are 400 women. The dataset contains 47 preterm births and 43 low-birth-weight (LBW) births.</p>
 <div class="formula math-display">\[\begin{aligned}
@@ -197,6 +204,7 @@ P(B\mid A^c)&=\frac{29}{353}=0.082153=8.22\%
 
 <section id="Q2">
 <h2>Q2. Measurement scales, descriptive statistics and correlation</h2>
+<div class="question-prompt" aria-label="Original practical question Q2"><h3>Question</h3><p>Classify facility type, education, ANC visits, BMI and birthweight by measurement scale. Summarise the continuous variables while accounting for missing data, describe their distributions, and quantify and interpret the relationship between gestational age and birthweight.</p></div>
 <h3>Q2(a) Measurement scales</h3>
 <div class="table-wrap"><table><tr><th>Variable</th><th>Scale</th><th>Reason</th></tr><tr><td>Facility type</td><td>Nominal</td><td>Categories with no natural ranking.</td></tr><tr><td>Education</td><td>Ordinal</td><td>Ordered levels (None, Primary, Secondary+).</td></tr><tr><td>ANC visits</td><td>Ratio/count</td><td>Count with a meaningful zero.</td></tr><tr><td>BMI</td><td>Ratio/continuous</td><td>Numeric measure with meaningful zero.</td></tr><tr><td>Birthweight</td><td>Ratio/continuous</td><td>Grams; meaningful zero and ratios.</td></tr></table></div>
 <h3>Q2(b) Descriptive summary</h3>
@@ -264,6 +272,7 @@ p&=4.98\times10^{-14},\quad n=400\\
 
 <section id="Q3">
 <h2>Q3. Confidence intervals and facility-specific estimates</h2>
+<div class="question-prompt" aria-label="Original practical question Q3"><h3>Question</h3><p>Estimate and interpret the relevant 95% confidence intervals for a mean and a prevalence, explain what a confidence interval means, and compare facility-specific estimates with their uncertainty.</p></div>
 <h3>Q3(a) 95% CI for mean birthweight</h3>
 <p>Given \(n=400\), \(\bar{x}=3046.8925\) g, \(s=442.4371\) g, \(df=399\) and \(t^*=1.965927\).</p>
 <div class="formula math-display">\[\begin{aligned}
@@ -308,6 +317,7 @@ SE_i&=\frac{s_i}{\sqrt{n_i}}\\
 
 <section id="Q4">
 <h2>Q4. IPTp3 status and birthweight</h2>
+<div class="question-prompt" aria-label="Original practical question Q4"><h3>Question</h3><p>Assess whether mean birthweight differs between women who did and did not receive three doses of IPTp. State the hypotheses, check the assumptions, perform an appropriate two-group test, and conduct and interpret a rank-based sensitivity analysis.</p></div>
 <p>Independent groups: IPTp3 Yes (n=243, mean=3125.79 g, SD=420.65) and No (n=157, mean=2924.78 g, SD=448.86).</p>
 <h3>Welch independent-samples t-test</h3>
 <div class="formula math-display">\[\begin{aligned}
@@ -336,6 +346,7 @@ p&=0.0000104
 
 <section id="Q5">
 <h2>Q5. Paired systolic blood pressure at booking and 36 weeks</h2>
+<div class="question-prompt" aria-label="Original practical question Q5"><h3>Question</h3><p>Using the paired blood-pressure data, explain why the observations are paired, examine the distribution of within-woman differences, estimate and test the mean change in systolic blood pressure from booking to 36 weeks, and explain why an independent two-sample test would be inappropriate.</p></div>
 <p><strong>Dataset:</strong> <code>bp_paired.csv</code> (60 women; 60 matched pairs). The participant ID links each woman's booking measurement to her 36-week measurement. Define change as <strong>d = SBP<sub>36wk</sub> − SBP<sub>booking</sub></strong>.</p>
 <h3>Q5(a) Why is this a paired design?</h3>
 <p>Each woman contributes two measurements. The observations are related within woman; the independent unit is the woman/pair, not each of the 120 readings. A paired analysis preserves the ID linkage and evaluates within-woman change. An independent two-sample test would incorrectly treat the two columns as unrelated groups.</p>
@@ -375,6 +386,7 @@ t_{\mathrm{paired}}(59)&=3.1743,\quad p=0.002387
 
 <section id="Q6">
 <h2>Q6. Haemoglobin by facility type</h2>
+<div class="question-prompt" aria-label="Original practical question Q6"><h3>Question</h3><p>Compare haemoglobin levels across facility types. Examine the distributions and ANOVA assumptions, perform suitable overall and pairwise comparisons, use a non-parametric sensitivity analysis where appropriate, and account for multiple comparisons.</p></div>
 <div class="table-wrap"><table><tr><th>Facility</th><th>n</th><th>Mean Hb (g/dL)</th><th>SD</th></tr><tr><td>Urban</td><td>145</td><td>11.913</td><td>1.499</td></tr><tr><td>Peri-urban</td><td>128</td><td>11.275</td><td>1.325</td></tr><tr><td>Rural</td><td>109</td><td>11.168</td><td>1.267</td></tr></table></div>
 <h3>One-way ANOVA</h3>
 <p>\(H_0:\mu_1=\mu_2=\mu_3\). \(H_1:\) at least one population mean differs.</p>
@@ -407,6 +419,7 @@ df&=(2,379),\quad p=0.0000161
 
 <section id="Q7">
 <h2>Q7. Categorical association and proportions</h2>
+<div class="question-prompt" aria-label="Original practical question Q7"><h3>Question</h3><p>Examine the association between education and anaemia using a contingency table and an appropriate test. Estimate anaemia prevalence and compare it with 30%, then compare preterm-birth proportions between women with and without anaemia.</p></div>
 <h3>Education and anaemia: contingency table</h3>
 <div class="table-wrap"><table><tr><th>Education</th><th>No anaemia</th><th>Anaemia</th><th>Total</th></tr><tr><td>None</td><td>29</td><td>24</td><td>53</td></tr><tr><td>Primary</td><td>134</td><td>67</td><td>201</td></tr><tr><td>Secondary+</td><td>80</td><td>48</td><td>128</td></tr><tr><td>Total</td><td>243</td><td>139</td><td>382</td></tr></table></div>
 <p><strong>Step 1 — Calculate the expected count in each cell.</strong></p>
@@ -458,6 +471,7 @@ p_{\mathrm{Fisher}}&=0.01459
 
 <section id="Q8">
 <h2>Q8. Linear regression</h2>
+<div class="question-prompt" aria-label="Original practical question Q8"><h3>Question</h3><p>Fit and interpret simple and multiple linear regression models for birthweight. Assess model diagnostics, determine whether adding facility type improves the model, and make a prediction with both a confidence interval for the mean and a prediction interval for an individual.</p></div>
 <h3>Q8(a) Simple linear regression</h3>
 <p>Model: \(Y_i=\beta_0+\beta_1X_i+\varepsilon_i\), where \(Y_i\) is birthweight and \(X_i\) is gestational age.</p>
 <div class="formula math-display">\[\begin{aligned}
@@ -506,6 +520,7 @@ p&=0.15945>0.05=\alpha
 
 <section id="Q9">
 <h2>Q9. Logistic regression for preterm birth</h2>
+<div class="question-prompt" aria-label="Original practical question Q9"><h3>Question</h3><p>Fit a logistic regression model for preterm birth using age, anaemia and ANC visits. Report and interpret adjusted odds ratios, distinguish odds ratios from risk ratios, and calculate and visualise predicted probabilities for specified covariate profiles.</p></div>
 <p>Outcome: preterm birth (1/0). Predictors: age, anaemia and ANC visits. There are 382 complete observations for anaemia.</p>
 <h3>Model and odds ratios</h3>
 <div class="formula math-display">\[\begin{aligned}
@@ -538,6 +553,7 @@ P(Y=1\mid\mathrm{anaemia})=0.2090=20.90\%\]</div>
 
 <section id="Q10">
 <h2>Q10. Postpartum readmission-free survival analysis</h2>
+<div class="question-prompt" aria-label="Original practical question Q10"><h3>Question</h3><p>Analyse postpartum readmission-free survival by describing events and censoring, estimating Kaplan–Meier survival, comparing survival by anaemia status, estimating an exponential event rate, fitting a Cox proportional-hazards model, and checking the proportional-hazards assumption.</p></div>
 <p><strong>Dataset:</strong> <code>postpartum_survival.csv</code> (500 women). <code>time_days</code> is follow-up time; <code>readmitted</code> is the event indicator (1 = readmission, 0 = right-censored); covariates are anaemia, delivery mode and age. The survival function is the probability of remaining readmission-free beyond time t.</p>
 <h3>Q10(a) Describe the survival data</h3>
 <div class="formula math-display">\[\begin{aligned}
