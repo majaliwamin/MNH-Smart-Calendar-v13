@@ -1,6 +1,4 @@
-/* Password-gated BRM spoken reader for the STAT 8100 companion.
-   Uses the same server-side authorisation endpoint as the Resources code editor.
-   No password is embedded in this file or stored by the reader. */
+/* Password-gated spoken reader. British English male is the default voice. */
 (() => {
   "use strict";
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
@@ -43,7 +41,7 @@
 
   const wrapper = document.createElement("div");
   wrapper.className = "brm-reader-controls";
-  wrapper.innerHTML = '<button type="button" class="brm-reader-button" id="brm-unlock">Unlock BRM reader</button><span id="brm-reader-status" role="status" aria-live="polite">BRM reader is password protected.</span><span id="brm-playback" hidden><label class="brm-voice-label" for="brm-voice">Reader voice</label><select id="brm-voice" class="brm-voice-select"><option value="en-GB">British English</option><option value="en-US-female">American English — female</option></select><button type="button" class="brm-reader-button" id="brm-read-all">▶ Read practical</button> <button type="button" class="brm-reader-button brm-reader-stop" id="brm-stop">■ Stop</button></span>';
+  wrapper.innerHTML = '<button type="button" class="brm-reader-button" id="brm-unlock">Unlock BRM reader</button><span id="brm-reader-status" role="status" aria-live="polite">BRM reader is password protected.</span><span id="brm-playback" hidden><label class="brm-voice-label" for="brm-voice">Reader voice</label><select id="brm-voice" class="brm-voice-select"><option value="en-GB">British English — male (default)</option><option value="en-US-female">American English — female</option></select><button type="button" class="brm-reader-button" id="brm-read-all">▶ Read practical</button> <button type="button" class="brm-reader-button brm-reader-stop" id="brm-stop">■ Stop</button></span>';
   headerActions.insertAdjacentElement("afterend", wrapper);
 
   const style = document.createElement("style");
@@ -57,6 +55,13 @@
   let availableVoices = [];
   const voiceSelect = document.getElementById("brm-voice");
 
+  function isBritishMale(voice) {
+    if (!/^en[-_]GB$/i.test(voice.lang || "")) return false;
+    const name = (voice.name || "").toLowerCase();
+    return /\b(daniel|arthur|george|oliver|ryan|thomas|brian|andrew|guy|eric|roger|david|james|alex|fred|lee|tom|william|charles|harry|alfie|rory|michael|stephen|sean|patrick|google uk english male|microsoft.*male)\b/.test(name)
+      || /british.*male|english.*uk.*male/.test(name);
+  }
+
   function isAmericanFemale(voice) {
     if (!/^en[-_]US$/i.test(voice.lang || "")) return false;
     const name = (voice.name || "").toLowerCase();
@@ -66,9 +71,7 @@
   function selectVoiceForMode(mode) {
     const english = availableVoices.filter(voice => /^en[-_]/i.test(voice.lang || ""));
     if (mode === "en-GB") {
-      return english.find(voice => /^en[-_]GB$/i.test(voice.lang || "") && /female|hazel|sonia|libby|maisie|serena|kate|amy|olivia|emily/i.test(voice.name || ""))
-        || english.find(voice => /^en[-_]GB$/i.test(voice.lang || ""))
-        || null;
+      return english.find(isBritishMale) || null;
     }
     return english.find(isAmericanFemale) || null;
   }
@@ -80,7 +83,7 @@
     const selected = selectVoiceForMode(current);
     if (!selected) {
       status.textContent = current === "en-GB"
-        ? "No British English voice is installed in this browser/device."
+        ? "No identifiable British English male voice is installed on this device. Enable or install one in your device text-to-speech settings."
         : "No identifiable American female voice is installed in this browser/device.";
     }
   }
@@ -181,8 +184,8 @@
     if (!chosenVoice) {
       active = false;
       status.textContent = voiceSelect.value === "en-GB"
-        ? "Cannot read: install or enable an English (United Kingdom) voice in your device settings."
-        : "Cannot read: install or enable an English (United States) female voice in your device settings.";
+        ? "Cannot read: enable or install a British English male voice in your device text-to-speech settings."
+        : "Cannot read: enable or install an American English female voice in your device text-to-speech settings.";
       return;
     }
     const utterance = new SpeechSynthesisUtterance(chunks[index++]);
