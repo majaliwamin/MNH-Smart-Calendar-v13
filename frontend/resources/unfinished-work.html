@@ -36,6 +36,18 @@
   #anc-manual-root > header{padding:11px 14px 12px!important}
   #anc-manual-root > header p{font-size:.88rem!important}
 }
+
+/* Clickable question index */
+#anc-manual-root .question-index{margin:18px 0 24px;padding:16px 18px;border:1px solid var(--border,#cbd5e1);border-radius:12px;background:var(--surface,#fff)}
+#anc-manual-root .question-index h2{margin:0 0 6px}
+#anc-manual-root .question-index p{margin:0 0 10px}
+#anc-manual-root .question-index table{width:100%;border-collapse:collapse}
+#anc-manual-root .question-index th,#anc-manual-root .question-index td{padding:9px 12px;text-align:left}
+#anc-manual-root .question-index tbody tr:hover{background:var(--table-hover,rgba(100,116,139,.10))}
+#anc-manual-root .question-index a{color:var(--link,#2457a7);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#anc-manual-root section[id^="Q"]{scroll-margin-top:18px}
+@media(max-width:600px){#anc-manual-root .question-index{padding:12px 10px}#anc-manual-root .question-index th,#anc-manual-root .question-index td{padding:8px 7px;font-size:.9rem}}
+
 </style>
 
 </head>
@@ -71,6 +83,24 @@
 <div class="theme-controls"><button type="button" id="anc-theme-toggle" class="action" aria-label="Switch to dark theme" title="Switch to dark theme">☾</button></div>
 </header>
 <main>
+
+<section class="question-index" id="question-index" aria-labelledby="question-index-title">
+<h2 id="question-index-title">Navigable question index</h2>
+<p>Select any question to jump directly to its worked solution.</p>
+<div class="table-wrap"><table><caption>STAT 8100 practical questions</caption><thead><tr><th scope="col">Question</th><th scope="col">Topic</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#Q1">Q1</a></th><td><a href="#Q1">Marginal and conditional probabilities; independence</a></td></tr>
+<tr><th scope="row"><a href="#Q2">Q2</a></th><td><a href="#Q2">Measurement scales, descriptive statistics and correlation</a></td></tr>
+<tr><th scope="row"><a href="#Q3">Q3</a></th><td><a href="#Q3">Confidence intervals and facility-specific estimates</a></td></tr>
+<tr><th scope="row"><a href="#Q4">Q4</a></th><td><a href="#Q4">IPTp3 status and birthweight</a></td></tr>
+<tr><th scope="row"><a href="#Q5">Q5</a></th><td><a href="#Q5">Paired systolic blood pressure at booking and 36 weeks</a></td></tr>
+<tr><th scope="row"><a href="#Q6">Q6</a></th><td><a href="#Q6">Haemoglobin by facility type</a></td></tr>
+<tr><th scope="row"><a href="#Q7">Q7</a></th><td><a href="#Q7">Categorical association and proportions</a></td></tr>
+<tr><th scope="row"><a href="#Q8">Q8</a></th><td><a href="#Q8">Linear regression</a></td></tr>
+<tr><th scope="row"><a href="#Q9">Q9</a></th><td><a href="#Q9">Logistic regression for preterm birth</a></td></tr>
+<tr><th scope="row"><a href="#Q10">Q10</a></th><td><a href="#Q10">Postpartum readmission-free survival analysis</a></td></tr>
+</tbody></table></div>
+</section>
+
 <div class="intro">
 <h2>How to use these worked solutions</h2>
 <ol class="steps"><li>Identify the outcome, comparison and study design.</li><li>State the null and alternative hypotheses before interpreting the p-value.</li><li>Choose the method and assess its assumptions; consult sensitivity analyses where needed.</li><li>Substitute the observed values into the formula and retain the units.</li><li>Report the estimate, confidence interval and p-value; distinguish statistical evidence from clinical importance and causation.</li></ol>
