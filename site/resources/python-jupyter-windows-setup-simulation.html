@@ -1,1 +1,1003 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MNH Protected Reading</title><script>location.replace("https://mnh-smart-calendar-v13.onrender.com/resources/python-jupyter-windows-setup-simulation.html"+location.search+location.hash);</script></head><body><p>This reading is password protected. <a href="https://mnh-smart-calendar-v13.onrender.com/resources/python-jupyter-windows-setup-simulation.html">Continue to protected reading</a>.</p></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MNH Protected Reading</title><script>location.replace("https://mnh-smart-calendar-v13.onrender.com/resources/python-jupyter-windows-setup-simulation.html"+location.search+location.hash);</script></head><body><p>This reading is password protected. <a href="https://mnh-smart-calendar-v13.onrender.com/resources/python-jupyter-windows-setup-simulation.html">Continue to protected reading</a>.</p><template id="locked-reading-source">﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../js/extension-guard.js?v=2026.11.30-multi-csv-loader-v1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Windows Python and JupyterLab setup simulation</title>
+<style>
+:root{
+  --bg:#07111e;--bg2:#0b1b2d;--card:#10263d;--card2:#143153;--line:#284b6e;
+  --ink:#edf5ff;--muted:#b3c7dd;--soft:#88a5c2;--py:#5ea7d8;--gold:#ffd43b;
+  --orange:#f37726;--ok:#59d69a;--warn:#ffbd5a;--err:#ff8d83;--code:#081521
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 45%);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:#8fd3ff}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 18px;background:rgba(7,17,30,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{font-weight:800;letter-spacing:.2px}
+.brand small{display:block;font-weight:500;font-size:.78rem;color:var(--muted);letter-spacing:0}
+.start-link{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--gold);color:#1a1a1a;font-weight:800;text-decoration:none;white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 80px}
+.hero{padding:28px 22px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 88% 12%,rgba(255,212,59,.18),transparent 35%),linear-gradient(135deg,#123258,#0b1d31);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.eyebrow{margin:0 0 8px;color:var(--gold);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.hero h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);line-height:1.12;letter-spacing:-1px}
+.hero p{margin:0 0 18px;color:var(--muted);max-width:760px}
+.download-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;background:var(--gold);color:#161616;text-decoration:none;font-weight:900;letter-spacing:.02em;box-shadow:0 8px 24px rgba(255,212,59,.2)}
+.download-btn:hover,.download-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.download-btn span{font-size:1.4rem}
+.roadmap{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.roadmap li{padding:0;border:1px solid var(--line);border-radius:10px;background:rgba(6,18,32,.55);font-size:.82rem;color:var(--muted)}
+.roadmap a{display:block;padding:9px 11px;border-radius:10px;color:inherit;text-decoration:none}
+.roadmap a:hover,.roadmap a:focus-visible{background:var(--card2);color:#fff;outline:none}
+.roadmap b{display:block;color:var(--gold);font-size:.9rem}
+.toc{position:sticky;top:64px;z-index:20;margin:18px 0 26px;padding:9px;display:flex;gap:7px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(8,21,36,.96)}
+.toc a{flex:0 0 154px;padding:7px 10px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:700;line-height:1.25;white-space:normal}
+.toc a b{display:block;margin-bottom:2px;color:var(--gold);font-size:.7rem;letter-spacing:.08em}
+.toc a:hover,.toc a.active{background:var(--card2);color:#fff}
+.phase{scroll-margin-top:130px;margin:0 0 24px;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(18,45,73,.96),rgba(10,27,45,.96));box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.phase:target{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,212,59,.16),0 12px 34px rgba(0,0,0,.22)}
+.phase-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.phase-no{flex:0 0 auto;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--gold);color:#171717;font-weight:900;font-size:1.2rem}
+.phase h2{margin:2px 0 4px;font-size:clamp(21px,3vw,28px);line-height:1.2}
+.phase-lead{margin:0;color:var(--muted)}
+.steps{margin:14px 0;padding-left:24px}
+.steps li{margin:8px 0}
+.steps li::marker{color:var(--gold);font-weight:800}
+.kbd{display:inline-block;padding:1px 7px;border:1px solid #5c7c9e;border-bottom-width:2px;border-radius:5px;background:#0a1b2c;color:#fff;font:700 .86rem/1.5 Consolas,monospace}
+.file{font-family:Consolas,"Cascadia Mono",monospace;color:var(--gold);font-weight:700}
+.cmd{margin:14px 0;border:1px solid #2f567c;border-radius:12px;overflow:hidden;background:var(--code)}
+.cmd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:#0e2b47;border-bottom:1px solid #2f567c}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.badge.ps{background:#dbeafe;color:#123c69}
+.badge.py{background:#fff0c2;color:#604700}
+.badge.note{background:#d9f7e7;color:#124c33}
+.copy{border:1px solid #6d8fac;background:#143555;color:#fff;border-radius:7px;padding:4px 11px;font-size:.8rem;font-weight:700;cursor:pointer}
+.copy:hover,.copy:focus-visible{outline:2px solid var(--gold)}
+.copy.done{background:var(--ok);color:#052516;border-color:var(--ok)}
+pre{margin:0;padding:14px 16px;overflow-x:auto;color:#e8f3ff;font:14px/1.55 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word}
+code{font-family:inherit}
+.note,.warn{margin:14px 0;padding:12px 14px;border-radius:12px;border-left:5px solid var(--py);background:rgba(94,167,216,.1)}
+.warn{border-left-color:var(--warn);background:rgba(255,189,90,.1)}
+.note strong,.warn strong{color:#fff}
+.fix{margin:16px 0;border:1px solid var(--line);border-radius:12px;background:rgba(5,16,28,.45)}
+.fix summary{cursor:pointer;padding:12px 14px;font-weight:800;color:#fff}
+.fix[open] summary{border-bottom:1px solid var(--line)}
+.fix .fix-body{padding:12px 14px;color:var(--muted)}
+.fix ul{margin:6px 0;padding-left:20px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.method{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(7,20,34,.5)}
+.method.primary{border-color:#6ea9d8;box-shadow:inset 0 0 0 1px rgba(110,169,216,.2)}
+.method h3{margin:0 0 8px;font-size:1.05rem}
+.method p{color:var(--muted)}
+.pill{display:inline-block;margin-bottom:8px;padding:3px 9px;border-radius:999px;background:#dbeafe;color:#123c69;font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.pill.secondary{background:#e8edf2;color:#3d536a}
+.illus{margin:18px 0;padding:14px;border:1px dashed #5b7f9f;border-radius:14px;background:rgba(4,14,25,.55);overflow-x:auto}
+.illus-title{margin-bottom:10px;color:var(--muted);font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.fake-browser,.fake-dialog,.fake-notebook{border:1px solid #6d8fac;border-radius:10px;overflow:hidden;background:#f5f7fa;color:#1d2b3a}
+.fake-bar{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 10px;background:#e4eaf1;border-bottom:1px solid #c8d3de;font-size:12px}
+.dots i{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;background:#ff6b6b}
+.dots i:nth-child(2){background:#ffd43b}.dots i:nth-child(3){background:#59d69a}
+.fake-url{flex:1;min-width:0;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #c8d3de;font-family:Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fake-browser-body{display:grid;grid-template-columns:1fr 240px;gap:12px;padding:14px;min-height:180px}
+.fake-browser-body>*{min-width:0}
+.fake-page{padding:16px;border-radius:8px;background:linear-gradient(135deg,#eef5ff,#dcecff)}
+.fake-page b{display:block;font-size:19px;color:#1f4f7a}
+.fake-page span{color:#4c6278}
+.fake-download{align-self:start;padding:10px;border:1px solid #c8d3de;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.fake-download b{display:block;font:700 12px Consolas,monospace;word-break:break-all}
+.fake-bar-line{height:7px;margin:8px 0;border-radius:4px;background:#dbe3ec;overflow:hidden}
+.fake-bar-line i{display:block;height:100%;width:100%;background:#306998}
+.fake-download small{color:#1f8a4c;font-weight:700}
+.fake-folder{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #c8d3de;border-radius:10px;background:#f5f7fa;color:#1d2b3a}
+.folder-icon{font-size:42px}
+.file-icon{padding:8px 10px;border:1px solid #b8c7d6;border-radius:7px;background:#fff;color:#1f4f7a;font:700 13px Consolas,monospace}
+.fake-folder .arrow{font-weight:900;color:#f37726}
+.fake-desktop{display:grid;place-items:center;min-height:190px;border:1px solid #c8d3de;border-radius:10px;background:linear-gradient(135deg,#0d5b8f,#1b9aaa);color:#fff}
+.shortcut{display:grid;justify-items:center;gap:6px;padding:12px 18px;border:2px dashed rgba(255,255,255,.8);border-radius:12px;text-align:center}
+.shortcut-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(145deg,#f9a03f,#e46b16);font-size:30px;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.3)}
+.shortcut span{font-size:13px;font-weight:700;text-shadow:0 1px 2px #000}
+.fake-dialog{max-width:560px}
+.dialog-body{display:grid;grid-template-columns:125px 1fr;min-height:150px}
+.dialog-body aside{padding:10px;background:#e8edf2;border-right:1px solid #c8d3de;font-size:12px}
+.dialog-body main{padding:10px}
+.file-row{padding:7px 9px;border:1px solid #7ab4e8;border-radius:5px;background:#dcecff;font:12px Consolas,monospace}
+.dialog-buttons{display:flex;justify-content:flex-end;gap:8px;padding:9px;border-top:1px solid #c8d3de}
+.dialog-buttons span{padding:5px 14px;border-radius:4px;background:#e8edf2;border:1px solid #b8c7d6;font-size:12px}
+.dialog-buttons span:first-child{background:#306998;border-color:#306998;color:#fff}
+.nb-bar{padding:8px 10px;background:#e8edf2;border-bottom:1px solid #c8d3de;font-size:12px;font-weight:700}
+.nb-cell{display:flex;gap:10px;padding:12px;border-bottom:1px solid #dde5ee;font:12px Consolas,monospace}
+.nb-cell span{color:#306998;font-weight:700}
+.nb-cell code{white-space:pre-wrap}
+.nb-out{padding:10px 12px;font:12px Consolas,monospace;color:#1d2b3a;background:#fafcff}
+.df-preview{width:100%;border-collapse:collapse;margin-top:10px;font:12px Consolas,monospace;background:#fff;color:#1d2b3a}
+.df-preview th,.df-preview td{padding:6px 9px;border:1px solid #c8d3de;text-align:left}
+.df-preview th{background:#e8edf2}
+.pub-table{width:100%;min-width:620px;border-collapse:collapse;margin-top:10px;font:13px Consolas,monospace;background:#fff;color:#1d2b3a}
+.pub-table th,.pub-table td{padding:5px 8px;text-align:right;border-bottom:1px solid #d7dde4;white-space:nowrap}
+.pub-table th{border-top:2px solid #1d2b3a;border-bottom:1px solid #1d2b3a;font-weight:800}
+.pub-table th:first-child,.pub-table td:first-child{text-align:left}
+.nb-actions{display:flex;justify-content:flex-end;gap:6px;margin:10px 0 0}
+.nb-action-btn{display:inline-block;padding:5px 10px;border:0;border-radius:6px;background-color:#1b8a3a;color:#fff;font:700 12px Consolas,monospace}
+.nb-export-btn{background-color:#123c69}
+.fake-graph{display:flex;align-items:flex-end;gap:8px;height:110px;padding:10px;border:1px solid #c8d3de;background:#fff}
+.fake-graph i{display:block;width:36px;background:#5ea7d8;border-radius:3px 3px 0 0}
+.nb-copy-btn{display:inline-block;padding:5px 10px;border:0;border-radius:6px;background-color:#1b8a3a;color:#fff;font:700 12px Consolas,monospace}
+table.info{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+table.info th,table.info td{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+table.info th{background:#0b2138;color:#fff}
+table.info td{color:var(--muted);background:rgba(6,18,32,.35)}
+.final-check{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.final-check div{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(6,18,32,.45)}
+.final-check b{color:var(--ok)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--soft);font-size:.88rem}
+@media(max-width:760px){
+  .topbar{padding:9px 12px}.wrap{padding:16px 12px 60px}.hero{padding:22px 16px}.toc{top:58px}
+  .phase{padding:18px 14px}.phase-head{gap:12px}.phase-no{width:42px;height:42px;font-size:1rem}
+  .two-col{grid-template-columns:1fr}.fake-browser-body{grid-template-columns:1fr}.fake-download{max-width:100%}
+  .dialog-body{grid-template-columns:90px 1fr}.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .download-btn{width:100%;justify-content:center;text-align:center}
+}
+@media print{.topbar,.toc,.copy,.fix{display:none!important}body{background:#fff;color:#111}.phase,.hero{background:#fff;border-color:#aaa;box-shadow:none}.note,.warn,.method,.illus{background:#fff;color:#111}pre{background:#f5f5f5;color:#111}}
+
+.mnh-auto-setup{margin:16px 0 14px;padding:16px;border:1px solid #3f6894;border-radius:16px;background:linear-gradient(180deg,#112a44,#0d2138);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.mnh-auto-setup-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.mnh-auto-setup-sub{margin:8px 0 0;color:var(--muted);max-width:900px}
+.mnh-auto-badge{padding:8px 12px;border-radius:999px;background:#17395a;border:1px solid #3e6a95;color:#d8ecff;font-weight:800;font-size:.86rem;white-space:nowrap}
+.mnh-auto-badge.ok{background:#123926;border-color:#2d8a5d;color:#bff0d6}
+.mnh-auto-badge.warn{background:#3a2a10;border-color:#9a6d1f;color:#ffe2a8}
+.mnh-auto-badge.err{background:#3a1717;border-color:#9a3a3a;color:#ffd0cc}
+.mnh-auto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.mnh-auto-card{padding:12px 14px;border-radius:12px;background:#0b1d30;border:1px solid #2a4f74}
+.mnh-auto-label{font-size:.76rem;color:#9fc0df;text-transform:uppercase;letter-spacing:.05em;font-weight:800}
+.mnh-auto-value{margin-top:6px;font-size:1.02rem;font-weight:800;color:#f3f8ff}
+.mnh-auto-msg{margin-top:6px;color:var(--muted);font-size:.92rem;white-space:pre-wrap}
+.mnh-auto-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mnh-btn{appearance:none;border:1px solid #3e6a95;background:#163453;color:#edf6ff;padding:10px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.mnh-btn:hover{filter:brightness(1.08)}
+.mnh-btn:disabled{opacity:.55;cursor:not-allowed}
+.mnh-btn-primary{background:var(--gold);color:#1a1a1a;border-color:#d2aa18}
+.mnh-auto-progress-wrap{margin-top:14px}
+.mnh-auto-progress-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;margin-bottom:6px}
+.mnh-auto-progress{height:12px;border-radius:999px;background:#09192a;border:1px solid #2a4f74;overflow:hidden}
+.mnh-auto-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#2f9e66,#67d69a);transition:width .25s ease}
+.mnh-auto-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:14px}
+.mnh-auto-stage{padding:10px 12px;border-radius:10px;border:1px solid #2a4f74;background:#0a1b2d}
+.mnh-auto-stage .s-name{font-weight:700;font-size:.88rem;color:#e8f2fc}
+.mnh-auto-stage .s-state{margin-top:4px;font-size:.8rem;color:#9fc0df}
+.mnh-auto-stage.done{border-color:#2f7a56}.mnh-auto-stage.done .s-state{color:#9ee6bf}
+.mnh-auto-stage.running{border-color:#8a6a1f}.mnh-auto-stage.running .s-state{color:#ffd98f}
+.mnh-auto-stage.error{border-color:#8f3d3d}.mnh-auto-stage.error .s-state{color:#ffb8b2}
+.mnh-auto-details{margin-top:12px}
+.mnh-auto-details summary{cursor:pointer;color:#beddff;font-weight:700}
+.mnh-auto-log{margin:10px 0 0;max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:#071522;color:#d8e8f8;border:1px solid #244765;font-size:.8rem;white-space:pre-wrap}
+.mnh-auto-note{margin-top:12px;color:#c6d8ea;font-size:.9rem}
+@media (max-width:800px){.mnh-auto-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Windows Python + JupyterLab setup<small>No installation assumed · Beginner-friendly · Free software only</small></div>
+  <a class="start-link" href="#phase-1">Start at Phase 1</a>
+</header>
+
+<main class="wrap">
+    <section class="hero" id="top">
+    <p class="eyebrow">Complete guided workflow</p>
+    <h1>From no installation to your first CSV dataset</h1>
+    <p>Follow the phases in order. You will download Python Manager, install Python, install and verify JupyterLab, create a Desktop shortcut, open a notebook, select a CSV file with a Windows file picker, and inspect the data.</p>
+
+    <div id="mnh-auto-setup" class="mnh-auto-setup" aria-live="polite">
+      <div class="mnh-auto-setup-head">
+        <div>
+          <p class="eyebrow" style="margin:0 0 4px">MNH Statistical Computing Studio</p>
+          <h2 style="margin:0;font-size:1.25rem">Automatic setup assistant (local device)</h2>
+          <p class="mnh-auto-setup-sub">This assistant checks this device and can install/repair the MNH-managed Python + JupyterLab runtime when you are running MNH Calendar locally. It never claims a hosted web page can install software on your device.</p>
+        </div>
+        <div id="mnh-auto-badge" class="mnh-auto-badge">Checking...</div>
+      </div>
+      <div class="mnh-auto-grid">
+        <div class="mnh-auto-card">
+          <div class="mnh-auto-label">Detected status</div>
+          <div id="mnh-auto-state" class="mnh-auto-value">Detecting...</div>
+          <div id="mnh-auto-message" class="mnh-auto-msg">Checking local MNH runtime components.</div>
+        </div>
+        <div class="mnh-auto-card">
+          <div class="mnh-auto-label">Action</div>
+          <div id="mnh-auto-action" class="mnh-auto-value">Please wait</div>
+          <div id="mnh-auto-missing" class="mnh-auto-msg"></div>
+        </div>
+      </div>
+      <div class="mnh-auto-actions">
+        <button type="button" class="mnh-btn mnh-btn-primary" id="mnh-auto-install">Install / Resume automatic setup</button>
+        <button type="button" class="mnh-btn" id="mnh-auto-repair">Repair / Verify</button>
+        <button type="button" class="mnh-btn" id="mnh-auto-open">Open JupyterLab</button>
+        <button type="button" class="mnh-btn" id="mnh-auto-refresh">Refresh status</button>
+      </div>
+      <div id="mnh-auto-progress-wrap" class="mnh-auto-progress-wrap" hidden>
+        <div class="mnh-auto-progress-meta"><span id="mnh-auto-progress-label">Preparing...</span><span id="mnh-auto-progress-pct">0%</span></div>
+        <div class="mnh-auto-progress"><div id="mnh-auto-progress-bar" class="mnh-auto-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div id="mnh-auto-stages" class="mnh-auto-stages"></div>
+      <details class="mnh-auto-details">
+        <summary>Diagnostics / details</summary>
+        <pre id="mnh-auto-log" class="mnh-auto-log">No diagnostics yet.</pre>
+      </details>
+      <div id="mnh-auto-note" class="mnh-auto-note">Windows automatic install uses the official Python Manager download and the local MNH installer. You may see Windows security/UAC prompts; approve them to continue. No secrets/tokens are shown.
+        <div id="mnh-bootstrap-note" style="margin-top:10px;padding-top:10px;border-top:1px solid #2a4f74">
+          <strong>Need MNH Calendar local setup first (clean Windows PC)?</strong>
+          <div style="margin-top:6px;color:#c6d8ea">Run the Windows bootstrapper on this PC (downloads official Python Manager if needed, installs MNH Calendar locally, then you return here for Jupyter setup):</div>
+          <pre style="margin:8px 0 0;white-space:pre-wrap;background:#071522;border:1px solid #244765;padding:10px;border-radius:10px;color:#d8e8f8">powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows.ps1 -ZipUrl "&lt;RELEASE_ZIP_URL&gt;" -Sha256 "&lt;RELEASE_SHA256&gt;"</pre>
+          <div style="margin-top:6px;color:#9fc0df;font-size:.86rem">Use a pinned GitHub Release ZIP + SHA256. Run only on the target Windows device; a web page cannot install software remotely.</div>
+        </div>
+      </div>
+    </div>
+
+    <a class="download-btn" id="mnh-download-python-manager" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">&#8595;</span></a>
+    <ol class="roadmap" aria-label="Tutorial phases — tap any phase to jump to it">
+      <li><a href="#phase-1"><b>01</b> Download Python Manager</a></li>
+      <li><a href="#phase-2"><b>02</b> Install Python Manager</a></li>
+      <li><a href="#phase-3"><b>03</b> Install &amp; verify Python</a></li>
+      <li><a href="#phase-4"><b>04</b> Install JupyterLab</a></li>
+      <li><a href="#phase-5"><b>05</b> Verify JupyterLab</a></li>
+      <li><a href="#phase-6"><b>06</b> Create Desktop shortcut</a></li>
+      <li><a href="#phase-7"><b>07</b> Open JupyterLab</a></li>
+      <li><a href="#phase-8"><b>08</b> Create a notebook</a></li>
+      <li><a href="#phase-9"><b>09</b> Select &amp; read CSV</a></li>
+      <li><a href="#phase-10"><b>10</b> Inspect the data</a></li>
+      <li><a href="#phase-11"><b>11</b> Final checklist</a></li>
+    </ol>
+  </section>
+
+  <nav class="toc" aria-label="Jump to any phase">
+    <a href="#phase-1" aria-label="Phase 1: Download Python Manager"><b>01</b>Download Python Manager</a>
+    <a href="#phase-2" aria-label="Phase 2: Install Python Manager"><b>02</b>Install Python Manager</a>
+    <a href="#phase-3" aria-label="Phase 3: Install and verify Python"><b>03</b>Install &amp; verify Python</a>
+    <a href="#phase-4" aria-label="Phase 4: Install JupyterLab"><b>04</b>Install JupyterLab</a>
+    <a href="#phase-5" aria-label="Phase 5: Verify JupyterLab"><b>05</b>Verify JupyterLab</a>
+    <a href="#phase-6" aria-label="Phase 6: Create Desktop shortcut"><b>06</b>Create Desktop shortcut</a>
+    <a href="#phase-7" aria-label="Phase 7: Open JupyterLab"><b>07</b>Open JupyterLab</a>
+    <a href="#phase-8" aria-label="Phase 8: Create a notebook"><b>08</b>Create a notebook</a>
+    <a href="#phase-9" aria-label="Phase 9: Select and read CSV"><b>09</b>Select &amp; read CSV</a>
+    <a href="#phase-10" aria-label="Phase 10: Inspect the data"><b>10</b>Inspect the data</a>
+    <a href="#phase-11" aria-label="Phase 11: Final checklist"><b>11</b>Final checklist</a>
+  </nav>
+
+  <section class="phase" id="phase-1">
+    <div class="phase-head"><span class="phase-no">1</span><div><h2>Download Python Manager</h2><p class="phase-lead">Start here. You do not need Python or JupyterLab yet.</p></div></div>
+    <a class="download-btn" href="https://www.python.org/ftp/python/pymanager/python-manager-26.4.msix">DOWNLOAD PYTHON MANAGER (WINDOWS) <span aria-hidden="true">↓</span></a>
+    <ol class="steps">
+      <li>Click the <strong>DOWNLOAD PYTHON MANAGER (WINDOWS)</strong> button above.</li>
+      <li>Wait for the download to complete. The package is about 100&nbsp;MB, so it may take a minute.</li>
+      <li>The file should be saved automatically in your <strong>Downloads</strong> folder.</li>
+      <li>Confirm the downloaded file is named <span class="file">python-manager-26.4.msix</span>.</li>
+    </ol>
+    <div class="illus" aria-label="Illustration of a Windows browser downloading python-manager-26.4.msix">
+      <div class="illus-title">Illustration — browser download in Windows</div>
+      <div class="fake-browser">
+        <div class="fake-bar"><span class="dots"><i></i><i></i><i></i></span><span class="fake-url">www.python.org/ftp/python/pymanager/python-manager-26.4.msix</span></div>
+        <div class="fake-browser-body">
+          <div class="fake-page"><b>Python install manager</b><span>Official Python.org Windows package. Your browser downloads the MSIX file.</span></div>
+          <div class="fake-download"><b>python-manager-26.4.msix</b><div class="fake-bar-line"><i></i></div><small>Download complete · Open file</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><strong>Why this file?</strong> Python Manager is the tool that installs and manages Python versions on Windows. It is not the same as a full Python runtime; you will install the runtime in Phase 3.</div>
+    <details class="fix"><summary>If the download does not appear</summary><div class="fix-body"><ul><li>Open your browser's Downloads list (<span class="kbd">Ctrl</span>&nbsp;+&nbsp;<span class="kbd">J</span> in most browsers).</li><li>Check that the file name is exactly <span class="file">python-manager-26.4.msix</span>. Some browsers add <span class="file">(1)</span> when a file is downloaded twice.</li><li>If your browser blocks the file, choose <strong>Keep</strong> only if the address is <strong>python.org</strong>.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-2">
+    <div class="phase-head"><span class="phase-no">2</span><div><h2>Install Python Manager</h2><p class="phase-lead">Locate the downloaded file and install it. Method A is the easiest option for beginners.</p></div></div>
+    <div class="two-col">
+      <div class="method primary">
+        <span class="pill">Method A · Recommended</span>
+        <h3>Graphical installation</h3>
+        <ol class="steps">
+          <li>Open <strong>Downloads</strong> in File Explorer (<span class="kbd">Win</span>&nbsp;+&nbsp;<span class="kbd">E</span>, then choose Downloads).</li>
+          <li>Locate <span class="file">python-manager-26.4.msix</span>.</li>
+          <li>Double-click the file.</li>
+          <li>Click <strong>Install</strong> in the Windows installation window.</li>
+          <li>Wait until the installation finishes, then click <strong>Close</strong> if prompted.</li>
+        </ol>
+      </div>
+      <div class="method">
+        <span class="pill secondary">Method B · Optional</span>
+        <h3>PowerShell installation</h3>
+        <p>Use this only if you prefer a command. It assumes the installer is in your Downloads folder.</p>
+        <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-install-manager">Copy</button></div><pre><code id="cmd-install-manager">Add-AppxPackage "$HOME\Downloads\python-manager-26.4.msix"</code></pre></div>
+      </div>
+    </div>
+    <div class="illus" aria-label="Illustration of Downloads folder containing python-manager-26.4.msix">
+      <div class="illus-title">Illustration — find the installer in Downloads</div>
+      <div class="fake-folder"><span class="folder-icon" aria-hidden="true">📁</span><span class="file-icon">python-manager-26.4.msix</span><span class="arrow" aria-hidden="true">↗</span><span>Double-click, then choose <strong>Install</strong></span></div>
+    </div>
+    <details class="fix"><summary>If the installer will not open</summary><div class="fix-body"><ul><li>Confirm Windows App Installer is available. On Windows 11, MSIX packages normally open with App Installer.</li><li>Move the file from a cloud-synced folder to your local Downloads folder and try again.</li><li>If you used Method B, check the exact spelling of <span class="file">python-manager-26.4.msix</span>.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-3">
+    <div class="phase-head"><span class="phase-no">3</span><div><h2>Install and configure Python</h2><p class="phase-lead">Python Manager installs and manages Python versions. You still need to confirm that a Python runtime is present.</p></div></div>
+    <ol class="steps">
+      <li>Open <strong>Python installation manager</strong> from the Start menu if it does not open automatically.</li>
+      <li>Follow the configuration or installation prompts.</li>
+      <li>Ensure a <strong>Python runtime</strong> is installed. If the manager shows no installed runtime, choose its option to install one and wait for it to finish.</li>
+      <li>Open <strong>PowerShell</strong> and verify Python with the command below.</li>
+    </ol>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-py-version">Copy</button></div><pre><code id="cmd-py-version">py --version</code></pre></div>
+    <div class="note"><strong>What the output means.</strong> You should see something like <span class="file">Python 3.14.0</span>. The exact number may be different. It simply tells you which Python version the <span class="kbd">py</span> launcher found. If you see a version number, Python is ready.</div>
+    <div class="warn"><strong>If Python is not installed:</strong> return to Python Manager, install a Python runtime, then run <span class="kbd">py --version</span> again. Do not continue until this command prints a version.</div>
+    <details class="fix"><summary>Troubleshooting <span class="kbd">py --version</span></summary><div class="fix-body"><ul><li><strong>Opening the Microsoft Store:</strong> open Settings → Apps → Advanced app settings → App execution aliases, and turn off theStore aliases for Python, then try again.</li><li><strong>“py is not recognised”:</strong> close and reopen PowerShell, confirm Python Manager installed a runtime, and check that a Python runtime is selected in the manager.</li><li><strong>Old launcher conflict:</strong> if the manager reports a conflicting launcher, follow its guidance rather than guessing a path. You do not need to search installation folders manually.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-4">
+    <div class="phase-head"><span class="phase-no">4</span><div><h2>Install JupyterLab</h2><p class="phase-lead">JupyterLab is the free browser workspace where you will write and run notebook cells.</p></div></div>
+    <ol class="steps">
+      <li>Open PowerShell.</li>
+      <li>Copy the command below.</li>
+      <li>Paste it into PowerShell.</li>
+      <li>Press <span class="kbd">Enter</span>.</li>
+      <li>Wait for the installation to complete. Text will scroll while packages are downloaded and installed.</li>
+    </ol>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-install-jupyterlab">Copy</button></div><pre><code id="cmd-install-jupyterlab">py -m pip install jupyterlab</code></pre></div>
+    <div class="note"><strong>In simple language:</strong> <span class="kbd">py</span> chooses the Python you verified, <span class="kbd">-m pip</span> runs Python's package installer, and <strong>jupyterlab</strong> is the notebook application plus the packages it needs.</div>
+    <details class="fix"><summary>If installation fails</summary><div class="fix-body"><ul><li>Read the last error message in PowerShell before repeating the command. It usually names the real problem.</li><li>Confirm <span class="kbd">py --version</span> still works.</li><li>If you see a permission message, install into your user environment or ask your device administrator. Do not disable security settings.</li><li>If your network blocks package downloads, check the proxy or network settings, then repeat <span class="kbd">py -m pip install jupyterlab</span>.</li><li>When the error mentions pip itself, try <span class="kbd">py -m pip install --upgrade pip</span> and then repeat the JupyterLab command.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-5">
+    <div class="phase-head"><span class="phase-no">5</span><div><h2>Verify JupyterLab</h2><p class="phase-lead">Check the same environment that PowerShell is using before you create a shortcut.</p></div></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell</span><button class="copy" type="button" data-copy="cmd-show-jupyterlab">Copy</button></div><pre><code id="cmd-show-jupyterlab">py -m pip show jupyterlab</code></pre></div>
+    <table class="info">
+      <tr><th>What you see</th><th>What it means</th></tr>
+      <tr><td>Package details such as Name, Version and Location</td><td>JupyterLab is installed in the environment being checked. You can continue.</td></tr>
+      <tr><td><span class="file">Package(s) not found: jupyterlab</span></td><td>It has not been installed in that environment. Repeat Phase 4 and inspect the error.</td></tr>
+      <tr><td>An error message</td><td>Installation may have failed. Read the error, fix the cause, and repeat the installation process.</td></tr>
+    </table>
+  </section>
+
+  <section class="phase" id="phase-6">
+    <div class="phase-head"><span class="phase-no">6</span><div><h2>Create a JupyterLab Desktop shortcut automatically</h2><p class="phase-lead">You do not need to search through Python installation folders. This one command finds <span class="kbd">py</span> and creates the shortcut for you.</p></div></div>
+    <ol class="steps">
+      <li>Open PowerShell.</li>
+      <li>Copy the complete command below.</li>
+      <li>Paste the command into PowerShell.</li>
+      <li>Press <span class="kbd">Enter</span>.</li>
+      <li>Return to the Windows Desktop.</li>
+      <li>Locate the newly created <strong>JupyterLab</strong> shortcut.</li>
+    </ol>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · single copy-and-paste command</span><button class="copy" type="button" data-copy="cmd-shortcut">Copy</button></div><pre><code id="cmd-shortcut">$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut("$env:USERPROFILE\Desktop\JupyterLab.lnk"); $s.TargetPath = (Get-Command py).Source; $s.Arguments = '-m jupyter lab'; $s.WorkingDirectory = "$env:USERPROFILE\Desktop"; $s.Save()</code></pre></div>
+    <div class="note">
+      <strong>What the command does:</strong>
+      <ul>
+        <li><span class="kbd">New-Object -ComObject WScript.Shell</span> asks Windows to create a shortcut.</li>
+        <li><span class="kbd">CreateShortcut(...JupyterLab.lnk)</span> names the shortcut on the Desktop.</li>
+        <li><span class="kbd">(Get-Command py).Source</span> finds the Python launcher automatically, so you never type an installation path.</li>
+        <li><span class="kbd">'-m jupyter lab'</span> tells the shortcut to start JupyterLab.</li>
+        <li><span class="kbd">WorkingDirectory</span> sets the Desktop as the starting folder.</li>
+        <li><span class="kbd">$s.Save()</span> writes the shortcut to the Desktop.</li>
+      </ul>
+    </div>
+    <div class="illus" aria-label="Illustration of a JupyterLab shortcut on the Windows Desktop">
+      <div class="illus-title">Illustration — JupyterLab Desktop shortcut</div>
+      <div class="fake-desktop"><div class="shortcut"><span class="shortcut-icon" aria-hidden="true">J</span><span>JupyterLab</span></div></div>
+    </div>
+    <div class="warn"><strong>If your Desktop is redirected to OneDrive:</strong> the command above uses <span class="file">$env:USERPROFILE\Desktop</span>. If the shortcut does not appear where you expect, use this alternative that asks Windows for the real Desktop location:</div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · OneDrive-aware alternative</span><button class="copy" type="button" data-copy="cmd-shortcut-onedrive">Copy</button></div><pre><code id="cmd-shortcut-onedrive">$desktop = [Environment]::GetFolderPath('Desktop'); $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut("$desktop\JupyterLab.lnk"); $s.TargetPath = (Get-Command py).Source; $s.Arguments = '-m jupyter lab'; $s.WorkingDirectory = $desktop; $s.Save()</code></pre></div>
+    <details class="fix"><summary>If the shortcut is missing</summary><div class="fix-body"><ul><li>Look on the Desktop and in the OneDrive Desktop folder if you use OneDrive folder backup.</li><li>Run <span class="kbd">Get-Command py</span> in PowerShell. If it prints nothing, return to Phase 3.</li><li>Check Windows Defender or antivirus notifications; allow the shortcut if it was quarantined.</li><li>Run the OneDrive-aware alternative above.</li><li>Refresh the Desktop with <span class="kbd">F5</span>.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-7">
+    <div class="phase-head"><span class="phase-no">7</span><div><h2>Open JupyterLab from the Desktop</h2><p class="phase-lead">The Desktop shortcut is the main way to start JupyterLab.</p></div></div>
+    <ol class="steps">
+      <li>Go to the Windows Desktop.</li>
+      <li>Double-click the <strong>JupyterLab</strong> shortcut.</li>
+      <li>A PowerShell window may open. Leave it running.</li>
+      <li>Your default web browser should open JupyterLab automatically.</li>
+      <li>Keep the PowerShell window running while JupyterLab is active. Closing it stops the JupyterLab server.</li>
+    </ol>
+    <div class="note"><strong>Alternative launch command.</strong> Only use this if the shortcut is unavailable: <span class="kbd">py -m jupyter lab</span>. The Desktop shortcut remains the primary method.</div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · alternative only</span><button class="copy" type="button" data-copy="cmd-launch-jupyterlab">Copy</button></div><pre><code id="cmd-launch-jupyterlab">py -m jupyter lab</code></pre></div>
+    <details class="fix"><summary>If the browser does not open</summary><div class="fix-body"><ul><li>Look in the PowerShell window for a link beginning with <span class="file">http://localhost:8888/lab</span> and copy it into your browser.</li><li>Jupyter may choose another port if 8888 is busy. Always use the link printed in the PowerShell window.</li><li>Keep PowerShell open while you work; the browser tab relies on that running process.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-8">
+    <div class="phase-head"><span class="phase-no">8</span><div><h2>Create a new Python notebook</h2><p class="phase-lead">A notebook lets you run small pieces of Python code one at a time.</p></div></div>
+    <ol class="steps">
+      <li>Open JupyterLab from the Desktop shortcut.</li>
+      <li>Locate the <strong>Launcher</strong>. If it is not visible, choose <strong>File → New Launcher</strong>.</li>
+      <li>Under <strong>Notebook</strong>, click <strong>Python 3</strong> or <strong>Python 3 (ipykernel)</strong>.</li>
+      <li>Wait for the notebook to open.</li>
+      <li>Rename the notebook to <span class="file">Biostatistics_Practical.ipynb</span>.</li>
+    </ol>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · test cell</span><button class="copy" type="button" data-copy="cmd-test-cell">Copy</button></div><pre><code id="cmd-test-cell">print("JupyterLab is working!")</code></pre></div>
+    <p>Press <span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">Enter</span> to run the cell. You should see <span class="file">JupyterLab is working!</span> underneath it.</p>
+    <div class="illus" aria-label="Illustration of a notebook running the test cell">
+      <div class="illus-title">Illustration — working notebook cell</div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [1]:</span><code>print("JupyterLab is working!")</code></div><div class="nb-out">JupyterLab is working!</div></div>
+    </div>
+    <div class="note"><strong>Extra package for CSV files:</strong> the next phase uses <strong>pandas</strong>. If it is not installed yet, run this once in PowerShell and then restart the notebook kernel: <span class="kbd">py -m pip install pandas</span>.</div>
+    <div class="cmd"><div class="cmd-head"><span class="badge ps">PowerShell · only if pandas is missing</span><button class="copy" type="button" data-copy="cmd-install-pandas">Copy</button></div><pre><code id="cmd-install-pandas">py -m pip install pandas</code></pre></div>
+  </section>
+
+  <section class="phase" id="phase-9">
+    <div class="phase-head"><span class="phase-no">9</span><div><h2>Read a CSV file using the graphical file selector</h2><p class="phase-lead">You can browse to several CSV files at once with a Windows dialog. You do not need to know or type the file paths.</p></div></div>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook code · complete cell</span><button class="copy" type="button" data-copy="cmd-csv-selector">Copy</button></div><pre><p class="mnh-multi-csv-note">Select one or more CSV files. Use Ctrl-click to choose multiple files and Shift-click to select a range. Each selected file is shown by its green clickable name and loaded into <code>dataframes</code>.</p><p>Loaded 2 CSV file(s). df is bp_paired.csv; use dataframes[name] for every selected table.</p><code id="cmd-csv-selector">import os
+import pandas as pd
+import tkinter as tk
+from tkinter import filedialog
+from IPython.display import HTML, display
+
+root = tk.Tk()
+root.withdraw()
+root.attributes("-topmost", True)
+root.update()
+
+files = filedialog.askopenfilenames(
+    parent=root,
+    title="Select one or more CSV files",
+    filetypes=[("CSV files", "*.csv")]
+)
+
+root.attributes("-topmost", False)
+root.destroy()
+
+if files:
+    dataframes = {}
+    for file in files:
+        selected_file_name = os.path.basename(file)
+        link = os.path.relpath(file).replace("\\", "/")
+        key = selected_file_name
+        duplicate_number = 2
+        while key in dataframes:
+            key = f"{selected_file_name} ({duplicate_number})"
+            duplicate_number += 1
+        display(HTML(
+            f'File selected in this cell: '
+            f'&lt;a href="{link}" style="color:#1b8a3a;font-weight:700;text-decoration:none;"&gt;{selected_file_name}&lt;/a&gt;'
+        ))
+        dataframes[key] = pd.read_csv(file, keep_default_na=False)
+        display(dataframes[key].head())
+    first_file = next(iter(dataframes))
+    df = dataframes[first_file]
+    print(f"Loaded {len(dataframes)} CSV file(s). df is {first_file}; use dataframes[name] for every selected table.")
+else:
+    dataframes = {}
+    df = None
+    print("No file selected.")</code></pre></div>
+    <div class="illus" aria-label="Expected notebook output showing each selected CSV file name in green">
+      <div class="illus-title">Expected output — green, clickable file names and first rows for every selected file</div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>display(HTML("File selected in this cell: &lt;a ...&gt;bp_paired.csv&lt;/a&gt;"))</code></div><div class="nb-out">File selected in this cell: <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a></div><div class="nb-out">[first five rows of bp_paired.csv appear here]</div></div>
+    </div>
+    <ol class="steps">
+      <li>Copy the complete updated cell into a new notebook cell. Use <span class="file">import pandas as pd</span>; <span class="file">mport pandas as pd</span> is a typo and will stop the cell.</li>
+      <li>Click inside the cell, then press <span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">Enter</span>.</li>
+      <li>The file window is marked as topmost, so it should open in front of JupyterLab.</li>
+      <li>Navigate to the folder containing your dataset.</li>
+      <li>Ctrl-click (Windows), Command-click (Mac) or Shift-click to choose the CSV file, then click <strong>Open</strong>.</li>
+      <li>The cell shows <span class="file">File selected in this cell: </span> with the file name in green and clickable, without an underline, for example <a href="#" style="color:#1b8a3a;font-weight:700;text-decoration:none;">bp_paired.csv</a>, then the first five rows.</li>
+    </ol>
+    <div class="note">
+      <strong>What each part does:</strong>
+      <ul>
+        <li><strong>selected_file_name</strong> stores the name of the CSV file chosen in this cell.</li>
+        <li><strong>display(HTML(...))</strong> shows that name as a green clickable link, with no underline, in the cell output.</li>
+        <li><strong>link = os.path.relpath(file).replace("\\", "/")</strong> makes the green name open the CSV from the notebook folder.</li>
+        <li><strong>os.path.basename()</strong> extracts only the file name from the full path.</li>
+        <li>The cell uses only four imports: <span class="file">os</span>, <span class="file">pandas</span>, <span class="file">tkinter</span>, and <span class="file">IPython.display</span>.</li>
+        <li><strong>root.attributes("-topmost", True)</strong> and <strong>parent=root</strong> keep the dialog in front of JupyterLab.</li>
+        <li><strong>pandas</strong> manages and analyses datasets.</li>
+        <li><strong>tkinter</strong> provides the Windows graphical file-selection window.</li>
+        <li><strong>askopenfilename()</strong> lets you browse and select a file; no typing is needed.</li>
+        <li><strong>pd.read_csv()</strong> reads the selected CSV file.</li>
+        <li><strong>df</strong> is the DataFrame that now holds your selected data.</li>
+        <li><strong>display(df.head())</strong> shows the first five rows.</li>
+      </ul>
+    </div>
+    <div class="illus" aria-label="Illustration of Windows Select your CSV file dialog">
+      <div class="illus-title">Illustration — Windows file selector</div>
+      <div class="fake-dialog"><div class="fake-bar"><strong>Select a CSV file</strong><span class="fake-url">Look in: My Documents</span></div><div class="dialog-body"><aside>Desktop<br>Downloads<br>Documents<br>This PC</aside><main><div class="file-row">bp_paired.csv</div></main></div><div class="dialog-buttons"><span>Open</span><span>Cancel</span></div></div>
+    </div>
+    <details class="fix"><summary>If the selector fails or still appears behind JupyterLab</summary><div class="fix-body"><ul><li>Rerun the complete updated cell; older copies did not force the dialog to the front.</li><li>Click once inside the notebook cell before running it so Windows gives focus to JupyterLab.</li><li>If the dialog still opens behind, press <span class="kbd">Alt</span>+<span class="kbd">Tab</span> or click <strong>Select a CSV file</strong> on the Windows taskbar; do not minimize JupyterLab.</li><li>If you see <span class="file">SyntaxError: invalid syntax</span>, check the first line is <span class="file">import pandas as pd</span>, not <span class="file">mport pandas as pd</span>.</li><li>If the green file-name link does not open, the file is still selected and displayed; save the notebook in the same folder as the CSV file for the link to work.</li><li>If you see <span class="file">No file selected.</span>, run the cell again and click <strong>Open</strong> after choosing a CSV file.</li><li>If you see <span class="file">ModuleNotFoundError: pandas</span>, run <span class="kbd">py -m pip install pandas</span>, then restart the kernel and run the cell again.</li><li>If <span class="file">tkinter</span> is missing, reinstall Python from Python Manager with the standard optional components, then restart JupyterLab.</li><li>For a very large CSV file, the first read may take a few seconds. Wait for the output before running the next cell.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-10">
+    <div class="phase-head"><span class="phase-no">10</span><div><h2>Basic data inspection</h2><p class="phase-lead">Run these as separate notebook cells, in order, after <span class="file">df</span> has been created.</p></div></div>
+
+    <h3>View the first five rows</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-head">Copy</button></div><pre><code id="cmd-head">df.head()</code></pre></div>
+    <p>Use this for a quick look at the first five records. In an antenatal dataset, you might see maternal age, gestational age and haemoglobin for the first five patients.</p>
+
+    <h3>View the dataset</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-df">Copy</button></div><pre><code id="cmd-df">df</code></pre></div>
+    <p>This displays the whole table. It is useful for a small delivery log or microbiology line list, but a very large dataset may be slow to display.</p>
+
+    <h3>Determine the number of rows and columns</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-shape">Copy</button></div><pre><code id="cmd-shape">df.shape</code></pre></div>
+    <p>The answer is written as <span class="file">(rows, columns)</span>. For example, <span class="file">(240, 12)</span> could mean 240 maternal records and 12 variables such as facility, age, parity and birth outcome.</p>
+
+    <h3>View column names</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-columns">Copy</button></div><pre><code id="cmd-columns">df.columns</code></pre></div>
+    <p>This lists the exact headings, such as <span class="file">facility</span>, <span class="file">gestational_age_weeks</span>, <span class="file">birthweight_g</span> or <span class="file">culture_result</span>. Use the exact spelling when you refer to a column later.</p>
+
+    <h3>Examine the data structure</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-info">Copy</button></div><pre><code id="cmd-info">df.info()</code></pre></div>
+    <p>This shows each column's data type and how many non-missing values it has. In epidemiology data, it can reveal that a date column was read as text or that birthweight was read as a number.</p>
+
+    <h3>Count missing values</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-isnull">Copy</button></div><pre><code id="cmd-isnull">df.isnull().sum()</code></pre></div>
+    <p>This counts empty cells in each column. For maternal and neonatal health data, you might discover missing birthweight, missing gestational age or unrecorded culture results before you analyse outcomes.</p>
+
+    <h3>Generate descriptive statistics</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-describe">Copy</button></div><pre><code id="cmd-describe">df.describe()</code></pre></div>
+    <p>This summarises numeric columns with count, mean, standard deviation, minimum, quartiles and maximum. In a clinical dataset it can show average maternal age, the range of haemoglobin values, or the spread of neonatal birthweight.</p>
+
+    <h3>Reusable copy and export helper for any output</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell · define once</span><button class="copy" type="button" data-copy="cmd-output-helper">Copy</button></div><pre><code id="cmd-output-helper">from IPython.display import HTML, display
+import base64
+import io
+import json
+
+_action_count = 0
+
+def show_output(obj, name="result"):
+    """Display a table, text, or figure with Copy and Export icons."""
+    global _action_count
+    _action_count += 1
+    uid = "mnh_output_%d" % _action_count
+
+    if hasattr(obj, "to_csv") and hasattr(obj, "to_html"):
+        copy_text = obj.to_string()
+        export_text = obj.to_csv()
+        export_name = name + ".csv"
+        mime = "text/csv;charset=utf-8"
+        view = obj.to_html(classes="mnh-table", border=0, escape=True)
+        style = (
+            "&lt;style&gt;.mnh-table{border-collapse:collapse;width:100%;font-size:13px}"
+            ".mnh-table th,.mnh-table td{padding:4px 8px;text-align:right;border-bottom:1px solid #ddd}"
+            ".mnh-table th{border-top:2px solid #222;border-bottom:1px solid #222}"
+            ".mnh-table th:first-child,.mnh-table td:first-child{text-align:left}&lt;/style&gt;"
+        )
+    elif hasattr(obj, "savefig"):
+        buffer = io.BytesIO()
+        obj.savefig(buffer, format="png", bbox_inches="tight")
+        export_text = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+        copy_text = export_text
+        export_name = name + ".png"
+        mime = "image/png"
+        view = '&lt;img src="' + export_text + '" alt="' + name + '" style="max-width:100%;height:auto"&gt;'
+        style = ""
+    else:
+        copy_text = str(obj)
+        export_text = copy_text
+        export_name = name + ".txt"
+        mime = "text/plain;charset=utf-8"
+        view = "&lt;pre&gt;" + copy_text.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;") + "&lt;/pre&gt;"
+        style = ""
+
+    def esc(value):
+        return value.replace("&amp;", "&amp;amp;").replace("&lt;", "&amp;lt;")
+
+    controls = (
+        '&lt;div id="' + uid + '-actions" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px"&gt;'
+        '&lt;button id="' + uid + '-copy" type="button" title="Copy output" '
+        'style="background-color:#1b8a3a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer"&gt;'
+        '&amp;#128203; Copy&lt;/button&gt;'
+        '&lt;button id="' + uid + '-export" type="button" title="Export output" '
+        'style="background-color:#123c69;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer"&gt;'
+        '&amp;#8681; Export&lt;/button&gt;'
+        '&lt;/div&gt;'
+    )
+    hidden = (
+        '&lt;pre id="' + uid + '-copy-text" style="display:none"&gt;' + esc(copy_text) + '&lt;/pre&gt;'
+        '&lt;pre id="' + uid + '-export-text" style="display:none"&gt;' + esc(export_text) + '&lt;/pre&gt;'
+    )
+    script = """
+&lt;script&gt;
+(function () {
+    var uid = "__UID__";
+    var fileName = __FILE__;
+    var mime = "__MIME__";
+    var copyButton = document.getElementById(uid + "-copy");
+    var exportButton = document.getElementById(uid + "-export");
+    var copyText = document.getElementById(uid + "-copy-text").textContent;
+    var exportText = document.getElementById(uid + "-export-text").textContent;
+    function label(button, text) { button.textContent = text; }
+    function fallbackCopy(text) {
+        if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).then(function () { label(copyButton, "Copied"); });
+        }
+        label(copyButton, "Copy blocked");
+    }
+    copyButton.onclick = function () {
+        if (copyText.indexOf("data:image/png;base64,") === 0) {
+            if (window.ClipboardItem &amp;&amp; navigator.clipboard.write) {
+                fetch(copyText).then(function (r) { return r.blob(); }).then(function (blob) {
+                    return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+                }).then(function () { label(copyButton, "Copied"); }).catch(function () { fallbackCopy(copyText); });
+            } else {
+                fallbackCopy(copyText);
+            }
+        } else {
+            fallbackCopy(copyText);
+        }
+    };
+    exportButton.onclick = function () {
+        var link = document.createElement("a");
+        link.download = fileName;
+        var url = "";
+        if (exportText.indexOf("data:image/png;base64,") === 0) {
+            link.href = exportText;
+        } else {
+            var blob = new Blob([exportText], {type: mime});
+            url = URL.createObjectURL(blob);
+            link.href = url;
+        }
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (url) { URL.revokeObjectURL(url); }
+        label(exportButton, "Exported");
+    };
+})();
+&lt;/script&gt;
+""".replace("__UID__", uid).replace("__FILE__", json.dumps(export_name)).replace("__MIME__", mime)
+    display(HTML(style + controls + view + hidden + script))
+</code></pre></div>
+    <p>JupyterLab does not run a separate Javascript display output. This helper puts its script inside the HTML output, so the buttons work in a cell you run yourself. Run this cell once near the top of your notebook. After that, use <span class="file">show_output(anything, "name")</span> instead of <span class="file">display(anything)</span>. It adds the same two icons to tables, figures and text: clipboard to copy, down-arrow to export. Tables export as CSV, figures as PNG, and other text as TXT. If a figure copy is not allowed by your browser, use the export icon to save the PNG.</p>
+    <div class="illus" aria-label="Illustration of reusable copy and export icons on a table and a graph">
+      <div class="illus-title">Illustration — same icons on any generated output</div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div>
+        <div class="nb-cell"><span>In [ ]:</span><code>show_output(df.head(), "first_five")</code></div>
+        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
+        <table class="pub-table"><thead><tr><th></th><th>facility</th><th>age</th><th>birthweight_g</th></tr></thead><tbody><tr><td>0</td><td>Central</td><td>27</td><td>3100</td></tr><tr><td>1</td><td>Rural A</td><td>31</td><td>2850</td></tr></tbody></table>
+        <div class="nb-cell"><span>In [ ]:</span><code>show_output(fig, "birthweight_plot")</code></div>
+        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
+        <div class="fake-graph"><i style="height:42%"></i><i style="height:64%"></i><i style="height:78%"></i><i style="height:55%"></i><i style="height:70%"></i></div>
+      </div>
+    </div>
+
+    <h3>Create a publication-style summary table with copy and export icons</h3>
+    <div class="cmd"><div class="cmd-head"><span class="badge py">Notebook cell</span><button class="copy" type="button" data-copy="cmd-summary-table">Copy</button></div><pre><code id="cmd-summary-table">numeric = df.select_dtypes("number")
+summary = numeric.agg(["count", "mean", "std", "median"]).T
+summary.columns = ["n_non_missing", "mean", "sd", "median"]
+summary.insert(1, "n_missing", len(df) - summary["n_non_missing"])
+summary.insert(5, "IQR", numeric.quantile(.75) - numeric.quantile(.25))
+summary = summary[["n_non_missing", "n_missing", "mean", "sd", "median", "IQR"]].round(3)
+summary.index.name = "variable"
+show_output(summary, "summary_table")</code></pre></div>
+    <p>Run the helper cell once first. Then run this cell after <span class="file">df</span> exists. Variables appear as rows, statistics as columns, with the table rules used in scientific papers. The helper places the clipboard and export icons at the top right; the down-arrow exports <span class="file">summary_table.csv</span>.</p>
+    <p>JupyterLab runs embedded scripts in HTML output from cells you run yourself. If you open a notebook downloaded from someone else, trust the notebook or re-run the helper cell and this cell before using the icons.</p>
+    <div class="illus" aria-label="Illustration of publication-style summary table with copy and export icons">
+      <div class="illus-title">Illustration — publication-style table with copy and export icons</div>
+      <div class="fake-notebook"><div class="nb-bar">Biostatistics_Practical.ipynb</div><div class="nb-cell"><span>In [ ]:</span><code>show_output(summary, "summary_table")</code></div>
+        <div class="nb-actions"><span class="nb-action-btn nb-copy-btn">&amp;#128203; Copy</span><span class="nb-action-btn nb-export-btn">&amp;#8681; Export</span></div>
+        <table class="pub-table"><thead><tr><th>variable</th><th>n_non_missing</th><th>n_missing</th><th>mean</th><th>sd</th><th>median</th><th>IQR</th></tr></thead><tbody><tr><td>age</td><td>400</td><td>0</td><td>26.010</td><td>5.878</td><td>26.000</td><td>8.000</td></tr><tr><td>bmi</td><td>390</td><td>10</td><td>22.733</td><td>3.858</td><td>22.400</td><td>5.650</td></tr><tr><td>hb</td><td>382</td><td>18</td><td>11.487</td><td>1.415</td><td>11.500</td><td>1.975</td></tr><tr><td>gest_age</td><td>400</td><td>0</td><td>38.560</td><td>2.458</td><td>39.200</td><td>1.900</td></tr><tr><td>birthweight</td><td>400</td><td>0</td><td>3046.892</td><td>442.437</td><td>3040.500</td><td>561.750</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="illus" aria-label="Illustration of a displayed DataFrame with five rows">
+      <div class="illus-title">Illustration — first rows displayed in JupyterLab</div>
+      <table class="df-preview"><tr><th></th><th>facility</th><th>age</th><th>gestational_age_weeks</th><th>birthweight_g</th></tr><tr><td>0</td><td>Central</td><td>27</td><td>39</td><td>3100</td></tr><tr><td>1</td><td>Rural A</td><td>31</td><td>38</td><td>2850</td></tr><tr><td>2</td><td>Central</td><td>24</td><td>40</td><td>3300</td></tr><tr><td>3</td><td>Rural B</td><td>29</td><td>37</td><td>2700</td></tr><tr><td>4</td><td>Central</td><td>35</td><td>39</td><td>3050</td></tr></table>
+    </div>
+    <details class="fix"><summary>If a command does not work</summary><div class="fix-body"><ul><li>Run the CSV selection cell again first. The name <span class="file">df</span> only exists after that cell has run successfully.</li><li>Make sure you are using a notebook code cell, not a PowerShell prompt.</li><li>If a column name is misspelled, check the output of <span class="file">df.columns</span>.</li><li>If the copy or export icons do not work, run the helper cell again, then re-run the output cell in your own notebook; HTML output with embedded scripts from a notebook opened from another person must be trusted first.</li><li>Restart the kernel and run the cells from top to bottom if results look out of order.</li></ul></div></details>
+  </section>
+
+  <section class="phase" id="phase-11">
+    <div class="phase-head"><span class="phase-no">11</span><div><h2>Final checklist</h2><p class="phase-lead">You have completed the workflow when every item below is true.</p></div></div>
+    <div class="final-check">
+      <div><b>✓</b> Python Manager installed</div>
+      <div><b>✓</b> <span class="kbd">py --version</span> prints a version</div>
+      <div><b>✓</b> <span class="kbd">py -m pip show jupyterlab</span> shows package details</div>
+      <div><b>✓</b> JupyterLab shortcut on the Desktop</div>
+      <div><b>✓</b> JupyterLab opens from the shortcut</div>
+      <div><b>✓</b> <span class="file">Biostatistics_Practical.ipynb</span> created</div>
+      <div><b>✓</b> Test cell printed its message</div>
+      <div><b>✓</b> CSV selected with the Windows dialog</div>
+      <div><b>✓</b> <span class="file">df</span> contains your dataset</div>
+      <div><b>✓</b> Inspection cells ran</div>
+      <div><b>✓</b> Reusable copy and export helper added for tables, figures and text</div>
+    </div>
+    <div class="note"><strong>Remember:</strong> all tools here are free. You never had to buy software, search installation folders manually, or type a CSV file path.</div>
+  </section>
+
+  <footer>
+    Official references: <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">Python on Windows</a> ·
+    <a href="https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html" target="_blank" rel="noopener">JupyterLab installation</a> ·
+    <a href="https://pandas.pydata.org/docs/getting_started/index.html" target="_blank" rel="noopener">pandas getting started</a>.
+    This tutorial is a static teaching guide; commands run on your own Windows computer.
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',async function(){
+      var target=document.getElementById(btn.getAttribute('data-copy'));
+      if(!target)return;
+      var text=target.textContent;
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text)}
+        else{fallbackCopy(text)}
+      }catch(e){fallbackCopy(text)}
+      var old=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('done');
+      setTimeout(function(){btn.textContent=old;btn.classList.remove('done')},1400);
+    });
+  });
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  function markActive(id){links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});}
+  Array.prototype.slice.call(document.querySelectorAll('.roadmap a,.toc a,.start-link')).forEach(function(link){
+    link.addEventListener('click',function(event){
+      var id=(link.getAttribute('href')||'').replace('#','');
+      var target=document.getElementById(id);
+      if(!target)return;
+      event.preventDefault();
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+      try{history.replaceState(null,'','#'+id)}catch(e){}
+      markActive(id);
+    });
+  });
+  if('IntersectionObserver' in window){
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting)return;
+        markActive(entry.target.id);
+      });
+    },{rootMargin:'-130px 0px -65% 0px',threshold:0});
+    document.querySelectorAll('.phase').forEach(function(section){observer.observe(section)});
+  }
+  // The parent app optionally calls contentWindow.fit?.(); this guide fits naturally.
+  window.fit=function(){return true};
+})();
+</script>
+<script src="./js/code-edit-config.js?v=2026.12.07-pwa-auto-activation-v2"></script>
+<script src="./js/code-edit.js?v=2026.12.07-pwa-auto-activation-v2"></script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const badge = $('mnh-auto-badge');
+  const stateEl = $('mnh-auto-state');
+  const msgEl = $('mnh-auto-message');
+  const actionEl = $('mnh-auto-action');
+  const missingEl = $('mnh-auto-missing');
+  const logEl = $('mnh-auto-log');
+  const stagesEl = $('mnh-auto-stages');
+  const wrap = $('mnh-auto-progress-wrap');
+  const bar = $('mnh-auto-progress-bar');
+  const pct = $('mnh-auto-progress-pct');
+  const label = $('mnh-auto-progress-label');
+  const btnInstall = $('mnh-auto-install');
+  const btnRepair = $('mnh-auto-repair');
+  const btnOpen = $('mnh-auto-open');
+  const btnRefresh = $('mnh-auto-refresh');
+  const downloadBtn = $('mnh-download-python-manager');
+  if(!badge || !stateEl) return;
+
+  const params = new URLSearchParams(location.search);
+  const wantsSetup = params.get('mnh_setup') === '1';
+  const localHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  let pollTimer = null;
+
+  function setBadge(text, kind){
+    badge.textContent = text;
+    badge.className = 'mnh-auto-badge' + (kind ? ' ' + kind : '');
+  }
+  function esc(s){ return String(s==null?'':s); }
+  function fmtState(state){
+    const map = {
+      not_installed:'Not installed',
+      partially_installed:'Partially installed',
+      installed_but_unhealthy:'Installed but unhealthy',
+      installed_and_operational:'Installed and operational',
+      installation_requiring_an_update:'Needs update/repair'
+    };
+    return map[state] || state || 'Unknown';
+  }
+  function renderStages(status){
+    const stages = (status && status.stages) || {};
+    const order = ['detect_platform','obtain_python','create_venv','install_packages','register_kernel','create_workspace','create_shortcut','verify_runtime','launch_jupyter'];
+    const labels = {
+      detect_platform:'Detect device/runtime',
+      obtain_python:'Python / Python Manager',
+      create_venv:'MNH virtual environment',
+      install_packages:'JupyterLab + packages',
+      register_kernel:'STAT 8100 kernel',
+      create_workspace:'Workspace + config',
+      create_shortcut:'Desktop shortcut (Step 06)',
+      verify_runtime:'Verify runtime',
+      launch_jupyter:'Open JupyterLab (Step 07)'
+    };
+    stagesEl.innerHTML = '';
+    order.forEach((k)=>{
+      const st = stages[k] || {};
+      const div = document.createElement('div');
+      const cls = (st.state || 'pending');
+      div.className = 'mnh-auto-stage ' + (cls === 'done' ? 'done' : cls === 'running' ? 'running' : cls === 'error' ? 'error' : '');
+      const name = document.createElement('div'); name.className='s-name'; name.textContent = labels[k] || k;
+      const sstate = document.createElement('div'); sstate.className='s-state'; sstate.textContent = (st.state || 'pending') + (st.message ? ': ' + st.message : '');
+      div.appendChild(name); div.appendChild(sstate); stagesEl.appendChild(div);
+    });
+  }
+  function renderProgress(status){
+    const st = status || {};
+    const running = st.state === 'running' || st.state === 'starting';
+    wrap.hidden = !running && !st.stage;
+    const p = Math.max(0, Math.min(100, Number(st.percent || 0)));
+    bar.style.width = p + '%';
+    pct.textContent = p + '%';
+    label.textContent = st.message || st.stage_label || (st.state || 'Idle');
+    renderStages(st);
+  }
+  function renderRuntime(payload){
+    const s = payload || {};
+    const st = s.state || 'unknown';
+    stateEl.textContent = fmtState(st);
+    msgEl.textContent = s.message || '';
+    actionEl.textContent = s.action || '';
+    const missing = Array.isArray(s.missing) ? s.missing : [];
+    missingEl.textContent = missing.length ? ('Missing/unhealthy: ' + missing.join(', ')) : 'No missing core components detected.';
+    if(st === 'installed_and_operational'){ setBadge('Operational', 'ok'); }
+    else if(st === 'not_installed'){ setBadge('Not installed', 'warn'); }
+    else if(st === 'partially_installed'){ setBadge('Partially installed', 'warn'); }
+    else if(st === 'installed_but_unhealthy'){ setBadge('Needs repair', 'err'); }
+    else { setBadge(String(st), 'warn'); }
+
+    const lines = [];
+    lines.push('State: ' + st);
+    lines.push('Action: ' + (s.action||''));
+    lines.push('Message: ' + (s.message||''));
+    lines.push('Platform auto-install supported: ' + (s.platform_supported_for_auto_install ? 'yes' : 'no'));
+    lines.push('Local host: ' + (localHost ? 'yes' : 'no'));
+    if(s.paths){
+      lines.push('');
+      lines.push('Paths:');
+      Object.keys(s.paths).forEach((k)=> lines.push('- ' + k + ': ' + s.paths[k]));
+    }
+    if(s.checks){
+      lines.push('');
+      lines.push('Checks:');
+      lines.push(JSON.stringify(s.checks, null, 2));
+    }
+    logEl.textContent = lines.join('\n');
+    if(s.install_status) renderProgress(s.install_status);
+  }
+
+  async function api(path, opts){
+    const res = await fetch(path, Object.assign({credentials:'same-origin', headers:{'Accept':'application/json'}}, opts||{}));
+    const data = await res.json().catch(()=>({}));
+    return {res, data};
+  }
+
+  async function refresh(deep){
+    if(!localHost){
+      setBadge('Hosted / non-local', 'warn');
+      stateEl.textContent = 'Local MNH server required';
+      msgEl.textContent = 'This page is open outside the local MNH Calendar server. A hosted web page cannot inspect or install software on your device. Run MNH Calendar locally on this Windows device, then open this guide from there.';
+      actionEl.textContent = 'Run MNH Calendar locally';
+      missingEl.textContent = 'Automatic detection/install requires the local MNH Calendar backend on the same device.';
+      btnInstall.disabled = true; btnRepair.disabled = true; btnOpen.disabled = true;
+      logEl.textContent = 'Local-only endpoints are unavailable in hosted/static mode.';
+      return null;
+    }
+    try{
+      const {res, data} = await api('/api/local/jupyter/status?deep=' + (deep ? '1':'0'));
+      if(!res.ok){ throw new Error(data.error || ('HTTP ' + res.status)); }
+      renderRuntime(data);
+      return data;
+    }catch(e){
+      setBadge('Local API unavailable', 'err');
+      stateEl.textContent = 'Cannot contact local MNH server';
+      msgEl.textContent = 'The setup assistant could not contact the local MNH Calendar backend. Make sure MNH Calendar is running locally on this device (not just the static page).';
+      actionEl.textContent = 'Start local MNH Calendar server';
+      missingEl.textContent = esc(e && e.message || e);
+      btnOpen.disabled = false;
+      logEl.textContent = 'Error: ' + esc(e && e.message || e);
+      return null;
+    }
+  }
+
+  async function pollInstall(){
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async ()=>{
+      try{
+        const {res, data} = await api('/api/local/jupyter/install/status');
+        if(!res.ok) return;
+        if(data.status) renderProgress(data.status);
+        if(data.runtime) renderRuntime(Object.assign({}, data.runtime, {install_status: data.status || data.runtime.install_status}));
+        const st = data.status && data.status.state;
+        if(st === 'success' || st === 'error'){
+          clearInterval(pollTimer); pollTimer = null;
+          await refresh(true);
+          if(st === 'success'){
+            // After verified install, auto-open JupyterLab.
+            setTimeout(()=>{ openJupyter(); }, 800);
+          }
+        }
+      }catch(_e){}
+    }, 1500);
+  }
+
+  async function startInstall(force){
+    if(!localHost) return;
+    btnInstall.disabled = true; btnRepair.disabled = true;
+    setBadge('Installing...', 'warn');
+    stateEl.textContent = 'Installation in progress';
+    msgEl.textContent = 'Starting local MNH runtime installation/repair...';
+    wrap.hidden = false;
+    try{
+      const {res, data} = await api('/api/local/jupyter/install', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({force: !!force})});
+      if(!res.ok && !data.status){
+        throw new Error(data.error || ('HTTP ' + res.status));
+      }
+      if(data.status) renderProgress(data.status);
+      await pollInstall();
+    }catch(e){
+      setBadge('Install error', 'err');
+      msgEl.textContent = 'Installation could not be started: ' + esc(e && e.message || e);
+      logEl.textContent += '\n\nInstall start error: ' + esc(e && e.message || e);
+    }finally{
+      btnInstall.disabled = false; btnRepair.disabled = false;
+    }
+  }
+
+  async function openJupyter(){
+    if(!localHost){
+      alert('Open MNH Calendar locally on this device to launch JupyterLab automatically.');
+      return;
+    }
+    btnOpen.disabled = true;
+    try{
+      const {res, data} = await api('/api/local/jupyter/open', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({notebook:'stat8100_biostatistics_epidemiology_practical.ipynb'})});
+      if(res.ok && data.ok){
+        setBadge('Launching JupyterLab', 'ok');
+        msgEl.textContent = data.message || 'JupyterLab is starting.';
+        return;
+      }
+      if(data && data.needs_setup){
+        renderRuntime(data.status || {state:data.state, message:data.message, action:data.action, missing:data.missing});
+        await startInstall(false);
+        return;
+      }
+      throw new Error(data.error || ('HTTP ' + res.status));
+    }catch(e){
+      setBadge('Launch error', 'err');
+      msgEl.textContent = 'Could not open JupyterLab: ' + esc(e && e.message || e);
+    }finally{
+      btnOpen.disabled = false;
+    }
+  }
+
+  btnInstall.addEventListener('click', ()=>startInstall(false));
+  btnRepair.addEventListener('click', ()=>startInstall(true));
+  btnOpen.addEventListener('click', openJupyter);
+  btnRefresh.addEventListener('click', ()=>refresh(true));
+
+  // Make the existing Python Manager download button visible and also use it as manual fallback.
+  if(downloadBtn){
+    downloadBtn.addEventListener('click', ()=>{ /* normal download */ });
+  }
+
+  // Auto-check on load. If opened with mnh_setup=1 and runtime missing, start automatically.
+  (async ()=>{
+    const runtime = await refresh(false);
+    if(!runtime) return;
+    if(wantsSetup && runtime.state !== 'installed_and_operational'){
+      // Auto-start setup/repair when redirected from the Jupyter button.
+      await startInstall(runtime.state === 'installed_but_unhealthy');
+    } else if(wantsSetup && runtime.state === 'installed_and_operational'){
+      // If already operational, continue to Step 07/open.
+      await openJupyter();
+    }
+  })();
+})();
+</script>
+</script>
+</body>
+</html>
+
+</template></body></html>
