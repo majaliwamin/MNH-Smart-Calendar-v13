@@ -126,3 +126,39 @@ p{margin:10px 0;line-height:1.72}
 #anc-manual-root #anc-theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .15s ease,background .15s ease}
 #anc-manual-root #anc-theme-toggle:hover{transform:translateY(-1px)}
 #anc-manual-root #anc-theme-toggle:focus-visible{outline:3px solid #f4c95d;outline-offset:3px}
+
+
+/* Final fixed-page overflow guard: constrain every content layer, not just tables. */
+html,body,#anc-manual-root{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0;overflow-x:hidden}
+#anc-manual-root, #anc-manual-root *{box-sizing:border-box}
+#anc-manual-root main,
+#anc-manual-root section,
+#anc-manual-root .intro,
+#anc-manual-root .table-wrap,
+#anc-manual-root .formula,
+#anc-manual-root .result,
+#anc-manual-root .note,
+#anc-manual-root .iqr-walkthrough{width:auto;max-width:100%;min-width:0}
+#anc-manual-root p,
+#anc-manual-root li,
+#anc-manual-root h1,
+#anc-manual-root h2,
+#anc-manual-root h3,
+#anc-manual-root h4,
+#anc-manual-root h5,
+#anc-manual-root caption,
+#anc-manual-root th,
+#anc-manual-root td{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#anc-manual-root .table-wrap{display:block;overflow-x:auto;overflow-y:hidden}
+#anc-manual-root .table-wrap table{width:100%;min-width:0;max-width:100%;table-layout:fixed}
+#anc-manual-root .formula{display:block;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+#anc-manual-root .formula .katex-display{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}
+#anc-manual-root img,
+#anc-manual-root svg,
+#anc-manual-root video,
+#anc-manual-root canvas,
+#anc-manual-root iframe{max-width:100%}
+@media(max-width:700px){
+  #anc-manual-root main{padding-left:8px;padding-right:8px}
+  #anc-manual-root section,#anc-manual-root .intro{padding-left:9px;padding-right:9px}
+}
