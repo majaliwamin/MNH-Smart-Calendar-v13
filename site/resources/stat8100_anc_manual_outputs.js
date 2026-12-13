@@ -93,23 +93,25 @@
   }
 
   async function loadOutputs() {
-    const response = await fetch(new URL("stat8100_anc_manual_outputs.json", assetBase), { cache: "no-store" });
+    const response = await fetch(new URL("stat8100_anc_manual_outputs.json", assetBase), { cache: "force-cache" });
     if (!response.ok) throw new Error("The published STAT 8100 results file could not be loaded.");
     const payload = await response.json();
     if (payload.source !== "executed_jupyter_notebook" || !payload.questions) {
       throw new Error("The output file does not identify an executed Jupyter notebook.");
     }
     baseOutputs = Object.fromEntries(Object.entries(payload.questions).map(entry => [entry[0], (entry[1] || []).filter(isDisplayableOutput)]));
-    try {
-      const cloud = await api("resource-output/" + PAGE, "GET");
-      cloudOutputs = cloud.outputs || {};
-      cloudLoaded = true;
-    } catch (_) {
-      cloudOutputs = {};
-      cloudLoaded = false;
-    }
+    // Render the published notebook outputs immediately; the optional shared
+    // editing overlay must never hold the manual's first paint hostage.
     root.dataset.outputsReady = "true";
     addQuestionButtons();
+    api("resource-output/" + PAGE, "GET").then(function (cloud) {
+      cloudOutputs = cloud.outputs || {};
+      cloudLoaded = true;
+      addQuestionButtons();
+    }).catch(function () {
+      cloudOutputs = {};
+      cloudLoaded = false;
+    });
   }
 
   function addQuestionButtons() {
