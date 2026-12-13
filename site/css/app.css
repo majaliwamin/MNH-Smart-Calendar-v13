@@ -3319,3 +3319,54 @@ body[data-theme="white"] .resource-category svg{color:#17427a!important;stroke:#
 body[data-theme="white"] button:focus-visible,
 body[data-theme="white"] a:focus-visible,
 body[data-theme="white"] [role="button"]:focus-visible{outline:3px solid #17427a!important;outline-offset:2px}
+
+
+/* RESOURCE LANDING PAGE — improve subpage symbol contrast */
+body.resources-view .resource-card-icon{
+  background:#263f68!important;
+  color:#f4f8ff!important;
+  border:1px solid #7898c2!important;
+  box-shadow:0 2px 8px rgba(8,24,48,.18);
+}
+body.resources-view .resource-card-icon svg{
+  width:26px!important;height:26px!important;
+  color:inherit!important;stroke:currentColor!important;
+  opacity:1!important;
+}
+body.resources-view .resource-card-chevron{
+  color:#e0eaff!important;
+  opacity:1!important;
+}
+body.resources-view .resource-card-chevron svg{
+  width:24px!important;height:24px!important;
+  color:inherit!important;stroke:currentColor!important;
+  stroke-width:2.5!important;opacity:1!important;
+}
+body.resources-view .resources-collapse{
+  background:#263f68!important;
+  color:#f4f8ff!important;
+  border:1px solid #7898c2!important;
+}
+body.resources-view .resources-collapse svg{
+  color:inherit!important;stroke:currentColor!important;
+  stroke-width:2.7!important;opacity:1!important;
+}
+body.resources-view .resources-notes-icon{
+  color:#dce9ff!important;opacity:1!important;
+}
+body.resources-view .resources-notes-icon svg{
+  color:inherit!important;stroke:currentColor!important;
+  stroke-width:2.2!important;opacity:1!important;
+}
+body[data-theme="white"].resources-view .resource-card-icon{
+  background:#e5edf8!important;color:#17427a!important;
+  border:1px solid #7894b8!important;
+}
+body[data-theme="white"].resources-view .resource-card-chevron,
+body[data-theme="white"].resources-view .resources-collapse,
+body[data-theme="white"].resources-view .resources-notes-icon{
+  color:#17427a!important;
+}
+body[data-theme="white"].resources-view .resources-collapse{
+  background:#e5edf8!important;border-color:#7894b8!important;
+}
