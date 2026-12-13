@@ -3370,3 +3370,21 @@ body[data-theme="white"].resources-view .resources-notes-icon{
 body[data-theme="white"].resources-view .resources-collapse{
   background:#e5edf8!important;border-color:#7894b8!important;
 }
+
+
+/* Back to Home controls: ensure high-contrast light foreground */
+body.resources-view .resources-back,
+body.menu-page-view .view-home-return{
+  color:#f8fafc!important;
+  -webkit-text-fill-color:#f8fafc!important;
+  background:#263f68!important;
+  border-color:#7898c2!important;
+}
+body.resources-view .resources-back svg,
+body.menu-page-view .view-home-return svg{
+  color:#f8fafc!important;stroke:currentColor!important;
+}
+body.resources-view .resources-back:hover,
+body.menu-page-view .view-home-return:hover{
+  color:#fff!important;background:#315783!important;border-color:#a8c2e2!important;
+}
