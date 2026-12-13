@@ -1133,9 +1133,8 @@ function loadAncManualContent(){
  const appBase=appScript?new URL("../",appScript.src):new URL("./",document.baseURI);
  const resourceUrl=new URL("resources/stat8100_anc_manual_worked_solutions.html",appBase);
  resourceUrl.searchParams.set("embed","1");
- resourceUrl.searchParams.set("ts",String(Date.now()));
  const url=resourceUrl.href;
- fetch(url,{cache:"no-store",credentials:"same-origin"})
+ fetch(url,{cache:"force-cache",credentials:"same-origin"})
   .then(response=>{if(!response.ok)throw new Error("HTML HTTP "+response.status);return response.text();})
   .then(source=>{
    const parsed=new DOMParser().parseFromString(source,"text/html");
