@@ -179,3 +179,31 @@ html,body,#anc-manual-root{width:100%;max-width:100%;min-width:0;margin-left:0;m
   #anc-manual-root .formula .katex{font-size:.82em}
   #anc-manual-root p,#anc-manual-root li{line-height:1.62}
 }
+
+
+/* Standard page gutters for the ANC worked-solutions iframe. */
+#anc-manual-root main{
+  display:block;
+  width:calc(100% - 40px);
+  max-width:1100px;
+  min-width:0;
+  margin:0 auto;
+  padding:20px 0;
+}
+#anc-manual-root footer{
+  width:calc(100% - 40px);
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 0 30px;
+}
+@media(max-width:700px){
+  #anc-manual-root main,
+  #anc-manual-root footer{
+    width:calc(100% - 24px);
+    margin-left:auto;
+    margin-right:auto;
+  }
+  #anc-manual-root main{padding:12px 0}
+  #anc-manual-root section,
+  #anc-manual-root .intro{margin-left:0;margin-right:0}
+}
