@@ -172,7 +172,7 @@
       localStorage.setItem(defaultMigration, "1");
     }
     var savedTheme = localStorage.getItem("phd_mnh_theme_v3") || "dark";
-    if (["dark", "white", "violet", "green", "silver"].indexOf(savedTheme) !== -1) {
+    if (["dark", "white", "violet", "green", "silver", "red"].indexOf(savedTheme) !== -1) {
       document.body.dataset.theme = savedTheme;
     }
   } catch (error) { /* use the default theme if browser storage is unavailable */ }
