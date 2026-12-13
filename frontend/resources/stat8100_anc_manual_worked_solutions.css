@@ -207,3 +207,79 @@ html,body,#anc-manual-root{width:100%;max-width:100%;min-width:0;margin-left:0;m
   #anc-manual-root section,
   #anc-manual-root .intro{margin-left:0;margin-right:0}
 }
+
+
+/* Textbook page layout: consistent outer margins and a readable measure for prose. */
+body{
+  margin:0;
+  padding:0;
+}
+body > #anc-manual-root > main,
+#anc-manual-root main,
+main{
+  display:block;
+  box-sizing:border-box;
+  width:calc(100% - 96px) !important;
+  max-width:980px !important;
+  min-width:0;
+  margin:24px auto 30px !important;
+  padding:0 !important;
+}
+#anc-manual-root main > .intro,
+#anc-manual-root main > section,
+main > .intro,
+main > section{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  margin:0 0 22px;
+  padding:24px 28px;
+}
+#anc-manual-root p,
+#anc-manual-root li,
+main p,
+main li{
+  max-width:82ch;
+  line-height:1.72;
+}
+#anc-manual-root .table-wrap,
+main .table-wrap{
+  width:100%;
+  max-width:100%;
+  margin:16px 0 20px;
+}
+#anc-manual-root .formula,
+main .formula{
+  margin:18px 0;
+  padding:16px 20px;
+}
+#anc-manual-root h2,
+main h2{margin:0 0 14px}
+#anc-manual-root h3,
+main h3{margin:26px 0 12px}
+#anc-manual-root footer,
+footer{
+  box-sizing:border-box;
+  width:calc(100% - 96px);
+  max-width:980px;
+  margin:0 auto;
+  padding:0 0 32px;
+}
+@media(max-width:760px){
+  body > #anc-manual-root > main,
+  #anc-manual-root main,
+  main{
+    width:calc(100% - 32px) !important;
+    margin:16px auto 22px !important;
+  }
+  #anc-manual-root main > .intro,
+  #anc-manual-root main > section,
+  main > .intro,
+  main > section{padding:16px 18px;margin-bottom:16px}
+  #anc-manual-root p,
+  #anc-manual-root li,
+  main p,
+  main li{max-width:100%;line-height:1.65}
+  #anc-manual-root footer,
+  footer{width:calc(100% - 32px)}
+}
