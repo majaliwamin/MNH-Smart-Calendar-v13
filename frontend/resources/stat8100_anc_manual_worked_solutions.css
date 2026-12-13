@@ -128,3 +128,54 @@ html,body,#anc-manual-root{width:100%;max-width:100%;min-width:0;margin-left:0;m
   #anc-manual-root main{padding-left:8px;padding-right:8px}
   #anc-manual-root section,#anc-manual-root .intro{padding-left:9px;padding-right:9px}
 }
+
+
+/* Repair long inline passages and rendered mathematics on narrow fixed-width pages. */
+#anc-manual-root,
+#anc-manual-root main,
+#anc-manual-root section,
+#anc-manual-root .intro,
+#anc-manual-root p,
+#anc-manual-root li,
+#anc-manual-root td,
+#anc-manual-root th,
+#anc-manual-root .result,
+#anc-manual-root .note,
+#anc-manual-root .iqr-walkthrough{
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-wrap:break-word;
+}
+#anc-manual-root :where(code,pre){
+  max-width:100%;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+#anc-manual-root .katex,
+#anc-manual-root .katex-html,
+#anc-manual-root .katex-display,
+#anc-manual-root .katex-display > .katex{
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#anc-manual-root .formula{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+#anc-manual-root .formula .katex-display{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+@media(max-width:700px){
+  #anc-manual-root .formula{font-size:clamp(.72rem,2.8vw,.9rem)}
+  #anc-manual-root .formula .katex{font-size:.82em}
+  #anc-manual-root p,#anc-manual-root li{line-height:1.62}
+}
