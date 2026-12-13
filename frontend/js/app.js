@@ -1165,8 +1165,24 @@ function loadAncManualContent(){
      };
      const applyManualTheme=next=>{
       const theme=next==="dark"?"dark":"light";
+      const palette=theme==="dark"
+       ?{"--bg":"#0b1220","--card":"#111e30","--ink":"#eaf1f9","--muted":"#b9c7d8","--line":"#3b506a","--blue":"#9ed0ff","--pale":"#152a42","--green":"#153526","--amber":"#3b2f13"}
+       :{"--bg":"#f4f7fb","--card":"#fff","--ink":"#14263b","--muted":"#586b80","--line":"#d8e1ec","--blue":"#0b4f8a","--pale":"#eaf3fc","--green":"#eaf7ef","--amber":"#fff6df"};
       mount.dataset.theme=theme;
-      if(manual)manual.dataset.theme=theme;
+      Object.entries(palette).forEach(([name,value])=>{
+       mount.style.setProperty(name,value);
+       content.style.setProperty(name,value);
+       if(manual)manual.style.setProperty(name,value);
+      });
+      mount.style.backgroundColor=palette["--bg"];
+      mount.style.color=palette["--ink"];
+      content.style.backgroundColor=palette["--bg"];
+      content.style.color=palette["--ink"];
+      if(manual){
+       manual.dataset.theme=theme;
+       manual.style.backgroundColor=palette["--bg"];
+       manual.style.color=palette["--ink"];
+      }
       if(themeButton){
        themeButton.textContent=theme==="dark"?"☀":"☾";
        themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light theme":"Switch to dark theme");
