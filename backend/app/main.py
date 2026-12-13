@@ -36,6 +36,7 @@ from app.services.backup_service import backup_worker, make_backup, list_backups
 from app.services.reminders import reminder_worker
 from app.services import comm_service
 from app.config import REMINDER_INTERVAL_SECONDS
+from app.reading_gate import router as reading_gate_router
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 STOP_BACKUPS = threading.Event()
@@ -190,6 +191,7 @@ app.include_router(public_chat_router)
 app.include_router(exams_router)
 app.include_router(course_evaluation_router)
 app.include_router(document_reader_router)
+app.include_router(reading_gate_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -224,7 +226,7 @@ app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
 app.mount("/vendor", StaticFiles(directory=str(FRONTEND_DIR / "vendor")), name="vendor")
 app.mount("/fonts", StaticFiles(directory=str(FRONTEND_DIR / "fonts")), name="fonts")
 app.mount("/icons", StaticFiles(directory=str(FRONTEND_DIR / "icons")), name="icons")
-app.mount("/resources", StaticFiles(directory=str(FRONTEND_DIR / "resources")), name="resources")
+
 
 
 def build_info() -> dict:
