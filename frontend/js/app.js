@@ -1130,7 +1130,7 @@ function loadAncManualContent(){
      css=css.replace(/body\s*\[data-theme=dark\]/g,":host([data-theme=dark])").replace(/\bbody\b/g,":host");
      parsed.body.querySelectorAll("script").forEach(node=>node.remove());
      const root=mount.shadowRoot||mount.attachShadow({mode:"open"});
-     const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v2")||"light";}catch(e){return "dark";}})();
+     const theme=(()=>{try{return localStorage.getItem("mnh-stat8100-theme-v3")==="dark"?"dark":"light";}catch(e){return "light";}})();
      mount.setAttribute("data-theme",theme);
      root.innerHTML="";
      const katexCss=document.createElement("link");
@@ -1155,11 +1155,11 @@ function loadAncManualContent(){
         root.append(configScript,outputScript);
        })
        .catch(error=>console.warn("STAT 8100 visual outputs could not be loaded:",error));
-     const themeKey="mnh-stat8100-theme-v2";
+     const themeKey="mnh-stat8100-theme-v3";
      const themeButton=content.querySelector("#anc-theme-toggle");
      const readTheme=()=>{
       try{
-       const saved=localStorage.getItem(themeKey)||localStorage.getItem("mnh-stat8100-theme-v1");
+       const saved=localStorage.getItem(themeKey);
        return saved==="dark"?"dark":"light";
       }catch(e){return "light";}
      };
