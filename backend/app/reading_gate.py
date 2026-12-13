@@ -42,7 +42,7 @@ def _login_page(next_path):
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f1f8;color:#29243a;font:16px system-ui}main{width:min(100%,390px);background:#fff;padding:28px;border:1px solid #ded8eb;border-radius:16px;box-shadow:0 12px 36px #24183b18}h1{font-size:1.45rem}label{display:block;font-weight:600;margin:20px 0 7px}input,button{width:100%;padding:13px;border-radius:9px;font:inherit}input{border:1px solid #b9b1c8}button{margin-top:16px;border:0;background:#4c3478;color:white;font-weight:700}.error{color:#b42318}</style></head>
 <body><main><h1>Protected reading</h1><p>Enter the reading password to continue.</p><p id="error" class="error" hidden>Incorrect password. Please try again.</p>
 <form id="unlock"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required autofocus>
-<button type="submit">Unlock reading</button></form></main>
+<button type="submit">Unlock reading</button></form>
 <script>const form=document.getElementById('unlock');form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{const r=await fetch('/api/reading/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});if(!r.ok){document.getElementById('error').hidden=false;return;}const n=new URLSearchParams(location.search).get('next')||'/resources/';location.replace(n.startsWith('/resources/')&&!n.startsWith('//')?n:'/resources/');}catch(_){alert('Unable to verify the password. Check your connection.');}finally{b.disabled=false;}});</script>
 </main></body></html>"""
 
