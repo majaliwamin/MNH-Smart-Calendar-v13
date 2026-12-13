@@ -1,5 +1,5 @@
-.anc-output-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:12px;padding:5px 11px;border:0;border-radius:999px;background:linear-gradient(135deg,#1769aa,#6d45b5);color:#fff;font:700 12px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 7px rgba(15,65,120,.22)}
-.anc-output-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.anc-output-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:12px;padding:6px 12px;border:1px solid #aeb7c2;border-radius:4px;background:linear-gradient(180deg,#e5e8ec,#c8ced5);color:#1c2733;font:700 12px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 1px 2px rgba(20,35,50,.16)}
+.anc-output-button:hover{background:linear-gradient(180deg,#f0f2f4,#d2d7dd);border-color:#8f9ba8;transform:translateY(-1px)}
 .anc-output-button:focus-visible,.anc-output-panel button:focus-visible,.anc-output-panel input:focus-visible,.anc-output-panel textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
 .anc-output-overlay{position:fixed;inset:0;z-index:99990;display:flex;justify-content:flex-end;background:rgba(3,10,22,.58);backdrop-filter:blur(2px)}
 .anc-output-overlay[hidden]{display:none}
