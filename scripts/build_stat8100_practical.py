@@ -532,7 +532,7 @@ def _verified_output(qid, results):
                 if data.startswith("data:image/png;base64,"):
                     caption = html.escape(str(item.get("title") or "Executed notebook figure"))
                     figure = (
-                        '<figure class="verified-output-figure"><img loading="lazy" src="'
+                        '<figure class="verified-output-figure"><img decoding="async" src="'
                         + html.escape(data, quote=True) + '" alt="' + caption
                         + '"><figcaption>' + caption + "</figcaption></figure>"
                     )

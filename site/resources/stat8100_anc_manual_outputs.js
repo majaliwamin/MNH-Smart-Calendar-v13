@@ -3,12 +3,40 @@
 
   const PAGE = "stat8100-anc-manual";
   const runningScript = document.currentScript;
-  const scope = runningScript && runningScript.getRootNode ? runningScript.getRootNode() : document;
-  const root = (scope && typeof scope.getElementById === "function" ? scope.getElementById("anc-manual-root") : null) || document.getElementById("anc-manual-root");
-  const assetBase = runningScript && runningScript.src ? new URL("./", runningScript.src) : new URL("./", document.baseURI);
+
+  function findManualRoot() {
+    const candidates = [];
+    if (runningScript && typeof runningScript.getRootNode === "function") {
+      candidates.push(runningScript.getRootNode());
+    }
+    const mount = document.getElementById("anc-manual-mount");
+    if (mount && mount.shadowRoot) candidates.push(mount.shadowRoot);
+    candidates.push(document);
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      if (typeof candidate.getElementById === "function") {
+        const found = candidate.getElementById("anc-manual-root");
+        if (found) return found;
+      } else if (typeof candidate.querySelector === "function") {
+        const found = candidate.querySelector("#anc-manual-root");
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  const root = findManualRoot();
+  if (!root) return;
+  const rootNode = typeof root.getRootNode === "function" ? root.getRootNode() : document;
+  const outputScriptNode =
+    (rootNode && typeof rootNode.querySelector === "function" &&
+      rootNode.querySelector('script[src*="stat8100_anc_manual_outputs.js"]')) ||
+    runningScript;
+  const assetBase = outputScriptNode && outputScriptNode.src
+    ? new URL("./", outputScriptNode.src)
+    : new URL("./", document.baseURI);
   const DEFAULT_API_BASE = window.location.hostname === "majaliwamin.github.io" ? "https://mnh-smart-calendar-v13.onrender.com" : "";
   const API_BASE = String(window.MNH_API_BASE_URL || DEFAULT_API_BASE).replace(/\/$/, "");
-  if (!root) return;
 
   let baseOutputs = {};
   let cloudOutputs = {};
@@ -126,7 +154,7 @@
     contentNode = el("div", "anc-output-content");
     panel.append(header, toolbar, contentNode);
     overlay.appendChild(panel);
-    (scope && typeof scope.appendChild === "function" ? scope : document.body).appendChild(overlay);
+    (root && typeof root.appendChild === "function" ? root : document.body).appendChild(overlay);
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && overlay && !overlay.hidden) closePanel();
     });
