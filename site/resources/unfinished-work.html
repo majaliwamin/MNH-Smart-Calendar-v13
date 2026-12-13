@@ -212,6 +212,38 @@ P(B\mid A^c)&=\frac{29}{353}=0.082153=8.22\%
 </ul>
 </div>
 
+
+<div class="further-reading independence-extra-read" aria-labelledby="independence-extra-title">
+  <h3 id="independence-extra-title">EXTRA READ — Demonstrating Statistical Independence</h3>
+  <p>This worked example shows the opposite pattern to the preterm-birth and LBW example above. Here, maternal anaemia and low birthweight are <strong>independent in a constructed teaching dataset</strong>. The numbers are illustrative; they are not observed clinical findings.</p>
+  <p><strong>Assume a cohort of 400 births</strong>, with 160 mothers classified as having anaemia and 40 infants classified as having low birthweight (LBW). The joint counts are arranged so that the proportion with LBW is the same in the anaemia and no-anaemia groups.</p>
+  <div class="table-wrap independence-table-wrap">
+    <table class="independence-table">
+      <caption>Illustrative 2 × 2 table: maternal anaemia and birthweight (N = 400)</caption>
+      <thead><tr><th scope="col">Maternal status</th><th scope="col">LBW</th><th scope="col">Normal birthweight</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Anaemia</th><td>16</td><td>144</td><td>160</td></tr>
+        <tr><th scope="row">No anaemia</th><td>24</td><td>216</td><td>240</td></tr>
+        <tr class="total-row"><th scope="row">Total</th><td>40</td><td>360</td><td>400</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Step 1 — Calculate the marginal probabilities</h4>
+  <div class="formula math-display">\[P(A)=\frac{160}{400}=0.40\qquad P(B)=\frac{40}{400}=0.10\]</div>
+  <p>Here, A denotes maternal anaemia and B denotes LBW.</p>
+  <h4>Step 2 — Calculate the joint probability expected under independence</h4>
+  <div class="formula math-display">\[P(A)\times P(B)=0.40\times0.10=0.04\]</div>
+  <h4>Step 3 — Compare it with the observed joint probability</h4>
+  <div class="formula math-display">\[P(A\cap B)=\frac{16}{400}=0.04\]</div>
+  <p>The observed joint probability equals the product of the two marginal probabilities:</p>
+  <div class="formula math-display">\[\boxed{P(A\cap B)=P(A)P(B)=0.04}\]</div>
+  <h4>Step 4 — Verify using conditional probabilities</h4>
+  <div class="formula math-display">\[P(B\mid A)=\frac{16}{160}=0.10=10\%\]</div>
+  <div class="formula math-display">\[P(B\mid A^c)=\frac{24}{240}=0.10=10\%\]</div>
+  <p>Both conditional probabilities are equal to the overall probability of LBW, (P(B)=0.10). Knowing whether the mother had anaemia does not change the probability of LBW in this constructed dataset.</p>
+  <div class="result"><strong>Conclusion:</strong> The two variables satisfy the probability condition for independence in this illustrative dataset: (P(A\cap B)=P(A)P(B)). The conditional-probability check gives the same result. This demonstrates how independence can be shown mathematically. It does <strong>not</strong> establish that maternal anaemia and LBW are independent in a real population; that would require appropriate observed data and statistical analysis.</div>
+</div>
+
 </section>
 
 <section id="Q2">
