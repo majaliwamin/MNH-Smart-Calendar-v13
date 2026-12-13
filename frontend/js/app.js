@@ -1156,29 +1156,38 @@ function loadAncManualContent(){
        })
        .catch(error=>console.warn("STAT 8100 visual outputs could not be loaded:",error));
      const themeKey="mnh-stat8100-theme-v2";
-     const readTheme=()=>{try{return localStorage.getItem(themeKey)==="dark"?"dark":"light";}catch(e){return "dark";}};
+     const themeButton=content.querySelector("#anc-theme-toggle");
+     const readTheme=()=>{
+      try{
+       const saved=localStorage.getItem(themeKey)||localStorage.getItem("mnh-stat8100-theme-v1");
+       return saved==="dark"?"dark":"light";
+      }catch(e){return "light";}
+     };
      const applyManualTheme=next=>{
-      const theme=next==="light"?"light":"dark";
-      mount.setAttribute("data-theme",theme);
-      if(manual)manual.setAttribute("data-theme",theme);
-      const button=content.querySelector("#anc-theme-toggle");
-      if(button){
-       button.textContent=theme==="dark"?"☀":"☾";
-       button.setAttribute("aria-label",theme==="dark"?"Switch to light theme":"Switch to dark theme");
-       button.title=theme==="dark"?"Switch to light theme":"Switch to dark theme";
+      const theme=next==="dark"?"dark":"light";
+      mount.dataset.theme=theme;
+      if(manual)manual.dataset.theme=theme;
+      if(themeButton){
+       themeButton.textContent=theme==="dark"?"☀":"☾";
+       themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light theme":"Switch to dark theme");
+       themeButton.setAttribute("title",theme==="dark"?"Switch to light theme":"Switch to dark theme");
+       themeButton.setAttribute("aria-pressed",String(theme==="dark"));
       }
-      try{localStorage.setItem(themeKey,theme);}catch(e){}
+      try{
+       localStorage.setItem(themeKey,theme);
+       localStorage.setItem("mnh-stat8100-theme-v1",theme);
+      }catch(e){}
      };
      applyManualTheme(readTheme());
-     // Scripts in the source HTML are deliberately stripped before mounting in
-     // Shadow DOM. Handle the theme switch here so it remains interactive.
-     content.addEventListener("click",event=>{
-      const toggle=event.target.closest("#anc-theme-toggle");
-      if(toggle){
+     // Bind directly inside the Shadow DOM for reliable mobile WebView clicks.
+     if(themeButton){
+      themeButton.addEventListener("click",event=>{
        event.preventDefault();
+       event.stopPropagation();
        applyManualTheme(readTheme()==="dark"?"light":"dark");
-       return;
-      }
+      });
+     }
+     content.addEventListener("click",event=>{
       const link=event.target.closest("a[href^='#']");
       if(!link)return;
       const targetId=decodeURIComponent(link.getAttribute("href").slice(1));
