@@ -37,7 +37,9 @@ jobs:
           python scripts/build_stat8100_practical.py --html-only
           mkdir -p site/resources
           cp frontend/resources/stat8100_biostatistics_epidemiology_practical.ipynb site/resources/
-          cp frontend/resources/stat8100_practical_companion.html site/resources/
+          cat > site/resources/stat8100_practical_companion.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MNH Protected Reading</title><script>location.replace("https://mnh-smart-calendar-v13.onrender.com/resources/stat8100_practical_companion.html"+location.search+location.hash);</script></head><body><p>This reading is password protected. <a href="https://mnh-smart-calendar-v13.onrender.com/resources/stat8100_practical_companion.html">Continue to protected reading</a>.</p></body></html>
+          HTML
           cp frontend/resources/stat8100_practical_results.json site/resources/
           cp frontend/css/app.css site/css/app.css
           sed -i "s|url('/fonts/|url('../fonts/|g" site/css/app.css
