@@ -1467,5 +1467,18 @@ print("p-value:", lr.p_value)</code></pre></div>
 <script src="/resources/js/hypothesis-learning-centre.js?v=2026.12.07-pwa-auto-activation-v2" defer></script>
 <script src="./js/code-edit-config.js?v=2026.12.07-pwa-auto-activation-v2"></script>
 <script src="./js/code-edit.js?v=2026.12.07-pwa-auto-activation-v2"></script>
+<script>
+/* Return from the embedded chi-square tutorial to its section in this lab. */
+(function () {
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin) return;
+    if (!event.data || event.data.type !== "app-back") return;
+    var frame = document.querySelector("#independence-chi-square-tutorial iframe");
+    if (!frame || event.source !== frame.contentWindow) return;
+    var section = document.getElementById("independence-chi-square-tutorial");
+    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+})();
+</script>
 </body>
 </html>
