@@ -21,6 +21,8 @@ services:
         sync: false
       - key: MNH_RESOURCE_EDIT_PASSWORD
         sync: false
+      - key: MNH_READING_PASSWORD
+        sync: false
       - key: MNH_LECTURER_PASSWORD
         sync: false
       - key: MNH_HOD_PASSWORD
