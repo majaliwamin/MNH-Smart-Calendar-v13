@@ -364,8 +364,7 @@ function load(){
  }catch(e){statusEl.textContent="Saved browser data could not be read. Existing browser data has not been overwritten.";statusEl.className="status error";}
  try{const tp=localStorage.getItem(themeKey);state.theme=tp||"dark";}catch(e){state.theme="dark";}
  state.theme=normaliseTheme(state.theme);
- document.body.dataset.theme=state.theme;
- document.getElementById("theme").value=state.theme;
+ applyTheme(state.theme,false);
  build();setEditing(true);
 }
 function saveState(){
@@ -402,20 +401,21 @@ function syncThemeChoices(){
   button.setAttribute("aria-pressed",String(button.dataset.themeChoice===themeSelect.value));
  });
 }
-themePicker.querySelectorAll("[data-theme-choice]").forEach(button=>{
- button.addEventListener("click",()=>{
-  themeSelect.value=normaliseTheme(button.dataset.themeChoice);
-  themeSelect.dispatchEvent(new Event("change",{bubbles:true}));
- });
-});
-themeSelect.addEventListener("change",e=>{
- state.theme=normaliseTheme(e.target.value);e.target.value=state.theme;document.body.dataset.theme=state.theme;
- try{localStorage.setItem(themeKey,state.theme);}catch(err){}
+function applyTheme(value,returnFocus){
+ const next=normaliseTheme(value);
+ state.theme=next;
+ themeSelect.value=next;
+ document.body.dataset.theme=next;
+ try{localStorage.setItem(themeKey,next);}catch(err){}
  syncThemeChoices();
  themePicker.hidden=true;
  themePickerButton.setAttribute("aria-expanded","false");
- themePickerButton.focus();
+ if(returnFocus)themePickerButton.focus();
+}
+themePicker.querySelectorAll("[data-theme-choice]").forEach(button=>{
+ button.addEventListener("click",()=>applyTheme(button.dataset.themeChoice,true));
 });
+themeSelect.addEventListener("change",e=>applyTheme(e.target.value,true));
 syncThemeChoices();
 function requestEditing(action){
  if(typeof action==="function")action();
